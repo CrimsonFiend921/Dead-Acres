@@ -28,6 +28,7 @@ const TITLES: Dictionary[StringName, String] = {
 	&"closet": "Closet",
 	&"zompedia": "Zompedia",
 	&"store": "Store",
+	&"goals": "Goals",
 }
 const PICTURES: Dictionary[StringName, Texture2D] = {
 	&"seeds": preload("res://assets/icons/seeds.png"),
@@ -38,16 +39,18 @@ const PICTURES: Dictionary[StringName, Texture2D] = {
 	&"closet": preload("res://assets/icons/closet.png"),
 	&"zompedia": preload("res://assets/icons/zompedia.png"),
 	&"store": preload("res://assets/icons/store.png"),
+	&"goals": preload("res://assets/icons/goals.png"),
 }
 
 var _seed := TextureRect.new()
+var _goals_mark := HudStyle.label("", 38)
 
 
 func _ready() -> void:
 	var your_things := _add_group(VBoxContainer.new(), [&"closet", &"zompedia"])
 	your_things.set_anchors_and_offsets_preset(PRESET_TOP_LEFT, PRESET_MODE_MINSIZE)
 	your_things.position += Vector2(EDGE, TOP)
-	var store := _add_group(VBoxContainer.new(), [&"store"])
+	var store := _add_group(VBoxContainer.new(), [&"store", &"goals"])
 	store.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_MINSIZE)
 	store.position += Vector2(-EDGE, TOP)
 	var farm_work := _add_group(HBoxContainer.new(),
@@ -66,6 +69,12 @@ func show_seed(crop_id: StringName) -> void:
 		_seed.texture = head
 	else:
 		_seed.texture = stages[Plot.Stage.HARVESTED]
+
+
+## Shows how many goals have a reward to collect.
+func show_reached_goals(count: int) -> void:
+	_goals_mark.text = str(count)
+	_goals_mark.visible = count > 0
 
 
 func _add_group(group: BoxContainer, menus: Array[StringName]) -> BoxContainer:
@@ -95,6 +104,13 @@ func _make_icon(menu: StringName) -> TextureButton:
 		_seed.position = BAG_FRONT.position
 		_seed.size = BAG_FRONT.size
 		button.add_child(_seed)
+	if menu == &"goals":
+		_goals_mark.add_theme_stylebox_override("normal", HudStyle.box(HudStyle.GO, HudStyle.TEXT, 5))
+		_goals_mark.custom_minimum_size = Vector2(62, 62)
+		_goals_mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_goals_mark.position = Vector2(BUTTON_SIZE.x - 66, 0)
+		_goals_mark.hide()
+		button.add_child(_goals_mark)
 	return button
 
 

@@ -40,6 +40,8 @@ var wins := 0
 var zombies: Array[Fighter] = []
 var hands: Array[Fighter] = []
 var is_over := false
+## Special moves the player used.
+var moves_used := 0
 ## Remembered for the next invasion, until the game closes.
 static var is_fast := false
 
@@ -273,6 +275,7 @@ func use_move(by: Fighter) -> void:
 			for hand in close:
 				_push(hand)
 	by.charge = 0.0
+	moves_used += 1
 	Sound.play("level_up")
 	Sound.buzz()
 	_ring(by.position)

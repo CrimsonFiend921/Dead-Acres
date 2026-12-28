@@ -11,6 +11,10 @@ const TITLES: Dictionary[StringName, String] = {
 	&"orders_filled": "Orders filled",
 }
 
+## Only counted for the goals, not shown on that screen.
+const FOR_GOALS: Array[StringName] = [&"pumpkins_harvested", &"mutants_grown", &"bosses_beaten",
+	&"unhurt_wins", &"shambo_wins", &"moves_used", &"presents_opened"]
+
 var _counts: Dictionary[StringName, int] = {}
 ## Invasions won on each neighbor's farm.
 var _wins: Dictionary[StringName, int] = {}
@@ -46,7 +50,7 @@ func restore(data: Dictionary) -> void:
 	# Saves from before there were records only counted the crops planted.
 	var saved: Dictionary = data.get("records", {"crops_harvested": data.get("crops_planted", 0)})
 	for id: String in saved:
-		if TITLES.has(id):
+		if TITLES.has(id) or StringName(id) in FOR_GOALS:
 			_counts[StringName(id)] = maxi(0, int(saved[id]))
 	# Older saves come from when there was only the first farm.
 	var wins: Dictionary = data.get("wins_at", {Rival.FIRST: count(&"invasions_won")})

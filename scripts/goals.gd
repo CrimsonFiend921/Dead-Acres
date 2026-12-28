@@ -1,0 +1,114 @@
+class_name Goals
+extends RefCounted
+## Things to work towards, with gold and brains to collect. Every goal has a few
+## steps, and the next step shows once the one before is collected. All
+## starting values, to tune by playing.
+
+## `text` is the goal, with room for the number. `record` is what Records counts.
+## Every step is a number to reach, then the gold and the brains it pays.
+const ALL: Dictionary[StringName, Dictionary] = {
+	&"harvest": {"text": "Harvest %d crops", "record": &"crops_harvested",
+		"steps": [[25, 40, 0], [100, 100, 1], [500, 300, 2], [2000, 1000, 5]]},
+	&"pumpkins": {"text": "Harvest %d pumpkins", "record": &"pumpkins_harvested",
+		"steps": [[10, 100, 0], [100, 400, 2], [500, 1200, 5]]},
+	&"gold": {"text": "Earn %d gold", "record": &"gold_earned",
+		"steps": [[500, 0, 1], [2500, 0, 2], [10000, 0, 4], [50000, 0, 10]]},
+	&"orders": {"text": "Fill %d orders", "record": &"orders_filled",
+		"steps": [[3, 60, 0], [15, 200, 1], [50, 600, 3]]},
+	&"zombies": {"text": "Grow %d zombies", "record": &"zombies_grown",
+		"steps": [[3, 50, 0], [10, 150, 1], [30, 400, 2], [100, 1200, 5]]},
+	&"mutants": {"text": "Grow %d mutated zombies", "record": &"mutants_grown",
+		"steps": [[1, 50, 1], [5, 200, 1], [20, 600, 3]]},
+	&"invasions": {"text": "Win %d invasions", "record": &"invasions_won",
+		"steps": [[1, 50, 0], [10, 250, 2], [30, 700, 3], [100, 2000, 8]]},
+	&"bosses": {"text": "Beat %d bosses", "record": &"bosses_beaten",
+		"steps": [[1, 150, 1], [5, 400, 2], [25, 1500, 5]]},
+	&"unhurt": {"text": "Win %d times with nobody knocked out", "record": &"unhurt_wins",
+		"steps": [[1, 80, 0], [10, 300, 2], [30, 800, 4]]},
+	&"shambos": {"text": "Win %d times with only Shambos", "record": &"shambo_wins",
+		"steps": [[1, 100, 1], [5, 300, 2]]},
+	&"moves": {"text": "Use %d special moves", "record": &"moves_used",
+		"steps": [[10, 80, 0], [50, 250, 1], [250, 800, 3]]},
+	&"presents": {"text": "Open %d daily presents", "record": &"presents_opened",
+		"steps": [[3, 60, 0], [14, 250, 2], [60, 1000, 5]]},
+}
+
+var _records: Records
+## Steps already collected for each goal.
+var _collected: Dictionary[StringName, int] = {}
+
+
+func _init(records: Records) -> void:
+	_records = records
+
+
+func step(id: StringName) -> int:
+	return _collected.get(id, 0)
+
+
+func is_finished(id: StringName) -> bool:
+	return step(id) >= ALL[id]["steps"].size()
+
+
+## The number, gold and brains of the step the player works on, or of the last
+## one if there are no more.
+func current(id: StringName) -> Array:
+	var steps: Array = ALL[id]["steps"]
+	return steps[mini(step(id), steps.size() - 1)]
+
+
+func title(id: StringName) -> String:
+	var needed: int = current(id)[0]
+	var text: String = ALL[id]["text"] % needed
+	if needed == 1:
+		for plural: Array in [["1 mutated zombies", "a mutated zombie"], ["1 invasions", "an invasion"],
+				["1 bosses", "a boss"], ["1 times", "once"]]:
+			text = text.replace(plural[0], plural[1])
+	return text
+
+
+func count(id: StringName) -> int:
+	return mini(_records.count(ALL[id]["record"]), current(id)[0])
+
+
+func is_reached(id: StringName) -> bool:
+	return not is_finished(id) and count(id) >= current(id)[0]
+
+
+func reached() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	ids.assign(ALL.keys().filter(is_reached))
+	return ids
+
+
+## Reached goals come first, then those that are nearly there, and finished last.
+func sorted() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	ids.assign(ALL.keys())
+	var places: Dictionary[StringName, float] = {}
+	for index in ids.size():
+		var id := ids[index]
+		var done: float = float(count(id)) / current(id)[0]
+		places[id] = (-10.0 if is_finished(id) else done) - index * 0.0001
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return places[a] > places[b])
+	return ids
+
+
+## Marks the step as collected and returns it, or an empty array if it isn't reached.
+func collect(id: StringName) -> Array:
+	if not is_reached(id):
+		return []
+	var paid := current(id)
+	_collected[id] = step(id) + 1
+	return paid
+
+
+func to_save() -> Dictionary:
+	return {"goals": _collected}
+
+
+func restore(data: Dictionary) -> void:
+	var saved: Dictionary = data.get("goals", {})
+	for id: String in saved:
+		if ALL.has(id):
+			_collected[StringName(id)] = clampi(int(saved[id]), 0, ALL[id]["steps"].size())

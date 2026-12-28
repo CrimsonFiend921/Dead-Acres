@@ -82,6 +82,7 @@ var experience := Experience.new()
 var energy := Energy.new()
 var orders := Orders.new()
 var records := Records.new()
+var goals := Goals.new(records)
 var army := Army.new()
 var outfit := Outfit.new()
 var daily := DailyReward.new()
@@ -135,6 +136,9 @@ var _zombie_panel := ZombiePanel.new()
 var _ask_panel := AskPanel.new()
 var _results_panel := ResultsPanel.new()
 var _settings_panel := SettingsPanel.new()
+var _goals_panel := GoalsPanel.new()
+## Reached goals the player has already been told about.
+var _told_goals: Array[StringName] = []
 var _daily_panel := DailyPanel.new()
 var _guide := Guide.new()
 ## The battle that covers the farm, or null.
@@ -214,8 +218,9 @@ func _ready() -> void:
 	outfit.changed.connect(_show_outfit)
 	_settings_panel.started_over.connect(_start_over)
 	_daily_panel.claim_pressed.connect(_open_present)
+	_goals_panel.collect_pressed.connect(_collect_goal)
 	_add_guide()
-	for dialog: Dialog in [_zombie_panel, _order_panel, _level_panel, _ask_panel, _results_panel, _daily_panel, _settings_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _level_panel, _ask_panel, _results_panel, _daily_panel, _settings_panel, _goals_panel]:
 		_hud.add_child(dialog)
 	inventory.changed.connect(_show_inventory)
 	_follow_daylight()
@@ -240,6 +245,8 @@ func _ready() -> void:
 	_show_outfit()
 	_show_level()
 	_show_energy()
+	_told_goals = goals.reached()
+	_show_goals()
 	_guide.refresh()
 	Sound.play_music("farm")
 	_show_farm()
@@ -291,6 +298,10 @@ func _go_home() -> void:
 
 ## Opens the menu behind an icon, or closes it if it is already open.
 func _toggle_menu(menu: StringName) -> void:
+	if menu == &"goals":
+		_menu.close()
+		_goals_panel.open(goals)
+		return
 	if _menu.current == menu:
 		_menu.close()
 		return
@@ -500,6 +511,7 @@ func _show_outfit() -> void:
 func _open_present() -> void:
 	var present := daily.claim(inventory)
 	Sound.play("gift")
+	records.add(&"presents_opened")
 	match present["id"]:
 		DailyReward.COIN:
 			_hint.text = "You got %d gold!" % present["amount"]
@@ -508,6 +520,28 @@ func _open_present() -> void:
 		_:
 			_hint.text = "You got %d %s seeds!" % [present["amount"], CROPS[present["id"]].to_lower()]
 	_save_soon()
+
+
+## Marks the Goals icon, and says so once when a goal is reached.
+func _show_goals() -> void:
+	var reached := goals.reached()
+	_icons.show_reached_goals(reached.size())
+	for id in reached:
+		if id not in _told_goals and _invasion == null:
+			_hint.text = "Goal reached! Tap Goals to collect.\n%s" % goals.title(id)
+	_told_goals = reached
+
+
+func _collect_goal(id: StringName) -> void:
+	var paid := goals.collect(id)
+	if paid.is_empty():
+		return
+	Sound.play("gift")
+	if paid[2] > 0:
+		inventory.add_brains(paid[2])
+	_earn_gold(paid[1])
+	_save_soon()
+	_goals_panel.refresh()
 
 
 ## The save is gone already. Leaving must not write it again.
@@ -587,6 +621,7 @@ func _dig_up_find(cell: Vector2i) -> void:
 ## Saves shortly, so a burst of taps writes the file once. Every change to the
 ## farm comes through here.
 func _save_soon() -> void:
+	_show_goals()
 	_guide.refresh()
 	if dog and dog.spot != Ground.NO_CELL and not _is_free(Rect2i(dog.spot, Vector2i.ONE)):
 		dog.leave_spot(false)
@@ -630,6 +665,7 @@ func _save_now() -> void:
 	data.merge(energy.to_save())
 	data.merge(orders.to_save())
 	data.merge(records.to_save())
+	data.merge(goals.to_save())
 	data.merge(army.to_save())
 	data.merge(outfit.to_save())
 	data.merge(daily.to_save())
@@ -656,6 +692,7 @@ func _load_save() -> void:
 	energy.restore(data)
 	orders.restore(data)
 	records.restore(data)
+	goals.restore(data)
 	_bonus_change = data.get("bonus_change", 0.0)
 	barn_level = clampi(int(data.get("barn_level", 0)), 0, Barn.LEVELS.size() - 1)
 	if data.has("barn"):
@@ -1029,6 +1066,8 @@ func _raise(grave: Grave) -> void:
 	var is_first := army.add(zombie)
 	_walkers[zombie].position = grave.position + Vector2(0, 40)
 	records.add(&"zombies_grown")
+	if not zombie.mutation.is_empty():
+		records.add(&"mutants_grown")
 	var xp: int = ZombieTypes.ALL[zombie.type]["xp"]
 	_hint.text = "%s joined your army! +%d XP" % [zombie.title(), xp]
 	if is_first:
@@ -1111,6 +1150,7 @@ func _invade(line: Array[Zombie], rival := Rival.FIRST) -> void:
 func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 	var line := _invasion.line
 	var fighters := _invasion.zombies
+	records.add(&"moves_used", _invasion.moves_used)
 	var rival := _invasion.rival
 	_invasion.queue_free()
 	_invasion = null
@@ -1136,6 +1176,12 @@ func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 		news = "You brought home %d gold and %s!" % [gold, Rival.brains_text(rival, wins)]
 		inventory.add_brains(Rival.brains(rival, wins))
 		records.add_win(rival)
+		if Rival.ALL[rival].has("boss"):
+			records.add(&"bosses_beaten")
+		if down.is_empty():
+			records.add(&"unhurt_wins")
+		if line.all(func(zombie: Zombie) -> bool: return zombie.type == &"shambo"):
+			records.add(&"shambo_wins")
 		for id: StringName in closed:
 			if Rival.is_open(id, records):
 				news += "\nYou can now invade %s!" % Rival.title(id)
@@ -1649,6 +1695,8 @@ func _work(cell: Vector2i, by_player := true) -> bool:
 				crop_name, PlotSign.brief_time(plot.seconds_left())]
 		Plot.State.READY:
 			records.add(&"crops_harvested")
+			if crop_id == &"pumpkin":
+				records.add(&"pumpkins_harvested")
 			var coins := _pay_bonus(crop_id, bonus)
 			var earned := Experience.CROPS[crop_id]
 			_float("+%d XP" % earned, plot.position)

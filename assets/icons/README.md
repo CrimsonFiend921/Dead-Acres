@@ -8,6 +8,8 @@ the bottom center. To replace one, keep that size and the file name. The game
 draws the chosen crop on the front of the blank bag in `seeds.png`, at
 `BAG_FRONT` in `scripts/menu_icons.gd`.
 
+`goals.png` is a stand-in made by Claude: a trophy over a banner that says Goals.
+
 `energy.svg` is a stand-in for the bolt on the energy bar. The bars themselves
 are drawn in `scripts/stat_bar.gd`, because the ones in the asset pack have
 their fill and numbers painted in.

@@ -115,6 +115,9 @@ original. Nothing from the original game is reused.
   by, Corny throws at four farmhands, Punkin halves the harm to all zombies for 5
   seconds, Shroomy puts farmhands close by to sleep for 3 seconds, and Brutus
   hurts everyone close by and throws them back.
+- **Goals:** twelve goals with two to four steps each, such as harvesting 100
+  pumpkins or winning with only Shambos, pay gold and brains. The Goals page
+  collects them, and a green number on its icon shows how many wait.
 - **Names:** the player can give each zombie a name of up to 12 letters.
 - **Knocked out, not lost:** beaten zombies regrow in a quarter of their normal
   time, without needing a grave.
@@ -223,6 +226,25 @@ owns always work.
 | 6 | Shroomy, house |
 | 7 | Pumpkin |
 | 8 | Brutus |
+
+### Goals
+
+Set in `scripts/goals.gd`. Each step is the number to reach, then what it pays.
+
+| Goal | Steps |
+| ---- | ----- |
+| Harvest crops | 25: 40 gold. 100: 100 gold, 1 brain. 500: 300 gold, 2 brains. 2000: 1000 gold, 5 brains |
+| Harvest pumpkins | 10: 100 gold. 100: 400 gold, 2 brains. 500: 1200 gold, 5 brains |
+| Earn gold | 500: 1 brain. 2500: 2 brains. 10000: 4 brains. 50000: 10 brains |
+| Fill orders | 3: 60 gold. 15: 200 gold, 1 brain. 50: 600 gold, 3 brains |
+| Grow zombies | 3: 50 gold. 10: 150 gold, 1 brain. 30: 400 gold, 2 brains. 100: 1200 gold, 5 brains |
+| Grow mutated zombies | 1: 50 gold, 1 brain. 5: 200 gold, 1 brain. 20: 600 gold, 3 brains |
+| Win invasions | 1: 50 gold. 10: 250 gold, 2 brains. 30: 700 gold, 3 brains. 100: 2000 gold, 8 brains |
+| Beat bosses | 1: 150 gold, 1 brain. 5: 400 gold, 2 brains. 25: 1500 gold, 5 brains |
+| Win with nobody knocked out | 1: 80 gold. 10: 300 gold, 2 brains. 30: 800 gold, 4 brains |
+| Win with only Shambos | 1: 100 gold, 1 brain. 5: 300 gold, 2 brains |
+| Use special moves | 10: 80 gold. 50: 250 gold, 1 brain. 250: 800 gold, 3 brains |
+| Open daily presents | 3: 60 gold. 14: 250 gold, 2 brains. 60: 1000 gold, 5 brains |
 
 ### Invasion maps
 
