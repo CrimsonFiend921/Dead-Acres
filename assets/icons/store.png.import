@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://kw0ujyfo8ugb"
-path="res://.godot/imported/invasion.svg-c24af304ff6995ca91043aac53b3569a.ctex"
+uid="uid://p0m4l36a1wmx"
+path="res://.godot/imported/store.png-eacd953cd5e0a4ea4925335ce508efa7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/invasion.svg"
-dest_files=["res://.godot/imported/invasion.svg-c24af304ff6995ca91043aac53b3569a.ctex"]
+source_file="res://assets/icons/store.png"
+dest_files=["res://.godot/imported/store.png-eacd953cd5e0a4ea4925335ce508efa7.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

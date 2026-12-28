@@ -85,9 +85,9 @@ func _ready() -> void:
 	_seeds.setup(CROPS)
 	_seeds.seed_selected.connect(func(id: StringName) -> void:
 		_menu.close()
-		_icons.set_picture(&"seeds", SeedPicker.packet(id))
+		_icons.show_seed(id)
 		_hint.text = "%s seeds ready. Tap a plowed plot!" % CROPS[id])
-	_icons.set_picture(&"seeds", SeedPicker.packet(_seeds.selected))
+	_icons.show_seed(_seeds.selected)
 	_icons.icon_pressed.connect(_toggle_menu)
 	_building.build_pressed.connect(_start_placing)
 	_tools.remove_pressed.connect(_start_removing)
