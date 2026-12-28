@@ -32,6 +32,8 @@ nothing to install on your laptop: no Godot, no Android Studio, no JDK.
 - The workflow runs on every push to `main`, on pull requests, on `v*`
   tags, and on manual dispatch.
 
+Publishing on the Play Store is described in `docs/play-store.md`.
+
 See `CLAUDE.md` for the project conventions Claude Code follows, and
 `docs/game-design.md` for the game design.
 

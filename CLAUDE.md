@@ -15,8 +15,9 @@ publishes it to the `latest` GitHub Release. Nothing is installed locally.
   release, version name semver.
 - **CI:** GitHub Actions using the `barichello/godot-ci:4.6.2` Docker image.
   Debug-signed APK output to GitHub Releases.
-- **Signing:** Debug keystore for now. A release keystore is deferred until
-  the first store-bound build.
+- **Signing:** Debug keystore for the APK. `play-store.yml` builds the Play
+  Store bundle by hand, signed with the owner's key from the repository's
+  secrets, see `docs/play-store.md`. Never commit a key or a password.
 
 ## CI gates
 

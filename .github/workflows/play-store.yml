@@ -126,7 +126,7 @@ jobs:
         run: |
           jarsigner -verify "${BUNDLE}" | grep "jar verified"
           unzip -l "${BUNDLE}" | grep "base/lib/arm64-v8a/libgodot_android.so"
-          curl -sSfL -o "${RUNNER_TEMP}/bundletool.jar" \
+          wget -q -O "${RUNNER_TEMP}/bundletool.jar" \
             https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
           java -jar "${RUNNER_TEMP}/bundletool.jar" dump manifest --bundle "${BUNDLE}" > manifest.xml
           grep -E -o '(package|android:(versionCode|versionName|minSdkVersion|targetSdkVersion|debuggable|enableOnBackInvokedCallback|appCategory))="[^"]*"' manifest.xml
