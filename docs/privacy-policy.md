@@ -9,8 +9,9 @@ Dead Acres does not collect, share or sell any information about you.
 
 - The game has no accounts, no ads, no purchases and no analytics, and it does
   not use the internet.
-- Your farm and your settings are saved only on your own device. Nobody else can
-  see them, and uninstalling the game deletes them.
+- Your farm and your settings are saved on your own device. If you have turned on
+  backups in Android, Google keeps a copy in your own account, so your farm can
+  come back on a new phone. We can't see it.
 - The game asks for no permissions.
 
 If this ever changes, this page will say so before the change reaches the game.

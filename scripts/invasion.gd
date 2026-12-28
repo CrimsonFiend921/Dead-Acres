@@ -21,6 +21,7 @@ const THROW_SPEED := 900.0
 ## Where the fight takes place, as parts of the screen.
 const LANES := Vector2(0.52, 0.8)
 const END_PAUSE := 1.6
+const NIGHT_COLOR := Color(0.62, 0.68, 0.95)
 
 var line: Array[Zombie] = []
 var wins := 0
@@ -52,8 +53,8 @@ func _ready() -> void:
 	_field.y_sort_enabled = true
 	add_child(_field)
 	if _is_night:
-		_yard.modulate = Daylight.NIGHT_COLOR
-		_field.modulate = Daylight.NIGHT_COLOR.lerp(Color.WHITE, 0.5)
+		_yard.modulate = NIGHT_COLOR
+		_field.modulate = NIGHT_COLOR.lerp(Color.WHITE, 0.5)
 	var top := VBoxContainer.new()
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	top.offset_top = 70

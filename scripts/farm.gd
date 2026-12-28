@@ -41,8 +41,13 @@ const TAP_SLOP := 24.0
 const SWIPE_STEP := 16.0
 ## The plot states a swipe can work on.
 const SWIPEABLE: Array[Plot.State] = [Plot.State.EMPTY, Plot.State.PLOWED, Plot.State.READY]
-const MIN_ZOOM := 0.45
 const MAX_ZOOM := 1.5
+## The farm with this much room beside it fills the width of the screen, so the
+## view zooms out as the farm grows.
+const VIEW_MARGIN := 1.04
+## How much further out than that the player can zoom.
+const ZOOM_OUT := 0.8
+const ZOOM_SECONDS := 1.2
 ## How much one notch of a mouse wheel zooms, for playing on a computer.
 const WHEEL_ZOOM := 1.1
 ## How much of its time a crop skips when Tommy waters it.
@@ -86,7 +91,10 @@ var barn_cells := Rect2i()
 var barn_level := 0
 ## Everything else the player placed, under each cell it covers.
 var structures: Dictionary[Vector2i, Structure] = {}
-var mode := Mode.WORK
+var mode := Mode.WORK:
+	set(value):
+		mode = value
+		_ground.shows_grid = mode in [Mode.PLACE, Mode.MOVE]
 ## What is being placed: BuildPicker.PLOT, BuildPicker.BARN or a structure's id.
 var placing: StringName = &""
 
@@ -227,8 +235,9 @@ func _ready() -> void:
 	_show_energy()
 	_guide.refresh()
 	Sound.play_music("farm")
-	_camera.position = _farm_center()
 	_show_farm()
+	_fit_view()
+	get_viewport().size_changed.connect(_fit_view)
 	_stop()
 	if not BottomMenu.opening.is_empty():
 		_toggle_menu(BottomMenu.opening)
@@ -677,6 +686,17 @@ func _show_farm() -> void:
 	_ground.farm_size = farm_size
 
 
+## Shows the whole farm in the middle of the screen, on a backdrop that fits it.
+func _fit_view() -> void:
+	_ground.backdrop_size = farm_size
+	_camera.zoom = Vector2.ONE * _fitting_zoom()
+	_camera.position = _farm_center()
+
+
+func _fitting_zoom() -> float:
+	return get_viewport_rect().size.x / (FarmMap.TILE.x * farm_size * VIEW_MARGIN)
+
+
 ## What the next farm size costs, or 0 once the farm is as big as it gets.
 func _land_price() -> int:
 	return Prices.LAND[farm_size - START_SIZE] if farm_size < max_size else 0
@@ -776,7 +796,7 @@ func _pinch(drag: InputEventScreenDrag) -> void:
 func _zoom_at(screen_point: Vector2, factor: float) -> void:
 	var from_center := screen_point - get_viewport_rect().size / 2.0
 	var before := _camera.zoom.x
-	var after := clampf(before * factor, MIN_ZOOM, MAX_ZOOM)
+	var after := clampf(before * factor, _fitting_zoom() * ZOOM_OUT, MAX_ZOOM)
 	_camera.zoom = Vector2.ONE * after
 	_camera.position += from_center / before - from_center / after
 	_keep_in_view()
@@ -786,6 +806,10 @@ func _keep_in_view() -> void:
 	var center := _farm_center()
 	var reach := FarmMap.TILE * farm_size / 2.0
 	_camera.position = _camera.position.clamp(center - reach, center + reach)
+	# Never past the edge of the backdrop, however tall the screen is.
+	var land := _ground.backdrop_rect()
+	var seen := (get_viewport_rect().size / _camera.zoom / 2.0).min(land.size / 2.0)
+	_camera.position = _camera.position.clamp(land.position + seen, land.end - seen)
 
 
 func _drag(motion: InputEventMouseMotion) -> void:
@@ -867,7 +891,7 @@ func _is_on_farm(cell: Vector2i) -> bool:
 
 
 func _farm_center() -> Vector2:
-	return FarmMap.to_world(Vector2.ONE * (farm_size - 1) / 2.0) + VIEW_OFFSET
+	return FarmMap.middle(farm_size) + VIEW_OFFSET
 
 
 func _tap(cell: Vector2i) -> void:
@@ -1675,9 +1699,15 @@ func _expand() -> void:
 	_center_view()
 
 
+## Moves back to the whole farm. After buying land that zooms out, and the
+## backdrop stretches along with it.
 func _center_view() -> void:
 	if _camera_tween:
 		_camera_tween.kill()
-	_camera_tween = create_tween()
-	_camera_tween.tween_property(_camera, "position", _farm_center(), 0.8) \
+	_camera_tween = create_tween().set_parallel() \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_camera_tween.tween_property(_camera, "position", _farm_center(), ZOOM_SECONDS)
+	_camera_tween.tween_property(_camera, "zoom", Vector2.ONE * _fitting_zoom(), ZOOM_SECONDS)
+	# On its own, so a touch that stops the view doesn't stop the backdrop.
+	create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT) \
+		.tween_property(_ground, "backdrop_size", float(farm_size), ZOOM_SECONDS)

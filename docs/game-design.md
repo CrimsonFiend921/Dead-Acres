@@ -32,7 +32,8 @@ original. Nothing from the original game is reused.
   farmer's outfits), Zompedia, and Store. While the player places or removes
   something, Cancel and a confirm button take the icons' place.
 - **Farm grid:** the farm is open grass on one isometric tile grid, and
-  everything standing on it was placed by the player. Tapping empty grass
+  everything standing on it was placed by the player. The grid only shows while
+  something is being placed or moved. Tapping empty grass
   previews a plot, which the player confirms or cancels. Plots have states
   (empty, plowed, planted, growing, ready) and stay in place after harvest.
   Anything placed can be removed again, after a confirmation.
@@ -77,7 +78,8 @@ original. Nothing from the original game is reused.
 - **Real-time growth timers** that keep ticking while the app is closed
   (save timestamps, compute on load). They run from half a minute to two hours.
 - **Looking around:** one finger drags the view, two fingers move and zoom it.
-  The home button in the top left corner leads back to the intro screen.
+  The backdrop is four times as wide as the farm, and the view shows the whole
+  farm, so buying land zooms out. The home button in the top left corner leads back to the intro screen.
 - **Two currencies:** gold (earned) and brains (premium, earned from
   invasions and daily rewards).
   Every new level also gives a brain. A brain finishes a grave or wakes a

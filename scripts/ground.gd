@@ -1,20 +1,33 @@
 class_name Ground
 extends Node2D
-## The lawn: mown grass inside the farm, rough grass everywhere around it.
+## The land under the farm: the backdrop, and a grid that only shows while the
+## player places or moves something.
 
-const ROUGH := Color("6d9f3a")
-const ROUGH_PATCH := Color("74a83f")
-const TUFT := Color("57872e")
-const LAWN: Array[Color] = [Color("93c44c"), Color("8abb45")]
-const HIGHLIGHT := Color(1, 1, 0.75, 0.4)
-## Rough grass reaches this far from the back corner in every direction.
-const REACH := Vector2(2100, 3400)
+const BACKDROP := preload("res://assets/backdrops/grassland_night.webp")
+## How many times wider than the farm the backdrop is. Its bright middle is then
+## about as large as the farm.
+const BACKDROP_SPAN := 4.0
+const GRID_FILL: Array[Color] = [Color(0.8, 1.0, 0.7, 0.16), Color(0.8, 1.0, 0.7, 0.07)]
+const GRID_LINE := Color(0.9, 1.0, 0.8, 0.4)
+const HIGHLIGHT := Color(1, 1, 0.75, 0.3)
 const NO_CELL := Vector2i(-1, -1)
 
 var farm_size := 0:
 	set(value):
 		farm_size = value
 		queue_redraw()
+
+## The farm size the backdrop fits. It follows the farm's own size gradually.
+var backdrop_size := 1.0:
+	set(value):
+		backdrop_size = value
+		queue_redraw()
+
+var shows_grid := false:
+	set(value):
+		if shows_grid != value:
+			shows_grid = value
+			queue_redraw()
 
 ## Cell under the player's finger, drawn brighter.
 var highlighted := NO_CELL:
@@ -23,25 +36,33 @@ var highlighted := NO_CELL:
 		queue_redraw()
 
 
+func _ready() -> void:
+	# The backdrop is painted as a night scene, so the evening doesn't darken it.
+	var painted := CanvasItemMaterial.new()
+	painted.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	material = painted
+
+
+## Where the backdrop is. The view has to stay inside it.
+func backdrop_rect() -> Rect2:
+	var side := Vector2.ONE * FarmMap.TILE.x * backdrop_size * BACKDROP_SPAN
+	return Rect2(FarmMap.middle(backdrop_size) - side / 2.0, side)
+
+
 func _draw() -> void:
-	draw_rect(Rect2(-REACH, REACH * 2.0), ROUGH)
-	# Fixed seed so the grass stays put across redraws.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	for i in 60:
-		draw_ellipse(_random_spot(rng), rng.randf_range(90, 260), rng.randf_range(40, 110), ROUGH_PATCH)
-	var blades := PackedVector2Array()
-	for i in 600:
-		var spot := _random_spot(rng)
-		for tip: Vector2 in [Vector2(-12, -16), Vector2(12, -16), Vector2(0, -24)]:
-			blades.append_array([spot, spot + tip])
-	draw_multiline(blades, TUFT, 5.0)
-	for col in farm_size:
-		for row in farm_size:
-			draw_colored_polygon(FarmMap.diamond(Vector2(col, row)), LAWN[(col + row) % 2])
+	draw_texture_rect(BACKDROP, backdrop_rect(), false)
+	if shows_grid:
+		_draw_grid()
 	if highlighted != NO_CELL:
 		draw_colored_polygon(FarmMap.diamond(highlighted), HIGHLIGHT)
 
 
-func _random_spot(rng: RandomNumberGenerator) -> Vector2:
-	return Vector2(rng.randf_range(-REACH.x, REACH.x), rng.randf_range(-REACH.y, REACH.y))
+func _draw_grid() -> void:
+	for col in farm_size:
+		for row in farm_size:
+			draw_colored_polygon(FarmMap.diamond(Vector2(col, row)), GRID_FILL[(col + row) % 2])
+	var last := farm_size - 0.5
+	for line in farm_size + 1:
+		var at := line - 0.5
+		draw_line(FarmMap.to_world(Vector2(at, -0.5)), FarmMap.to_world(Vector2(at, last)), GRID_LINE, 3.0, true)
+		draw_line(FarmMap.to_world(Vector2(-0.5, at)), FarmMap.to_world(Vector2(last, at)), GRID_LINE, 3.0, true)

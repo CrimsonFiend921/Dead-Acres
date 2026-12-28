@@ -25,6 +25,11 @@ static func diamond(cell: Vector2, span := Vector2.ONE) -> PackedVector2Array:
 	])
 
 
+## Center of a square farm of `size` by `size` cells.
+static func middle(size: float) -> Vector2:
+	return to_world(Vector2.ONE * (size - 1.0) / 2.0)
+
+
 ## Center of a block of cells.
 static func center_of(cells: Rect2i) -> Vector2:
 	return to_world(Vector2(cells.position) + Vector2(cells.size - Vector2i.ONE) / 2.0)

@@ -7,7 +7,8 @@ const DUSK_HOUR := 18.0
 const DAWN_HOUR := 5.0
 ## How long it takes to get dark, or light again, in hours.
 const FADE_HOURS := 1.0
-const NIGHT_COLOR := Color(0.62, 0.68, 0.95)
+## Not very dark, because the backdrop is painted as a night scene already.
+const NIGHT_COLOR := Color(0.78, 0.84, 1.0)
 const DUSK_COLOR := Color(1.0, 0.8, 0.68)
 ## Graves get this much more done in the dark.
 const NIGHT_BOOST := 0.25

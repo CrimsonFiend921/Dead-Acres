@@ -4,11 +4,12 @@ extends Node2D
 ## says it is ripe. Drawn above everything else on the farm, so a barn or a
 ## tree in front never hides it.
 
-const BADGE_CENTER := Vector2(0, -150)
-const BADGE_RADIUS := 40.0
-const BADGE_TIP := 24.0
-const ICON_SCALE := 1.15
-const BOB_HEIGHT := 9.0
+## Small and high enough to leave the crop in view.
+const BADGE_CENTER := Vector2(0, -192)
+const BADGE_RADIUS := 27.0
+const BADGE_TIP := 16.0
+const ICON_SCALE := 0.78
+const BOB_HEIGHT := 7.0
 const BOB_SECONDS := 1.4
 
 const BAR := Rect2(-66, 38, 132, 20)
