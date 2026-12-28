@@ -44,10 +44,14 @@ godot --headless --path . --import --quit \
   > "${OUT_LOG}" 2> "${IMPORT_ERR}" \
   || true
 
-echo "==> Startup gate: godot --headless --quit-after ${QUIT_AFTER_FRAMES}"
-godot --headless --path . --quit-after "${QUIT_AFTER_FRAMES}" \
-  >> "${OUT_LOG}" 2> "${ERR_LOG}" \
-  || true   # ignore exit code by design
+# The intro screen starts first and the farm only loads after Play, so each
+# scene is booted on its own.
+for scene in res://scenes/intro.tscn res://scenes/farm.tscn; do
+  echo "==> Startup gate: godot --headless --quit-after ${QUIT_AFTER_FRAMES} ${scene}"
+  godot --headless --path . --quit-after "${QUIT_AFTER_FRAMES}" "${scene}" \
+    >> "${OUT_LOG}" 2>> "${ERR_LOG}" \
+    || true   # ignore exit code by design
+done
 
 # Error markers that mean the project is actually broken. We deliberately
 # do NOT match plain "ERROR" anywhere — the engine prints benign cleanup
