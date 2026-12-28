@@ -98,8 +98,6 @@ func _tap(plot: Plot) -> void:
 			_hint.text = "%s is still growing." % crop_name
 		Plot.State.READY:
 			_hint.text = "%s harvested!" % crop_name
-		Plot.State.WITHERED:
-			_hint.text = "Cleared the withered crop."
 
 
 func _draw() -> void:

@@ -5,7 +5,7 @@ extends Node2D
 
 signal state_changed(plot: Plot)
 
-enum State { EMPTY, PLOWED, PLANTED, GROWING, READY, WITHERED }
+enum State { EMPTY, PLOWED, PLANTED, GROWING, READY }
 
 const TILE := Vector2(284, 190)
 const FACE_SCALE := 0.93
@@ -43,7 +43,7 @@ func tap(seed_id: StringName) -> bool:
 			set_state(State.PLOWED)
 		State.PLOWED:
 			set_state(State.PLANTED, seed_id)
-		State.READY, State.WITHERED:
+		State.READY:
 			set_state(State.EMPTY)
 		_:
 			_animate(false)
@@ -153,8 +153,6 @@ func _draw_plant(base: Vector2) -> void:
 			FarmArt.crop(self, crop_id, base, 1.0, false)
 		State.READY:
 			FarmArt.crop(self, crop_id, base, 1.15, true)
-		State.WITHERED:
-			FarmArt.withered(self, base, 1.0)
 
 
 func _draw_puff() -> void:

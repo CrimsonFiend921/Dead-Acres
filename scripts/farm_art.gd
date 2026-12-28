@@ -13,8 +13,6 @@ const CARROT := Color("ff8a24")
 const PUMPKIN := Color("ff9d2e")
 const PUMPKIN_DARK := Color("ee7a1c")
 const CORN := Color("ffd83d")
-const DEAD_STEM := Color("9a7b4f")
-const DEAD_LEAF := Color("7d6444")
 
 
 static func ellipse_points(center: Vector2, radius: Vector2, steps := 48) -> PackedVector2Array:
@@ -75,13 +73,6 @@ static func sprout(ci: CanvasItem, base: Vector2, s: float) -> void:
 	limb(ci, base, base + Vector2(0, -14) * s, 5.0 * s, LEAF_DARK)
 	leaf(ci, base + Vector2(0, -13) * s, base + Vector2(-20, -28) * s, 13.0 * s, LEAF)
 	leaf(ci, base + Vector2(0, -13) * s, base + Vector2(20, -28) * s, 13.0 * s, LEAF)
-
-
-static func withered(ci: CanvasItem, base: Vector2, s: float) -> void:
-	limb(ci, base, base + Vector2(4, -34) * s, 6.0 * s, DEAD_STEM)
-	limb(ci, base + Vector2(4, -34) * s, base + Vector2(22, -30) * s, 6.0 * s, DEAD_STEM)
-	leaf(ci, base + Vector2(22, -30) * s, base + Vector2(32, -6) * s, 14.0 * s, DEAD_LEAF)
-	leaf(ci, base + Vector2(2, -18) * s, base + Vector2(-20, -4) * s, 13.0 * s, DEAD_LEAF)
 
 
 ## Draws one plant standing on `base`. `ripe` adds the vegetable.
