@@ -1,0 +1,74 @@
+class_name Sprites
+extends RefCounted
+## Loads art from the asset pack in assets/sprites/, as described by its
+## manifest.json: crop stages, single sprites, and animations.
+
+const ROOT := "res://assets/sprites/"
+
+## Animation frames differ in size, so each is padded onto this canvas with
+## the character's feet at FEET. That keeps poses from jumping around.
+const CANVAS := Vector2(420, 260)
+const FEET := Vector2(210, 250)
+
+static var _manifest: Dictionary
+
+
+static func manifest() -> Dictionary:
+	if _manifest.is_empty():
+		_manifest = (load(ROOT + "manifest.json") as JSON).data
+	return _manifest
+
+
+static func texture(path: String) -> Texture2D:
+	return load(ROOT + path)
+
+
+## Sprites for one crop, in order: seed packet, sprout, mid, mature, harvested.
+static func crop_stages(crop_id: StringName) -> Array[Texture2D]:
+	var stages: Array[Texture2D] = []
+	for path: String in manifest()["crop_stages"][String(crop_id)]:
+		stages.append(texture(path))
+	return stages
+
+
+## Builds the SpriteFrames for a character from its manifest animations.
+## "farmer_idle" becomes the animation "idle" for the character "farmer".
+static func character(id: String) -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	var animations: Dictionary = manifest()["animations"]
+	for key: String in animations:
+		if not key.begins_with(id + "_"):
+			continue
+		var info: Dictionary = animations[key]
+		var animation := key.trim_prefix(id + "_")
+		frames.add_animation(animation)
+		frames.set_animation_speed(animation, info["fps"])
+		frames.set_animation_loop(animation, info["loop"])
+		for path: String in info["frames"]:
+			frames.add_frame(animation, _on_canvas(texture(path)))
+	frames.remove_animation(&"default")
+	return frames
+
+
+static func _on_canvas(source: Texture2D) -> AtlasTexture:
+	var padded := AtlasTexture.new()
+	padded.atlas = source
+	padded.region = Rect2(Vector2.ZERO, source.get_size())
+	padded.margin = Rect2(FEET - _find_feet(source.get_image()), CANVAS - source.get_size())
+	return padded
+
+
+## Bottom center of the solid pixels, ignoring the soft shadow around them.
+static func _find_feet(image: Image) -> Vector2:
+	var left := image.get_width()
+	var right := 0
+	var bottom := 0
+	for y in range(image.get_height() - 1, -1, -1):
+		if bottom > 0 and y < bottom - 20:
+			break
+		for x in image.get_width():
+			if image.get_pixel(x, y).a > 0.6:
+				left = mini(left, x)
+				right = maxi(right, x)
+				bottom = maxi(bottom, y)
+	return Vector2((left + right) / 2.0, bottom)

@@ -1,0 +1,1297 @@
+{
+  "format": "dead-acres-asset-pack",
+  "version": 1,
+  "source": "Gemini sprite sheets, sliced into individual frames and background-removed by Sable. Original art is Jon's own Gemini generations, style reference only for future art, not copied from Zombie Farm.",
+  "notes": [
+    "Frames are individual transparent PNGs of varying sizes, not a uniform grid. Build AnimatedSprite2D SpriteFrames from the individual files listed in animations, do not try to slice a sheet.",
+    "Zombie portraits (zombies/portrait_*.png) are UI badges with the name plate baked in.",
+    "Crop stages are growth stages, not an animation: seed_packet, sprout, mid, mature, harvested.",
+    "Menu panels (menus/panel_*.png) are full images; use as-is or slice into a 9-patch in Godot.",
+    "The farmer in this pack is the classic straw-hat look. Farmer customization (swappable hats/outfits) is not decided yet; see the asset list for the plan."
+  ],
+  "animations": {
+    "farmer_idle": {
+      "frames": [
+        "farmer/farmer_idle_1.png",
+        "farmer/farmer_idle_2.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "farmer_walk": {
+      "frames": [
+        "farmer/farmer_walk_1.png",
+        "farmer/farmer_walk_2.png",
+        "farmer/farmer_walk_3.png",
+        "farmer/farmer_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "farmer_plant": {
+      "frames": [
+        "farmer/farmer_planting.png"
+      ],
+      "fps": 1,
+      "loop": false
+    },
+    "farmer_celebrate": {
+      "frames": [
+        "farmer/farmer_celebrating.png"
+      ],
+      "fps": 1,
+      "loop": false
+    },
+    "farmhand_idle": {
+      "frames": [
+        "farmer/farmhand_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "farmhand_jab": {
+      "frames": [
+        "farmer/farmhand_jab_1.png",
+        "farmer/farmhand_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "farmhand_walk": {
+      "frames": [
+        "farmer/farmhand_walk_1.png",
+        "farmer/farmhand_walk_2.png",
+        "farmer/farmhand_walk_3.png",
+        "farmer/farmhand_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "dog_bark": {
+      "frames": [
+        "farmer/dog_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "dog_run": {
+      "frames": [
+        "farmer/dog_run_1.png",
+        "farmer/dog_run_2.png",
+        "farmer/dog_run_3.png",
+        "farmer/dog_run_4.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "shambo_emerge": {
+      "frames": [
+        "zombies/shambo_emerge_1.png",
+        "zombies/shambo_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "shambo_idle": {
+      "frames": [
+        "zombies/shambo_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "shambo_walk": {
+      "frames": [
+        "zombies/shambo_walk_1.png",
+        "zombies/shambo_walk_2.png",
+        "zombies/shambo_walk_3.png",
+        "zombies/shambo_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "shambo_attack": {
+      "frames": [
+        "zombies/shambo_attack_1.png",
+        "zombies/shambo_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "punkin_emerge": {
+      "frames": [
+        "zombies/punkin_emerge_1.png",
+        "zombies/punkin_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "punkin_idle": {
+      "frames": [
+        "zombies/punkin_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "punkin_walk": {
+      "frames": [
+        "zombies/punkin_walk_1.png",
+        "zombies/punkin_walk_2.png",
+        "zombies/punkin_walk_3.png",
+        "zombies/punkin_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "punkin_attack": {
+      "frames": [
+        "zombies/punkin_attack_1.png",
+        "zombies/punkin_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "tommy_emerge": {
+      "frames": [
+        "zombies/tommy_emerge_1.png",
+        "zombies/tommy_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "tommy_idle": {
+      "frames": [
+        "zombies/tommy_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "tommy_walk": {
+      "frames": [
+        "zombies/tommy_walk_1.png",
+        "zombies/tommy_walk_2.png",
+        "zombies/tommy_walk_3.png",
+        "zombies/tommy_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "tommy_attack": {
+      "frames": [
+        "zombies/tommy_attack_1.png",
+        "zombies/tommy_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "corny_emerge": {
+      "frames": [
+        "zombies/corny_emerge_1.png",
+        "zombies/corny_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "corny_idle": {
+      "frames": [
+        "zombies/corny_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "corny_walk": {
+      "frames": [
+        "zombies/corny_walk_1.png",
+        "zombies/corny_walk_2.png",
+        "zombies/corny_walk_3.png",
+        "zombies/corny_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "corny_attack": {
+      "frames": [
+        "zombies/corny_attack_1.png",
+        "zombies/corny_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "shroomy_emerge": {
+      "frames": [
+        "zombies/shroomy_emerge_1.png",
+        "zombies/shroomy_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "shroomy_idle": {
+      "frames": [
+        "zombies/shroomy_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "shroomy_walk": {
+      "frames": [
+        "zombies/shroomy_walk_1.png",
+        "zombies/shroomy_walk_2.png",
+        "zombies/shroomy_walk_3.png",
+        "zombies/shroomy_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "shroomy_attack": {
+      "frames": [
+        "zombies/shroomy_attack_1.png",
+        "zombies/shroomy_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "brutus_emerge": {
+      "frames": [
+        "zombies/brutus_emerge_1.png",
+        "zombies/brutus_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "brutus_idle": {
+      "frames": [
+        "zombies/brutus_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "brutus_walk": {
+      "frames": [
+        "zombies/brutus_walk_1.png",
+        "zombies/brutus_walk_2.png",
+        "zombies/brutus_walk_3.png",
+        "zombies/brutus_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "brutus_attack": {
+      "frames": [
+        "zombies/brutus_attack_1.png",
+        "zombies/brutus_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    }
+  },
+  "crop_stages": {
+    "carrot": [
+      "crops/carrot_seed_packet.png",
+      "crops/carrot_sprout.png",
+      "crops/carrot_mid.png",
+      "crops/carrot_mature.png",
+      "crops/carrot_harvested.png"
+    ],
+    "pumpkin": [
+      "crops/pumpkin_seed_packet.png",
+      "crops/pumpkin_sprout.png",
+      "crops/pumpkin_mid.png",
+      "crops/pumpkin_mature.png",
+      "crops/pumpkin_harvested.png"
+    ],
+    "corn": [
+      "crops/corn_seed_packet.png",
+      "crops/corn_sprout.png",
+      "crops/corn_mid.png",
+      "crops/corn_mature.png",
+      "crops/corn_harvested.png"
+    ],
+    "tomato": [
+      "crops/tomato_seed_packet.png",
+      "crops/tomato_sprout.png",
+      "crops/tomato_mid.png",
+      "crops/tomato_mature.png",
+      "crops/tomato_harvested.png"
+    ],
+    "potato": [
+      "crops/potato_seed_packet.png",
+      "crops/potato_sprout.png",
+      "crops/potato_mid.png",
+      "crops/potato_mature.png",
+      "crops/potato_harvested.png"
+    ],
+    "sunflower": [
+      "crops/sunflower_seed_packet.png",
+      "crops/sunflower_sprout.png",
+      "crops/sunflower_mid.png",
+      "crops/sunflower_mature.png",
+      "crops/sunflower_harvested.png"
+    ]
+  },
+  "sprites": {
+    "buildings/barn.png": {
+      "width": 152,
+      "height": 133,
+      "category": "buildings"
+    },
+    "buildings/farmhouse.png": {
+      "width": 165,
+      "height": 146,
+      "category": "buildings"
+    },
+    "buildings/scarecrow.png": {
+      "width": 102,
+      "height": 140,
+      "category": "buildings"
+    },
+    "buildings/silo.png": {
+      "width": 106,
+      "height": 135,
+      "category": "buildings"
+    },
+    "buildings/well.png": {
+      "width": 100,
+      "height": 133,
+      "category": "buildings"
+    },
+    "crops/carrot_harvested.png": {
+      "width": 115,
+      "height": 124,
+      "category": "crops"
+    },
+    "crops/carrot_mature.png": {
+      "width": 129,
+      "height": 116,
+      "category": "crops"
+    },
+    "crops/carrot_mid.png": {
+      "width": 129,
+      "height": 103,
+      "category": "crops"
+    },
+    "crops/carrot_seed_packet.png": {
+      "width": 81,
+      "height": 95,
+      "category": "crops"
+    },
+    "crops/carrot_sprout.png": {
+      "width": 112,
+      "height": 85,
+      "category": "crops"
+    },
+    "crops/corn_harvested.png": {
+      "width": 97,
+      "height": 100,
+      "category": "crops"
+    },
+    "crops/corn_mature.png": {
+      "width": 98,
+      "height": 114,
+      "category": "crops"
+    },
+    "crops/corn_mid.png": {
+      "width": 104,
+      "height": 98,
+      "category": "crops"
+    },
+    "crops/corn_seed_packet.png": {
+      "width": 81,
+      "height": 95,
+      "category": "crops"
+    },
+    "crops/corn_sprout.png": {
+      "width": 106,
+      "height": 90,
+      "category": "crops"
+    },
+    "crops/potato_harvested.png": {
+      "width": 94,
+      "height": 95,
+      "category": "crops"
+    },
+    "crops/potato_mature.png": {
+      "width": 138,
+      "height": 98,
+      "category": "crops"
+    },
+    "crops/potato_mid.png": {
+      "width": 128,
+      "height": 73,
+      "category": "crops"
+    },
+    "crops/potato_seed_packet.png": {
+      "width": 82,
+      "height": 90,
+      "category": "crops"
+    },
+    "crops/potato_sprout.png": {
+      "width": 106,
+      "height": 72,
+      "category": "crops"
+    },
+    "crops/pumpkin_harvested.png": {
+      "width": 98,
+      "height": 105,
+      "category": "crops"
+    },
+    "crops/pumpkin_mature.png": {
+      "width": 141,
+      "height": 108,
+      "category": "crops"
+    },
+    "crops/pumpkin_mid.png": {
+      "width": 130,
+      "height": 92,
+      "category": "crops"
+    },
+    "crops/pumpkin_seed_packet.png": {
+      "width": 80,
+      "height": 95,
+      "category": "crops"
+    },
+    "crops/pumpkin_sprout.png": {
+      "width": 119,
+      "height": 85,
+      "category": "crops"
+    },
+    "crops/sunflower_harvested.png": {
+      "width": 94,
+      "height": 102,
+      "category": "crops"
+    },
+    "crops/sunflower_mature.png": {
+      "width": 78,
+      "height": 116,
+      "category": "crops"
+    },
+    "crops/sunflower_mid.png": {
+      "width": 78,
+      "height": 100,
+      "category": "crops"
+    },
+    "crops/sunflower_seed_packet.png": {
+      "width": 80,
+      "height": 95,
+      "category": "crops"
+    },
+    "crops/sunflower_sprout.png": {
+      "width": 82,
+      "height": 78,
+      "category": "crops"
+    },
+    "crops/tomato_harvested.png": {
+      "width": 98,
+      "height": 95,
+      "category": "crops"
+    },
+    "crops/tomato_mature.png": {
+      "width": 123,
+      "height": 105,
+      "category": "crops"
+    },
+    "crops/tomato_mid.png": {
+      "width": 104,
+      "height": 96,
+      "category": "crops"
+    },
+    "crops/tomato_seed_packet.png": {
+      "width": 80,
+      "height": 95,
+      "category": "crops"
+    },
+    "crops/tomato_sprout.png": {
+      "width": 103,
+      "height": 80,
+      "category": "crops"
+    },
+    "decorations/bush.png": {
+      "width": 87,
+      "height": 71,
+      "category": "decorations"
+    },
+    "decorations/dead_spooky_tree.png": {
+      "width": 111,
+      "height": 114,
+      "category": "decorations"
+    },
+    "decorations/fence_corner.png": {
+      "width": 118,
+      "height": 82,
+      "category": "decorations"
+    },
+    "decorations/fence_gate.png": {
+      "width": 110,
+      "height": 61,
+      "category": "decorations"
+    },
+    "decorations/fence_straight.png": {
+      "width": 101,
+      "height": 80,
+      "category": "decorations"
+    },
+    "decorations/flower_patches.png": {
+      "width": 102,
+      "height": 81,
+      "category": "decorations"
+    },
+    "decorations/hay_bale.png": {
+      "width": 99,
+      "height": 79,
+      "category": "decorations"
+    },
+    "decorations/oak_tree.png": {
+      "width": 103,
+      "height": 112,
+      "category": "decorations"
+    },
+    "decorations/rock.png": {
+      "width": 99,
+      "height": 73,
+      "category": "decorations"
+    },
+    "decorations/wooden_sign.png": {
+      "width": 70,
+      "height": 90,
+      "category": "decorations"
+    },
+    "effects/coin_pop.png": {
+      "width": 84,
+      "height": 73,
+      "category": "effects"
+    },
+    "effects/confetti.png": {
+      "width": 89,
+      "height": 75,
+      "category": "effects"
+    },
+    "effects/dirt_particles.png": {
+      "width": 83,
+      "height": 69,
+      "category": "effects"
+    },
+    "effects/harvest_sparkle.png": {
+      "width": 77,
+      "height": 64,
+      "category": "effects"
+    },
+    "effects/hit_stars.png": {
+      "width": 88,
+      "height": 76,
+      "category": "effects"
+    },
+    "effects/level_up_burst.png": {
+      "width": 106,
+      "height": 71,
+      "category": "effects"
+    },
+    "effects/moon_stars.png": {
+      "width": 95,
+      "height": 82,
+      "category": "effects"
+    },
+    "effects/rise_poof.png": {
+      "width": 92,
+      "height": 79,
+      "category": "effects"
+    },
+    "farmer/dog_bark.png": {
+      "width": 162,
+      "height": 116,
+      "category": "farmer"
+    },
+    "farmer/dog_run_1.png": {
+      "width": 158,
+      "height": 115,
+      "category": "farmer"
+    },
+    "farmer/dog_run_2.png": {
+      "width": 161,
+      "height": 121,
+      "category": "farmer"
+    },
+    "farmer/dog_run_3.png": {
+      "width": 160,
+      "height": 118,
+      "category": "farmer"
+    },
+    "farmer/dog_run_4.png": {
+      "width": 166,
+      "height": 116,
+      "category": "farmer"
+    },
+    "farmer/farmer_celebrating.png": {
+      "width": 132,
+      "height": 221,
+      "category": "farmer"
+    },
+    "farmer/farmer_idle_1.png": {
+      "width": 186,
+      "height": 169,
+      "category": "farmer"
+    },
+    "farmer/farmer_idle_2.png": {
+      "width": 96,
+      "height": 168,
+      "category": "farmer"
+    },
+    "farmer/farmer_planting.png": {
+      "width": 158,
+      "height": 166,
+      "category": "farmer"
+    },
+    "farmer/farmer_walk_1.png": {
+      "width": 107,
+      "height": 169,
+      "category": "farmer"
+    },
+    "farmer/farmer_walk_2.png": {
+      "width": 113,
+      "height": 170,
+      "category": "farmer"
+    },
+    "farmer/farmer_walk_3.png": {
+      "width": 98,
+      "height": 170,
+      "category": "farmer"
+    },
+    "farmer/farmer_walk_4.png": {
+      "width": 110,
+      "height": 169,
+      "category": "farmer"
+    },
+    "farmer/farmhand_idle.png": {
+      "width": 121,
+      "height": 164,
+      "category": "farmer"
+    },
+    "farmer/farmhand_jab_1.png": {
+      "width": 177,
+      "height": 156,
+      "category": "farmer"
+    },
+    "farmer/farmhand_jab_2.png": {
+      "width": 189,
+      "height": 157,
+      "category": "farmer"
+    },
+    "farmer/farmhand_walk_1.png": {
+      "width": 151,
+      "height": 165,
+      "category": "farmer"
+    },
+    "farmer/farmhand_walk_2.png": {
+      "width": 152,
+      "height": 164,
+      "category": "farmer"
+    },
+    "farmer/farmhand_walk_3.png": {
+      "width": 151,
+      "height": 165,
+      "category": "farmer"
+    },
+    "farmer/farmhand_walk_4.png": {
+      "width": 151,
+      "height": 165,
+      "category": "farmer"
+    },
+    "farmer/shopkeeper_portrait.png": {
+      "width": 146,
+      "height": 129,
+      "category": "farmer"
+    },
+    "menus/arrows.png": {
+      "width": 77,
+      "height": 38,
+      "category": "menus"
+    },
+    "menus/badge_xp_star.png": {
+      "width": 112,
+      "height": 100,
+      "category": "menus"
+    },
+    "menus/bar_energy.png": {
+      "width": 232,
+      "height": 53,
+      "category": "menus"
+    },
+    "menus/bar_progress.png": {
+      "width": 233,
+      "height": 44,
+      "category": "menus"
+    },
+    "menus/button_buy.png": {
+      "width": 134,
+      "height": 49,
+      "category": "menus"
+    },
+    "menus/button_claim.png": {
+      "width": 135,
+      "height": 50,
+      "category": "menus"
+    },
+    "menus/button_locked.png": {
+      "width": 157,
+      "height": 58,
+      "category": "menus"
+    },
+    "menus/button_play_normal.png": {
+      "width": 164,
+      "height": 65,
+      "category": "menus"
+    },
+    "menus/button_play_pressed.png": {
+      "width": 157,
+      "height": 58,
+      "category": "menus"
+    },
+    "menus/button_upgrade.png": {
+      "width": 137,
+      "height": 58,
+      "category": "menus"
+    },
+    "menus/close_check.png": {
+      "width": 86,
+      "height": 42,
+      "category": "menus"
+    },
+    "menus/counter_brain.png": {
+      "width": 209,
+      "height": 63,
+      "category": "menus"
+    },
+    "menus/counter_brain_token.png": {
+      "width": 96,
+      "height": 82,
+      "category": "menus"
+    },
+    "menus/counter_coin.png": {
+      "width": 209,
+      "height": 68,
+      "category": "menus"
+    },
+    "menus/counter_gold_coin.png": {
+      "width": 86,
+      "height": 85,
+      "category": "menus"
+    },
+    "menus/effect_levelup_starburst.png": {
+      "width": 142,
+      "height": 101,
+      "category": "menus"
+    },
+    "menus/effect_success_burst.png": {
+      "width": 109,
+      "height": 89,
+      "category": "menus"
+    },
+    "menus/gift_daily_reward.png": {
+      "width": 188,
+      "height": 101,
+      "category": "menus"
+    },
+    "menus/heart_hp.png": {
+      "width": 95,
+      "height": 84,
+      "category": "menus"
+    },
+    "menus/icon_home.png": {
+      "width": 50,
+      "height": 49,
+      "category": "menus"
+    },
+    "menus/icon_music.png": {
+      "width": 50,
+      "height": 49,
+      "category": "menus"
+    },
+    "menus/icon_pause.png": {
+      "width": 49,
+      "height": 49,
+      "category": "menus"
+    },
+    "menus/icon_settings.png": {
+      "width": 50,
+      "height": 49,
+      "category": "menus"
+    },
+    "menus/icon_sound.png": {
+      "width": 50,
+      "height": 49,
+      "category": "menus"
+    },
+    "menus/lock_icons.png": {
+      "width": 119,
+      "height": 81,
+      "category": "menus"
+    },
+    "menus/panel_goals.png": {
+      "width": 381,
+      "height": 146,
+      "category": "menus"
+    },
+    "menus/panel_levelup.png": {
+      "width": 191,
+      "height": 122,
+      "category": "menus"
+    },
+    "menus/panel_shop.png": {
+      "width": 385,
+      "height": 249,
+      "category": "menus"
+    },
+    "menus/thought_bubble.png": {
+      "width": 121,
+      "height": 92,
+      "category": "menus"
+    },
+    "menus/timer_clock.png": {
+      "width": 94,
+      "height": 115,
+      "category": "menus"
+    },
+    "terrain/dirt_path.png": {
+      "width": 140,
+      "height": 81,
+      "category": "terrain"
+    },
+    "terrain/dirt_plot_empty.png": {
+      "width": 147,
+      "height": 78,
+      "category": "terrain"
+    },
+    "terrain/dirt_plot_harvest_ready.png": {
+      "width": 146,
+      "height": 95,
+      "category": "terrain"
+    },
+    "terrain/dirt_plot_sprouting.png": {
+      "width": 146,
+      "height": 79,
+      "category": "terrain"
+    },
+    "terrain/grass_tile.png": {
+      "width": 141,
+      "height": 80,
+      "category": "terrain"
+    },
+    "terrain/grave_plot_fresh.png": {
+      "width": 121,
+      "height": 99,
+      "category": "terrain"
+    },
+    "terrain/grave_plot_spooky.png": {
+      "width": 123,
+      "height": 99,
+      "category": "terrain"
+    },
+    "terrain/pond_tile.png": {
+      "width": 141,
+      "height": 77,
+      "category": "terrain"
+    },
+    "ui/arrow.png": {
+      "width": 48,
+      "height": 43,
+      "category": "ui"
+    },
+    "ui/brain_icon.png": {
+      "width": 67,
+      "height": 57,
+      "category": "ui"
+    },
+    "ui/button_disabled.png": {
+      "width": 72,
+      "height": 35,
+      "category": "ui"
+    },
+    "ui/button_hover.png": {
+      "width": 73,
+      "height": 37,
+      "category": "ui"
+    },
+    "ui/button_idle.png": {
+      "width": 72,
+      "height": 36,
+      "category": "ui"
+    },
+    "ui/check.png": {
+      "width": 47,
+      "height": 42,
+      "category": "ui"
+    },
+    "ui/clock.png": {
+      "width": 60,
+      "height": 70,
+      "category": "ui"
+    },
+    "ui/close.png": {
+      "width": 42,
+      "height": 43,
+      "category": "ui"
+    },
+    "ui/gift_box.png": {
+      "width": 64,
+      "height": 66,
+      "category": "ui"
+    },
+    "ui/gold_coin.png": {
+      "width": 62,
+      "height": 62,
+      "category": "ui"
+    },
+    "ui/heart.png": {
+      "width": 62,
+      "height": 55,
+      "category": "ui"
+    },
+    "ui/lock.png": {
+      "width": 50,
+      "height": 65,
+      "category": "ui"
+    },
+    "ui/parchment_panel.png": {
+      "width": 98,
+      "height": 70,
+      "category": "ui"
+    },
+    "ui/thought_bubble.png": {
+      "width": 71,
+      "height": 65,
+      "category": "ui"
+    },
+    "ui/xp_star.png": {
+      "width": 67,
+      "height": 64,
+      "category": "ui"
+    },
+    "zombies/brutus_attack_1.png": {
+      "width": 96,
+      "height": 114,
+      "category": "zombies"
+    },
+    "zombies/brutus_attack_2.png": {
+      "width": 115,
+      "height": 98,
+      "category": "zombies"
+    },
+    "zombies/brutus_emerge_1.png": {
+      "width": 119,
+      "height": 70,
+      "category": "zombies"
+    },
+    "zombies/brutus_emerge_2.png": {
+      "width": 110,
+      "height": 103,
+      "category": "zombies"
+    },
+    "zombies/brutus_grave.png": {
+      "width": 115,
+      "height": 66,
+      "category": "zombies"
+    },
+    "zombies/brutus_idle.png": {
+      "width": 93,
+      "height": 114,
+      "category": "zombies"
+    },
+    "zombies/brutus_walk_1.png": {
+      "width": 91,
+      "height": 114,
+      "category": "zombies"
+    },
+    "zombies/brutus_walk_2.png": {
+      "width": 95,
+      "height": 106,
+      "category": "zombies"
+    },
+    "zombies/brutus_walk_3.png": {
+      "width": 100,
+      "height": 106,
+      "category": "zombies"
+    },
+    "zombies/brutus_walk_4.png": {
+      "width": 97,
+      "height": 106,
+      "category": "zombies"
+    },
+    "zombies/corny_attack_1.png": {
+      "width": 85,
+      "height": 101,
+      "category": "zombies"
+    },
+    "zombies/corny_attack_2.png": {
+      "width": 92,
+      "height": 101,
+      "category": "zombies"
+    },
+    "zombies/corny_emerge_1.png": {
+      "width": 104,
+      "height": 69,
+      "category": "zombies"
+    },
+    "zombies/corny_emerge_2.png": {
+      "width": 103,
+      "height": 90,
+      "category": "zombies"
+    },
+    "zombies/corny_grave.png": {
+      "width": 106,
+      "height": 77,
+      "category": "zombies"
+    },
+    "zombies/corny_idle.png": {
+      "width": 64,
+      "height": 101,
+      "category": "zombies"
+    },
+    "zombies/corny_walk_1.png": {
+      "width": 67,
+      "height": 101,
+      "category": "zombies"
+    },
+    "zombies/corny_walk_2.png": {
+      "width": 70,
+      "height": 100,
+      "category": "zombies"
+    },
+    "zombies/corny_walk_3.png": {
+      "width": 68,
+      "height": 101,
+      "category": "zombies"
+    },
+    "zombies/corny_walk_4.png": {
+      "width": 76,
+      "height": 100,
+      "category": "zombies"
+    },
+    "zombies/portrait_brutus.png": {
+      "width": 91,
+      "height": 96,
+      "category": "zombies"
+    },
+    "zombies/portrait_corny.png": {
+      "width": 91,
+      "height": 101,
+      "category": "zombies"
+    },
+    "zombies/portrait_punkin.png": {
+      "width": 91,
+      "height": 99,
+      "category": "zombies"
+    },
+    "zombies/portrait_shambo.png": {
+      "width": 91,
+      "height": 96,
+      "category": "zombies"
+    },
+    "zombies/portrait_shroomy.png": {
+      "width": 91,
+      "height": 97,
+      "category": "zombies"
+    },
+    "zombies/portrait_tommy.png": {
+      "width": 91,
+      "height": 101,
+      "category": "zombies"
+    },
+    "zombies/punkin_attack_1.png": {
+      "width": 95,
+      "height": 90,
+      "category": "zombies"
+    },
+    "zombies/punkin_attack_2.png": {
+      "width": 99,
+      "height": 92,
+      "category": "zombies"
+    },
+    "zombies/punkin_emerge_1.png": {
+      "width": 104,
+      "height": 63,
+      "category": "zombies"
+    },
+    "zombies/punkin_emerge_2.png": {
+      "width": 104,
+      "height": 86,
+      "category": "zombies"
+    },
+    "zombies/punkin_grave.png": {
+      "width": 106,
+      "height": 62,
+      "category": "zombies"
+    },
+    "zombies/punkin_idle.png": {
+      "width": 59,
+      "height": 101,
+      "category": "zombies"
+    },
+    "zombies/punkin_walk_1.png": {
+      "width": 72,
+      "height": 101,
+      "category": "zombies"
+    },
+    "zombies/punkin_walk_2.png": {
+      "width": 72,
+      "height": 101,
+      "category": "zombies"
+    },
+    "zombies/punkin_walk_3.png": {
+      "width": 71,
+      "height": 101,
+      "category": "zombies"
+    },
+    "zombies/punkin_walk_4.png": {
+      "width": 75,
+      "height": 101,
+      "category": "zombies"
+    },
+    "zombies/shambo_attack_1.png": {
+      "width": 85,
+      "height": 96,
+      "category": "zombies"
+    },
+    "zombies/shambo_attack_2.png": {
+      "width": 88,
+      "height": 95,
+      "category": "zombies"
+    },
+    "zombies/shambo_emerge_1.png": {
+      "width": 104,
+      "height": 59,
+      "category": "zombies"
+    },
+    "zombies/shambo_emerge_2.png": {
+      "width": 103,
+      "height": 80,
+      "category": "zombies"
+    },
+    "zombies/shambo_grave.png": {
+      "width": 106,
+      "height": 71,
+      "category": "zombies"
+    },
+    "zombies/shambo_idle.png": {
+      "width": 57,
+      "height": 97,
+      "category": "zombies"
+    },
+    "zombies/shambo_walk_1.png": {
+      "width": 59,
+      "height": 97,
+      "category": "zombies"
+    },
+    "zombies/shambo_walk_2.png": {
+      "width": 59,
+      "height": 97,
+      "category": "zombies"
+    },
+    "zombies/shambo_walk_3.png": {
+      "width": 62,
+      "height": 97,
+      "category": "zombies"
+    },
+    "zombies/shambo_walk_4.png": {
+      "width": 60,
+      "height": 97,
+      "category": "zombies"
+    },
+    "zombies/shroomy_attack_1.png": {
+      "width": 98,
+      "height": 95,
+      "category": "zombies"
+    },
+    "zombies/shroomy_attack_2.png": {
+      "width": 95,
+      "height": 90,
+      "category": "zombies"
+    },
+    "zombies/shroomy_emerge_1.png": {
+      "width": 104,
+      "height": 58,
+      "category": "zombies"
+    },
+    "zombies/shroomy_emerge_2.png": {
+      "width": 103,
+      "height": 83,
+      "category": "zombies"
+    },
+    "zombies/shroomy_grave.png": {
+      "width": 105,
+      "height": 53,
+      "category": "zombies"
+    },
+    "zombies/shroomy_idle.png": {
+      "width": 67,
+      "height": 95,
+      "category": "zombies"
+    },
+    "zombies/shroomy_walk_1.png": {
+      "width": 64,
+      "height": 96,
+      "category": "zombies"
+    },
+    "zombies/shroomy_walk_2.png": {
+      "width": 66,
+      "height": 95,
+      "category": "zombies"
+    },
+    "zombies/shroomy_walk_3.png": {
+      "width": 65,
+      "height": 95,
+      "category": "zombies"
+    },
+    "zombies/shroomy_walk_4.png": {
+      "width": 69,
+      "height": 95,
+      "category": "zombies"
+    },
+    "zombies/tommy_attack_1.png": {
+      "width": 92,
+      "height": 99,
+      "category": "zombies"
+    },
+    "zombies/tommy_attack_2.png": {
+      "width": 97,
+      "height": 97,
+      "category": "zombies"
+    },
+    "zombies/tommy_emerge_1.png": {
+      "width": 104,
+      "height": 63,
+      "category": "zombies"
+    },
+    "zombies/tommy_emerge_2.png": {
+      "width": 103,
+      "height": 85,
+      "category": "zombies"
+    },
+    "zombies/tommy_grave.png": {
+      "width": 106,
+      "height": 77,
+      "category": "zombies"
+    },
+    "zombies/tommy_idle.png": {
+      "width": 61,
+      "height": 101,
+      "category": "zombies"
+    },
+    "zombies/tommy_walk_1.png": {
+      "width": 62,
+      "height": 101,
+      "category": "zombies"
+    },
+    "zombies/tommy_walk_2.png": {
+      "width": 66,
+      "height": 100,
+      "category": "zombies"
+    },
+    "zombies/tommy_walk_3.png": {
+      "width": 63,
+      "height": 99,
+      "category": "zombies"
+    },
+    "zombies/tommy_walk_4.png": {
+      "width": 65,
+      "height": 99,
+      "category": "zombies"
+    }
+  }
+}

@@ -5,12 +5,17 @@ extends Node2D
 const PLOT_COLS := 4
 const PLOT_ROWS := 3
 const HORIZON := 0.27  # Fraction of the screen height.
-const GRID_CENTER := 0.535
+const GRID_CENTER := 0.52
+## Where the farmer stands, from the center of the grid.
+const FARMER_SPOT := Vector2(-330, 330)
 
 const CROPS: Dictionary[StringName, String] = {
 	&"carrot": "Carrot",
 	&"pumpkin": "Pumpkin",
 	&"corn": "Corn",
+	&"tomato": "Tomato",
+	&"potato": "Potato",
+	&"sunflower": "Sunflower",
 }
 
 const SKY := Color("8fdcf5")
@@ -18,15 +23,24 @@ const CLOUD := Color("f4fdff")
 const HILL := Color("8ed15a")
 const GRASS := Color("74c044")
 const GRASS_DARK := Color("60ab38")
-const WOOD := Color("d9a05b")
-const BARN := Color("e2503f")
-const BARN_ROOF := Color("8f3a3a")
-const STONE := Color("b9c3cc")
+
+const PROP_SCALE := 1.9
+## Props behind the field, back to front. Each is a sprite, how far across the
+## screen it stands (0 to 1), and how far below the horizon.
+const PROPS: Array[Array] = [
+	[preload("res://assets/sprites/decorations/oak_tree.png"), 0.46, 24.0],
+	[preload("res://assets/sprites/decorations/dead_spooky_tree.png"), 0.12, 44.0],
+	[preload("res://assets/sprites/buildings/silo.png"), 0.64, 40.0],
+	[preload("res://assets/sprites/buildings/barn.png"), 0.83, 84.0],
+	[preload("res://assets/sprites/decorations/hay_bale.png"), 0.58, 104.0],
+	[preload("res://assets/sprites/buildings/scarecrow.png"), 0.29, 110.0],
+]
 
 var plots: Array[Plot] = []
 var _pressed_plot: Plot
 
 @onready var _grid: Node2D = $Grid
+@onready var _farmer: Farmer = $Farmer
 @onready var _hint: Label = $HUD/Hint
 @onready var _seeds: SeedPicker = $HUD/Seeds
 
@@ -56,6 +70,7 @@ func _build_grid() -> void:
 func _layout() -> void:
 	var screen := get_viewport_rect().size
 	_grid.position = Vector2(screen.x / 2.0, screen.y * GRID_CENTER)
+	_farmer.position = _grid.position + FARMER_SPOT
 	queue_redraw()
 
 
@@ -91,79 +106,39 @@ func _tap(plot: Plot) -> void:
 	plot.tap(_seeds.selected)
 	match before:
 		Plot.State.EMPTY:
+			_farmer.pose(&"plant")
 			_hint.text = "Plowed! Tap again to plant."
 		Plot.State.PLOWED:
+			_farmer.pose(&"plant")
 			_hint.text = "%s planted!" % CROPS[plot.crop_id]
 		Plot.State.PLANTED, Plot.State.GROWING:
 			_hint.text = "%s is still growing." % crop_name
 		Plot.State.READY:
+			_farmer.pose(&"celebrate")
 			_hint.text = "%s harvested!" % crop_name
 
 
+## Placeholder sky, hills, and grass until the painted backgrounds arrive.
 func _draw() -> void:
 	var screen := get_viewport_rect().size
 	var horizon := screen.y * HORIZON
 	draw_rect(Rect2(Vector2.ZERO, screen), SKY)
-	_draw_cloud(Vector2(screen.x * 0.16, horizon * 0.66), 1.0)
-	_draw_cloud(Vector2(screen.x * 0.6, horizon * 0.58), 0.7)
-	FarmArt.oval(self, Vector2(screen.x * 0.2, horizon + 60), Vector2(screen.x * 0.5, 150), HILL, false)
-	FarmArt.oval(self, Vector2(screen.x * 0.85, horizon + 70), Vector2(screen.x * 0.5, 190), HILL, false)
+	_draw_cloud(Vector2(screen.x * 0.16, horizon * 0.62), 1.0)
+	_draw_cloud(Vector2(screen.x * 0.6, horizon * 0.55), 0.7)
+	draw_ellipse(Vector2(screen.x * 0.2, horizon + 60), screen.x * 0.5, 150, HILL)
+	draw_ellipse(Vector2(screen.x * 0.85, horizon + 70), screen.x * 0.5, 190, HILL)
 	draw_rect(Rect2(0, horizon, screen.x, screen.y - horizon), GRASS)
 	_draw_tufts(screen, horizon)
-	_draw_fence(horizon + 14, screen.x)
-	_draw_barn(Vector2(screen.x - 210, horizon + 60))
-	_draw_gravestone(Vector2(110, horizon + 130), 1.0)
-	_draw_gravestone(Vector2(235, horizon + 90), 0.8)
+	for prop in PROPS:
+		var sprite: Texture2D = prop[0]
+		var drawn := sprite.get_size() * PROP_SCALE
+		var base := Vector2(screen.x * prop[1], horizon + prop[2])
+		draw_texture_rect(sprite, Rect2(base - Vector2(drawn.x / 2.0, drawn.y), drawn), false)
 
 
 func _draw_cloud(center: Vector2, s: float) -> void:
 	for puff: Vector3 in [Vector3(-60, 10, 38), Vector3(0, -8, 54), Vector3(62, 8, 42)]:
 		draw_circle(center + Vector2(puff.x, puff.y) * s, puff.z * s, CLOUD, true, -1.0, true)
-
-
-func _draw_fence(y: float, width: float) -> void:
-	for rail: float in [-44.0, -14.0]:
-		FarmArt.limb(self, Vector2(-20, y + rail), Vector2(width + 20, y + rail), 12.0, WOOD)
-	var posts := int(width / 120.0) + 1
-	for i in posts + 1:
-		var x := i * width / posts
-		FarmArt.limb(self, Vector2(x, y - 66), Vector2(x, y + 8), 22.0, WOOD)
-
-
-## `base` is the middle of the barn's bottom edge.
-func _draw_barn(base: Vector2) -> void:
-	var wall := PackedVector2Array([
-		Vector2(-120, 0), Vector2(-120, -140), Vector2(-75, -215), Vector2(0, -255),
-		Vector2(75, -215), Vector2(120, -140), Vector2(120, 0),
-	])
-	var placed := PackedVector2Array()
-	for point in wall:
-		placed.append(base + point)
-	FarmArt.shape(self, placed, BARN)
-	FarmArt.limb(self, placed[0], placed[6], 6.0, FarmArt.OUTLINE, false)
-	FarmArt.limb(self, placed[0], placed[1], 6.0, FarmArt.OUTLINE, false)
-	FarmArt.limb(self, placed[6], placed[5], 6.0, FarmArt.OUTLINE, false)
-	# Roof: outline pass first so the joints stay clean.
-	for outlined: bool in [true, false]:
-		for i in range(1, 5):
-			FarmArt.limb(self, placed[i], placed[i + 1], 34.0 if outlined else 24.0,
-				FarmArt.OUTLINE if outlined else BARN_ROOF, false)
-	var door := Rect2(base + Vector2(-52, -104), Vector2(104, 104))
-	draw_rect(door, BARN_ROOF)
-	for line: Array in [
-		[door.position, door.end],
-		[Vector2(door.end.x, door.position.y), Vector2(door.position.x, door.end.y)],
-	]:
-		draw_line(line[0], line[1], CLOUD, 9.0, true)
-	draw_rect(door, CLOUD, false, 9.0)
-	FarmArt.oval(self, base + Vector2(0, -160), Vector2(24, 24), Color("ffe07a"))
-
-
-func _draw_gravestone(base: Vector2, s: float) -> void:
-	FarmArt.limb(self, base + Vector2(0, -62) * s, base + Vector2(0, -20) * s, 64.0 * s, STONE)
-	FarmArt.limb(self, base + Vector2(0, -76) * s, base + Vector2(0, -36) * s, 8.0 * s, FarmArt.OUTLINE, false)
-	FarmArt.limb(self, base + Vector2(-14, -62) * s, base + Vector2(14, -62) * s, 8.0 * s, FarmArt.OUTLINE, false)
-	FarmArt.oval(self, base + Vector2(0, 8) * s, Vector2(56, 18) * s, GRASS_DARK, false)
 
 
 func _draw_tufts(screen: Vector2, horizon: float) -> void:
