@@ -2,7 +2,7 @@ extends Node2D
 ## The farm: open grass where the player places plots and a barn, works the
 ## plots by tapping, and stores what they harvest. Everything standing on the
 ## farm was put there by the player. Drag to look around.
-## Saving and gold come in the next milestones.
+## The farm saves itself after every change. Gold comes in the next milestone.
 
 enum Mode { WORK, PLACE_PLOT, PLACE_BARN, REMOVE }
 
@@ -29,6 +29,9 @@ const START_SIZE := 5
 ## column and one row, so the last size is START_SIZE + EXPANSIONS.size().
 const EXPANSIONS: Array[int] = [16, 30, 45]
 
+## Changes made within this many seconds are saved together.
+const SAVE_DELAY := 0.5
+
 ## How far a finger may slide, in pixels, and still count as a tap.
 const TAP_SLOP := 24.0
 ## Shifts the view so the farm is centered above the buttons.
@@ -51,6 +54,7 @@ var _is_dragging := false
 ## While the player drags a preview: the pressed cell within it.
 var _grab := Ground.NO_CELL
 var _camera_tween: Tween
+var _is_save_due := false
 
 @onready var _ground: Ground = $Ground
 @onready var _plots: Node2D = $World/Plots
@@ -75,21 +79,95 @@ func _ready() -> void:
 	_actions.confirmed.connect(_confirm)
 	_actions.cancelled.connect(_cancel)
 	_farmer.position = FarmMap.to_world(Vector2(1, 1))
+	_load_save()
 	_camera.position = _farm_center()
 	_show_farm()
 	_stop()
 
 
-## The phone's back button backs out of what is open before it quits.
 func _notification(what: int) -> void:
-	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
-		return
+	match what:
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			_go_back()
+		# Android can end a paused app without warning.
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_EXIT_TREE:
+			_save_now()
+
+
+## The phone's back button backs out of what is open before it quits.
+func _go_back() -> void:
 	if _barn_panel.visible:
 		_barn_panel.hide()
 	elif mode != Mode.WORK:
 		_cancel()
 	else:
 		get_tree().quit()
+
+
+## Saves shortly, so a burst of taps writes the file once.
+func _save_soon() -> void:
+	if _is_save_due:
+		return
+	_is_save_due = true
+	get_tree().create_timer(SAVE_DELAY).timeout.connect(_save_now)
+
+
+func _save_now() -> void:
+	if not _is_save_due:
+		return
+	_is_save_due = false
+	var saved_plots: Array[Dictionary] = []
+	for cell in plots:
+		var plot := plots[cell]
+		saved_plots.append({
+			"col": cell.x, "row": cell.y,
+			"state": Plot.State.find_key(plot.state),
+			"crop": plot.crop_id, "planted_at": plot.planted_at,
+		})
+	var data := {"farm_size": farm_size, "crops_planted": crops_planted, "plots": saved_plots}
+	if barn:
+		data["barn"] = {
+			"col": barn_cells.position.x, "row": barn_cells.position.y,
+			"level": barn.level, "crops": barn.crops,
+		}
+	SaveFile.write(data)
+
+
+## Puts the saved farm back. Crops kept growing while the game was closed.
+## Anything in the save that doesn't fit the farm is left out.
+func _load_save() -> void:
+	var data := SaveFile.read()
+	if data.is_empty():
+		return
+	farm_size = clampi(int(data.get("farm_size", 0)), START_SIZE, START_SIZE + EXPANSIONS.size())
+	crops_planted = int(data.get("crops_planted", 0))
+	if data.has("barn"):
+		var saved: Dictionary = data["barn"]
+		var cells := Rect2i(Vector2i(int(saved["col"]), int(saved["row"])), Barn.SPAN)
+		if _is_free(cells):
+			_add_barn(cells)
+			barn.level = clampi(int(saved["level"]), 0, Barn.CAPACITY.size() - 1)
+			for id: String in saved["crops"]:
+				if CROPS.has(id):
+					barn.crops[StringName(id)] = int(saved["crops"][id])
+	for saved: Dictionary in data.get("plots", []):
+		var cell := Vector2i(int(saved["col"]), int(saved["row"]))
+		if _is_free(Rect2i(cell, Vector2i.ONE)):
+			_restore_plot(_add_plot(cell), saved)
+	_hint.text = "Welcome back to your farm!"
+
+
+func _restore_plot(plot: Plot, saved: Dictionary) -> void:
+	var state: Plot.State = Plot.State.get(saved["state"], Plot.State.EMPTY)
+	var crop_id := StringName(saved["crop"])
+	if state >= Plot.State.PLANTED:
+		if not CROPS.has(crop_id):
+			state = Plot.State.EMPTY
+		else:
+			plot.grow_seconds = GROW_SECONDS[crop_id]
+			# A clock that was set back must not leave a crop waiting for days.
+			plot.planted_at = minf(saved["planted_at"], Time.get_unix_time_from_system())
+	plot.set_state(state, crop_id)
 
 
 func _show_farm() -> void:
@@ -264,26 +342,36 @@ func _find_barn_spot() -> Vector2i:
 
 
 func _place_barn(cells: Rect2i) -> void:
+	_add_barn(cells)
+	_farmer.work_at(barn.position + BARN_SPOT, &"celebrate")
+	_stop()
+	_hint.text = "Barn built! Your harvest goes in here."
+	_save_soon()
+
+
+func _add_barn(cells: Rect2i) -> void:
 	barn = Barn.new()
 	barn.name = "Barn"
 	barn.position = FarmMap.center_of(cells)
 	barn_cells = cells
 	_plots.add_child(barn)
-	_farmer.work_at(barn.position + BARN_SPOT, &"celebrate")
-	_stop()
-	_hint.text = "Barn built! Your harvest goes in here."
 
 
 func _place_plot(cell: Vector2i) -> void:
+	_add_plot(cell).wobble()
+	_send_farmer(cell, &"idle")
+	_stop()
+	_hint.text = "New plot! Tap it to plow."
+	_save_soon()
+
+
+func _add_plot(cell: Vector2i) -> Plot:
 	var plot := Plot.new()
 	plot.name = "Plot_%d_%d" % [cell.x, cell.y]
 	plot.position = FarmMap.to_world(cell)
 	_plots.add_child(plot)
 	plots[cell] = plot
-	plot.wobble()
-	_send_farmer(cell, &"idle")
-	_stop()
-	_hint.text = "New plot! Tap it to plow."
+	return plot
 
 
 func _start_removing() -> void:
@@ -319,6 +407,7 @@ func _remove(cell: Vector2i) -> void:
 		barn_cells = Rect2i()
 		_hint.text = "Barn removed."
 	_stop()
+	_save_soon()
 
 
 func _work(cell: Vector2i) -> void:
@@ -344,6 +433,7 @@ func _work(cell: Vector2i) -> void:
 		Plot.State.READY:
 			_send_farmer(cell, &"celebrate")
 			_hint.text = "%s stored! Barn: %d / %d" % [crop_name, barn.stored(), barn.capacity()]
+	_save_soon()
 
 
 ## Puts a ripe crop in the barn, or tells the player why it has to wait.

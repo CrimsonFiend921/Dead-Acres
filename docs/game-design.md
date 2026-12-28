@@ -47,7 +47,8 @@ original. Nothing from the original game is reused.
   by who is left standing.
 - **Day/night cycle:** the farm darkens after 6pm local time, light again
   at 5am.
-- **Save system:** local save file (JSON), autosave on pause/quit.
+- **Save system:** local save file (JSON) with one backup, written shortly
+  after every change and again on pause/quit.
 - **Sound:** lighthearted music loop, plow/plant/harvest pops, zombie
   groans.
 
