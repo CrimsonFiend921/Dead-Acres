@@ -1,10 +1,10 @@
 extends Node2D
-## The farm: open grass where the player places plots and a barn, works the
-## plots by tapping, and stores what they harvest. Everything standing on the
+## The farm: open grass where the player places plots, buildings and
+## decorations, works the plots by tapping, and stores what they harvest. Everything standing on the
 ## farm was put there by the player. Drag to look around.
 ## The farm saves itself after every change. Gold comes in the next milestone.
 
-enum Mode { WORK, PLACE_PLOT, PLACE_BARN, REMOVE }
+enum Mode { WORK, PLACE, REMOVE }
 
 const CROPS: Dictionary[StringName, String] = {
 	&"carrot": "Carrot",
@@ -38,15 +38,23 @@ const TAP_SLOP := 24.0
 const VIEW_OFFSET := Vector2(0, 40)
 ## Where the farmer stands to work a cell, from its center.
 const WORK_SPOT := Vector2(-112, 14)
-## Where the farmer stands at the barn, from its center.
-const BARN_SPOT := Vector2(-40, 170)
+## Where the farmer stands at a building of 2 x 2 cells, from its center.
+const BUILDING_SPOT := Vector2(-40, 170)
 
 var farm_size := START_SIZE
 var crops_planted := 0
 var plots: Dictionary[Vector2i, Plot] = {}
 var barn: Barn
 var barn_cells := Rect2i()
+## Everything else the player placed, under each cell it covers.
+var structures: Dictionary[Vector2i, Structure] = {}
 var mode := Mode.WORK
+## What is being placed: BuildPicker.PLOT, BuildPicker.BARN or a structure's id.
+var placing: StringName = &""
+
+var _is_flipped := false
+## Structures placed since the player picked one from the Building menu.
+var _placed_in_a_row := 0
 
 var _press_position := Vector2.ZERO
 var _is_pressing := false
@@ -67,6 +75,7 @@ var _is_save_due := false
 @onready var _icons: MenuIcons = $HUD/Icons
 @onready var _menu: BottomMenu = $HUD/Menu
 @onready var _seeds: SeedPicker = _menu.seeds
+@onready var _building: BuildPicker = _menu.building
 @onready var _tools: ToolPicker = _menu.tools
 @onready var _barn_panel: BarnPanel = $HUD/BarnPanel
 
@@ -80,11 +89,11 @@ func _ready() -> void:
 		_hint.text = "%s seeds ready. Tap a plowed plot!" % CROPS[id])
 	_icons.set_picture(&"seeds", SeedPicker.packet(_seeds.selected))
 	_icons.icon_pressed.connect(_toggle_menu)
-	_tools.plot_pressed.connect(_start_plot)
-	_tools.barn_pressed.connect(_start_barn)
+	_building.build_pressed.connect(_start_placing)
 	_tools.remove_pressed.connect(_start_removing)
 	_actions.confirmed.connect(_confirm)
 	_actions.cancelled.connect(_cancel)
+	_actions.flipped.connect(_flip)
 	_farmer.position = FarmMap.to_world(Vector2(1, 1))
 	_load_save()
 	_camera.position = _farm_center()
@@ -118,8 +127,8 @@ func _toggle_menu(menu: StringName) -> void:
 	if _menu.current == menu:
 		_menu.close()
 		return
-	_tools.refresh(_find_spot(Vector2i.ONE) != Ground.NO_CELL, barn != null,
-		barn != null or not plots.is_empty())
+	_building.refresh(_find_spot(Vector2i.ONE) != Ground.NO_CELL, barn != null)
+	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty())
 	_menu.open(menu)
 
 
@@ -143,7 +152,17 @@ func _save_now() -> void:
 			"state": Plot.State.find_key(plot.state),
 			"crop": plot.crop_id, "planted_at": plot.planted_at,
 		})
-	var data := {"farm_size": farm_size, "crops_planted": crops_planted, "plots": saved_plots}
+	var saved_structures: Array[Dictionary] = []
+	for cell in structures:
+		var structure := structures[cell]
+		if cell == structure.cells.position:
+			saved_structures.append({
+				"id": structure.id, "col": cell.x, "row": cell.y, "flipped": structure.flipped,
+			})
+	var data := {
+		"farm_size": farm_size, "crops_planted": crops_planted,
+		"plots": saved_plots, "structures": saved_structures,
+	}
 	if barn:
 		data["barn"] = {
 			"col": barn_cells.position.x, "row": barn_cells.position.y,
@@ -173,6 +192,13 @@ func _load_save() -> void:
 		var cell := Vector2i(int(saved["col"]), int(saved["row"]))
 		if _is_free(Rect2i(cell, Vector2i.ONE)):
 			_restore_plot(_add_plot(cell), saved)
+	for saved: Dictionary in data.get("structures", []):
+		var id := StringName(saved["id"])
+		if not Structure.CATALOG.has(id):
+			continue
+		var cells := Rect2i(Vector2i(int(saved["col"]), int(saved["row"])), Structure.span(id))
+		if _is_free(cells):
+			_add_structure(id, cells, saved["flipped"])
 	_hint.text = "Welcome back to your farm!"
 
 
@@ -216,7 +242,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_press_position = click.position
 		var cell := _cell_at(click.position)
 		_grab = Ground.NO_CELL
-		if _is_placing() and _marker.cells.has_point(cell):
+		if mode == Mode.PLACE and _marker.cells.has_point(cell):
 			_grab = cell - _marker.cells.position
 		var is_working := mode == Mode.WORK and _menu.current.is_empty()
 		_ground.highlighted = cell if is_working and _is_on_farm(cell) else Ground.NO_CELL
@@ -269,16 +295,12 @@ func _farm_center() -> Vector2:
 	return FarmMap.to_world(Vector2.ONE * (farm_size - 1) / 2.0) + VIEW_OFFSET
 
 
-func _is_placing() -> bool:
-	return mode == Mode.PLACE_PLOT or mode == Mode.PLACE_BARN
-
-
 func _tap(cell: Vector2i) -> void:
 	match mode:
-		Mode.PLACE_PLOT when plots.has(cell) or barn_cells.has_point(cell):
+		Mode.PLACE when placing == BuildPicker.PLOT and (plots.has(cell) or barn_cells.has_point(cell)):
 			_stop()
 			_tap(cell)
-		Mode.PLACE_PLOT, Mode.PLACE_BARN:
+		Mode.PLACE:
 			if _marker.cells.has_point(cell):
 				_confirm()
 			elif _is_on_farm(cell):
@@ -289,8 +311,11 @@ func _tap(cell: Vector2i) -> void:
 			_work(cell)
 		Mode.WORK when barn_cells.has_point(cell):
 			_barn_panel.open(barn, CROPS.keys())
+		Mode.WORK when structures.has(cell):
+			_hint.text = "%s. Remove it with Tools." % Structure.title(structures[cell].id)
 		Mode.WORK when _is_on_farm(cell):
-			mode = Mode.PLACE_PLOT
+			mode = Mode.PLACE
+			placing = BuildPicker.PLOT
 			_move_preview(cell)
 		Mode.WORK when farm_size < START_SIZE + EXPANSIONS.size():
 			_hint.text = "Plant more crops to make your farm bigger."
@@ -299,30 +324,40 @@ func _tap(cell: Vector2i) -> void:
 ## Goes back to working the farm, dropping any preview or removal.
 func _stop() -> void:
 	mode = Mode.WORK
+	_placed_in_a_row = 0
 	_marker.clear()
 	_actions.hide()
 	_icons.show()
 
 
 ## Swaps the icons for Cancel and a confirm button, so the farm stays clear.
-func _ask(confirm_text: String, color := HudStyle.GO, enabled := true) -> void:
+func _ask(confirm_text: String, color := HudStyle.GO, enabled := true, can_flip := false) -> void:
 	_menu.close()
 	_icons.hide()
-	_actions.show_choice(confirm_text, color, enabled)
+	_actions.show_choice(confirm_text, color, enabled, can_flip,
+		"Done" if mode == Mode.PLACE and _placed_in_a_row > 0 else "Cancel")
 
 
 func _cancel() -> void:
-	var was_removing := mode == Mode.REMOVE
+	if mode == Mode.REMOVE:
+		_hint.text = "Nothing was removed."
+	elif _placed_in_a_row > 0:
+		_hint.text = "Your farm looks great!"
+	else:
+		_hint.text = "Placement cancelled."
 	_stop()
-	_hint.text = "Nothing was removed." if was_removing else "Placement cancelled."
 
 
 func _confirm() -> void:
 	match mode:
-		Mode.PLACE_PLOT when _is_free(_marker.cells):
-			_place_plot(_marker.cells.position)
-		Mode.PLACE_BARN when _is_free(_marker.cells):
-			_place_barn(_marker.cells)
+		Mode.PLACE when _is_free(_marker.cells):
+			match placing:
+				BuildPicker.PLOT:
+					_place_plot(_marker.cells.position)
+				BuildPicker.BARN:
+					_place_barn(_marker.cells)
+				_:
+					_place_structure(_marker.cells)
 		Mode.REMOVE when _marker.cells.has_area():
 			_remove(_marker.cells.position)
 
@@ -330,40 +365,61 @@ func _confirm() -> void:
 func _is_free(cells: Rect2i) -> bool:
 	if not Rect2i(0, 0, farm_size, farm_size).encloses(cells) or cells.intersects(barn_cells):
 		return false
-	return not plots.keys().any(func(cell: Vector2i) -> bool: return cells.has_point(cell))
+	for col in range(cells.position.x, cells.end.x):
+		for row in range(cells.position.y, cells.end.y):
+			var cell := Vector2i(col, row)
+			if plots.has(cell) or structures.has(cell):
+				return false
+	return true
 
 
 ## Moves the preview to `cell`, kept on the farm.
 func _move_preview(cell: Vector2i) -> void:
-	var is_barn := mode == Mode.PLACE_BARN
-	var span := Barn.SPAN if is_barn else Vector2i.ONE
+	var span := _span_of(placing)
 	var cells := Rect2i(cell.clamp(Vector2i.ZERO, Vector2i.ONE * farm_size - span), span)
 	var free := _is_free(cells)
 	var color := Marker.FREE if free else Marker.BLOCKED
-	if is_barn:
-		_marker.mark(cells, color, Barn.TEXTURE, Barn.sprite_rect())
-	else:
-		_marker.mark(cells, color, Plot.SOIL, Plot.soil_rect())
-	_ask("Place barn" if is_barn else "Place plot", HudStyle.GO, free)
+	var is_structure := false
+	match placing:
+		BuildPicker.PLOT:
+			_marker.mark(cells, color, Plot.SOIL, Plot.soil_rect())
+		BuildPicker.BARN:
+			_marker.mark(cells, color, Barn.TEXTURE, Barn.sprite_rect())
+		_:
+			is_structure = true
+			_marker.mark(cells, color, Structure.texture(placing), Structure.sprite_rect(placing, _is_flipped))
+	_ask("Place", HudStyle.GO, free, is_structure)
 	if not free:
 		_hint.text = "Something is in the way. Try another spot."
-	elif is_barn:
-		_hint.text = "Drag the barn where you want it."
-	else:
+	elif placing == BuildPicker.PLOT:
 		_hint.text = "Tap again to place a plot here."
+	elif _placed_in_a_row > 0:
+		_hint.text = "Placed! Add another, or tap Done."
+	else:
+		_hint.text = "Drag the %s where you want it." % BuildPicker.title(placing).to_lower()
 
 
-func _start_plot() -> void:
-	mode = Mode.PLACE_PLOT
-	_center_view()
-	_move_preview(_find_spot(Vector2i.ONE))
+func _span_of(id: StringName) -> Vector2i:
+	match id:
+		BuildPicker.PLOT:
+			return Vector2i.ONE
+		BuildPicker.BARN:
+			return Barn.SPAN
+	return Structure.span(id)
 
 
-func _start_barn() -> void:
-	mode = Mode.PLACE_BARN
+func _start_placing(id: StringName) -> void:
+	mode = Mode.PLACE
+	placing = id
+	_is_flipped = false
 	_center_view()
 	# With no room anywhere, the preview shows what is in the way.
-	_move_preview(_find_spot(Barn.SPAN).max(Vector2i.ZERO))
+	_move_preview(_find_spot(_span_of(id)).max(Vector2i.ZERO))
+
+
+func _flip() -> void:
+	_is_flipped = not _is_flipped
+	_move_preview(_marker.cells.position)
 
 
 ## The free spot of this size nearest to the back of the farm, where it hides
@@ -382,7 +438,7 @@ func _find_spot(span: Vector2i) -> Vector2i:
 
 func _place_barn(cells: Rect2i) -> void:
 	_add_barn(cells)
-	_farmer.work_at(barn.position + BARN_SPOT, &"celebrate")
+	_farmer.work_at(barn.position + BUILDING_SPOT, &"celebrate")
 	_stop()
 	_hint.text = "Barn built! Your harvest goes in here."
 	_save_soon()
@@ -394,6 +450,32 @@ func _add_barn(cells: Rect2i) -> void:
 	barn.position = FarmMap.center_of(cells)
 	barn_cells = cells
 	_plots.add_child(barn)
+
+
+## Small things often come in rows, so the next one is offered right away,
+## running the way a fence does.
+func _place_structure(cells: Rect2i) -> void:
+	_add_structure(placing, cells, _is_flipped)
+	var spot := WORK_SPOT if cells.size == Vector2i.ONE else BUILDING_SPOT
+	_farmer.work_at(FarmMap.center_of(cells) + spot, &"celebrate")
+	_save_soon()
+	var next := cells.position + (Vector2i.RIGHT if _is_flipped else Vector2i.DOWN)
+	if not _is_free(Rect2i(next, Vector2i.ONE)):
+		next = _find_spot(Vector2i.ONE)
+	if cells.size != Vector2i.ONE or next == Ground.NO_CELL:
+		_stop()
+		_hint.text = "%s placed!" % Structure.title(placing)
+		return
+	_placed_in_a_row += 1
+	_move_preview(next)
+
+
+func _add_structure(id: StringName, cells: Rect2i, is_flipped: bool) -> void:
+	var structure := Structure.new(id, cells, is_flipped)
+	_plots.add_child(structure)
+	for col in range(cells.position.x, cells.end.x):
+		for row in range(cells.position.y, cells.end.y):
+			structures[Vector2i(col, row)] = structure
 
 
 func _place_plot(cell: Vector2i) -> void:
@@ -428,6 +510,9 @@ func _choose_removal(cell: Vector2i) -> void:
 		_marker.mark(barn_cells, Marker.BLOCKED)
 		var stored := barn.stored()
 		_hint.text = "Remove the barn?" if stored == 0 else "Remove the barn and the %d crops in it?" % stored
+	elif structures.has(cell):
+		_marker.mark(structures[cell].cells, Marker.BLOCKED)
+		_hint.text = "Remove the %s?" % Structure.title(structures[cell].id).to_lower()
 	else:
 		_marker.clear()
 		_start_removing()
@@ -440,6 +525,13 @@ func _remove(cell: Vector2i) -> void:
 		plots[cell].queue_free()
 		plots.erase(cell)
 		_hint.text = "Plot removed."
+	elif structures.has(cell):
+		var structure := structures[cell]
+		for covered: Vector2i in structures.keys():
+			if structures[covered] == structure:
+				structures.erase(covered)
+		structure.queue_free()
+		_hint.text = "%s removed." % Structure.title(structure.id)
 	else:
 		barn.queue_free()
 		barn = null

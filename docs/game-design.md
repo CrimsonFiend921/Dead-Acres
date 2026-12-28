@@ -23,9 +23,9 @@ original. Nothing from the original game is reused.
 
 ## Systems
 
-- **Farm screen:** seven icons around the edges, each opening a menu that
+- **Farm screen:** eight icons around the edges, each opening a menu that
   slides up from the bottom and stays hidden otherwise. Along the bottom, near
-  the thumbs: Seeds, Tools, Zombies, and Battle. Near the top: Closet (the
+  the thumbs: Seeds, Building, Tools, Zombies, and Battle. Near the top: Closet (the
   farmer's outfits), Zompedia, and Store. While the player places or removes
   something, Cancel and a confirm button take the icons' place.
 - **Farm grid:** the farm is open grass on one isometric tile grid, and
@@ -36,6 +36,10 @@ original. Nothing from the original game is reused.
 - **Barn:** the player places one beginner barn (2 x 2 tiles), which stores up
   to 100 harvested crops. Ripe crops wait on their plot until there is a barn
   with room. Barn upgrades come later.
+- **Building:** the Building menu holds everything the player can place: plots,
+  the barn, houses, fences, plants, and decorations. Houses take 2 x 2 tiles and
+  the rest one. Everything but plots and the barn can be flipped, and only looks
+  good for now: no costs or bonuses yet.
 - **Farm expansion:** the farm starts at 5 x 5 tiles and grows one column and
   one row at a time, up to 8 x 8. For now each step is earned by the total
   number of crops planted (16, 30, 45). Revisit once levels and gold exist.

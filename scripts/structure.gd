@@ -1,0 +1,58 @@
+class_name Structure
+extends Node2D
+## A house, fence, plant or decoration the player placed. For now these only
+## look good. The node's position is the center of its footprint.
+
+## `scale` enlarges the sprite and `base` is where its bottom sits, below the
+## center of the footprint. The fences are stretched to follow the grid, so
+## that pieces on neighboring cells line up.
+const CATALOG: Dictionary[StringName, Dictionary] = {
+	&"farmhouse": {"title": "House", "art": "buildings/farmhouse.png", "span": Vector2i(2, 2), "scale": Vector2(3.0, 3.0), "base": 135.0},
+	&"silo": {"title": "Silo", "art": "buildings/silo.png", "scale": Vector2(2.3, 2.3), "base": 58.0},
+	&"well": {"title": "Well", "art": "buildings/well.png", "scale": Vector2(2.0, 2.0), "base": 55.0},
+	&"fence": {"title": "Fence", "art": "decorations/fence_straight.png", "scale": Vector2(1.84, 2.2), "base": 47.0},
+	&"corner": {"title": "Corner", "art": "decorations/fence_corner.png", "scale": Vector2(1.5, 1.63), "base": 7.0},
+	&"gate": {"title": "Gate", "art": "decorations/fence_gate.png", "scale": Vector2(1.9, 1.9), "base": 30.0},
+	&"flowers": {"title": "Flowers", "art": "decorations/flower_patches.png", "scale": Vector2(2.4, 2.4), "base": 68.0},
+	&"bush": {"title": "Bush", "art": "decorations/bush.png", "scale": Vector2(2.1, 2.1), "base": 48.0},
+	&"oak_tree": {"title": "Oak tree", "art": "decorations/oak_tree.png", "scale": Vector2(2.6, 2.6), "base": 42.0},
+	&"dead_tree": {"title": "Dead tree", "art": "decorations/dead_spooky_tree.png", "scale": Vector2(2.5, 2.5), "base": 50.0},
+	&"scarecrow": {"title": "Scarecrow", "art": "buildings/scarecrow.png", "scale": Vector2(1.9, 1.9), "base": 30.0},
+	&"hay_bale": {"title": "Hay bale", "art": "decorations/hay_bale.png", "scale": Vector2(2.1, 2.1), "base": 55.0},
+	&"sign": {"title": "Sign", "art": "decorations/wooden_sign.png", "scale": Vector2(1.9, 1.9), "base": 28.0},
+	&"rock": {"title": "Rock", "art": "decorations/rock.png", "scale": Vector2(2.0, 2.0), "base": 48.0},
+}
+
+var id: StringName
+var cells: Rect2i
+var flipped: bool
+
+
+func _init(structure_id: StringName, covered: Rect2i, is_flipped: bool) -> void:
+	id = structure_id
+	cells = covered
+	flipped = is_flipped
+	position = FarmMap.center_of(cells)
+
+
+static func title(structure_id: StringName) -> String:
+	return CATALOG[structure_id]["title"]
+
+
+static func texture(structure_id: StringName) -> Texture2D:
+	return Sprites.texture(CATALOG[structure_id]["art"])
+
+
+static func span(structure_id: StringName) -> Vector2i:
+	return CATALOG[structure_id].get("span", Vector2i.ONE)
+
+
+## A negative width mirrors the sprite in place.
+static func sprite_rect(structure_id: StringName, is_flipped: bool) -> Rect2:
+	var size: Vector2 = texture(structure_id).get_size() * CATALOG[structure_id]["scale"]
+	var corner := Vector2(-size.x / 2.0, CATALOG[structure_id]["base"] - size.y)
+	return Rect2(corner, size * Vector2(-1 if is_flipped else 1, 1))
+
+
+func _draw() -> void:
+	draw_texture_rect(texture(id), sprite_rect(id, flipped), false)

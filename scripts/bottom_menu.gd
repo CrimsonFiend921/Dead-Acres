@@ -4,6 +4,8 @@ extends Panel
 ## shows one page at a time and stays off screen the rest of the time.
 
 const HEIGHT := 520.0
+## Menus that need more room than the others.
+const TALL: Dictionary[StringName, float] = {&"building": 620.0}
 const SLIDE_SECONDS := 0.2
 
 ## Menus whose features don't exist yet: a picture, and what they will do.
@@ -21,6 +23,7 @@ const COMING_LATER: Dictionary[StringName, Array] = {
 }
 
 var seeds := SeedPicker.new()
+var building := BuildPicker.new()
 var tools := ToolPicker.new()
 ## The menu that is open, or empty.
 var current: StringName = &""
@@ -28,6 +31,7 @@ var current: StringName = &""
 var _title := HudStyle.label("", 52)
 var _pages: Dictionary[StringName, Control] = {}
 var _slide: Tween
+var _height := HEIGHT
 
 
 func _ready() -> void:
@@ -42,6 +46,7 @@ func _ready() -> void:
 	add_child(_title)
 	_add_close_button()
 	_add_page(&"seeds", seeds)
+	_add_page(&"building", building)
 	_add_page(&"tools", tools)
 	for menu in COMING_LATER:
 		_add_page(menu, _make_note(COMING_LATER[menu][0], COMING_LATER[menu][1]))
@@ -51,6 +56,9 @@ func _ready() -> void:
 
 func open(menu: StringName) -> void:
 	current = menu
+	var raised := -offset_top / _height
+	_height = TALL.get(menu, HEIGHT)
+	_set_raised(raised)
 	_title.text = MenuIcons.TITLES[menu]
 	for id in _pages:
 		_pages[id].visible = id == menu
@@ -70,14 +78,14 @@ func _slide_to(raised: float) -> void:
 	if _slide:
 		_slide.kill()
 	_slide = create_tween()
-	_slide.tween_method(_set_raised, -offset_top / HEIGHT, raised, SLIDE_SECONDS) \
+	_slide.tween_method(_set_raised, -offset_top / _height, raised, SLIDE_SECONDS) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 ## Places the menu between off screen (0) and fully open (1).
 func _set_raised(raised: float) -> void:
-	offset_top = -HEIGHT * raised
-	offset_bottom = offset_top + HEIGHT
+	offset_top = -_height * raised
+	offset_bottom = offset_top + _height
 
 
 func _add_close_button() -> void:

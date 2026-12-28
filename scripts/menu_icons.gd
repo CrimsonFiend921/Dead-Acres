@@ -15,6 +15,7 @@ const GAP := 24
 
 const TITLES: Dictionary[StringName, String] = {
 	&"seeds": "Seeds",
+	&"building": "Building",
 	&"tools": "Tools",
 	&"zombies": "Zombies",
 	&"battle": "Battle",
@@ -24,6 +25,7 @@ const TITLES: Dictionary[StringName, String] = {
 }
 const PICTURES: Dictionary[StringName, Texture2D] = {
 	&"seeds": preload("res://assets/sprites/crops/carrot_seed_packet.png"),
+	&"building": preload("res://assets/sprites/buildings/barn.png"),
 	&"tools": preload("res://assets/icons/tools.svg"),
 	&"zombies": preload("res://assets/sprites/zombies/shambo_idle.png"),
 	&"battle": preload("res://assets/icons/battle.svg"),
@@ -42,7 +44,7 @@ func _ready() -> void:
 	var store := _add_group(VBoxContainer.new(), [&"store"])
 	store.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_MINSIZE)
 	store.position += Vector2(-EDGE, TOP)
-	var farm_work := _add_group(HBoxContainer.new(), [&"seeds", &"tools", &"zombies"])
+	var farm_work := _add_group(HBoxContainer.new(), [&"seeds", &"building", &"tools", &"zombies"])
 	farm_work.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT, PRESET_MODE_MINSIZE)
 	farm_work.position += Vector2(EDGE, -BOTTOM)
 	var battle := _add_group(HBoxContainer.new(), [&"battle"])

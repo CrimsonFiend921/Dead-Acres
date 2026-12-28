@@ -1,26 +1,32 @@
 class_name ActionBar
 extends HBoxContainer
-## Cancel and confirm buttons, shown at the bottom of the screen while the
+## Cancel, flip and confirm buttons, shown at the bottom of the screen while the
 ## player places or removes something.
 
 signal confirmed
 signal cancelled
+signal flipped
 
-const BUTTON_SIZE := Vector2(400, 128)
+const BUTTON_SIZE := Vector2(320, 128)
 
 var _cancel: Button
+var _flip: Button
 var _confirm: Button
 
 
 func _ready() -> void:
 	_cancel = _add_button(HudStyle.CARD, cancelled)
-	_cancel.text = "Cancel"
+	_flip = _add_button(HudStyle.CARD, flipped)
+	_flip.text = "Flip"
 	_confirm = _add_button(HudStyle.GO, confirmed)
 	hide()
 
 
-## Offers Cancel, and a confirm button unless `confirm_text` is empty.
-func show_choice(confirm_text: String, color := HudStyle.GO, enabled := true) -> void:
+## Offers a way out, and a confirm button unless `confirm_text` is empty.
+func show_choice(confirm_text: String, color := HudStyle.GO, enabled := true,
+		can_flip := false, cancel_text := "Cancel") -> void:
+	_cancel.text = cancel_text
+	_flip.visible = can_flip
 	_confirm.visible = not confirm_text.is_empty()
 	_confirm.text = confirm_text
 	_confirm.disabled = not enabled
