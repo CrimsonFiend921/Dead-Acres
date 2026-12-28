@@ -23,8 +23,7 @@ original. Nothing from the original game is reused.
 
 ## Systems
 
-- **Farm grid:** plots with states (empty, plowed, planted, growing, ready,
-  withered).
+- **Farm grid:** plots with states (empty, plowed, planted, growing, ready).
 - **Real-time growth timers** that keep ticking while the app is closed
   (save timestamps, compute on load).
 - **Two currencies:** gold (earned) and brains (premium, earned from
