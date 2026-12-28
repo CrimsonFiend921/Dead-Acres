@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://kw0ujyfo8ugb"
-path="res://.godot/imported/battle.svg-4fe91767fe49fa18a4f5decd7e2ae005.ctex"
+path="res://.godot/imported/invasion.svg-c24af304ff6995ca91043aac53b3569a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/battle.svg"
-dest_files=["res://.godot/imported/battle.svg-4fe91767fe49fa18a4f5decd7e2ae005.ctex"]
+source_file="res://assets/icons/invasion.svg"
+dest_files=["res://.godot/imported/invasion.svg-c24af304ff6995ca91043aac53b3569a.ctex"]
 
 [params]
 

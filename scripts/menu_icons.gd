@@ -18,7 +18,7 @@ const TITLES: Dictionary[StringName, String] = {
 	&"building": "Building",
 	&"tools": "Tools",
 	&"zombies": "Zombies",
-	&"battle": "Battle",
+	&"invasion": "Invasion",
 	&"closet": "Closet",
 	&"zompedia": "Zompedia",
 	&"store": "Store",
@@ -28,7 +28,7 @@ const PICTURES: Dictionary[StringName, Texture2D] = {
 	&"building": preload("res://assets/sprites/buildings/barn.png"),
 	&"tools": preload("res://assets/icons/tools.svg"),
 	&"zombies": preload("res://assets/sprites/zombies/shambo_idle.png"),
-	&"battle": preload("res://assets/icons/battle.svg"),
+	&"invasion": preload("res://assets/icons/invasion.svg"),
 	&"closet": preload("res://assets/icons/closet.svg"),
 	&"zompedia": preload("res://assets/icons/zompedia.svg"),
 	&"store": preload("res://assets/icons/store.svg"),
@@ -47,9 +47,9 @@ func _ready() -> void:
 	var farm_work := _add_group(HBoxContainer.new(), [&"seeds", &"building", &"tools", &"zombies"])
 	farm_work.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT, PRESET_MODE_MINSIZE)
 	farm_work.position += Vector2(EDGE, -BOTTOM)
-	var battle := _add_group(HBoxContainer.new(), [&"battle"])
-	battle.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_MINSIZE)
-	battle.position += Vector2(-EDGE, -BOTTOM)
+	var invasion := _add_group(HBoxContainer.new(), [&"invasion"])
+	invasion.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_MINSIZE)
+	invasion.position += Vector2(-EDGE, -BOTTOM)
 
 
 func set_picture(menu: StringName, picture: Texture2D) -> void:

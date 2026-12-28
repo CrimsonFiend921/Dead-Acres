@@ -12,8 +12,8 @@ const SLIDE_SECONDS := 0.2
 const COMING_LATER: Dictionary[StringName, Array] = {
 	&"zombies": [preload("res://assets/sprites/zombies/tommy_grave.png"),
 		"No zombies yet.\nSoon you'll grow your own army here."],
-	&"battle": [preload("res://assets/sprites/zombies/brutus_attack_1.png"),
-		"Battles are coming later.\nYou'll send your zombies to invade the neighbors."],
+	&"invasion": [preload("res://assets/sprites/zombies/brutus_attack_1.png"),
+		"Invasions are coming later.\nYou'll send your zombies to raid the neighbors."],
 	&"closet": [preload("res://assets/sprites/farmer/farmer_idle_1.png"),
 		"The closet is empty for now.\nOutfits for your farmer are coming later."],
 	&"zompedia": [preload("res://assets/sprites/ui/thought_bubble.png"),

@@ -25,7 +25,7 @@ original. Nothing from the original game is reused.
 
 - **Farm screen:** eight icons around the edges, each opening a menu that
   slides up from the bottom and stays hidden otherwise. Along the bottom, near
-  the thumbs: Seeds, Building, Tools, Zombies, and Battle. Near the top: Closet (the
+  the thumbs: Seeds, Building, Tools, Zombies, and Invasion. Near the top: Closet (the
   farmer's outfits), Zompedia, and Store. While the player places or removes
   something, Cancel and a confirm button take the icons' place.
 - **Farm grid:** the farm is open grass on one isometric tile grid, and
