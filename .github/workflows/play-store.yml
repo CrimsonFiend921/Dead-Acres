@@ -24,6 +24,7 @@ env:
   BUILD_TOOLS: "36.0.0"
   BUNDLE: "build/dead-acres.aab"
   JAVA_HOME: "/usr/lib/jvm/java-17-openjdk-amd64"
+  GRADLE_USER_HOME: "/root/.gradle"
 
 jobs:
   bundle:
@@ -109,17 +110,46 @@ jobs:
       - name: Startup gate
         run: bash scripts/smoke_test.sh
 
+      - name: Bring back downloaded libraries
+        # Maven refuses downloads when many builds ask for them in a short time.
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            /root/.gradle/caches/modules-2
+            /root/.gradle/wrapper
+          key: gradle-${{ env.GODOT_VERSION }}-${{ env.TARGET_SDK }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: gradle-${{ env.GODOT_VERSION }}-${{ env.TARGET_SDK }}-
+
       - name: Export the bundle
         # Godot's exit code can't be trusted, see android.yml.
         shell: bash
         run: |
           mkdir -p build
-          godot --headless --export-release "Android" "${BUNDLE}" > export.log 2>&1 || true
-          tail -40 export.log
+          for try in 1 2 3; do
+            godot --headless --export-release "Android" "${BUNDLE}" > export.log 2>&1 || true
+            tail -40 export.log
+            # Only a busy download server is worth another try. Gradle keeps
+            # what it already has, so each try asks for less.
+            if [ -s "${BUNDLE}" ] || [ "${try}" = 3 ] || ! grep -qE 'status code (429|50[0-9])' export.log; then
+              break
+            fi
+            echo "The download server is busy, trying again in $((try * 90)) seconds."
+            sleep "$((try * 90))"
+          done
           if grep -qE 'ERROR: (Cannot export|Project export for preset ".+" failed)' export.log; then
             exit 1
           fi
           test -s "${BUNDLE}"
+
+      - name: Keep downloaded libraries
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            /root/.gradle/caches/modules-2
+            /root/.gradle/wrapper
+          key: gradle-${{ env.GODOT_VERSION }}-${{ env.TARGET_SDK }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Check the bundle
         shell: bash
