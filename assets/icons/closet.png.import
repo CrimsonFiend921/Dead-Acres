@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmbxyqtkkrw60"
-path="res://.godot/imported/closet.svg-11569e527da89fabf8811e279a050890.ctex"
+uid="uid://74ky24m0lyak"
+path="res://.godot/imported/closet.png-21d05a94f9e4b1d9d18172d400d1a704.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/closet.svg"
-dest_files=["res://.godot/imported/closet.svg-11569e527da89fabf8811e279a050890.ctex"]
+source_file="res://assets/icons/closet.png"
+dest_files=["res://.godot/imported/closet.png-21d05a94f9e4b1d9d18172d400d1a704.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

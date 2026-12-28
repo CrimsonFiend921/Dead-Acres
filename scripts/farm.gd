@@ -88,9 +88,9 @@ func _ready() -> void:
 	_seeds.setup(CROPS)
 	_seeds.seed_selected.connect(func(id: StringName) -> void:
 		_menu.close()
-		_icons.set_picture(&"seeds", SeedPicker.packet(id))
+		_icons.show_seed(id)
 		_hint.text = "%s seeds ready. Tap a plowed plot!" % CROPS[id])
-	_icons.set_picture(&"seeds", SeedPicker.packet(_seeds.selected))
+	_icons.show_seed(_seeds.selected)
 	_seeds.store_wanted.connect(_open_store)
 	_store.setup(CROPS)
 	_store.buy_pressed.connect(_buy)
@@ -639,7 +639,7 @@ func _use_seed(crop_id: StringName) -> void:
 	inventory.use_seed(crop_id)
 	if not inventory.has_seed(crop_id):
 		_seeds.select(Prices.FREE_SEED)
-		_icons.set_picture(&"seeds", SeedPicker.packet(Prices.FREE_SEED))
+		_icons.show_seed(Prices.FREE_SEED)
 		_hint.text = "Last %s seed planted. %s seeds are next." % [
 			CROPS[crop_id].to_lower(), CROPS[Prices.FREE_SEED]]
 

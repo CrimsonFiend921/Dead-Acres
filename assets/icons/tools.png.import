@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://32c062qpjgoe"
-path="res://.godot/imported/zompedia.svg-b1d9d790f3c889a37b33c30944799e88.ctex"
+uid="uid://c4p3gf1ibc1te"
+path="res://.godot/imported/tools.png-0554a025578a837279f59b7cb4463d83.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/zompedia.svg"
-dest_files=["res://.godot/imported/zompedia.svg-b1d9d790f3c889a37b33c30944799e88.ctex"]
+source_file="res://assets/icons/tools.png"
+dest_files=["res://.godot/imported/tools.png-0554a025578a837279f59b7cb4463d83.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
