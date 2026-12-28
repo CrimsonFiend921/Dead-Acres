@@ -5,7 +5,14 @@ extends RefCounted
 ## The longest name the player can give.
 const NAME_LENGTH := 12
 
+## Invasions a zombie has to win for each star.
+const RANKS: Array[int] = [1, 3, 6, 10, 15]
+## Health and damage that every star adds.
+const RANK_BONUS := 0.08
+
 var type: StringName
+## Invasions won with this zombie in the line, also when it was knocked out.
+var wins := 0
 ## Given by the player, or empty.
 var name := ""
 ## The crop that changed it in the grave, or empty.
@@ -47,9 +54,16 @@ func seconds_out() -> int:
 	return maxi(0, ceili(back_at - Time.get_unix_time_from_system()))
 
 
-## "health", "damage", "speed" or "pause", with the mutation and the meal.
+## Stars earned, from none to five.
+func rank() -> int:
+	return RANKS.filter(func(needed: int) -> bool: return wins >= needed).size()
+
+
+## "health", "damage", "speed" or "pause", with the mutation, meal and stars.
 func stat(id: String) -> float:
 	var value: float = ZombieTypes.ALL[type][id]
+	if id in ["health", "damage"]:
+		value *= 1.0 + RANK_BONUS * rank()
 	if not mutation.is_empty():
 		value *= ZombieTypes.MUTATIONS[mutation].get(id, 1.0)
 	if not meal.is_empty():
@@ -59,7 +73,7 @@ func stat(id: String) -> float:
 
 func to_save() -> Dictionary:
 	return {"type": type, "mutation": mutation, "meal": meal, "helping": is_helping,
-		"back_at": back_at, "name": name}
+		"back_at": back_at, "name": name, "wins": wins}
 
 
 ## Returns null for a zombie this version doesn't know.
@@ -70,6 +84,7 @@ static func from_save(saved: Dictionary) -> Zombie:
 	zombie.meal = known(saved["meal"])
 	zombie.is_helping = saved["helping"]
 	zombie.name = str(saved.get("name", "")).left(NAME_LENGTH)
+	zombie.wins = maxi(0, int(saved.get("wins", 0)))
 	# A clock that was set back must not keep a zombie away for days.
 	var longest: float = ZombieTypes.ALL[zombie.type]["seconds"]
 	zombie.back_at = minf(saved["back_at"], Time.get_unix_time_from_system() + longest)

@@ -108,6 +108,13 @@ original. Nothing from the original game is reused.
   did.
 - **Neighbors:** three farms to invade. Three wins on one open the next, and the
   second and third end with a boss, whose hits splash.
+- **Stars:** a zombie earns stars after 1, 3, 6, 10 and 15 invasions won, also
+  when it was knocked out in one. Each star adds 8% health and damage.
+- **Special moves:** after 9 seconds of fighting a bolt floats over a zombie, and
+  a tap uses its move: Shambo makes everyone angry, Tommy splashes everyone close
+  by, Corny throws at four farmhands, Punkin halves the harm to all zombies for 5
+  seconds, Shroomy puts farmhands close by to sleep for 3 seconds, and Brutus
+  hurts everyone close by and throws them back.
 - **Names:** the player can give each zombie a name of up to 12 letters.
 - **Knocked out, not lost:** beaten zombies regrow in a quarter of their normal
   time, without needing a grave.

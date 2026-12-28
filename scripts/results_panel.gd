@@ -20,7 +20,7 @@ func _init() -> void:
 	rows.add_child(_grid)
 
 
-func open(title: String, news: String, fighters: Array[Fighter]) -> void:
+func open(title: String, news: String, fighters: Array[Fighter], promoted: Array[Zombie]) -> void:
 	set_title(title)
 	_news.text = news
 	for old in _grid.get_children():
@@ -29,11 +29,11 @@ func open(title: String, news: String, fighters: Array[Fighter]) -> void:
 	for fighter in fighters:
 		best = maxf(best, fighter.dealt)
 	for fighter in fighters:
-		_grid.add_child(_make_row(fighter, best > 0.0 and fighter.dealt == best))
+		_grid.add_child(_make_row(fighter, best > 0.0 and fighter.dealt == best, fighter.zombie in promoted))
 	popup()
 
 
-func _make_row(fighter: Fighter, is_best: bool) -> Control:
+func _make_row(fighter: Fighter, is_best: bool, is_promoted: bool) -> Control:
 	var row := HBoxContainer.new()
 	row.custom_minimum_size.x = (TEXT_WIDTH - 24) / COLUMNS
 	row.add_theme_constant_override("separation", 14)
@@ -43,10 +43,16 @@ func _make_row(fighter: Fighter, is_best: bool) -> Control:
 	var words := VBoxContainer.new()
 	words.add_theme_constant_override("separation", 0)
 	for text: String in [
-			fighter.zombie.title() + (" - star!" if is_best else ""),
+			fighter.zombie.title() + (" - best!" if is_best else ""),
 			"%d damage" % roundi(fighter.dealt) + (", knocked out" if fighter.is_down else "")]:
 		var label := HudStyle.label(text, 28 if words.get_child_count() == 0 else 25)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		words.add_child(label)
+	if is_promoted:
+		var stars := StarRow.new(24)
+		stars.stars = fighter.zombie.rank()
+		stars.custom_minimum_size.x = stars.stars * 24
+		stars.size_flags_horizontal = SIZE_SHRINK_BEGIN
+		words.add_child(stars)
 	row.add_child(words)
 	return row

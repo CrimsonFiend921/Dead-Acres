@@ -1126,7 +1126,13 @@ func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 	var closed := Rival.ALL.keys().filter(func(id: StringName) -> bool: return not Rival.is_open(id, records))
 	var gold := Rival.gold(rival, wins) if is_won else beaten * Rival.CONSOLATION
 	var news := ""
+	var promoted: Array[Zombie] = []
 	if is_won:
+		for zombie in line:
+			var rank := zombie.rank()
+			zombie.wins += 1
+			if zombie.rank() > rank:
+				promoted.append(zombie)
 		news = "You brought home %d gold and %s!" % [gold, Rival.brains_text(rival, wins)]
 		inventory.add_brains(Rival.brains(rival, wins))
 		records.add_win(rival)
@@ -1142,7 +1148,7 @@ func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 	if not down.is_empty():
 		news += "\nThe ones who were knocked out will be back soon."
 	army.changed.emit()
-	_results_panel.open("Victory!" if is_won else "Not this time", news, fighters)
+	_results_panel.open("Victory!" if is_won else "Not this time", news, fighters, promoted)
 	if is_won:
 		_gain_xp(Rival.xp(rival, wins))
 	_save_soon()

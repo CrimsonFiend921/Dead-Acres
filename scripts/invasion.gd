@@ -16,6 +16,14 @@ const TAP_REACH := 130.0
 ## The part of a hit that splashes on those close to the target.
 const SPLASH := 0.4
 const SPLASH_REACH := 1.4
+## What the special moves do: reach in tiles, and their damage compared with a hit.
+const MOVE_REACH := 2.4
+const BURST := 1.5
+const POUND := 1.2
+const STORM := 1.0
+const STORM_TARGETS := 4
+const SHIELD_SECONDS := 5.0
+const SLEEP_SECONDS := 3.0
 const KNOCK_BACK := 80.0
 const THROW_SPEED := 900.0
 ## Where the fight takes place, as parts of the screen.
@@ -42,7 +50,7 @@ var _next_hand := 0
 var _yard := RivalYard.new()
 var _field := Node2D.new()
 var _counts := HudStyle.label("", 44)
-var _hint := HudStyle.label("Tap a zombie that thinks of brains!", 42)
+var _hint := HudStyle.label("Tap zombies that dream of brains or have a bolt!", 42)
 var _is_night := Daylight.is_night()
 
 
@@ -209,9 +217,7 @@ func _land(by: Fighter, target: Fighter) -> void:
 					if other != target and other.position.distance_to(target.position) < SPLASH_REACH * Fighter.TILE:
 						by.dealt += other.take_damage(by.damage * SPLASH)
 			&"brutus":
-				var edge := _yard.get_viewport_rect().size.x - 60.0
-				var pushed := minf(target.position.x + KNOCK_BACK, maxf(edge, target.position.x))
-				create_tween().tween_property(target, "position:x", pushed, 0.15)
+				_push(target)
 	elif by.splash > 0.0:
 		for other in zombies:
 			if other != target and other.position.distance_to(target.position) < by.splash * Fighter.TILE:
@@ -231,12 +237,81 @@ func _flash(at: Vector2) -> void:
 	tween.tween_callback(star.queue_free)
 
 
-## Wakes the distracted zombie nearest to the finger.
+func _push(target: Fighter) -> void:
+	var edge := _yard.get_viewport_rect().size.x - 60.0
+	var pushed := minf(target.position.x + KNOCK_BACK, maxf(edge, target.position.x))
+	create_tween().tween_property(target, "position:x", pushed, 0.15)
+
+
+## The special move of a charged zombie.
+func use_move(by: Fighter) -> void:
+	if is_over or by.is_down or not by.is_charged():
+		return
+	var close: Array[Fighter] = hands.filter(func(hand: Fighter) -> bool:
+		return not hand.is_down and hand.position.distance_to(by.position) < MOVE_REACH * Fighter.TILE)
+	match by.zombie.type:
+		&"shambo":
+			for fighter in zombies:
+				if not fighter.is_down:
+					fighter.wake()
+		&"tommy":
+			_hurt_all(by, close, BURST)
+		&"corny":
+			var targets: Array[Fighter] = hands.filter(func(hand: Fighter) -> bool: return not hand.is_down)
+			targets.sort_custom(func(a: Fighter, b: Fighter) -> bool:
+				return a.position.distance_to(by.position) < b.position.distance_to(by.position))
+			for target: Fighter in targets.slice(0, STORM_TARGETS):
+				_throw(by, target)
+		&"punkin":
+			for fighter in zombies:
+				fighter.shield = SHIELD_SECONDS
+		&"shroomy":
+			for hand in close:
+				hand.sleep = SLEEP_SECONDS
+		&"brutus":
+			_hurt_all(by, close, POUND)
+			for hand in close:
+				_push(hand)
+	by.charge = 0.0
+	Sound.play("level_up")
+	Sound.buzz()
+	_ring(by.position)
+	_hint.text = "%s!" % ZombieTypes.ALL[by.zombie.type]["move"]
+	_show_counts()
+
+
+func _hurt_all(by: Fighter, targets: Array[Fighter], strength: float) -> void:
+	for target in targets:
+		by.dealt += target.take_damage(by.damage * strength)
+		_flash(target.position + Vector2(0, -90))
+
+
+## A wave over the ground, as far as a move reaches.
+func _ring(at: Vector2) -> void:
+	var ring := Line2D.new()
+	ring.closed = true
+	ring.width = 14.0
+	ring.default_color = StarRow.FILL
+	for index in 32:
+		ring.add_point(Vector2.from_angle(index * TAU / 32) * Vector2(1.0, 0.45) * MOVE_REACH * Fighter.TILE)
+	ring.position = at
+	ring.scale = Vector2.ONE * 0.2
+	_field.add_child(ring)
+	var tween := ring.create_tween()
+	tween.tween_property(ring, "scale", Vector2.ONE, 0.35)
+	tween.parallel().tween_property(ring, "modulate:a", 0.0, 0.35)
+	tween.tween_callback(ring.queue_free)
+
+
+## Wakes the distracted zombie nearest to the finger. Without one there, the
+## nearest charged zombie uses its special move.
 func _tap(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
 		return
 	var nearest: Fighter = null
+	var charged: Fighter = null
+	var charged_at := TAP_REACH
 	var nearest_at := TAP_REACH
 	for fighter in zombies:
 		# The body and the thought bubble both count.
@@ -245,10 +320,15 @@ func _tap(event: InputEvent) -> void:
 		if fighter.is_dreaming() and not fighter.is_down and away < nearest_at:
 			nearest = fighter
 			nearest_at = away
+		elif fighter.is_charged() and not fighter.is_dreaming() and not fighter.is_down and away < charged_at:
+			charged = fighter
+			charged_at = away
 	if nearest:
 		nearest.wake()
 		Sound.play("wake")
 		_hint.text = "%s is back, and angry!" % nearest.zombie.title()
+	elif charged:
+		use_move(charged)
 
 
 func _standing(side: Array[Fighter]) -> int:

@@ -12,6 +12,7 @@ const BAR := Rect2(-46, 14, 92, 14)
 ## Where a boss wears the hat, on the farmhand's picture.
 const BOSS_HAT := Vector2(0, -132)
 const BOSS_HAT_SCALE := 0.18
+const BOLT_Y := -270.0
 const FALL_SECONDS := 0.45
 
 ## Seconds a distracted zombie dreams if the player doesn't tap it.
@@ -19,6 +20,10 @@ const DREAM_SECONDS := 6.0
 ## Waking one makes it angry for a while.
 const ANGER_SECONDS := 3.0
 const ANGER := 1.6
+## Seconds of fighting until a zombie can use its special move.
+const CHARGE_SECONDS := 9.0
+const SHIELD := 0.5
+const SLEEP_TINT := Color(0.8, 0.65, 1.0)
 
 var health := 1.0
 var most_health := 1.0
@@ -44,9 +49,15 @@ var is_down := false
 var dealt := 0.0
 var dream := 0.0
 var anger := 0.0
+## From 0 to 1: at 1 a tap lets the zombie use its special move.
+var charge := 0.0
+## Seconds left of the pumpkin shield, and of sleeping in a spore cloud.
+var shield := 0.0
+var sleep := 0.0
 
 var _sprite := AnimatedSprite2D.new()
 var _bubble := Sprite2D.new()
+var _bolt := Sprite2D.new()
 var _hits_in := 0.0
 var _hurt: Tween
 var _size := 1.0
@@ -69,6 +80,10 @@ func _init(character: String, sprite_size: float, stats: Dictionary) -> void:
 	_bubble.position = Vector2(56, -250)
 	_bubble.hide()
 	add_child(_bubble)
+	_bolt.texture = preload("res://assets/icons/energy.svg")
+	_bolt.scale = Vector2.ONE * 84.0 / _bolt.texture.get_height()
+	_bolt.hide()
+	add_child(_bolt)
 
 
 static func from_zombie(of: Zombie, at_night: bool) -> Fighter:
@@ -121,9 +136,21 @@ func is_dreaming() -> bool:
 	return dream > 0.0
 
 
+func is_charged() -> bool:
+	return charge >= 1.0
+
+
 func act(delta: float, enemies: Array[Fighter]) -> void:
 	_hits_in -= delta
 	anger = maxf(0.0, anger - delta)
+	shield = maxf(0.0, shield - delta)
+	if sleep > 0.0:
+		sleep -= delta
+		_sprite.modulate = SLEEP_TINT if sleep > 0.0 else Color.WHITE
+		_play(&"idle")
+		return
+	_bolt.visible = is_charged() and not is_dreaming()
+	_bolt.position.y = BOLT_Y + sin(Time.get_ticks_msec() / 160.0) * 8.0
 	if is_dreaming():
 		dream -= delta
 		_bubble.position.y = -250.0 + sin(dream * 5.0) * 8.0
@@ -134,6 +161,8 @@ func act(delta: float, enemies: Array[Fighter]) -> void:
 	if target == null:
 		_play(&"idle")
 		return
+	if zombie:
+		charge = minf(1.0, charge + delta / CHARGE_SECONDS)
 	var way := target.position - position
 	_face(way.x)
 	if way.length() > reach * TILE:
@@ -165,8 +194,9 @@ func wake() -> void:
 func take_damage(amount: float) -> float:
 	if is_down:
 		return 0.0
-	var lost := minf(amount * armor, health)
-	health -= amount * armor
+	amount *= armor * (SHIELD if shield > 0.0 else 1.0)
+	var lost := minf(amount, health)
+	health -= amount
 	queue_redraw()
 	if _hurt:
 		_hurt.kill()
@@ -176,6 +206,7 @@ func take_damage(amount: float) -> float:
 		_hurt.tween_property(self, "modulate", Color.WHITE, 0.2)
 		return lost
 	is_down = true
+	_bolt.hide()
 	_bubble.hide()
 	_sprite.pause()
 	_hurt.tween_property(_sprite, "rotation", signf(-_sprite.scale.x) * PI / 2.0, FALL_SECONDS) \
@@ -186,6 +217,7 @@ func take_damage(amount: float) -> float:
 
 
 func celebrate() -> void:
+	_bolt.hide()
 	_bubble.hide()
 	dream = 0.0
 	_play(&"idle")

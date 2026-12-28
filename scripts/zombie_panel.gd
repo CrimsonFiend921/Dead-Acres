@@ -16,6 +16,7 @@ var _zombie: Zombie
 var _barn: Barn
 var _portrait := HudStyle.picture(null, Vector2(190, 190))
 var _name := LineEdit.new()
+var _stars := StarRow.new(46)
 var _stats := HudStyle.label("", 36)
 var _about := HudStyle.paragraph("", 34, TEXT_WIDTH)
 var _job := HudStyle.button("", Vector2(TEXT_WIDTH, 96), 34)
@@ -43,6 +44,8 @@ func _init() -> void:
 	_name.text_submitted.connect(func(_text: String) -> void: _name.release_focus())
 	_name.focus_exited.connect(_rename)
 	rows.add_child(_name)
+	_stars.most = Zombie.RANKS.size()
+	rows.add_child(_stars)
 	rows.add_child(_stats)
 	rows.add_child(_about)
 	rows.add_child(_wake)
@@ -87,6 +90,11 @@ func refresh(barn: Barn, brains: int) -> void:
 	if not _zombie.mutation.is_empty():
 		var mutation := ZombieTypes.MUTATIONS[_zombie.mutation]
 		_about.text += "\n%s: %s." % [mutation["title"], mutation["text"]]
+	_about.text += "\nTap in battle for %s: %s." % [about["move"], about["move_text"]]
+	_stars.stars = _zombie.rank()
+	if _zombie.rank() < Zombie.RANKS.size():
+		var missing := Zombie.RANKS[_zombie.rank()] - _zombie.wins
+		_about.text += "\n%d more %s for the next star." % [missing, "win" if missing == 1 else "wins"]
 	var is_out := _zombie.is_out()
 	_wake.visible = is_out
 	_wake.text = "Knocked out for %s. Wake now for 1 brain" % PlotSign.brief_time(_zombie.seconds_out())

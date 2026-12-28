@@ -12,6 +12,7 @@ var _portrait := TextureRect.new()
 var _mutation := HudStyle.picture(null, MARK_SIZE)
 var _meal := HudStyle.picture(null, MARK_SIZE)
 var _job := HudStyle.picture(preload("res://assets/icons/tools.png"), MARK_SIZE)
+var _stars := StarRow.new(22)
 var _time := HudStyle.label("", 28)
 
 
@@ -31,6 +32,9 @@ func _init(slot_size: Vector2) -> void:
 	for mark: TextureRect in [_mutation, _meal, _job]:
 		mark.size = MARK_SIZE
 		add_child(mark)
+	_stars.position = Vector2(4, slot_size.y - 27)
+	_stars.size = Vector2(slot_size.x - 8, 22)
+	add_child(_stars)
 	HudStyle.outline(_time, 10)
 	_time.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_time.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -40,7 +44,7 @@ func _init(slot_size: Vector2) -> void:
 func show_zombie(shown: Zombie) -> void:
 	zombie = shown
 	disabled = zombie == null
-	for mark: Control in [_portrait, _mutation, _meal, _job, _time]:
+	for mark: Control in [_portrait, _mutation, _meal, _job, _stars, _time]:
 		mark.visible = zombie != null
 	if zombie == null:
 		return
@@ -48,6 +52,7 @@ func show_zombie(shown: Zombie) -> void:
 	_portrait.modulate = OUT_TINT if zombie.is_out() else Color.WHITE
 	_mutation.texture = _crop(zombie.mutation)
 	_meal.texture = _crop(zombie.meal)
+	_stars.stars = zombie.rank()
 	_job.visible = zombie.is_helping and not zombie.is_out()
 	_time.text = PlotSign.brief_time(zombie.seconds_out()) if zombie.is_out() else ""
 

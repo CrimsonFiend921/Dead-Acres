@@ -5,31 +5,38 @@ extends RefCounted
 
 ## `price` is the corpse, in gold, and `seconds` how long it lies in the grave.
 ## `pause` is the time between two hits, and `reach` how far they go, in tiles
-## of the invasion. `job` is what the zombie does as a helper on the farm.
+## of the invasion. `move` is what a tap does in battle once the zombie is
+## charged. `job` is what the zombie does as a helper on the farm.
 const ALL: Dictionary[StringName, Dictionary] = {
 	&"shambo": {"title": "Shambo", "price": 20, "seconds": 2 * 60.0, "xp": 5,
 		"health": 60, "damage": 10, "speed": 1.0, "pause": 1.0, "reach": 1.0,
 		"ability": "Steady: never gets distracted.",
+		"move": "Battle cry", "move_text": "wakes everyone and makes them angry",
 		"job": "Harvests ripe crops, one at a time."},
 	&"tommy": {"title": "Tommy", "price": 40, "seconds": 5 * 60.0, "xp": 9,
 		"health": 55, "damage": 12, "speed": 1.1, "pause": 1.0, "reach": 1.0,
 		"ability": "Splat: every hit also splashes those behind.",
+		"move": "Tomato burst", "move_text": "splashes everyone around",
 		"job": "Waters each crop once, so it ripens sooner."},
 	&"corny": {"title": "Corny", "price": 60, "seconds": 10 * 60.0, "xp": 14,
 		"health": 45, "damage": 13, "speed": 1.0, "pause": 1.2, "reach": 3.2,
 		"ability": "Popcorn: throws kernels from far away.",
+		"move": "Popcorn storm", "move_text": "hits four farmhands from afar",
 		"job": "Plants the chosen seed in plowed plots."},
 	&"punkin": {"title": "Punkin", "price": 100, "seconds": 20 * 60.0, "xp": 22,
 		"health": 130, "damage": 12, "speed": 0.85, "pause": 1.1, "reach": 1.0,
 		"ability": "Hard head: takes a third less damage.",
+		"move": "Pumpkin shield", "move_text": "halves the harm to all zombies for 5 seconds",
 		"job": "Guards the field: harvests pay 10% extra gold."},
 	&"shroomy": {"title": "Shroomy", "price": 150, "seconds": 40 * 60.0, "xp": 32,
 		"health": 75, "damage": 20, "speed": 1.15, "pause": 0.9, "reach": 1.0,
 		"ability": "Night owl: hits half again as hard after dark.",
+		"move": "Spore cloud", "move_text": "puts farmhands close by to sleep for 3 seconds",
 		"job": "Tends the graves: new corpses rise 10% sooner."},
 	&"brutus": {"title": "Brutus", "price": 300, "seconds": 2 * 60 * 60.0, "xp": 60,
 		"health": 220, "damage": 32, "speed": 0.7, "pause": 1.5, "reach": 1.2,
 		"ability": "Big fists: knocks farmhands back.",
+		"move": "Ground pound", "move_text": "hurts everyone close by and throws them back",
 		"job": "Plows empty plots."},
 }
 
