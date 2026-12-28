@@ -133,23 +133,6 @@ theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Notice" type="Label" parent="Buttons"]
-visible = false
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -400
-offset_top = -580
-offset_right = 400
-offset_bottom = -470
-theme_override_colors/font_color = Color(0.231, 0.141, 0.09, 1)
-theme_override_font_sizes/font_size = 44
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="Fade" type="ColorRect" parent="."]
 visible = false
 layout_mode = 1

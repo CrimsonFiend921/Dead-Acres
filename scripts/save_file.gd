@@ -27,6 +27,13 @@ static func write(data: Dictionary) -> void:
 	DirAccess.rename_absolute(temporary, path)
 
 
+## Deletes the farm for good.
+static func erase() -> void:
+	for file: String in [path, _backup(), path + ".new"]:
+		if FileAccess.file_exists(file):
+			DirAccess.remove_absolute(file)
+
+
 ## Returns the newest readable save, or an empty dictionary if there is none.
 static func read() -> Dictionary:
 	var data := _read_from(path)

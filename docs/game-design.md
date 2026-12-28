@@ -107,8 +107,21 @@ original. Nothing from the original game is reused.
   is light again by 5am. Signs stay bright.
 - **Save system:** local save file (JSON) with one backup, written shortly
   after every change and again on pause/quit.
-- **Sound:** lighthearted music loop, plow/plant/harvest pops, zombie
-  groans.
+- **Closet:** hats, shirts, overalls and tools for the farmer, bought with gold
+  or brains. Clothes only change the looks. The straw hat, cream shirt, denim
+  overalls and iron hoe are free.
+- **Daily present:** one for every day the player visits: 30 gold, corn seeds, 60
+  gold, tomato seeds, a brain, pumpkin seeds, 3 brains, and then over again.
+  Missing a day loses nothing.
+- **Farm dog:** sold in the Store. Up to 3 times a day it barks at a spot, and a
+  tap there digs up gold, seeds or, rarely, a brain.
+- **Guide:** a card that shows new players the next step, from the first barn to
+  the first invasion. Steps already taken are skipped, and so can the guide be.
+- **Settings:** volume for sounds and music, and starting a new farm, which takes
+  three taps. The gear is on the farm and on the intro screen.
+- **High Score:** the player's own records, opened from the intro screen.
+- **Sound:** short effects for every action, and a groan now and then. Music
+  plays once `assets/music/` has a `farm` and an `invasion` piece.
 
 ## Scope for version 1 (keep it shippable)
 
@@ -163,6 +176,7 @@ Starting values, set in `scripts/prices.gd`.
 | ---- | ---: |
 | Land: 6 x 6, 7 x 7, 8 x 8 | 100, 300, 800 |
 | House | 400 |
+| Farm dog | 300 |
 | Silo | 200 |
 | Grave | 75 |
 | Well | 100 |
@@ -189,7 +203,7 @@ owns always work.
 | ----: | ------- |
 | 2 | Grave, Shambo, corn, well, order board, hay bale |
 | 3 | Tommy, tomato, scarecrow, oak tree |
-| 4 | Corny, silo, dead tree |
+| 4 | Corny, silo, farm dog, dead tree |
 | 5 | Punkin, potato |
 | 6 | Shroomy, house |
 | 7 | Pumpkin |

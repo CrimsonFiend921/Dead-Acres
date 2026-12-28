@@ -1,0 +1,89 @@
+extends Node
+## Plays the sound effects and the music. It is loaded with the game under the
+## name Sound, so any script can call it.
+##
+## Music: put the pieces in assets/music/ as farm.ogg and invasion.ogg (or
+## .mp3). They play as soon as they are there.
+
+const SOUNDS := "res://assets/sounds/%s.wav"
+const MUSIC := "res://assets/music/%s.%s"
+const FORMATS: Array[String] = ["ogg", "mp3"]
+const VOICES := 8
+const FADE_SECONDS := 0.8
+const SILENT := -60.0
+
+var _voices: Array[AudioStreamPlayer] = []
+var _next := 0
+var _music := AudioStreamPlayer.new()
+var _playing := ""
+var _fade: Tween
+
+
+func _ready() -> void:
+	process_mode = PROCESS_MODE_ALWAYS
+	for bus: String in ["Effects", "Music"]:
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
+	for index in VOICES:
+		var voice := AudioStreamPlayer.new()
+		voice.bus = &"Effects"
+		add_child(voice)
+		_voices.append(voice)
+	_music.bus = &"Music"
+	add_child(_music)
+	apply_volumes()
+	get_tree().node_added.connect(_listen_to)
+
+
+## Uses the volumes from the settings.
+func apply_volumes() -> void:
+	for bus: String in ["Effects", "Music"]:
+		var volume := GameSettings.volume(bus)
+		var index := AudioServer.get_bus_index(bus)
+		AudioServer.set_bus_mute(index, volume == 0)
+		AudioServer.set_bus_volume_linear(index, volume / 100.0)
+
+
+## A little higher or lower each time, so repeats don't sound stale.
+func play(id: String, spread := 0.06) -> void:
+	var voice := _voices[_next]
+	_next = (_next + 1) % VOICES
+	voice.stream = load(SOUNDS % id)
+	voice.pitch_scale = randf_range(1.0 - spread, 1.0 + spread)
+	voice.play()
+
+
+func groan() -> void:
+	play(["groan", "groan_2", "groan_3"].pick_random(), 0.15)
+
+
+## Switches to the piece with this name. If there is none, the music goes on.
+func play_music(id: String) -> void:
+	var piece := _find_music(id)
+	if piece == null or id == _playing:
+		return
+	_playing = id
+	if _fade:
+		_fade.kill()
+	_fade = create_tween()
+	if _music.playing:
+		_fade.tween_property(_music, "volume_db", SILENT, FADE_SECONDS)
+	_fade.tween_callback(func() -> void:
+		piece.set("loop", true)
+		_music.stream = piece
+		_music.volume_db = 0.0
+		_music.play())
+
+
+func _find_music(id: String) -> AudioStream:
+	for format in FORMATS:
+		var path := MUSIC % [id, format]
+		if ResourceLoader.exists(path):
+			return load(path)
+	return null
+
+
+## Every button in the game clicks.
+func _listen_to(node: Node) -> void:
+	if node is BaseButton:
+		(node as BaseButton).pressed.connect(play.bind("tap"))

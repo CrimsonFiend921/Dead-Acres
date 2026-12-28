@@ -4,9 +4,6 @@ extends Node2D
 ## says it is ripe. Drawn above everything else on the farm, so a barn or a
 ## tree in front never hides it.
 
-## The picture on the ripe badge.
-const RIPE_ICON := preload("res://assets/sprites/ui/check.png")
-
 const BADGE_CENTER := Vector2(0, -150)
 const BADGE_RADIUS := 40.0
 const BADGE_TIP := 24.0
@@ -19,6 +16,9 @@ const BAR_BORDER := 5.0
 const TIME_BASELINE := 30.0
 const TIME_SIZE := 46
 const TIME_OUTLINE := 14
+
+## The picture on the badge.
+var icon: Texture2D = preload("res://assets/sprites/ui/check.png")
 
 var _time := ""
 var _progress := 0.0
@@ -91,8 +91,8 @@ func _draw_badge() -> void:
 			BADGE_CENTER + side * Vector2(-1, 1) - Vector2(grow, 0),
 		]), color)
 		draw_circle(BADGE_CENTER, BADGE_RADIUS + grow, color, true, -1.0, true)
-	var size := RIPE_ICON.get_size() * ICON_SCALE
-	draw_texture_rect(RIPE_ICON, Rect2(BADGE_CENTER - size / 2.0, size), false)
+	var size := icon.get_size() * ICON_SCALE
+	draw_texture_rect(icon, Rect2(BADGE_CENTER - size / 2.0, size), false)
 
 
 func _draw_time() -> void:

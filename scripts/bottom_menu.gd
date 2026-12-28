@@ -6,14 +6,8 @@ extends Panel
 const HEIGHT := 520.0
 ## Menus that need more room than the others.
 const TALL: Dictionary[StringName, float] = {&"building": 620.0, &"store": 620.0,
-	&"zombies": 620.0, &"zompedia": 620.0, &"invasion": 860.0}
+	&"zombies": 620.0, &"zompedia": 620.0, &"invasion": 860.0, &"closet": 620.0}
 const SLIDE_SECONDS := 0.2
-
-## Menus whose features don't exist yet: a picture, and what they will do.
-const COMING_LATER: Dictionary[StringName, Array] = {
-	&"closet": [preload("res://assets/sprites/farmer/farmer_idle_1.png"),
-		"The closet is empty for now.\nOutfits for your farmer are coming later."],
-}
 
 ## The menu to open as soon as the farm appears, or empty.
 static var opening: StringName = &""
@@ -25,6 +19,7 @@ var store := StorePicker.new()
 var zombies := ZombiePicker.new()
 var zompedia := Zompedia.new()
 var invasion := InvasionPicker.new()
+var closet := ClosetPicker.new()
 ## The menu that is open, or empty.
 var current: StringName = &""
 
@@ -52,8 +47,7 @@ func _ready() -> void:
 	_add_page(&"zombies", zombies)
 	_add_page(&"zompedia", zompedia)
 	_add_page(&"invasion", invasion)
-	for menu in COMING_LATER:
-		_add_page(menu, _make_note(COMING_LATER[menu][0], COMING_LATER[menu][1]))
+	_add_page(&"closet", closet)
 	_set_raised(0.0)
 	hide()
 
@@ -123,16 +117,3 @@ func _add_page(menu: StringName, content: Control) -> void:
 	page.offset_top = 110
 	page.offset_bottom = -56
 	_pages[menu] = page
-
-
-func _make_note(picture: Texture2D, text: String) -> Control:
-	var note := VBoxContainer.new()
-	note.add_theme_constant_override("separation", 18)
-	var art := TextureRect.new()
-	art.texture = picture
-	art.custom_minimum_size = Vector2(0, 190)
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	note.add_child(art)
-	note.add_child(HudStyle.label(text, 38))
-	return note

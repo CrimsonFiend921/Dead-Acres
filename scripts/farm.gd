@@ -50,6 +50,11 @@ const WATER_BOOST := 0.15
 ## Bonuses from Punkin and Shroomy as helpers.
 const GUARD_BONUS := 0.1
 const TENDED_TIME := 0.9
+const GUIDE_TOP := 268.0
+## What the dog finds: mostly coins, sometimes seeds, rarely a brain.
+const FIND_BRAIN := 0.06
+const FIND_SEEDS := 0.3
+const FIND_COINS := Vector2i(10, 40)
 ## Beaten zombies regrow in this part of the time a new one takes.
 const REGROW_TIME := 0.25
 const LIGHT_CHECK_SECONDS := 20.0
@@ -71,6 +76,9 @@ var energy := Energy.new()
 var orders := Orders.new()
 var records := Records.new()
 var army := Army.new()
+var outfit := Outfit.new()
+var daily := DailyReward.new()
+var dog: Dog
 var plots: Dictionary[Vector2i, Plot] = {}
 var barn: Barn
 var barn_cells := Rect2i()
@@ -108,11 +116,16 @@ var _camera_tween: Tween
 ## Where each finger is, while two of them zoom and move the view.
 var _fingers: Dictionary[int, Vector2] = {}
 var _is_save_due := false
+## The player started over, so this farm must not be saved again.
+var _is_erased := false
 ## The grave the player tapped to bury something in.
 var _open_grave: Grave
 var _walkers: Dictionary[Zombie, FarmZombie] = {}
 var _zombie_panel := ZombiePanel.new()
 var _ask_panel := AskPanel.new()
+var _settings_panel := SettingsPanel.new()
+var _daily_panel := DailyPanel.new()
+var _guide := Guide.new()
 ## The battle that covers the farm, or null.
 var _invasion: Invasion
 ## Parts of a coin from harvest bonuses, until they make a whole one.
@@ -136,6 +149,7 @@ var _order_panel := OrderPanel.new()
 @onready var _tools: ToolPicker = _menu.tools
 @onready var _store: StorePicker = _menu.store
 @onready var _zombies: ZombiePicker = _menu.zombies
+@onready var _closet: ClosetPicker = _menu.closet
 @onready var _raid: InvasionPicker = _menu.invasion
 @onready var _zompedia: Zompedia = _menu.zompedia
 @onready var _light: CanvasModulate = $Light
@@ -181,7 +195,12 @@ func _ready() -> void:
 	_zompedia.mutation_pressed.connect(_describe_mutation)
 	army.changed.connect(_show_army)
 	_raid.invade_pressed.connect(_invade)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _level_panel, _ask_panel]:
+	_closet.pressed.connect(_dress)
+	outfit.changed.connect(_show_outfit)
+	_settings_panel.started_over.connect(_start_over)
+	_daily_panel.claim_pressed.connect(_open_present)
+	_add_guide()
+	for dialog: Dialog in [_zombie_panel, _order_panel, _level_panel, _ask_panel, _daily_panel, _settings_panel]:
 		_hud.add_child(dialog)
 	inventory.changed.connect(_show_inventory)
 	_follow_daylight()
@@ -197,19 +216,26 @@ func _ready() -> void:
 	_actions.cancelled.connect(_cancel)
 	_actions.flipped.connect(_flip)
 	_add_corner_button(preload("res://assets/sprites/menus/icon_home.png"), _go_home)
+	_add_corner_button(preload("res://assets/sprites/menus/icon_settings.png"), _settings_panel.open)
 	_farmer.position = FarmMap.to_world(Vector2(1, 1))
 	_load_save()
 	_celebrated_level = experience.level
 	orders.fill_board(experience.level)
 	_show_army()
+	_show_outfit()
 	_show_level()
 	_show_energy()
+	_guide.refresh()
+	Sound.play_music("farm")
 	_camera.position = _farm_center()
 	_show_farm()
 	_stop()
 	if not BottomMenu.opening.is_empty():
 		_toggle_menu(BottomMenu.opening)
 		BottomMenu.opening = &""
+	# New players build their barn first.
+	if barn and daily.is_waiting():
+		_daily_panel.open(daily)
 
 
 func _notification(what: int) -> void:
@@ -323,7 +349,11 @@ func _show_energy() -> void:
 func _buy(id: StringName) -> void:
 	if not inventory.buy(id):
 		return
-	if CROPS.has(id):
+	Sound.play("coin")
+	if id == Prices.DOG:
+		_bring_dog()
+		_menu.say("Good boy! Watch where it barks.")
+	elif CROPS.has(id):
 		_menu.say("You have %d %s seeds!" % [inventory.amount(id), CROPS[id].to_lower()])
 	else:
 		_menu.say("Bought! Place it from Building.")
@@ -346,6 +376,9 @@ func _sell_everything() -> void:
 
 
 func _earn_gold(amount: int) -> void:
+	if amount <= 0:
+		return
+	Sound.play("coin")
 	inventory.earn(amount)
 	records.add(&"gold_earned", amount)
 
@@ -356,6 +389,7 @@ func _upgrade_barn() -> void:
 	barn.level += 1
 	barn_level = barn.level
 	_show_army()
+	Sound.play("level_up")
 	_barn_panel.refresh(barn, inventory.gold)
 	_hint.text = "Your %s is ready!" % barn.title().to_lower()
 	_save_soon()
@@ -396,17 +430,134 @@ func _celebrate_level() -> void:
 		for id in Unlocks.at_level(level):
 			if CROPS.has(id):
 				unlocked[CROPS[id]] = SeedPicker.packet(id)
+			elif id == Prices.DOG:
+				unlocked["Farm dog"] = preload("res://assets/sprites/farmer/dog_bark.png")
 			elif ZombieTypes.ALL.has(id):
 				unlocked[ZombieTypes.title(id)] = ZombieTypes.picture(id)
 			else:
 				unlocked[Structure.title(id)] = Structure.texture(id)
 	_celebrated_level = experience.level
+	Sound.play("level_up", 0.0)
 	_order_panel.hide()
 	_level_panel.open(experience.level, unlocked)
 
 
-## Saves shortly, so a burst of taps writes the file once.
+func _dress(id: StringName) -> void:
+	var about := Outfit.CLOTHES[id]
+	if not outfit.owns(id):
+		if about.has("gold") and not inventory.spend(about["gold"]):
+			_menu.say("You need %d gold for that." % about["gold"])
+			_show_outfit()
+			return
+		if about.has("brains") and not inventory.spend_brains(about["brains"]):
+			_menu.say("You need %d brains for that." % about["brains"])
+			_show_outfit()
+			return
+		outfit.add(id)
+		Sound.play("coin")
+	_menu.say("Looking good!")
+	outfit.wear(id)
+	_save_soon()
+
+
+func _show_outfit() -> void:
+	_closet.refresh(outfit)
+	_farmer.wear(outfit)
+
+
+func _open_present() -> void:
+	var present := daily.claim(inventory)
+	Sound.play("gift")
+	match present["id"]:
+		DailyReward.COIN:
+			_hint.text = "You got %d gold!" % present["amount"]
+		DailyReward.BRAIN:
+			_hint.text = "You got %d brains!" % present["amount"] if present["amount"] > 1 else "You got a brain!"
+		_:
+			_hint.text = "You got %d %s seeds!" % [present["amount"], CROPS[present["id"]].to_lower()]
+	_save_soon()
+
+
+## The save is gone already. Leaving must not write it again.
+func _start_over() -> void:
+	_is_erased = true
+	get_tree().reload_current_scene()
+
+
+func _add_guide() -> void:
+	_guide.is_done = false
+	_guide.add_step("Welcome! Open Building below and place your free barn.",
+		func() -> bool: return barn != null)
+	_guide.add_step("Tap the grass and place a plot. You can have as many as fit.",
+		func() -> bool: return not plots.is_empty())
+	_guide.add_step("Tap the plot to plow it. Then tap again to plant a carrot.",
+		func() -> bool: return crops_planted > 0)
+	_guide.add_step("Carrots take 30 seconds. Tap the ripe one to harvest it!",
+		func() -> bool: return records.count(&"crops_harvested") > 0)
+	_guide.add_step("Your harvest is in the barn. Tap the barn to sell it.",
+		func() -> bool: return records.count(&"gold_earned") > 0)
+	_guide.add_step("Keep farming to reach level 2. Swipe over plots to work faster.",
+		func() -> bool: return experience.level > 1)
+	_guide.add_step("Time for zombies! Buy a grave in the Store and place it.",
+		func() -> bool: return (records.count(&"zombies_grown") > 0
+			or structures.values().any(func(structure: Structure) -> bool: return structure is Grave)))
+	_guide.add_step("Tap the grave, buy a corpse, and tap again when it rises.",
+		func() -> bool: return records.count(&"zombies_grown") > 0)
+	_guide.add_step("Grow 3 zombies, then tap Invasion to raid the neighbor.",
+		func() -> bool: return records.count(&"invasions_won") > 0)
+	_guide.skipped.connect(_save_soon)
+	_hud.add_child(_guide)
+	# Under the menus and dialogs.
+	_hud.move_child(_guide, 0)
+	_guide.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_guide.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_guide.position.y = GUIDE_TOP
+
+
+func _bring_dog() -> void:
+	dog = Dog.new(_random_spot, _find_buried_cell)
+	dog.position = _random_spot()
+	_plots.add_child(dog)
+	Sound.play("bark")
+
+
+## Open grass, so the find is never under a plot or a building.
+func _find_buried_cell() -> Vector2i:
+	var cells: Array[Vector2i] = []
+	for col in farm_size:
+		for row in farm_size:
+			if _is_free(Rect2i(col, row, 1, 1)):
+				cells.append(Vector2i(col, row))
+	return Ground.NO_CELL if cells.is_empty() else cells.pick_random()
+
+
+func _dig_up_find(cell: Vector2i) -> void:
+	dog.leave_spot(true)
+	_send_farmer(cell, &"plant")
+	Sound.play("gift")
+	var luck := randf()
+	if luck < FIND_BRAIN:
+		inventory.add_brains(1)
+		_hint.text = "The dog found a brain! Good boy!"
+	elif luck < FIND_BRAIN + FIND_SEEDS:
+		var kinds := Prices.SEED_PACKS.keys().filter(
+			func(id: StringName) -> bool: return Unlocks.level_of(id) <= experience.level)
+		var id: StringName = kinds.pick_random()
+		inventory.add(id, 2)
+		_hint.text = "The dog found 2 %s seeds!" % CROPS[id].to_lower()
+	else:
+		var coins := randi_range(FIND_COINS.x, FIND_COINS.y)
+		_earn_gold(coins)
+		_hint.text = "The dog found %d gold!" % coins
+	_save_soon()
+
+
+## Saves shortly, so a burst of taps writes the file once. Every change to the
+## farm comes through here.
 func _save_soon() -> void:
+	_guide.refresh()
+	if dog and dog.spot != Ground.NO_CELL and not _is_free(Rect2i(dog.spot, Vector2i.ONE)):
+		dog.leave_spot(false)
 	if _is_save_due:
 		return
 	_is_save_due = true
@@ -414,7 +565,7 @@ func _save_soon() -> void:
 
 
 func _save_now() -> void:
-	if not _is_save_due:
+	if not _is_save_due or _is_erased:
 		return
 	_is_save_due = false
 	var saved_plots: Array[Dictionary] = []
@@ -440,7 +591,7 @@ func _save_now() -> void:
 	var data := {
 		"farm_size": farm_size, "crops_planted": crops_planted,
 		"plots": saved_plots, "structures": saved_structures,
-		"barn_level": barn_level, "bonus_change": _bonus_change,
+		"guide_done": _guide.is_done, "barn_level": barn_level, "bonus_change": _bonus_change,
 	}
 	data.merge(inventory.to_save())
 	data.merge(experience.to_save())
@@ -448,6 +599,10 @@ func _save_now() -> void:
 	data.merge(orders.to_save())
 	data.merge(records.to_save())
 	data.merge(army.to_save())
+	data.merge(outfit.to_save())
+	data.merge(daily.to_save())
+	if dog:
+		data.merge(dog.to_save())
 	if barn:
 		data["barn"] = {
 			"col": barn_cells.position.x, "row": barn_cells.position.y,
@@ -494,6 +649,12 @@ func _load_save() -> void:
 				(structures[cells.position] as Grave).restore(saved)
 	# Last, because it looks at the barn and at what stands where.
 	army.restore(data)
+	outfit.restore(data)
+	daily.restore(data)
+	_guide.is_done = data.get("guide_done", false)
+	if inventory.amount(Prices.DOG) > 0:
+		_bring_dog()
+		dog.restore(data)
 	_hint.text = "Welcome back to your farm!"
 
 
@@ -731,6 +892,8 @@ func _tap(cell: Vector2i) -> void:
 			_barn_panel.open(barn, inventory.gold)
 		Mode.WORK when structures.has(cell):
 			_visit(structures[cell])
+		Mode.WORK when dog and dog.spot == cell:
+			_dig_up_find(cell)
 		Mode.WORK when _is_on_farm(cell):
 			mode = Mode.PLACE
 			placing = BuildPicker.PLOT
@@ -764,7 +927,7 @@ func _visit_grave(grave: Grave) -> void:
 			"Rises in %s.\nA brain wakes it right away. You have %d." % [
 				PlotSign.brief_time(grave.seconds_left()), inventory.brains],
 			"Use 1 brain", func() -> void:
-				if not grave.is_ready() and inventory.spend_brain():
+				if not grave.is_ready() and inventory.spend_brains(1):
 					grave.finish_now()
 					_save_soon(),
 			inventory.brains > 0)
@@ -787,6 +950,7 @@ func _bury(type: StringName) -> void:
 	var seconds: float = ZombieTypes.ALL[type]["seconds"]
 	if army.has_helper(&"shroomy"):
 		seconds *= TENDED_TIME
+	Sound.play("plow")
 	grave.bury(type, _find_mutation(grave.cells.position), seconds)
 	_open_grave = null
 	_menu.close()
@@ -814,6 +978,7 @@ func _raise(grave: Grave) -> void:
 		grave.wobble()
 		return
 	var zombie := grave.raise()
+	Sound.play("rise")
 	var is_first := army.add(zombie)
 	_walkers[zombie].position = grave.position + Vector2(0, 40)
 	records.add(&"zombies_grown")
@@ -830,6 +995,7 @@ func _feed(zombie: Zombie, crop_id: StringName) -> void:
 	if not zombie.meal.is_empty() or barn == null or barn.take(crop_id, 1) == 0:
 		return
 	zombie.meal = crop_id
+	Sound.groan()
 	_zombie_panel.refresh(barn, inventory.brains)
 	army.changed.emit()
 	_save_soon()
@@ -843,9 +1009,10 @@ func _switch_job(zombie: Zombie) -> void:
 
 
 func _wake(zombie: Zombie) -> void:
-	if not zombie.is_out() or not inventory.spend_brain():
+	if not zombie.is_out() or not inventory.spend_brains(1):
 		return
 	zombie.back_at = 0.0
+	Sound.play("wake")
 	_zombie_panel.refresh(barn, inventory.brains)
 	army.changed.emit()
 	_save_soon()
@@ -898,6 +1065,7 @@ func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 	var line := _invasion.line
 	_invasion.queue_free()
 	_invasion = null
+	Sound.play_music("farm")
 	_hud.show()
 	var now := Time.get_unix_time_from_system()
 	for zombie in line:
@@ -964,6 +1132,7 @@ func _has_work(type: StringName, plot: Plot) -> bool:
 func _help(type: StringName, cell: Vector2i) -> void:
 	if type == &"tommy":
 		plots[cell].water(WATER_BOOST)
+		Sound.play("water")
 		_save_soon()
 	else:
 		_work(cell, false)
@@ -1142,6 +1311,7 @@ func _find_spot(span: Vector2i) -> Vector2i:
 
 func _place_barn(cells: Rect2i) -> void:
 	_add_barn(cells)
+	Sound.play("place")
 	_farmer.work_at(barn.position + BUILDING_SPOT, &"celebrate")
 	_stop()
 	_hint.text = "Barn built! Tap it to sell what you harvest."
@@ -1169,6 +1339,7 @@ func _count_silos() -> void:
 func _place_structure(cells: Rect2i) -> void:
 	_add_structure(placing, cells, _is_flipped)
 	inventory.use(placing)
+	Sound.play("place")
 	var spot := WORK_SPOT if cells.size == Vector2i.ONE else BUILDING_SPOT
 	_farmer.work_at(FarmMap.center_of(cells) + spot, &"celebrate")
 	_save_soon()
@@ -1208,6 +1379,7 @@ func _lift_structure(structure: Structure) -> void:
 
 
 func _place_plot(cell: Vector2i) -> void:
+	Sound.play("place")
 	_add_plot(cell).wobble()
 	_send_farmer(cell, &"idle")
 	_stop()
@@ -1285,6 +1457,7 @@ func _put_down() -> void:
 		_cover(_moving)
 	else:
 		barn_cells = cells
+	Sound.play("place")
 	var moved := _moving_title()
 	_start_moving()
 	_ask("", HudStyle.GO, true, false, true)
@@ -1326,6 +1499,7 @@ func _dig_up(cell: Vector2i) -> void:
 		return
 	var crop_id := plot.crop_id
 	plot.dig_up()
+	Sound.play("remove")
 	if crop_id != Prices.FREE_SEED:
 		inventory.add(crop_id)
 	crops_planted = maxi(0, crops_planted - 1)
@@ -1364,6 +1538,7 @@ func _choose_removal(cell: Vector2i) -> void:
 
 
 func _remove(cell: Vector2i) -> void:
+	Sound.play("remove")
 	if plots.has(cell):
 		plots[cell].queue_free()
 		plots.erase(cell)
@@ -1393,6 +1568,8 @@ func _work(cell: Vector2i, by_player := true) -> bool:
 	var crop_name: String = CROPS.get(crop_id, "")
 	if before == Plot.State.READY and not _store_crop(plot.crop_id):
 		plot.wobble()
+		if by_player:
+			Sound.play("no")
 		return false
 	if before == Plot.State.PLOWED:
 		plot.grow_seconds = GROW_SECONDS[_seeds.selected]
@@ -1402,6 +1579,7 @@ func _work(cell: Vector2i, by_player := true) -> bool:
 	plot.tap(_seeds.selected)
 	if by_player and before not in [Plot.State.PLANTED, Plot.State.GROWING]:
 		_send_farmer(cell, &"celebrate" if before == Plot.State.READY else &"plant")
+	Sound.play({Plot.State.EMPTY: "plow", Plot.State.PLOWED: "plant", Plot.State.READY: "harvest"}.get(before, "no"))
 	match before:
 		Plot.State.EMPTY:
 			_hint.text = "Plowed! Tap to plant, or swipe over several."
@@ -1489,6 +1667,7 @@ func _expand() -> void:
 		return
 	farm_size += 1
 	_show_farm()
+	Sound.play("level_up")
 	_show_inventory()
 	_menu.close()
 	_save_soon()

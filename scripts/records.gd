@@ -32,7 +32,8 @@ func to_save() -> Dictionary:
 
 
 func restore(data: Dictionary) -> void:
-	var saved: Dictionary = data.get("records", {})
+	# Saves from before there were records only counted the crops planted.
+	var saved: Dictionary = data.get("records", {"crops_harvested": data.get("crops_planted", 0)})
 	for id: String in saved:
 		if TITLES.has(id):
 			_counts[StringName(id)] = maxi(0, int(saved[id]))

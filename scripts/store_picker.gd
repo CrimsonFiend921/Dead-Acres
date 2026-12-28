@@ -8,6 +8,7 @@ signal land_pressed
 
 const SEEDS := "Seeds"
 const LAND_TAB := "Farm"
+const PETS_TAB := "Decor"
 
 var _cards: Dictionary[StringName, PictureCard] = {}
 var _land := PictureCard.new("More land", preload("res://assets/sprites/terrain/grass_tile.png"))
@@ -28,6 +29,8 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 		for id: StringName in BuildPicker.TABS[tab]:
 			if Prices.STRUCTURES.has(id):
 				cards.append(_make_card(id, Structure.title(id), Structure.texture(id)))
+		if tab == PETS_TAB:
+			cards.append(_make_card(Prices.DOG, "Farm dog", preload("res://assets/sprites/farmer/dog_bark.png")))
 		add_tab(tab, cards)
 
 
@@ -44,6 +47,10 @@ func show_item(id: StringName) -> void:
 func refresh(inventory: Inventory, level: int, land_price: int) -> void:
 	for id in _cards:
 		var card := _cards[id]
+		if Prices.PETS.has(id) and inventory.amount(id) > 0:
+			card.set_note("Yours")
+			card.set_enabled(false)
+			continue
 		card.set_badge(inventory.amount(id))
 		if Unlocks.level_of(id) > level:
 			card.set_locked(Unlocks.level_of(id))

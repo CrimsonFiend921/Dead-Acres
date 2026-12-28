@@ -50,12 +50,18 @@ const STRUCTURES: Dictionary[StringName, int] = {
 	&"rock": 10,
 }
 
+const DOG := &"dog"
+## Animals live on the farm as soon as they are bought, one of each kind.
+const PETS: Dictionary[StringName, int] = {DOG: 300}
+
 ## Each step makes the farm one column and one row bigger.
 const LAND: Array[int] = [100, 300, 800]
 
 
 ## What one purchase in the Store costs.
 static func in_store(id: StringName) -> int:
+	if PETS.has(id):
+		return PETS[id]
 	return SEED_PACKS[id] if SEED_PACKS.has(id) else STRUCTURES[id]
 
 

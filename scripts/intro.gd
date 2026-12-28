@@ -6,19 +6,14 @@ extends Control
 
 const FARM_SCENE := "res://scenes/farm.tscn"
 
-## Buttons whose features don't exist yet, and what they say when tapped.
-const COMING_SOON: Dictionary[StringName, String] = {
-	&"Settings": "Settings are coming later!",
-	&"HighScore": "High scores are coming later!",
-}
-
 ## From the top of the barn and silo to the bottom of the backdrop, as a part of
 ## the backdrop's width. The logo goes in the sky above that.
 const FARM_HEIGHT := 1.255
 const LOGO_WIDTHS := Vector2(800, 1000)
 
-var _notice_tween: Tween
 var _play_tween: Tween
+var _settings_panel := SettingsPanel.new()
+var _records_panel := RecordsPanel.new()
 
 @onready var _backdrop: TextureRect = $Backdrop
 @onready var _logo: TextureRect = $Logo
@@ -26,20 +21,20 @@ var _play_tween: Tween
 @onready var _play: TextureButton = $Buttons/Play
 @onready var _store: TextureButton = $Buttons/Store
 @onready var _invasion: TextureButton = $Buttons/Invasion
-@onready var _notice: Label = $Buttons/Notice
+@onready var _settings: TextureButton = $Buttons/Settings
+@onready var _high_score: TextureButton = $Buttons/HighScore
 @onready var _version: Label = $Buttons/Version
 @onready var _fade: ColorRect = $Fade
 
 
 func _ready() -> void:
 	_version.text = "VERSION %s" % ProjectSettings.get_setting("application/config/version")
-	_notice.add_theme_stylebox_override("normal", HudStyle.box(HudStyle.CARD, HudStyle.BORDER, 6))
+	add_child(_settings_panel)
+	add_child(_records_panel)
 	for button: TextureButton in _buttons.find_children("*", "TextureButton"):
 		button.pivot_offset = button.size / 2.0
 		button.button_down.connect(_squash.bind(button, 0.93))
 		button.button_up.connect(_squash.bind(button, 1.0))
-		if COMING_SOON.has(button.name):
-			button.pressed.connect(_show_notice.bind(COMING_SOON[button.name]))
 	_play.pressed.connect(_start_game)
 	_store.pressed.connect(func() -> void:
 		BottomMenu.opening = &"store"
@@ -47,6 +42,9 @@ func _ready() -> void:
 	_invasion.pressed.connect(func() -> void:
 		BottomMenu.opening = &"invasion"
 		_start_game())
+	_settings.pressed.connect(_settings_panel.open)
+	_high_score.pressed.connect(_show_records)
+	Sound.play_music("farm")
 	resized.connect(_fit_to_screen)
 	_fit_to_screen()
 	_animate()
@@ -87,15 +85,11 @@ func _squash(button: TextureButton, to: float) -> void:
 	create_tween().tween_property(button, "scale", Vector2.ONE * to, 0.08)
 
 
-func _show_notice(text: String) -> void:
-	_notice.text = text
-	_notice.show()
-	if _notice_tween:
-		_notice_tween.kill()
-	_notice.modulate.a = 1.0
-	_notice_tween = create_tween()
-	_notice_tween.tween_property(_notice, "modulate:a", 0.0, 0.4).set_delay(1.8)
-	_notice_tween.tween_callback(_notice.hide)
+func _show_records() -> void:
+	var data := SaveFile.read()
+	var records := Records.new()
+	records.restore(data)
+	_records_panel.open(records, int(data.get("level", 1)))
 
 
 func _start_game() -> void:

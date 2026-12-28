@@ -73,6 +73,7 @@ func _ready() -> void:
 	retreat.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
 	retreat.position.y -= 40
 	retreat.pressed.connect(retreat_now)
+	Sound.play_music("invasion")
 	for index in HANDS_AT_START:
 		_send_hand()
 	_show_counts()
@@ -118,6 +119,7 @@ func _send_zombie() -> void:
 	var fighter := Fighter.from_zombie(line[_next_zombie], _is_night)
 	_next_zombie += 1
 	_add(fighter, zombies, -90.0)
+	Sound.groan()
 
 
 func _send_hand() -> void:
@@ -146,6 +148,7 @@ func _hit(target: Fighter, by: Fighter) -> void:
 
 ## Corny's kernels and the farmhands' tomatoes fly for a moment.
 func _throw(by: Fighter, target: Fighter) -> void:
+	Sound.play("throw")
 	var thrown := Sprite2D.new()
 	var crop := &"corn" if by.zombie else &"tomato"
 	thrown.texture = Sprites.crop_stages(crop)[Plot.Stage.HARVESTED]
@@ -164,7 +167,9 @@ func _throw(by: Fighter, target: Fighter) -> void:
 
 
 func _land(by: Fighter, target: Fighter) -> void:
+	var was_down := target.is_down
 	target.take_damage(by.damage)
+	Sound.play("fall" if target.is_down and not was_down else "hit", 0.15)
 	_flash(target.position + Vector2(0, -90))
 	if by.zombie:
 		match by.zombie.type:
@@ -207,6 +212,7 @@ func _tap(event: InputEvent) -> void:
 			nearest_at = away
 	if nearest:
 		nearest.wake()
+		Sound.play("wake")
 		_hint.text = "%s is back, and angry!" % nearest.zombie.title()
 
 
@@ -229,6 +235,7 @@ func _end(is_won: bool) -> void:
 	for fighter in zombies if is_won else hands:
 		if not fighter.is_down:
 			fighter.celebrate()
+	Sound.play("win" if is_won else "lose", 0.0)
 	_hint.text = "You won!" if is_won else "Back to the farm!"
 	await get_tree().create_timer(END_PAUSE).timeout
 	finished.emit(is_won, down, hands.size() - _standing(hands))

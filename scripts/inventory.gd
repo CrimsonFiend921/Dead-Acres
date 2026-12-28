@@ -51,10 +51,10 @@ func add_brains(count: int) -> void:
 	changed.emit()
 
 
-func spend_brain() -> bool:
-	if brains < 1:
+func spend_brains(count: int) -> bool:
+	if brains < count:
 		return false
-	brains -= 1
+	brains -= count
 	changed.emit()
 	return true
 
@@ -85,6 +85,6 @@ func restore(data: Dictionary) -> void:
 	brains = maxi(0, int(data.get("brains", 0)))
 	var owned: Dictionary = data.get("owned", {})
 	for id: String in owned:
-		if Prices.SEED_PACKS.has(id) or Prices.STRUCTURES.has(id):
+		if Prices.SEED_PACKS.has(id) or Prices.STRUCTURES.has(id) or Prices.PETS.has(id):
 			_amounts[StringName(id)] = maxi(0, int(owned[id]))
 	changed.emit()
