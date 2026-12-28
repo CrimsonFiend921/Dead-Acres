@@ -1,0 +1,234 @@
+class_name Invasion
+extends CanvasLayer
+## A battle on the neighbor's farm. The zombies shamble in one by one, in the
+## order the player chose, and fight by themselves. Some get distracted by the
+## thought of brains, and the player taps them back into the fight.
+
+## `down` holds the zombies that were knocked out, `beaten` counts farmhands.
+signal finished(is_won: bool, down: Array[Zombie], beaten: int)
+
+const ENTER_SECONDS := 1.8
+const HANDS_AT_START := 2
+const NEXT_HAND_SECONDS := 3.5
+## Chance per second that a zombie loses its focus.
+const DREAM_CHANCE := 0.06
+const TAP_REACH := 130.0
+## The part of a hit that splashes on those close to the target.
+const SPLASH := 0.4
+const SPLASH_REACH := 1.4
+const KNOCK_BACK := 80.0
+const THROW_SPEED := 900.0
+## Where the fight takes place, as parts of the screen.
+const LANES := Vector2(0.52, 0.8)
+const END_PAUSE := 1.6
+
+var line: Array[Zombie] = []
+var wins := 0
+var zombies: Array[Fighter] = []
+var hands: Array[Fighter] = []
+var is_over := false
+
+var _enter_in := 0.6
+var _next_zombie := 0
+var _hand_in := NEXT_HAND_SECONDS
+var _next_hand := 0
+var _yard := RivalYard.new()
+var _field := Node2D.new()
+var _counts := HudStyle.label("", 44)
+var _hint := HudStyle.label("Tap a zombie that thinks of brains!", 42)
+var _is_night := Daylight.is_night()
+
+
+func _init(marching: Array[Zombie], won_before: int) -> void:
+	layer = 5
+	line = marching
+	wins = won_before
+
+
+func _ready() -> void:
+	_yard.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_yard.gui_input.connect(_tap)
+	add_child(_yard)
+	_field.y_sort_enabled = true
+	add_child(_field)
+	if _is_night:
+		_yard.modulate = Daylight.NIGHT_COLOR
+		_field.modulate = Daylight.NIGHT_COLOR.lerp(Color.WHITE, 0.5)
+	var top := VBoxContainer.new()
+	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	top.offset_top = 70
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var title := HudStyle.label(Rival.TITLE, 60)
+	for text: Label in [title, _counts, _hint]:
+		HudStyle.outline(text, 18)
+	top.add_child(title)
+	top.add_child(_counts)
+	add_child(top)
+	add_child(_hint)
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_hint.offset_top = -210
+	_hint.offset_bottom = -150
+	var retreat := HudStyle.button("Retreat", Vector2(280, 96), 38, HudStyle.CARD)
+	add_child(retreat)
+	retreat.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
+	retreat.position.y -= 40
+	retreat.pressed.connect(retreat_now)
+	for index in HANDS_AT_START:
+		_send_hand()
+	_show_counts()
+
+
+func _process(delta: float) -> void:
+	step(minf(delta, 0.1))
+
+
+## Everyone still standing goes home, and the loot stays.
+func retreat_now() -> void:
+	if not is_over:
+		_end(false)
+
+
+func step(delta: float) -> void:
+	if is_over:
+		return
+	_enter_in -= delta
+	if _enter_in <= 0.0 and _next_zombie < line.size():
+		_enter_in = ENTER_SECONDS
+		_send_zombie()
+	_hand_in -= delta
+	if _hand_in <= 0.0 and _next_hand < Rival.hands(wins):
+		_hand_in = NEXT_HAND_SECONDS
+		_send_hand()
+	for fighter in zombies:
+		if not fighter.is_down:
+			if not fighter.is_dreaming() and not fighter.is_focused and fighter.anger <= 0.0 \
+					and randf() < DREAM_CHANCE * delta:
+				fighter.start_dreaming()
+			fighter.act(delta, hands)
+	for fighter in hands:
+		if not fighter.is_down:
+			fighter.act(delta, zombies)
+	if _next_hand == Rival.hands(wins) and _standing(hands) == 0:
+		_end(true)
+	elif _next_zombie == line.size() and _standing(zombies) == 0:
+		_end(false)
+
+
+func _send_zombie() -> void:
+	var fighter := Fighter.from_zombie(line[_next_zombie], _is_night)
+	_next_zombie += 1
+	_add(fighter, zombies, -90.0)
+
+
+func _send_hand() -> void:
+	var fighter := Fighter.farmhand(Rival.stats(_next_hand, wins), Rival.is_thrower(_next_hand))
+	_next_hand += 1
+	_add(fighter, hands, _yard.get_viewport_rect().size.x + 90.0)
+
+
+func _add(fighter: Fighter, side: Array[Fighter], x: float) -> void:
+	var tall := _yard.get_viewport_rect().size.y
+	# Neighbors in the line walk in different lanes, so they don't cover each other.
+	var lane := fposmod(side.size() * 0.38 + 0.2, 1.0)
+	fighter.position = Vector2(x, tall * lerpf(LANES.x, LANES.y, lane))
+	fighter.hit.connect(_hit.bind(fighter))
+	side.append(fighter)
+	_field.add_child(fighter)
+	_show_counts()
+
+
+func _hit(target: Fighter, by: Fighter) -> void:
+	if by.reach > 2.0:
+		_throw(by, target)
+		return
+	_land(by, target)
+
+
+## Corny's kernels and the farmhands' tomatoes fly for a moment.
+func _throw(by: Fighter, target: Fighter) -> void:
+	var thrown := Sprite2D.new()
+	var crop := &"corn" if by.zombie else &"tomato"
+	thrown.texture = Sprites.crop_stages(crop)[Plot.Stage.HARVESTED]
+	thrown.scale = Vector2.ONE * 0.5
+	thrown.position = by.position + Vector2(0, -110)
+	thrown.z_index = 1
+	_field.add_child(thrown)
+	var goal := target.position + Vector2(0, -90)
+	var tween := thrown.create_tween()
+	tween.tween_property(thrown, "position", goal, thrown.position.distance_to(goal) / THROW_SPEED)
+	tween.parallel().tween_property(thrown, "rotation", TAU, 0.4)
+	tween.tween_callback(func() -> void:
+		thrown.queue_free()
+		if not is_over:
+			_land(by, target))
+
+
+func _land(by: Fighter, target: Fighter) -> void:
+	target.take_damage(by.damage)
+	_flash(target.position + Vector2(0, -90))
+	if by.zombie:
+		match by.zombie.type:
+			&"tommy":
+				for other in hands:
+					if other != target and other.position.distance_to(target.position) < SPLASH_REACH * Fighter.TILE:
+						other.take_damage(by.damage * SPLASH)
+			&"brutus":
+				var edge := _yard.get_viewport_rect().size.x - 60.0
+				var pushed := minf(target.position.x + KNOCK_BACK, maxf(edge, target.position.x))
+				create_tween().tween_property(target, "position:x", pushed, 0.15)
+	_show_counts()
+
+
+func _flash(at: Vector2) -> void:
+	var star := Sprite2D.new()
+	star.texture = preload("res://assets/sprites/effects/hit_stars.png")
+	star.position = at
+	star.z_index = 1
+	_field.add_child(star)
+	var tween := star.create_tween()
+	tween.tween_property(star, "scale", Vector2.ONE * 1.5, 0.12)
+	tween.tween_property(star, "modulate:a", 0.0, 0.15)
+	tween.tween_callback(star.queue_free)
+
+
+## Wakes the distracted zombie nearest to the finger.
+func _tap(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var nearest: Fighter = null
+	var nearest_at := TAP_REACH
+	for fighter in zombies:
+		# The body and the thought bubble both count.
+		var away := minf((fighter.position + Vector2(0, -90)).distance_to(click.position),
+			(fighter.position + Vector2(56, -240)).distance_to(click.position))
+		if fighter.is_dreaming() and not fighter.is_down and away < nearest_at:
+			nearest = fighter
+			nearest_at = away
+	if nearest:
+		nearest.wake()
+		_hint.text = "%s is back, and angry!" % nearest.zombie.title()
+
+
+func _standing(side: Array[Fighter]) -> int:
+	return side.filter(func(fighter: Fighter) -> bool: return not fighter.is_down).size()
+
+
+func _show_counts() -> void:
+	_counts.text = "Zombies %d     Farmhands %d" % [
+		_standing(zombies) + line.size() - _next_zombie,
+		_standing(hands) + Rival.hands(wins) - _next_hand]
+
+
+func _end(is_won: bool) -> void:
+	is_over = true
+	var down: Array[Zombie] = []
+	for fighter in zombies:
+		if fighter.is_down:
+			down.append(fighter.zombie)
+	for fighter in zombies if is_won else hands:
+		if not fighter.is_down:
+			fighter.celebrate()
+	_hint.text = "You won!" if is_won else "Back to the farm!"
+	await get_tree().create_timer(END_PAUSE).timeout
+	finished.emit(is_won, down, hands.size() - _standing(hands))

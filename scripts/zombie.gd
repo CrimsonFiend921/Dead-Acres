@@ -11,6 +11,8 @@ var meal: StringName = &""
 var is_helping := false
 ## Knocked out in an invasion until this Unix time.
 var back_at := 0.0
+## Out on an invasion right now.
+var is_away := false
 
 
 func _init(zombie_type: StringName, crop := &"") -> void:

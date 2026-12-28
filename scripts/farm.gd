@@ -50,6 +50,8 @@ const WATER_BOOST := 0.15
 ## Bonuses from Punkin and Shroomy as helpers.
 const GUARD_BONUS := 0.1
 const TENDED_TIME := 0.9
+## Beaten zombies regrow in this part of the time a new one takes.
+const REGROW_TIME := 0.25
 const LIGHT_CHECK_SECONDS := 20.0
 const INTRO_SCENE := "res://scenes/intro.tscn"
 ## Shifts the view so the farm is centered between the top and bottom icons.
@@ -111,6 +113,8 @@ var _open_grave: Grave
 var _walkers: Dictionary[Zombie, FarmZombie] = {}
 var _zombie_panel := ZombiePanel.new()
 var _ask_panel := AskPanel.new()
+## The battle that covers the farm, or null.
+var _invasion: Invasion
 ## Parts of a coin from harvest bonuses, until they make a whole one.
 var _bonus_change := 0.0
 ## The last level the player has seen the news about.
@@ -132,6 +136,7 @@ var _order_panel := OrderPanel.new()
 @onready var _tools: ToolPicker = _menu.tools
 @onready var _store: StorePicker = _menu.store
 @onready var _zombies: ZombiePicker = _menu.zombies
+@onready var _raid: InvasionPicker = _menu.invasion
 @onready var _zompedia: Zompedia = _menu.zompedia
 @onready var _light: CanvasModulate = $Light
 @onready var _gold: GoldCounter = $HUD/TopBar/Gold
@@ -175,6 +180,7 @@ func _ready() -> void:
 	_zompedia.zombie_pressed.connect(_describe_zombie)
 	_zompedia.mutation_pressed.connect(_describe_mutation)
 	army.changed.connect(_show_army)
+	_raid.invade_pressed.connect(_invade)
 	for dialog: Dialog in [_zombie_panel, _order_panel, _level_panel, _ask_panel]:
 		_hud.add_child(dialog)
 	inventory.changed.connect(_show_inventory)
@@ -218,7 +224,9 @@ func _notification(what: int) -> void:
 ## The phone's back button backs out of what is open before it quits.
 func _go_back() -> void:
 	var dialogs := _hud.get_children().filter(func(child: Node) -> bool: return child is Dialog and child.visible)
-	if not dialogs.is_empty():
+	if _invasion:
+		_invasion.retreat_now()
+	elif not dialogs.is_empty():
 		dialogs[-1].dismiss()
 	elif not _menu.current.is_empty():
 		_menu.close()
@@ -262,6 +270,7 @@ func _show_inventory() -> void:
 	_gold.show_amount(inventory.gold)
 	_brains.show_amount(inventory.brains)
 	_zombies.refresh(army, inventory.gold, experience.level)
+	_raid.refresh(army, energy, records.count(&"invasions_won"))
 	_seeds.refresh(inventory, experience.level)
 	_building.refresh(inventory, experience.level, _find_spot(Vector2i.ONE) != Ground.NO_CELL, barn != null)
 	_store.refresh(inventory, experience.level, _land_price())
@@ -298,6 +307,7 @@ func _random_spot() -> Vector2:
 
 func _follow_daylight() -> void:
 	_light.color = Daylight.color()
+	energy.refill()
 	get_tree().create_timer(LIGHT_CHECK_SECONDS).timeout.connect(_follow_daylight)
 
 
@@ -306,7 +316,8 @@ func _show_level() -> void:
 
 
 func _show_energy() -> void:
-	_energy.show_value("Energy", float(energy.amount) / Energy.FULL)
+	_energy.show_value("Energy %d" % energy.amount, float(energy.amount) / Energy.FULL)
+	_raid.refresh(army, energy, records.count(&"invasions_won"))
 
 
 func _buy(id: StringName) -> void:
@@ -378,7 +389,7 @@ func _gain_xp(amount: int) -> bool:
 
 ## Shows what is new, once the player's finger is off the farm.
 func _celebrate_level() -> void:
-	if _is_pressing or _celebrated_level == experience.level:
+	if _is_pressing or _invasion or _celebrated_level == experience.level:
 		return
 	var unlocked: Dictionary[String, Texture2D] = {}
 	for level in range(_celebrated_level + 1, experience.level + 1):
@@ -512,6 +523,8 @@ func _land_price() -> int:
 
 ## Touches arrive here as mouse events (Godot emulates them by default).
 func _unhandled_input(event: InputEvent) -> void:
+	if _invasion:
+		return
 	if event is InputEventScreenTouch:
 		_touch(event)
 		return
@@ -865,6 +878,56 @@ func _describe_mutation(crop_id: StringName) -> void:
 		return
 	_ask_panel.tell(mutation["title"], picture, "Zombies buried beside a %s can turn out like this: %s." % [
 		CROPS[crop_id].to_lower(), mutation["text"]])
+
+
+func _invade(line: Array[Zombie]) -> void:
+	if _invasion or line.size() < InvasionPicker.FEWEST or not energy.spend(line.size() * Energy.PER_ZOMBIE):
+		return
+	_menu.close()
+	for zombie in line:
+		zombie.is_away = true
+	_invasion = Invasion.new(line, records.count(&"invasions_won"))
+	_invasion.finished.connect(_come_home)
+	add_child(_invasion)
+	_hud.hide()
+	_save_soon()
+
+
+## Beaten zombies go back into the ground for a while, without needing a grave.
+func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
+	var line := _invasion.line
+	_invasion.queue_free()
+	_invasion = null
+	_hud.show()
+	var now := Time.get_unix_time_from_system()
+	for zombie in line:
+		zombie.is_away = false
+		zombie.meal = &""
+	for zombie in down:
+		zombie.back_at = now + ZombieTypes.ALL[zombie.type]["seconds"] * REGROW_TIME
+	var wins := records.count(&"invasions_won")
+	var gold := Rival.gold(wins) if is_won else beaten * Rival.CONSOLATION
+	var news := ""
+	if is_won:
+		news = "You brought home %d gold and %s!" % [gold,
+			"a brain" if Rival.brains(wins) == 1 else "%d brains" % Rival.brains(wins)]
+		inventory.add_brains(Rival.brains(wins))
+		records.add(&"invasions_won")
+		records.beat(&"best_loot", gold)
+	elif gold > 0:
+		news = "The farmhands held out, but you grabbed %d gold on the way." % gold
+	else:
+		news = "The farmhands held out this time."
+	_earn_gold(gold)
+	if not down.is_empty():
+		news += "\n%s was knocked out, but will be back." % down[0].title() if down.size() == 1 \
+			else "\n%d were knocked out, but will be back." % down.size()
+	army.changed.emit()
+	_ask_panel.tell("Victory!" if is_won else "Not this time",
+		ZombieTypes.picture(line[0].type, "attack_1"), news)
+	if is_won:
+		_gain_xp(Rival.xp(wins))
+	_save_soon()
 
 
 ## Finds something for a helper to do. Helpers wait while the player is busy.

@@ -8,7 +8,6 @@ const FARM_SCENE := "res://scenes/farm.tscn"
 
 ## Buttons whose features don't exist yet, and what they say when tapped.
 const COMING_SOON: Dictionary[StringName, String] = {
-	&"Invasion": "Invasions are coming later!",
 	&"Settings": "Settings are coming later!",
 	&"HighScore": "High scores are coming later!",
 }
@@ -26,6 +25,7 @@ var _play_tween: Tween
 @onready var _buttons: Control = $Buttons
 @onready var _play: TextureButton = $Buttons/Play
 @onready var _store: TextureButton = $Buttons/Store
+@onready var _invasion: TextureButton = $Buttons/Invasion
 @onready var _notice: Label = $Buttons/Notice
 @onready var _version: Label = $Buttons/Version
 @onready var _fade: ColorRect = $Fade
@@ -43,6 +43,9 @@ func _ready() -> void:
 	_play.pressed.connect(_start_game)
 	_store.pressed.connect(func() -> void:
 		BottomMenu.opening = &"store"
+		_start_game())
+	_invasion.pressed.connect(func() -> void:
+		BottomMenu.opening = &"invasion"
 		_start_game())
 	resized.connect(_fit_to_screen)
 	_fit_to_screen()

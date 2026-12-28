@@ -34,7 +34,7 @@ func remove(zombie: Zombie) -> void:
 ## Is a zombie of this type awake and helping on the farm?
 func has_helper(type: StringName) -> bool:
 	return zombies.any(func(zombie: Zombie) -> bool:
-		return zombie.type == type and zombie.is_helping and not zombie.is_out())
+		return zombie.type == type and zombie.is_helping and not zombie.is_out() and not zombie.is_away)
 
 
 func to_save() -> Dictionary:

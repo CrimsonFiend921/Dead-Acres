@@ -13,6 +13,14 @@ larger with the same proportions. Then remove its line here.
 | `order_board.svg` | 320 x 330 | Wooden notice board with paper notes, where neighbors ask for crops |
 | `fence_gate.png` | 330 x 418 | Closed gate that follows the grid, up to the right |
 
+Drawn by code, so there is no file yet:
+
+| Where | Size to make | Shows |
+| --- | --- | --- |
+| `scripts/rival_yard.gd` | 2160 x 4800, ground from 36% down | The neighbor's farm behind an invasion, with clear grass in the middle for the fight |
+| Farmhand who throws, `scripts/fighter.gd` | Like `../sprites/farmer/farmhand_*.png` | A farmhand with a basket of tomatoes: idle, 4 walk frames, 2 throwing frames. Now the same farmhand, tinted |
+| Mutated zombies, `scripts/farm_zombie.gd` | Like `../sprites/zombies/*.png` | Now each zombie is tinted and wears the crop on its head |
+
 Repaired pictures in the asset pack, which also need final art:
 
 | File | Size | Shows |

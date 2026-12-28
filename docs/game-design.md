@@ -24,8 +24,8 @@ original. Nothing from the original game is reused.
 ## Systems
 
 - **Top of the farm screen:** level and XP progress, energy, and gold. Energy is
-  the zombies' stamina: invasions use it up and it refills over time. Farming
-  never costs energy. It stays full until invasions exist.
+  the zombies' stamina: invasions use it up, and one point of 100 comes back
+  every 90 seconds, also while the app is closed. Farming never costs energy.
 - **Farm screen:** eight icons around the edges, each opening a menu that
   slides up from the bottom and stays hidden otherwise. Along the bottom, near
   the thumbs: Seeds, Building, Tools, Zombies, and Invasion. Near the top: Closet (the
@@ -95,9 +95,14 @@ original. Nothing from the original game is reused.
   12 seconds or so. Off duty is the default.
 - **Feeding:** one stored crop per zombie boosts it in its next invasion.
 - **Zompedia:** every zombie and mutation, as dark shapes until grown.
-- **Invasion mode:** simple auto-battler. Zombies walk in, defenders throw
-  things, tap a distracted zombie's thought bubble to refocus it. Win/lose
-  by who is left standing.
+- **Invasion mode:** an auto-battler. Three to eight zombies walk in one by one,
+  in the marching order the player sets by dragging portraits, and cost 5 energy
+  each. Farmhands fight back with pitchforks, and every third one throws
+  tomatoes. A distracted zombie stops for 6 seconds, unless a tap wakes it, which
+  also makes it angry: 60% faster for 3 seconds. The side with someone left
+  standing wins. The player can retreat at any time.
+- **Knocked out, not lost:** beaten zombies regrow in a quarter of their normal
+  time, without needing a grave.
 - **Day/night cycle:** the farm gets dark in the hour after 6pm local time and
   is light again by 5am. Signs stay bright.
 - **Save system:** local save file (JSON) with one backup, written shortly
@@ -192,4 +197,15 @@ owns always work.
 
 ### Invasion maps
 
-At least one neighbor farm with defender types and difficulty TBD.
+One for now, Old Pete's farm, set in `scripts/rival.gd`. It starts with 3
+farmhands and gets better guarded with every win, up to 10 farmhands and 20
+wins. Each win adds 14% to their health and 9% to their damage.
+
+| Wins so far | Farmhands | Gold | Brains | XP |
+| ----------: | --------: | ---: | -----: | -: |
+| 0 | 3 | 60 | 1 | 15 |
+| 5 | 6 | 160 | 2 | 40 |
+| 10 | 8 | 260 | 3 | 65 |
+| 20 | 10 | 460 | 5 | 115 |
+
+A lost invasion pays 4 gold for every farmhand beaten.

@@ -6,13 +6,11 @@ extends Panel
 const HEIGHT := 520.0
 ## Menus that need more room than the others.
 const TALL: Dictionary[StringName, float] = {&"building": 620.0, &"store": 620.0,
-	&"zombies": 620.0, &"zompedia": 620.0}
+	&"zombies": 620.0, &"zompedia": 620.0, &"invasion": 860.0}
 const SLIDE_SECONDS := 0.2
 
 ## Menus whose features don't exist yet: a picture, and what they will do.
 const COMING_LATER: Dictionary[StringName, Array] = {
-	&"invasion": [preload("res://assets/sprites/zombies/brutus_attack_1.png"),
-		"Invasions are coming later.\nYou'll send your zombies to raid the neighbors."],
 	&"closet": [preload("res://assets/sprites/farmer/farmer_idle_1.png"),
 		"The closet is empty for now.\nOutfits for your farmer are coming later."],
 }
@@ -26,6 +24,7 @@ var tools := ToolPicker.new()
 var store := StorePicker.new()
 var zombies := ZombiePicker.new()
 var zompedia := Zompedia.new()
+var invasion := InvasionPicker.new()
 ## The menu that is open, or empty.
 var current: StringName = &""
 
@@ -52,6 +51,7 @@ func _ready() -> void:
 	_add_page(&"store", store)
 	_add_page(&"zombies", zombies)
 	_add_page(&"zompedia", zompedia)
+	_add_page(&"invasion", invasion)
 	for menu in COMING_LATER:
 		_add_page(menu, _make_note(COMING_LATER[menu][0], COMING_LATER[menu][1]))
 	_set_raised(0.0)

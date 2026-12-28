@@ -1,0 +1,192 @@
+class_name Fighter
+extends Node2D
+## A zombie or a farmhand in an invasion. It walks to the nearest enemy and hits
+## it until one of them is down. The invasion tells it when to act.
+
+signal hit(target: Fighter)
+
+## Pixels for one tile of reach, and for one second at speed 1.
+const TILE := 112.0
+const WALK := 120.0
+const BAR := Rect2(-46, 14, 92, 14)
+const FALL_SECONDS := 0.45
+
+## Seconds a distracted zombie dreams if the player doesn't tap it.
+const DREAM_SECONDS := 6.0
+## Waking one makes it angry for a while.
+const ANGER_SECONDS := 3.0
+const ANGER := 1.6
+
+var health := 1.0
+var most_health := 1.0
+var damage := 1.0
+var speed := 1.0
+var pause := 1.0
+var reach := 1.0
+## Part of the damage that gets through.
+var armor := 1.0
+## Never distracted.
+var is_focused := false
+## The zombie of the army behind this fighter, or null for a farmhand.
+var zombie: Zombie
+var is_thrower := false
+
+var is_down := false
+var dream := 0.0
+var anger := 0.0
+
+var _sprite := AnimatedSprite2D.new()
+var _bubble := Sprite2D.new()
+var _hits_in := 0.0
+var _hurt: Tween
+var _size := 1.0
+
+
+func _init(character: String, sprite_size: float, stats: Dictionary) -> void:
+	health = stats["health"]
+	most_health = health
+	damage = stats["damage"]
+	speed = stats["speed"]
+	pause = stats["pause"]
+	reach = stats["reach"]
+	_size = sprite_size
+	_sprite.sprite_frames = Sprites.character(character)
+	_sprite.centered = false
+	_sprite.offset = -Sprites.FEET
+	_sprite.scale = Vector2.ONE * _size
+	add_child(_sprite)
+	_bubble.texture = preload("res://assets/sprites/menus/thought_bubble.png")
+	_bubble.position = Vector2(56, -250)
+	_bubble.hide()
+	add_child(_bubble)
+
+
+static func from_zombie(of: Zombie, at_night: bool) -> Fighter:
+	var stats := {"reach": ZombieTypes.ALL[of.type]["reach"]}
+	for id in ["health", "damage", "speed", "pause"]:
+		stats[id] = of.stat(id)
+	if of.type == &"shroomy" and at_night:
+		stats["damage"] *= 1.5
+	var fighter := Fighter.new(of.type, 1.9, stats)
+	fighter.zombie = of
+	fighter.armor = 0.67 if of.type == &"punkin" else 1.0
+	if not of.meal.is_empty():
+		fighter.armor *= ZombieTypes.MEALS[of.meal].get("armor", 1.0)
+		fighter.is_focused = ZombieTypes.MEALS[of.meal].has("focus")
+	fighter.is_focused = fighter.is_focused or of.type == &"shambo"
+	fighter._sprite.self_modulate = of.tint()
+	if not of.mutation.is_empty():
+		fighter._sprite.add_child(FarmZombie.make_badge(of))
+	return fighter
+
+
+static func farmhand(stats: Dictionary, throws: bool) -> Fighter:
+	var fighter := Fighter.new("farmhand", 1.3, stats)
+	fighter.is_thrower = throws
+	if throws:
+		fighter._sprite.self_modulate = Color("ffd2a8")
+	return fighter
+
+
+func is_dreaming() -> bool:
+	return dream > 0.0
+
+
+func act(delta: float, enemies: Array[Fighter]) -> void:
+	_hits_in -= delta
+	anger = maxf(0.0, anger - delta)
+	if is_dreaming():
+		dream -= delta
+		_bubble.position.y = -250.0 + sin(dream * 5.0) * 8.0
+		if not is_dreaming():
+			_bubble.hide()
+		return
+	var target := _nearest(enemies)
+	if target == null:
+		_play(&"idle")
+		return
+	var way := target.position - position
+	_face(way.x)
+	if way.length() > reach * TILE:
+		_play(&"walk")
+		position += way.normalized() * minf(speed * WALK * _boost() * delta, way.length())
+	elif _hits_in <= 0.0:
+		_hits_in = pause / _boost()
+		_sprite.play(&"jab" if zombie == null else &"attack")
+		hit.emit(target)
+	elif not _sprite.is_playing() or _sprite.animation == &"walk":
+		_play(&"idle")
+
+
+## Loses track of the fight and thinks of brains.
+func start_dreaming() -> void:
+	dream = DREAM_SECONDS
+	_bubble.show()
+	_play(&"idle")
+
+
+## The player's tap brings it back, angrier than before.
+func wake() -> void:
+	dream = 0.0
+	anger = ANGER_SECONDS
+	_bubble.hide()
+
+
+func take_damage(amount: float) -> void:
+	if is_down:
+		return
+	health -= amount * armor
+	queue_redraw()
+	if _hurt:
+		_hurt.kill()
+	modulate = Color(1.0, 0.55, 0.5)
+	_hurt = create_tween()
+	if health > 0.0:
+		_hurt.tween_property(self, "modulate", Color.WHITE, 0.2)
+		return
+	is_down = true
+	_bubble.hide()
+	_sprite.pause()
+	_hurt.tween_property(_sprite, "rotation", signf(-_sprite.scale.x) * PI / 2.0, FALL_SECONDS) \
+		.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	_hurt.tween_property(self, "modulate:a", 0.0, 0.5).set_delay(0.4)
+	_hurt.tween_callback(hide)
+
+
+func celebrate() -> void:
+	_bubble.hide()
+	dream = 0.0
+	_play(&"idle")
+	var hop := create_tween().set_loops(4)
+	hop.tween_property(_sprite, "position:y", -40.0, 0.18).set_ease(Tween.EASE_OUT)
+	hop.tween_property(_sprite, "position:y", 0.0, 0.18).set_ease(Tween.EASE_IN)
+
+
+func _boost() -> float:
+	return ANGER if anger > 0.0 else 1.0
+
+
+func _nearest(enemies: Array[Fighter]) -> Fighter:
+	var best: Fighter = null
+	for enemy in enemies:
+		if not enemy.is_down and (best == null
+				or position.distance_squared_to(enemy.position) < position.distance_squared_to(best.position)):
+			best = enemy
+	return best
+
+
+func _play(animation: StringName) -> void:
+	if _sprite.animation != animation or not _sprite.is_playing():
+		_sprite.play(animation)
+
+
+func _face(way: float) -> void:
+	_sprite.scale.x = -_size if way < 0.0 else _size
+
+
+func _draw() -> void:
+	if is_down:
+		return
+	draw_rect(BAR.grow(4), HudStyle.TEXT)
+	draw_rect(Rect2(BAR.position, BAR.size * Vector2(maxf(0.0, health / most_health), 1)),
+		HudStyle.GO if zombie else Color("ff7a5c"))

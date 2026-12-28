@@ -51,7 +51,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	visible = not zombie.is_out()
+	visible = not zombie.is_out() and not zombie.is_away
 	if not zombie.is_helping or not visible or _is_working:
 		return
 	_work_in -= delta

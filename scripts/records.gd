@@ -6,6 +6,8 @@ const TITLES: Dictionary[StringName, String] = {
 	&"gold_earned": "Gold earned",
 	&"crops_harvested": "Crops harvested",
 	&"zombies_grown": "Zombies grown",
+	&"invasions_won": "Invasions won",
+	&"best_loot": "Biggest loot",
 	&"orders_filled": "Orders filled",
 }
 
