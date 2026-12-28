@@ -76,6 +76,12 @@ func set_price(price: int, before := "") -> void:
 	_price.show()
 
 
+## For something the player can't buy before this level.
+func set_locked(level: int) -> void:
+	set_note("Level %d" % level)
+	set_enabled(false)
+
+
 ## Shows how many the player owns on the picture, or nothing for zero.
 func set_badge(count: int) -> void:
 	_badge.text = "x%d" % count

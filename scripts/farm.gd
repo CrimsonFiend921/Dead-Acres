@@ -60,9 +60,13 @@ var crops_planted := 0
 var inventory := Inventory.new()
 var experience := Experience.new()
 var energy := Energy.new()
+var orders := Orders.new()
+var records := Records.new()
 var plots: Dictionary[Vector2i, Plot] = {}
 var barn: Barn
 var barn_cells := Rect2i()
+## Kept when the barn is removed, so upgrades are never lost.
+var barn_level := 0
 ## Everything else the player placed, under each cell it covers.
 var structures: Dictionary[Vector2i, Structure] = {}
 var mode := Mode.WORK
@@ -95,6 +99,12 @@ var _camera_tween: Tween
 ## Where each finger is, while two of them zoom and move the view.
 var _fingers: Dictionary[int, Vector2] = {}
 var _is_save_due := false
+## Parts of a coin from harvest bonuses, until they make a whole one.
+var _bonus_change := 0.0
+## The last level the player has seen the news about.
+var _celebrated_level := 1
+var _level_panel := LevelPanel.new()
+var _order_panel := OrderPanel.new()
 
 @onready var _ground: Ground = $Ground
 @onready var _plots: Node2D = $World/Plots
@@ -112,6 +122,7 @@ var _is_save_due := false
 @onready var _gold: GoldCounter = $HUD/TopBar/Gold
 @onready var _level: StatBar = $HUD/TopBar/Level
 @onready var _energy: StatBar = $HUD/TopBar/Energy
+@onready var _hud: CanvasLayer = $HUD
 @onready var _barn_panel: BarnPanel = $HUD/BarnPanel
 @onready var _corner: HBoxContainer = $HUD/Corner
 
@@ -131,6 +142,14 @@ func _ready() -> void:
 	_barn_panel.setup(CROPS)
 	_barn_panel.sold.connect(_sell)
 	_barn_panel.sold_everything.connect(_sell_everything)
+	_barn_panel.upgrade_pressed.connect(_upgrade_barn)
+	_order_panel.fill_pressed.connect(_fill_order)
+	_order_panel.swap_pressed.connect(func(index: int) -> void:
+		orders.swap(index, experience.level)
+		_order_panel.refresh(barn)
+		_save_soon())
+	for dialog: Dialog in [_order_panel, _level_panel]:
+		_hud.add_child(dialog)
 	inventory.changed.connect(_show_inventory)
 	experience.changed.connect(_show_level)
 	energy.changed.connect(_show_energy)
@@ -146,6 +165,8 @@ func _ready() -> void:
 	_add_corner_button(preload("res://assets/sprites/menus/icon_home.png"), _go_home)
 	_farmer.position = FarmMap.to_world(Vector2(1, 1))
 	_load_save()
+	_celebrated_level = experience.level
+	orders.fill_board(experience.level)
 	_show_inventory()
 	_show_level()
 	_show_energy()
@@ -168,8 +189,9 @@ func _notification(what: int) -> void:
 
 ## The phone's back button backs out of what is open before it quits.
 func _go_back() -> void:
-	if _barn_panel.visible:
-		_barn_panel.hide()
+	var dialogs := _hud.get_children().filter(func(child: Node) -> bool: return child is Dialog and child.visible)
+	if not dialogs.is_empty():
+		dialogs[-1].dismiss()
 	elif not _menu.current.is_empty():
 		_menu.close()
 	elif mode != Mode.WORK:
@@ -209,9 +231,9 @@ func _open_store(id: StringName) -> void:
 ## Updates every place that shows gold or what the player owns.
 func _show_inventory() -> void:
 	_gold.show_gold(inventory.gold)
-	_seeds.refresh(inventory)
-	_building.refresh(inventory, _find_spot(Vector2i.ONE) != Ground.NO_CELL, barn != null)
-	_store.refresh(inventory, _land_price())
+	_seeds.refresh(inventory, experience.level)
+	_building.refresh(inventory, experience.level, _find_spot(Vector2i.ONE) != Ground.NO_CELL, barn != null)
+	_store.refresh(inventory, experience.level, _land_price())
 
 
 func _show_level() -> void:
@@ -233,18 +255,73 @@ func _buy(id: StringName) -> void:
 
 
 func _sell(crop_id: StringName, amount: int) -> void:
-	inventory.earn(barn.take(crop_id, amount) * Prices.CROPS[crop_id])
-	_barn_panel.refresh(barn)
+	_earn_gold(barn.take(crop_id, amount) * Prices.CROPS[crop_id])
+	_barn_panel.refresh(barn, inventory.gold)
 	_save_soon()
 
 
 func _sell_everything() -> void:
 	var worth := barn.worth()
 	barn.crops.clear()
-	inventory.earn(worth)
-	_barn_panel.refresh(barn)
+	_earn_gold(worth)
+	_barn_panel.refresh(barn, inventory.gold)
 	_hint.text = "Sold everything for %d gold!" % worth
 	_save_soon()
+
+
+func _earn_gold(amount: int) -> void:
+	inventory.earn(amount)
+	records.add(&"gold_earned", amount)
+
+
+func _upgrade_barn() -> void:
+	if not barn.can_upgrade() or not inventory.spend(Barn.LEVELS[barn.level + 1]["price"]):
+		return
+	barn.level += 1
+	barn_level = barn.level
+	_barn_panel.refresh(barn, inventory.gold)
+	_hint.text = "Your %s is ready!" % barn.title().to_lower()
+	_save_soon()
+
+
+func _fill_order(index: int) -> void:
+	var order := orders.list[index]
+	if not Orders.can_fill(order, barn):
+		return
+	for id: StringName in order["wants"]:
+		barn.take(id, order["wants"][id])
+	_earn_gold(order["gold"])
+	records.add(&"orders_filled")
+	_hint.text = "%s says thanks! +%d gold, +%d XP" % [order["from"], order["gold"], order["xp"]]
+	orders.finish(index, experience.level)
+	_order_panel.refresh(barn)
+	_gain_xp(order["xp"])
+	_save_soon()
+
+
+## Returns true if the player reached a new level.
+func _gain_xp(amount: int) -> bool:
+	if not experience.earn(amount):
+		return false
+	_show_inventory()
+	_celebrate_level.call_deferred()
+	return true
+
+
+## Shows what is new, once the player's finger is off the farm.
+func _celebrate_level() -> void:
+	if _is_pressing or _celebrated_level == experience.level:
+		return
+	var unlocked: Dictionary[String, Texture2D] = {}
+	for level in range(_celebrated_level + 1, experience.level + 1):
+		for id in Unlocks.at_level(level):
+			if CROPS.has(id):
+				unlocked[CROPS[id]] = SeedPicker.packet(id)
+			else:
+				unlocked[Structure.title(id)] = Structure.texture(id)
+	_celebrated_level = experience.level
+	_order_panel.hide()
+	_level_panel.open(experience.level, unlocked)
 
 
 ## Saves shortly, so a burst of taps writes the file once.
@@ -266,7 +343,7 @@ func _save_now() -> void:
 			"col": cell.x, "row": cell.y,
 			"state": Plot.State.find_key(plot.state),
 			"crop": plot.crop_id, "planted_at": plot.planted_at,
-			"grow_seconds": plot.grow_seconds,
+			"grow_seconds": plot.grow_seconds, "matched": plot.is_matched,
 		})
 	var saved_structures: Array[Dictionary] = []
 	for cell in structures:
@@ -278,14 +355,17 @@ func _save_now() -> void:
 	var data := {
 		"farm_size": farm_size, "crops_planted": crops_planted,
 		"plots": saved_plots, "structures": saved_structures,
+		"barn_level": barn_level, "bonus_change": _bonus_change,
 	}
 	data.merge(inventory.to_save())
 	data.merge(experience.to_save())
 	data.merge(energy.to_save())
+	data.merge(orders.to_save())
+	data.merge(records.to_save())
 	if barn:
 		data["barn"] = {
 			"col": barn_cells.position.x, "row": barn_cells.position.y,
-			"level": barn.level, "crops": barn.crops,
+			"crops": barn.crops,
 		}
 	SaveFile.write(data)
 
@@ -301,12 +381,15 @@ func _load_save() -> void:
 	inventory.restore(data)
 	experience.restore(data)
 	energy.restore(data)
+	orders.restore(data)
+	records.restore(data)
+	_bonus_change = data.get("bonus_change", 0.0)
+	barn_level = clampi(int(data.get("barn_level", 0)), 0, Barn.LEVELS.size() - 1)
 	if data.has("barn"):
 		var saved: Dictionary = data["barn"]
 		var cells := Rect2i(Vector2i(int(saved["col"]), int(saved["row"])), Barn.SPAN)
 		if _is_free(cells):
 			_add_barn(cells)
-			barn.level = clampi(int(saved["level"]), 0, Barn.CAPACITY.size() - 1)
 			for id: String in saved["crops"]:
 				if CROPS.has(id):
 					barn.crops[StringName(id)] = int(saved["crops"][id])
@@ -334,6 +417,7 @@ func _restore_plot(plot: Plot, saved: Dictionary) -> void:
 			plot.grow_seconds = saved.get("grow_seconds", minf(GROW_SECONDS[crop_id], OLD_GROW_SECONDS))
 			# A clock that was set back must not leave a crop waiting for days.
 			plot.planted_at = minf(saved["planted_at"], Time.get_unix_time_from_system())
+			plot.is_matched = saved.get("matched", false)
 	plot.set_state(state, crop_id)
 
 
@@ -390,6 +474,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _is_pressing:
 		_is_pressing = false
 		_release_highlight()
+		_celebrate_level()
 		if _is_dragging:
 			return
 		if not _menu.current.is_empty():
@@ -550,15 +635,24 @@ func _tap(cell: Vector2i) -> void:
 		Mode.WORK when plots.has(cell):
 			_work(cell)
 		Mode.WORK when barn_cells.has_point(cell):
-			_barn_panel.open(barn)
+			_barn_panel.open(barn, inventory.gold)
 		Mode.WORK when structures.has(cell):
-			_hint.text = "%s. Move or remove it with Tools." % Structure.title(structures[cell].id)
+			_visit(structures[cell])
 		Mode.WORK when _is_on_farm(cell):
 			mode = Mode.PLACE
 			placing = BuildPicker.PLOT
 			_move_preview(cell)
 		Mode.WORK when farm_size < max_size:
 			_hint.text = "Buy more land in the Store to use this spot."
+
+
+## A tap on something the player built.
+func _visit(structure: Structure) -> void:
+	if structure.id == &"order_board":
+		_order_panel.open(orders, barn)
+		return
+	_hint.text = "%s. %s" % [Structure.title(structure.id),
+		Structure.JOBS.get(structure.id, "Move or remove it with Tools.")]
 
 
 ## Goes back to working the farm, dropping any preview or removal.
@@ -650,19 +744,47 @@ func _move_preview(cell: Vector2i) -> void:
 		BuildPicker.PLOT:
 			_marker.mark(cells, color, Plot.SOIL, Plot.soil_rect())
 		BuildPicker.BARN:
-			_marker.mark(cells, color, Barn.TEXTURE, Barn.sprite_rect())
+			_marker.mark(cells, color, Barn.texture(barn_level), Barn.sprite_rect())
 		_:
 			is_structure = true
 			_marker.mark(cells, color, Structure.texture(placing), Structure.sprite_rect(placing, _is_flipped))
+	_marker.glowing = _helpful_cells(placing, cells.position)
 	_ask("Place", HudStyle.GO, free, is_structure)
 	if not free:
 		_hint.text = "Something is in the way. Try another spot."
 	elif placing == BuildPicker.PLOT:
-		_hint.text = "Tap again to place a plot here."
+		_hint.text = "Tap again to place a plot here." + _describe_help(cells.position)
 	elif _placed_in_a_row > 0:
 		_hint.text = "Placed! You have %d more, or tap Done." % inventory.amount(placing)
 	else:
 		_hint.text = "Drag the %s where you want it." % BuildPicker.title(placing).to_lower()
+
+
+## The cells to light up while something is on its way to `cell`: whatever helps
+## a plot there, or everything a well or scarecrow there would reach.
+func _helpful_cells(id: StringName, cell: Vector2i) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	if id in Neighbors.HELPERS:
+		cells = Neighbors.in_reach(cell).filter(_is_on_farm)
+	elif id == BuildPicker.PLOT:
+		cells = Neighbors.beside(cell).filter(func(near: Vector2i) -> bool:
+			return plots.has(near) and plots[near] != _moving)
+		for helper in Neighbors.HELPERS:
+			var near := Neighbors.find_helper(structures, cell, helper)
+			if near != Ground.NO_CELL:
+				cells.append(near)
+	return cells
+
+
+func _describe_help(cell: Vector2i) -> String:
+	var help: Array[String] = []
+	if Neighbors.find_helper(structures, cell, &"well") != Ground.NO_CELL:
+		help.append("faster crops")
+	if Neighbors.find_helper(structures, cell, &"scarecrow") != Ground.NO_CELL:
+		help.append("extra gold")
+	if help.is_empty() and Neighbors.beside(cell).any(func(near: Vector2i) -> bool: return plots.has(near)):
+		return "\nMatching crops side by side pay 10% more."
+	return "" if help.is_empty() else "\nBonus here: %s." % " and ".join(help)
 
 
 func _span_of(id: StringName) -> Vector2i:
@@ -716,8 +838,16 @@ func _add_barn(cells: Rect2i) -> void:
 	barn = Barn.new()
 	barn.name = "Barn"
 	barn.position = FarmMap.center_of(cells)
+	barn.level = barn_level
 	barn_cells = cells
 	_plots.add_child(barn)
+	_count_silos()
+
+
+func _count_silos() -> void:
+	if barn:
+		barn.silos = structures.values().filter(
+			func(structure: Structure) -> bool: return structure.id == &"silo").size()
 
 
 ## Small things often come in rows, so the next one is offered right away,
@@ -753,12 +883,14 @@ func _cover(structure: Structure) -> void:
 	for col in range(cells.position.x, cells.end.x):
 		for row in range(cells.position.y, cells.end.y):
 			structures[Vector2i(col, row)] = structure
+	_count_silos()
 
 
 func _lift_structure(structure: Structure) -> void:
 	for covered: Vector2i in structures.keys():
 		if structures[covered] == structure:
 			structures.erase(covered)
+	_count_silos()
 
 
 func _place_plot(cell: Vector2i) -> void:
@@ -812,6 +944,8 @@ func _carry_to(cell: Vector2i) -> void:
 	_moving.position = FarmMap.center_of(cells)
 	# Faint, because it lies over the thing itself.
 	_marker.mark(cells, Color(Marker.FREE if free else Marker.BLOCKED, 0.3))
+	var id: StringName = _moving.id if _moving is Structure else BuildPicker.PLOT if _moving is Plot else BuildPicker.BARN
+	_marker.glowing = _helpful_cells(id, cells.position)
 	_ask("Move here", HudStyle.GO, free, _moving is Structure)
 	if not free:
 		_hint.text = "Something is in the way. Try another spot."
@@ -944,6 +1078,9 @@ func _work(cell: Vector2i) -> bool:
 		return false
 	if before == Plot.State.PLOWED:
 		plot.grow_seconds = GROW_SECONDS[_seeds.selected]
+		if Neighbors.find_helper(structures, cell, &"well") != Ground.NO_CELL:
+			plot.grow_seconds *= Neighbors.WELL_TIME
+	var bonus := _harvest_bonus(cell)
 	plot.tap(_seeds.selected)
 	match before:
 		Plot.State.EMPTY:
@@ -952,6 +1089,7 @@ func _work(cell: Vector2i) -> bool:
 		Plot.State.PLOWED:
 			_send_farmer(cell, &"plant")
 			_hint.text = "%s planted!" % CROPS[plot.crop_id]
+			_match_neighbors(cell)
 			_use_seed(plot.crop_id)
 			crops_planted += 1
 		Plot.State.PLANTED, Plot.State.GROWING:
@@ -959,13 +1097,45 @@ func _work(cell: Vector2i) -> bool:
 				crop_name, PlotSign.brief_time(plot.seconds_left())]
 		Plot.State.READY:
 			_send_farmer(cell, &"celebrate")
+			records.add(&"crops_harvested")
+			var coins := _pay_bonus(crop_id, bonus)
 			var earned := Experience.CROPS[crop_id]
-			if experience.earn(earned):
+			if _gain_xp(earned):
 				_hint.text = "You reached level %d!" % experience.level
 			else:
 				_hint.text = "%s stored! +%d XP. Barn: %d / %d" % [crop_name, earned, barn.stored(), barn.capacity()]
+				if coins > 0:
+					_hint.text += "\n+%d bonus gold" % coins
 	_save_soon()
 	return true
+
+
+## Remembers the bonus on every plot in a pair, so the order of harvesting
+## doesn't matter.
+func _match_neighbors(cell: Vector2i) -> void:
+	for near in Neighbors.beside(cell):
+		if plots.has(near) and plots[near].crop_id == plots[cell].crop_id:
+			plots[near].is_matched = true
+			plots[cell].is_matched = true
+
+
+## The part of a crop's price the player gets on top when harvesting here.
+func _harvest_bonus(cell: Vector2i) -> float:
+	var bonus := Neighbors.MATCH_BONUS if plots[cell].is_matched else 0.0
+	if Neighbors.find_helper(structures, cell, &"scarecrow") != Ground.NO_CELL:
+		bonus += Neighbors.SCARECROW_BONUS
+	return bonus
+
+
+## Pays whole coins and keeps the change for the next harvest.
+func _pay_bonus(crop_id: StringName, bonus: float) -> int:
+	_bonus_change += Prices.CROPS[crop_id] * bonus
+	# Tenths add up a hair short of a whole coin.
+	var coins := floori(_bonus_change + 0.001)
+	if coins > 0:
+		_bonus_change = maxf(0.0, _bonus_change - coins)
+		_earn_gold(coins)
+	return coins
 
 
 ## Goes back to the free seed after the last one of another kind.

@@ -1,0 +1,67 @@
+class_name Dialog
+extends ColorRect
+## A panel in the middle of the screen over a dimmed background. A tap outside
+## the panel or on its last button closes it. Dialogs add their parts to `rows`.
+
+signal closed
+
+const DIM := Color(0, 0, 0, 0.45)
+const POP_SECONDS := 0.22
+
+var rows := VBoxContainer.new()
+
+var _title := HudStyle.label("", 60)
+var _panel := PanelContainer.new()
+var _pop: Tween
+
+
+func _init(title := "", close_text := "Close") -> void:
+	color = DIM
+	hide()
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	center.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(center)
+	var style := HudStyle.box(HudStyle.CARD, HudStyle.BORDER, 10)
+	style.set_content_margin_all(40)
+	_panel.add_theme_stylebox_override("panel", style)
+	center.add_child(_panel)
+	var parts := VBoxContainer.new()
+	parts.add_theme_constant_override("separation", 24)
+	_panel.add_child(parts)
+	_title.text = title
+	parts.add_child(_title)
+	rows.add_theme_constant_override("separation", 20)
+	parts.add_child(rows)
+	var close := HudStyle.button(close_text, Vector2(0, 92), 38, HudStyle.PANEL)
+	close.pressed.connect(dismiss)
+	parts.add_child(close)
+
+
+func set_title(title: String) -> void:
+	_title.text = title
+
+
+func popup() -> void:
+	show()
+	await get_tree().process_frame
+	_panel.pivot_offset = _panel.size / 2.0
+	_panel.scale = Vector2.ONE * 0.85
+	if _pop:
+		_pop.kill()
+	_pop = create_tween()
+	_pop.tween_property(_panel, "scale", Vector2.ONE, POP_SECONDS) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func dismiss() -> void:
+	if visible:
+		hide()
+		closed.emit()
+
+
+func _gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click and click.button_index == MOUSE_BUTTON_LEFT and not click.pressed:
+		dismiss()

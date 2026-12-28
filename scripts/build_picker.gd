@@ -10,10 +10,10 @@ signal store_wanted(id: StringName)
 const PLOT := &"plot"
 const BARN := &"barn"
 const TABS: Dictionary[String, Array] = {
-	"Farm": [PLOT, BARN, &"farmhouse", &"silo", &"well"],
+	"Farm": [PLOT, BARN, &"silo", &"well", &"order_board"],
 	"Fences": [&"fence", &"gate", &"corner", &"corner_back", &"corner_side"],
 	"Plants": [&"flowers", &"bush", &"oak_tree", &"dead_tree"],
-	"Decor": [&"scarecrow", &"hay_bale", &"sign", &"rock"],
+	"Decor": [&"farmhouse", &"scarecrow", &"hay_bale", &"sign", &"rock"],
 }
 
 var _cards: Dictionary[StringName, PictureCard] = {}
@@ -39,7 +39,7 @@ static func title(id: StringName) -> String:
 
 
 ## Shows what the player owns, and greys out what can't be placed right now.
-func refresh(inventory: Inventory, has_room: bool, has_barn: bool) -> void:
+func refresh(inventory: Inventory, level: int, has_room: bool, has_barn: bool) -> void:
 	_inventory = inventory
 	for id in _cards:
 		var card := _cards[id]
@@ -49,6 +49,8 @@ func refresh(inventory: Inventory, has_room: bool, has_barn: bool) -> void:
 		elif inventory.amount(id) > 0:
 			card.set_note("You have %d" % inventory.amount(id))
 			card.set_enabled(has_room)
+		elif Unlocks.level_of(id) > level:
+			card.set_locked(Unlocks.level_of(id))
 		else:
 			card.set_price(Prices.in_store(id))
 			card.set_enabled(true)
@@ -63,7 +65,7 @@ func _make_card(id: StringName) -> PictureCard:
 		PLOT:
 			texture = Plot.SOIL
 		BARN:
-			texture = Barn.TEXTURE
+			texture = Barn.texture()
 		_:
 			texture = Structure.texture(id)
 	var card := PictureCard.new(title(id), texture)

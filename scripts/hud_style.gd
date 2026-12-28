@@ -70,6 +70,18 @@ static func icon_button(texture: Texture2D, size: float) -> TextureButton:
 	return button
 
 
+static func button(text: String, minimum: Vector2, font_size: int, color := GO) -> Button:
+	var result := Button.new()
+	result.text = text
+	result.custom_minimum_size = minimum
+	result.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	result.focus_mode = Control.FOCUS_NONE
+	result.add_theme_font_size_override("font_size", font_size)
+	color_text(result)
+	style_button(result, color)
+	return result
+
+
 static func style_button(button: Button, color: Color) -> void:
 	for style_name in ["normal", "hover"]:
 		button.add_theme_stylebox_override(style_name, box(color, BORDER, 6))

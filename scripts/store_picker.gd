@@ -41,10 +41,16 @@ func show_item(id: StringName) -> void:
 
 ## Shows how many the player owns, and greys out what costs too much.
 ## `land_price` is what the next farm size costs, or 0 if there is none.
-func refresh(inventory: Inventory, land_price: int) -> void:
+func refresh(inventory: Inventory, level: int, land_price: int) -> void:
 	for id in _cards:
-		_cards[id].set_badge(inventory.amount(id))
-		_cards[id].set_enabled(inventory.can_buy(id))
+		var card := _cards[id]
+		card.set_badge(inventory.amount(id))
+		if Unlocks.level_of(id) > level:
+			card.set_locked(Unlocks.level_of(id))
+			continue
+		var count := Prices.pack_size(id)
+		card.set_price(Prices.in_store(id), "" if count == 1 else "%d for" % count)
+		card.set_enabled(inventory.can_buy(id))
 	if land_price > 0:
 		_land.set_price(land_price)
 	else:
@@ -54,8 +60,6 @@ func refresh(inventory: Inventory, land_price: int) -> void:
 
 func _make_card(id: StringName, title: String, texture: Texture2D) -> PictureCard:
 	var card := PictureCard.new(title, texture)
-	var count := Prices.pack_size(id)
-	card.set_price(Prices.in_store(id), "" if count == 1 else "%d for" % count)
 	card.pressed.connect(buy_pressed.emit.bind(id))
 	_cards[id] = card
 	return card

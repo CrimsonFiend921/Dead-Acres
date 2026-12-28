@@ -4,26 +4,51 @@ extends Node2D
 ## The node's position is the center of its footprint.
 
 const SPAN := Vector2i(2, 2)
-const TEXTURE := preload("res://assets/sprites/buildings/barn.png")
 const SPRITE_SCALE := 3.0
 ## Where the bottom of the sprite sits, below the center of the footprint.
 const BASE := 128.0
-## Crops each barn level can hold. Upgrades add further levels here.
-const CAPACITY: Array[int] = [100]
+## `capacity` is how many crops the barn holds and `army` how many zombies live
+## on the farm. `price` is what it costs to upgrade to this level.
+const LEVELS: Array[Dictionary] = [
+	{"title": "Beginner barn", "capacity": 100, "army": 8, "price": 0,
+		"art": preload("res://assets/sprites/buildings/barn.png")},
+	{"title": "Big barn", "capacity": 200, "army": 12, "price": 400,
+		"art": preload("res://assets/standins/barn_big.png")},
+	{"title": "Grand barn", "capacity": 400, "army": 16, "price": 1500,
+		"art": preload("res://assets/standins/barn_grand.png")},
+]
+## Each silo on the farm adds room for this many crops.
+const SILO_CAPACITY := 50
 ## Takes out every crop of a kind.
 const ALL := -1
 
-var level := 0
+var level := 0:
+	set(value):
+		level = value
+		queue_redraw()
+var silos := 0
 var crops: Dictionary[StringName, int] = {}
 
 
+static func texture(at_level := 0) -> Texture2D:
+	return LEVELS[at_level]["art"]
+
+
 static func sprite_rect() -> Rect2:
-	var size := TEXTURE.get_size() * SPRITE_SCALE
+	var size := texture().get_size() * SPRITE_SCALE
 	return Rect2(Vector2(-size.x / 2.0, BASE - size.y), size)
 
 
+func title() -> String:
+	return LEVELS[level]["title"]
+
+
+func can_upgrade() -> bool:
+	return level < LEVELS.size() - 1
+
+
 func capacity() -> int:
-	return CAPACITY[level]
+	return LEVELS[level]["capacity"] + silos * SILO_CAPACITY
 
 
 func stored() -> int:
@@ -58,4 +83,4 @@ func take(crop_id: StringName, amount: int) -> int:
 
 
 func _draw() -> void:
-	draw_texture_rect(TEXTURE, sprite_rect(), false)
+	draw_texture_rect(texture(level), sprite_rect(), false)

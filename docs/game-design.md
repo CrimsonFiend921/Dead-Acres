@@ -49,7 +49,19 @@ original. Nothing from the original game is reused.
 - **Barn:** the player places one beginner barn (2 x 2 tiles) for free. It stores
   up to 100 harvested crops, and tapping it sells them for gold: one at a time,
   all of one kind, or everything. Ripe crops wait on their plot until there is a
-  barn with room. Barn upgrades come later.
+  barn with room. Gold upgrades it to the Big barn (200 crops, 400 gold) and the
+  Grand barn (400 crops, 1500 gold). Upgrades also raise the army cap from 8 to
+  12 and 16, and survive removing the barn.
+- **Placement bonuses:** what stands beside a plot matters, and only what the
+  player placed counts. Two plots with the same crop side by side each pay 10%
+  extra gold when harvested, and get a golden outline. Tiles that would help
+  light up before something is placed.
+- **Useful buildings:** a well makes crops planted on the 8 tiles around it grow
+  25% faster. A scarecrow adds 20% gold to harvests around it. Each silo adds
+  room for 50 crops to the barn.
+- **Order board:** once placed, it holds three orders for a mix of crops, paying
+  1.5 times their price and half their XP again. Orders never run out of time,
+  can be swapped for free, and a new one comes an hour after each is filled.
 - **Store:** sells seeds in packs of 5, houses, fences, plants, decorations, and
   more land. Seeds go to the Seeds menu and things to place go to the Building
   menu. Store on the intro screen opens the farm with this menu showing.
@@ -57,7 +69,7 @@ original. Nothing from the original game is reused.
   and the barn are free, and the rest has to be bought first: a card the player
   owns none of leads to the Store. Something removed from the farm goes back to
   Building, so nothing bought is lost. Houses take 2 x 2 tiles and the rest one.
-  Everything but plots and the barn can be flipped, and only looks good for now.
+  Everything but plots and the barn can be flipped.
 - **Farm expansion:** the farm starts at 5 x 5 tiles. Buying land in the Store
   adds one column and one row at a time, up to 8 x 8.
 - **Never stuck:** carrot seeds, plots and the barn are free, and removing things
@@ -112,7 +124,7 @@ or a farm saved before there was gold, starts with 50 gold.
 
 ### Store
 
-Starting values, set in `scripts/prices.gd`. Plot upgrades TBD.
+Starting values, set in `scripts/prices.gd`.
 
 | Item | Gold |
 | ---- | ---: |
@@ -120,7 +132,7 @@ Starting values, set in `scripts/prices.gd`. Plot upgrades TBD.
 | House | 400 |
 | Silo | 200 |
 | Well | 100 |
-| Scarecrow | 50 |
+| Order board, scarecrow | 50 |
 | Oak tree | 40 |
 | Dead tree | 30 |
 | Hay bale | 20 |
@@ -130,11 +142,23 @@ Starting values, set in `scripts/prices.gd`. Plot upgrades TBD.
 
 ### Levels
 
-Harvesting earns XP. Levels don't unlock anything yet.
+Harvesting and orders earn XP. Set in `scripts/experience.gd`.
 
 | To reach level | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 | -------------- | -: | -: | -: | -: | -: | -: | -: | -: | -: |
 | XP needed | 10 | 25 | 60 | 120 | 200 | 320 | 480 | 700 | 1000 |
+
+What each level unlocks, set in `scripts/unlocks.gd`. Things a player already
+owns always work.
+
+| Level | Unlocks |
+| ----: | ------- |
+| 2 | Corn, well, order board, hay bale |
+| 3 | Tomato, scarecrow, oak tree |
+| 4 | Silo, dead tree |
+| 5 | Potato |
+| 6 | House |
+| 7 | Pumpkin |
 
 ### Invasion maps
 

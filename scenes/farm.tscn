@@ -82,7 +82,7 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -390.0
+offset_top = -440.0
 offset_bottom = -300.0
 theme_override_colors/font_color = Color(1, 0.95, 0.84, 1)
 theme_override_colors/font_outline_color = Color(0.231, 0.141, 0.09, 1)
@@ -90,7 +90,8 @@ theme_override_constants/outline_size = 18
 theme_override_font_sizes/font_size = 44
 text = "Tap the grass to place a plot."
 horizontal_alignment = 1
-vertical_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 2
 
 [node name="Actions" type="HBoxContainer" parent="HUD"]
 anchors_preset = 12
@@ -115,8 +116,4 @@ script = ExtResource("2")
 script = ExtResource("8")
 
 [node name="BarnPanel" type="ColorRect" parent="HUD"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.45)
 script = ExtResource("7")

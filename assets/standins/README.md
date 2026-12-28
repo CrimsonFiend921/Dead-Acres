@@ -8,6 +8,9 @@ larger with the same proportions. Then remove its line here.
 | --- | --- | --- |
 | `fence_corner_back.png` | 400 x 280 | Fence corner at the back of the farm: rails run down to the left and right |
 | `fence_corner_side.png` | 400 x 349 | Fence corner at the left of the farm: rails run up and down to the right. The game mirrors it for the right side |
+| `barn_big.png` | 304 x 266 | Second barn, same shape as `buildings/barn.png`, blue with a wooden roof |
+| `barn_grand.png` | 304 x 266 | Third barn, same shape, purple with a golden roof |
+| `order_board.svg` | 320 x 330 | Wooden notice board with paper notes, where neighbors ask for crops |
 | `fence_gate.png` | 330 x 418 | Closed gate that follows the grid, up to the right |
 
 Repaired pictures in the asset pack, which also need final art:

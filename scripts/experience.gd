@@ -1,7 +1,7 @@
 class_name Experience
 extends RefCounted
 ## The player's level and the experience points (XP) toward the next one.
-## Harvesting earns XP. Levels don't unlock anything yet.
+## What each level unlocks is in Unlocks.
 
 signal changed
 

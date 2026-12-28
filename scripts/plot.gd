@@ -19,6 +19,8 @@ const EFFECT_SCALE := 2.6
 const CROP_BASE := 48.0
 
 const SOIL := preload("res://assets/sprites/terrain/dirt_plot_empty.png")
+## Outlines plots with the bonus for matching neighbors.
+const MATCH_COLOR := Color(1.0, 0.83, 0.25, 0.75)
 ## Unplowed soil is the same tile, dried out.
 const DRY_TINT := Color(1.5, 1.75, 1.9)
 const DIRT_EFFECT := preload("res://assets/sprites/effects/dirt_particles.png")
@@ -32,6 +34,12 @@ var crop_id: StringName = &""
 ## When the crop was planted, in Unix time, and how long it takes to ripen.
 var planted_at := 0.0
 var grow_seconds := 60.0
+## The same crop stood beside this one when either was planted. Remembered,
+## because the neighbor may be harvested first.
+var is_matched := false:
+	set(value):
+		is_matched = value
+		queue_redraw()
 
 ## How far a growing crop has come, from 0 to 1.
 var growth := 0.0:
@@ -114,6 +122,8 @@ func dig_up() -> void:
 func set_state(new_state: State, new_crop: StringName = crop_id) -> void:
 	state = new_state
 	crop_id = &"" if state in [State.EMPTY, State.PLOWED] else new_crop
+	if crop_id.is_empty():
+		is_matched = false
 	_stages = Sprites.crop_stages(crop_id) if crop_id else ([] as Array[Texture2D])
 	if state == State.READY:
 		_sign.show_ripe()
@@ -152,6 +162,10 @@ func _draw() -> void:
 		draw_set_transform(Vector2(0, PRESSED_OFFSET))
 	var tint := DRY_TINT if state == State.EMPTY else Color.WHITE
 	draw_texture_rect(SOIL, soil_rect(), false, tint)
+	if is_matched:
+		var edge := FarmMap.diamond(Vector2.ZERO)
+		edge.append(edge[0])
+		draw_polyline(Transform2D(0.0, Vector2.ONE * 0.92, 0.0, Vector2.ZERO) * edge, MATCH_COLOR, 5.0, true)
 	match state:
 		State.PLANTED:
 			_draw_stage(Stage.SEED_PACKET, PACKET_SCALE)

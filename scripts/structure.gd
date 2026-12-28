@@ -1,7 +1,7 @@
 class_name Structure
 extends Node2D
-## A house, fence, plant or decoration the player placed. For now these only
-## look good. The node's position is the center of its footprint.
+## A building, fence, plant or decoration the player placed. The node's position
+## is the center of its footprint.
 
 ## `scale` enlarges the sprite and `base` is where its bottom sits, below the
 ## center of the footprint. The fences are stretched to follow the grid, so
@@ -10,6 +10,7 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"farmhouse": {"title": "House", "art": "buildings/farmhouse.png", "span": Vector2i(2, 2), "scale": Vector2(3.0, 3.0), "base": 135.0},
 	&"silo": {"title": "Silo", "art": "buildings/silo.png", "scale": Vector2(2.3, 2.3), "base": 58.0},
 	&"well": {"title": "Well", "art": "buildings/well.png", "scale": Vector2(2.0, 2.0), "base": 55.0},
+	&"order_board": {"title": "Order board", "art": "res://assets/standins/order_board.svg", "scale": Vector2(0.5, 0.5), "base": 40.0},
 	&"fence": {"title": "Fence", "art": "decorations/fence_straight.png", "scale": Vector2(1.84, 2.2), "base": 47.0},
 	&"corner": {"title": "Front corner", "art": "decorations/fence_corner.png", "scale": Vector2(1.5, 1.63), "base": 7.0},
 	&"corner_back": {"title": "Back corner", "art": "res://assets/standins/fence_corner_back.png", "scale": Vector2(0.5, 0.5), "base": 45.0},
@@ -23,6 +24,13 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"hay_bale": {"title": "Hay bale", "art": "decorations/hay_bale.png", "scale": Vector2(2.1, 2.1), "base": 55.0},
 	&"sign": {"title": "Sign", "art": "decorations/wooden_sign.png", "scale": Vector2(1.9, 1.9), "base": 28.0},
 	&"rock": {"title": "Rock", "art": "decorations/rock.png", "scale": Vector2(2.0, 2.0), "base": 48.0},
+}
+
+## What the buildings with a job do.
+const JOBS: Dictionary[StringName, String] = {
+	&"well": "Crops you plant around it grow 25% faster.",
+	&"scarecrow": "Harvests around it pay 20% extra gold.",
+	&"silo": "It makes room for 50 more crops in your barn.",
 }
 
 var id: StringName

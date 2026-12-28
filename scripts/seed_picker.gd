@@ -34,15 +34,19 @@ func select(crop_id: StringName) -> void:
 	_cards[crop_id].button_pressed = true
 
 
-func refresh(inventory: Inventory) -> void:
+func refresh(inventory: Inventory, level: int) -> void:
 	_inventory = inventory
 	for id in _cards:
 		if id == Prices.FREE_SEED:
 			_cards[id].set_note("Free")
 		elif inventory.has_seed(id):
 			_cards[id].set_note("You have %d" % inventory.amount(id))
+		elif Unlocks.level_of(id) > level:
+			_cards[id].set_locked(Unlocks.level_of(id))
+			continue
 		else:
 			_cards[id].set_price(Prices.in_store(id), "%d for" % Prices.pack_size(id))
+		_cards[id].set_enabled(true)
 
 
 static func packet(crop_id: StringName) -> Texture2D:

@@ -33,6 +33,7 @@ const STRUCTURES: Dictionary[StringName, int] = {
 	&"farmhouse": 400,
 	&"silo": 200,
 	&"well": 100,
+	&"order_board": 50,
 	&"fence": 5,
 	&"corner": 5,
 	&"corner_back": 5,
