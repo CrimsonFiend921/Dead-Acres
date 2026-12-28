@@ -1,8 +1,11 @@
 class_name BuildPicker
-extends VBoxContainer
-## The Building menu: tabs with cards for everything the player can place.
+extends CardTabs
+## The Building menu: everything the player can place. Plots and the barn are
+## free. The rest comes from the Store, and a card the player owns none of
+## leads there.
 
 signal build_pressed(id: StringName)
+signal store_wanted(id: StringName)
 
 const PLOT := &"plot"
 const BARN := &"barn"
@@ -12,35 +15,18 @@ const TABS: Dictionary[String, Array] = {
 	"Plants": [&"flowers", &"bush", &"oak_tree", &"dead_tree"],
 	"Decor": [&"scarecrow", &"hay_bale", &"sign", &"rock"],
 }
-const TAB_SIZE := Vector2(238, 80)
-## Two rows of cards, so the tabs stay put when a page has only one.
-const PAGE_HEIGHT := 318.0
 
 var _cards: Dictionary[StringName, PictureCard] = {}
-var _pages: Dictionary[String, Control] = {}
+var _inventory: Inventory
 
 
 func _init() -> void:
-	add_theme_constant_override("separation", 20)
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", SeedPicker.GAP)
-	add_child(tabs)
-	var group := ButtonGroup.new()
+	super()
 	for tab in TABS:
-		var button := _make_tab(tab)
-		button.button_group = group
-		tabs.add_child(button)
-		var page := GridContainer.new()
-		page.columns = 3
-		page.custom_minimum_size.y = PAGE_HEIGHT
-		page.add_theme_constant_override("h_separation", SeedPicker.GAP)
-		page.add_theme_constant_override("v_separation", SeedPicker.GAP)
+		var cards: Array[PictureCard] = []
 		for id: StringName in TABS[tab]:
-			page.add_child(_make_card(id))
-		page.visible = _pages.is_empty()
-		button.set_pressed_no_signal(page.visible)
-		_pages[tab] = page
-		add_child(page)
+			cards.append(_make_card(id))
+		add_tab(tab, cards)
 
 
 static func title(id: StringName) -> String:
@@ -52,11 +38,23 @@ static func title(id: StringName) -> String:
 	return Structure.title(id)
 
 
-## Greys out what can't be placed right now.
-func refresh(has_room: bool, has_barn: bool) -> void:
+## Shows what the player owns, and greys out what can't be placed right now.
+func refresh(inventory: Inventory, has_room: bool, has_barn: bool) -> void:
+	_inventory = inventory
 	for id in _cards:
-		_cards[id].set_enabled(has_room and not (id == BARN and has_barn))
-	_cards[BARN].text = "Barn built" if has_barn else "Barn"
+		var card := _cards[id]
+		if id == PLOT or id == BARN:
+			card.set_note("Free")
+			card.set_enabled(has_room)
+		elif inventory.amount(id) > 0:
+			card.set_note("You have %d" % inventory.amount(id))
+			card.set_enabled(has_room)
+		else:
+			card.set_price(Prices.in_store(id))
+			card.set_enabled(true)
+	if has_barn:
+		_cards[BARN].set_note("Built")
+		_cards[BARN].set_enabled(false)
 
 
 func _make_card(id: StringName) -> PictureCard:
@@ -69,24 +67,10 @@ func _make_card(id: StringName) -> PictureCard:
 		_:
 			texture = Structure.texture(id)
 	var card := PictureCard.new(title(id), texture)
-	card.pressed.connect(build_pressed.emit.bind(id))
+	card.pressed.connect(func() -> void:
+		if id == PLOT or id == BARN or _inventory.amount(id) > 0:
+			build_pressed.emit(id)
+		else:
+			store_wanted.emit(id))
 	_cards[id] = card
 	return card
-
-
-func _make_tab(tab: String) -> Button:
-	var button := Button.new()
-	button.text = tab
-	button.custom_minimum_size = TAB_SIZE
-	button.toggle_mode = true
-	button.focus_mode = FOCUS_NONE
-	button.add_theme_font_size_override("font_size", 36)
-	HudStyle.color_text(button)
-	for style_name in ["normal", "hover"]:
-		button.add_theme_stylebox_override(style_name, HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 4))
-	for style_name in ["pressed", "hover_pressed"]:
-		button.add_theme_stylebox_override(style_name, HudStyle.box(HudStyle.SELECTED, HudStyle.TEXT, 6))
-	button.pressed.connect(func() -> void:
-		for other in _pages:
-			_pages[other].visible = other == tab)
-	return button

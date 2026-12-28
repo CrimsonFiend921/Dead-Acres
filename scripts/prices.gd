@@ -1,0 +1,60 @@
+class_name Prices
+extends RefCounted
+## Every price in the game, in gold. These are starting values to tune by
+## playing. Carrots, plots and the barn stay free, so a player with no gold and
+## nothing to sell can always grow some.
+
+## What a new player starts with, and a farm saved before there was gold.
+const STARTING_GOLD := 50
+
+const FREE_SEED := &"carrot"
+## The Store sells seeds in packs of this many.
+const SEED_PACK := 5
+## For one pack. Crops that take longer earn more for each second and each tap.
+const SEED_PACKS: Dictionary[StringName, int] = {
+	&"sunflower": 10,
+	&"corn": 15,
+	&"tomato": 25,
+	&"potato": 30,
+	&"pumpkin": 50,
+}
+
+## What one stored crop sells for.
+const CROPS: Dictionary[StringName, int] = {
+	&"carrot": 2,
+	&"sunflower": 6,
+	&"corn": 9,
+	&"tomato": 13,
+	&"potato": 16,
+	&"pumpkin": 24,
+}
+
+const STRUCTURES: Dictionary[StringName, int] = {
+	&"farmhouse": 400,
+	&"silo": 200,
+	&"well": 100,
+	&"fence": 5,
+	&"corner": 5,
+	&"gate": 15,
+	&"flowers": 10,
+	&"bush": 15,
+	&"oak_tree": 40,
+	&"dead_tree": 30,
+	&"scarecrow": 50,
+	&"hay_bale": 20,
+	&"sign": 15,
+	&"rock": 10,
+}
+
+## Each step makes the farm one column and one row bigger.
+const LAND: Array[int] = [100, 300, 800]
+
+
+## What one purchase in the Store costs.
+static func in_store(id: StringName) -> int:
+	return SEED_PACKS[id] if SEED_PACKS.has(id) else STRUCTURES[id]
+
+
+## How many of it one purchase gives.
+static func pack_size(id: StringName) -> int:
+	return SEED_PACK if SEED_PACKS.has(id) else 1

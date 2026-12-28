@@ -10,6 +10,7 @@ const STOP := Color("ffb199")
 const BORDER := Color("a8743f")
 const TEXT := Color("3b2417")
 const FADED_TEXT := Color("3b241780")
+const COIN := preload("res://assets/sprites/ui/gold_coin.png")
 
 
 static func box(fill: Color, border: Color, border_width: int) -> StyleBoxFlat:
@@ -34,3 +35,32 @@ static func label(text: String, font_size: int) -> Label:
 	result.add_theme_font_size_override("font_size", font_size)
 	result.add_theme_color_override("font_color", TEXT)
 	return result
+
+
+## Makes a label readable on top of the farm or a picture.
+static func outline(target: Label, width: int) -> void:
+	target.add_theme_color_override("font_color", CARD)
+	target.add_theme_color_override("font_outline_color", TEXT)
+	target.add_theme_constant_override("outline_size", width)
+
+
+## The gold coin that stands beside every amount of gold.
+static func coin(size: float) -> TextureRect:
+	return picture(COIN, Vector2(size, size))
+
+
+static func picture(texture: Texture2D, size: Vector2) -> TextureRect:
+	var result := TextureRect.new()
+	result.texture = texture
+	result.custom_minimum_size = size
+	result.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	result.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	result.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return result
+
+
+static func style_button(button: Button, color: Color) -> void:
+	for style_name in ["normal", "hover"]:
+		button.add_theme_stylebox_override(style_name, box(color, BORDER, 6))
+	button.add_theme_stylebox_override("pressed", box(color.darkened(0.12), TEXT, 8))
+	button.add_theme_stylebox_override("disabled", box(Color(color, 0.5), Color(BORDER, 0.5), 6))

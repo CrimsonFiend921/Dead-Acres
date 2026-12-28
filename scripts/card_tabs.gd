@@ -1,0 +1,66 @@
+class_name CardTabs
+extends VBoxContainer
+## Tabs with a page of picture cards under each, for the bottom menu.
+
+const WIDTH := 1008.0
+const TAB_HEIGHT := 80.0
+const COLUMNS := 3
+const GAP := 18
+## Two rows of cards, so the tabs stay put when a page has only one.
+const PAGE_HEIGHT := 318.0
+
+var _tabs := HBoxContainer.new()
+var _group := ButtonGroup.new()
+var _buttons: Dictionary[String, Button] = {}
+var _pages: Dictionary[String, GridContainer] = {}
+
+
+func _init() -> void:
+	custom_minimum_size.x = WIDTH
+	add_theme_constant_override("separation", 20)
+	_tabs.add_theme_constant_override("separation", GAP)
+	add_child(_tabs)
+
+
+## Adds a tab. The first one starts out open.
+func add_tab(tab: String, cards: Array[PictureCard]) -> void:
+	var button := _make_button(tab)
+	_buttons[tab] = button
+	_tabs.add_child(button)
+	var page := GridContainer.new()
+	page.columns = COLUMNS
+	page.custom_minimum_size.y = PAGE_HEIGHT
+	page.add_theme_constant_override("h_separation", GAP)
+	page.add_theme_constant_override("v_separation", GAP)
+	for card in cards:
+		page.add_child(card)
+	_pages[tab] = page
+	add_child(page)
+	if _pages.size() == 1:
+		show_tab(tab)
+	else:
+		page.hide()
+
+
+func show_tab(tab: String) -> void:
+	_buttons[tab].button_pressed = true
+	for other in _pages:
+		_pages[other].visible = other == tab
+
+
+func _make_button(tab: String) -> Button:
+	var button := Button.new()
+	button.text = tab
+	button.custom_minimum_size.y = TAB_HEIGHT
+	button.size_flags_horizontal = SIZE_EXPAND_FILL
+	button.toggle_mode = true
+	button.button_group = _group
+	button.focus_mode = FOCUS_NONE
+	button.add_theme_font_size_override("font_size", 36)
+	HudStyle.color_text(button)
+	for style_name in ["normal", "hover"]:
+		button.add_theme_stylebox_override(style_name, HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 4))
+	for style_name in ["pressed", "hover_pressed"]:
+		button.add_theme_stylebox_override(style_name, HudStyle.box(HudStyle.SELECTED, HudStyle.TEXT, 6))
+	button.pressed.connect(show_tab.bind(tab))
+	return button

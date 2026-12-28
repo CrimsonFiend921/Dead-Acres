@@ -1,32 +1,59 @@
 class_name SeedPicker
 extends GridContainer
-## The seed cards in the bottom menu. One seed is always selected.
+## The seed cards in the bottom menu. One seed is always selected. A card the
+## player has no seeds for leads to the Store.
 
 signal seed_selected(crop_id: StringName)
+signal store_wanted(crop_id: StringName)
 
-const GAP := 18
+var selected := Prices.FREE_SEED
 
-var selected: StringName
+var _cards: Dictionary[StringName, PictureCard] = {}
+var _inventory: Inventory
 
 
 ## `crops` maps a crop id to its display name.
 func setup(crops: Dictionary[StringName, String]) -> void:
-	columns = 3
-	add_theme_constant_override("h_separation", GAP)
-	add_theme_constant_override("v_separation", GAP)
+	columns = CardTabs.COLUMNS
+	add_theme_constant_override("h_separation", CardTabs.GAP)
+	add_theme_constant_override("v_separation", CardTabs.GAP)
 	var group := ButtonGroup.new()
 	for id in crops:
 		var card := PictureCard.new(crops[id], packet(id))
 		card.toggle_mode = true
 		card.button_group = group
-		card.pressed.connect(func() -> void:
-			selected = id
-			seed_selected.emit(id))
+		card.pressed.connect(_choose.bind(id))
 		add_child(card)
-		if selected.is_empty():
-			selected = id
-			card.set_pressed_no_signal(true)
+		_cards[id] = card
+	select(selected)
+
+
+## Selects a seed without announcing it.
+func select(crop_id: StringName) -> void:
+	selected = crop_id
+	_cards[crop_id].button_pressed = true
+
+
+func refresh(inventory: Inventory) -> void:
+	_inventory = inventory
+	for id in _cards:
+		if id == Prices.FREE_SEED:
+			_cards[id].set_note("Free")
+		elif inventory.has_seed(id):
+			_cards[id].set_note("You have %d" % inventory.amount(id))
+		else:
+			_cards[id].set_price(Prices.in_store(id), "%d for" % Prices.pack_size(id))
 
 
 static func packet(crop_id: StringName) -> Texture2D:
 	return Sprites.crop_stages(crop_id)[Plot.Stage.SEED_PACKET]
+
+
+func _choose(crop_id: StringName) -> void:
+	if _inventory.has_seed(crop_id):
+		selected = crop_id
+		seed_selected.emit(crop_id)
+	else:
+		# The tap pressed this card, so press the chosen seed's card again.
+		select(selected)
+		store_wanted.emit(crop_id)

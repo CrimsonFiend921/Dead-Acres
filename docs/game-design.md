@@ -33,16 +33,22 @@ original. Nothing from the original game is reused.
   previews a plot, which the player confirms or cancels. Plots have states
   (empty, plowed, planted, growing, ready) and stay in place after harvest.
   Anything placed can be removed again, after a confirmation.
-- **Barn:** the player places one beginner barn (2 x 2 tiles), which stores up
-  to 100 harvested crops. Ripe crops wait on their plot until there is a barn
-  with room. Barn upgrades come later.
-- **Building:** the Building menu holds everything the player can place: plots,
-  the barn, houses, fences, plants, and decorations. Houses take 2 x 2 tiles and
-  the rest one. Everything but plots and the barn can be flipped, and only looks
-  good for now: no costs or bonuses yet.
-- **Farm expansion:** the farm starts at 5 x 5 tiles and grows one column and
-  one row at a time, up to 8 x 8. For now each step is earned by the total
-  number of crops planted (16, 30, 45). Revisit once levels and gold exist.
+- **Barn:** the player places one beginner barn (2 x 2 tiles) for free. It stores
+  up to 100 harvested crops, and tapping it sells them for gold: one at a time,
+  all of one kind, or everything. Ripe crops wait on their plot until there is a
+  barn with room. Barn upgrades come later.
+- **Store:** sells seeds in packs of 5, houses, fences, plants, decorations, and
+  more land. Seeds go to the Seeds menu and things to place go to the Building
+  menu. Store on the intro screen opens the farm with this menu showing.
+- **Building:** the Building menu holds everything the player can place. Plots
+  and the barn are free, and the rest has to be bought first: a card the player
+  owns none of leads to the Store. Something removed from the farm goes back to
+  Building, so moving it costs nothing. Houses take 2 x 2 tiles and the rest one.
+  Everything but plots and the barn can be flipped, and only looks good for now.
+- **Farm expansion:** the farm starts at 5 x 5 tiles. Buying land in the Store
+  adds one column and one row at a time, up to 8 x 8.
+- **Never stuck:** carrot seeds, plots and the barn are free, and removing things
+  is free, so a player with no gold can always grow and sell carrots.
 - **Real-time growth timers** that keep ticking while the app is closed
   (save timestamps, compute on load). Until the crop table below is filled
   in, crops take 20 to 75 seconds.
@@ -72,12 +78,17 @@ original. Nothing from the original game is reused.
 
 ### Crops
 
-| Crop | Seed cost | Grow time | Sell price | XP |
-| ---- | --------: | --------: | ---------: | -: |
-| Carrot | TBD | TBD | TBD | TBD |
-| Pumpkin | TBD | TBD | TBD | TBD |
-| Corn | TBD | TBD | TBD | TBD |
-| (3 more) | TBD | TBD | TBD | TBD |
+Starting values, set in `scripts/prices.gd` and `scripts/farm.gd`. A new player,
+or a farm saved before there was gold, starts with 50 gold.
+
+| Crop | 5 seeds | Grow time | Sell price | XP |
+| ---- | ------: | --------: | ---------: | -: |
+| Carrot | free | 20 s | 2 | TBD |
+| Sunflower | 10 | 30 s | 6 | TBD |
+| Corn | 15 | 40 s | 9 | TBD |
+| Tomato | 25 | 50 s | 13 | TBD |
+| Potato | 30 | 60 s | 16 | TBD |
+| Pumpkin | 50 | 75 s | 24 | TBD |
 
 ### Zombies
 
@@ -85,9 +96,23 @@ original. Nothing from the original game is reused.
 | ------ | ----------: | --------: | -----: | -----: | --------------- |
 | (6 types for v1) | TBD | TBD | TBD | TBD | TBD |
 
-### Shop
+### Store
 
-Catalog and prices TBD: seeds, fences, decorations, plot upgrades.
+Starting values, set in `scripts/prices.gd`. Plot upgrades TBD.
+
+| Item | Gold |
+| ---- | ---: |
+| Land: 6 x 6, 7 x 7, 8 x 8 | 100, 300, 800 |
+| House | 400 |
+| Silo | 200 |
+| Well | 100 |
+| Scarecrow | 50 |
+| Oak tree | 40 |
+| Dead tree | 30 |
+| Hay bale | 20 |
+| Gate, bush, sign | 15 |
+| Flowers, rock | 10 |
+| Fence, corner | 5 |
 
 ### Levels
 

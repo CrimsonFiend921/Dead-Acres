@@ -1,11 +1,22 @@
 class_name PictureCard
 extends Button
-## A card in the bottom menu: a picture on the left and a name beside it.
+## A card in the bottom menu: a picture on the left and a name beside it, with
+## room for a price or a short note under the name.
 
 const CARD_SIZE := Vector2(324, 150)
 const PICTURE_RECT := Rect2(16, 11, 112, 128)
+## Left of the name and the note.
+const TEXT_LEFT := 136.0
+const NOTE_RECT := Rect2(TEXT_LEFT, 80, 180, 50)
+const NOTE_SIZE := 30
+const STYLES: Array[StringName] = [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]
 
 var _picture := TextureRect.new()
+var _note := HBoxContainer.new()
+var _note_text := HudStyle.label("", NOTE_SIZE)
+var _coin := HudStyle.coin(38)
+var _price := HudStyle.label("", NOTE_SIZE)
+var _badge := HudStyle.label("", 36)
 
 
 func _init(title: String, texture: Texture2D) -> void:
@@ -27,15 +38,59 @@ func _init(title: String, texture: Texture2D) -> void:
 	_picture.position = PICTURE_RECT.position
 	_picture.size = PICTURE_RECT.size
 	add_child(_picture)
+	_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_note.position = NOTE_RECT.position
+	_note.size = NOTE_RECT.size
+	_note.add_theme_constant_override("separation", 6)
+	for part: Control in [_note_text, _coin, _price]:
+		_note.add_child(part)
+	_note.hide()
+	add_child(_note)
+	HudStyle.outline(_badge, 12)
+	_badge.position = Vector2(20, 92)
+	_badge.hide()
+	add_child(_badge)
 
 
 func set_enabled(enabled: bool) -> void:
 	disabled = not enabled
-	_picture.modulate.a = 1.0 if enabled else 0.4
+	var alpha := 1.0 if enabled else 0.4
+	_picture.modulate.a = alpha
+	_note.modulate.a = alpha
+
+
+## Writes a few words under the name.
+func set_note(note: String) -> void:
+	_note_text.text = note
+	_note_text.visible = not note.is_empty()
+	_coin.hide()
+	_price.hide()
+	_show_note()
+
+
+## Shows a price under the name, after an optional word or two.
+func set_price(price: int, before := "") -> void:
+	set_note(before)
+	_price.text = str(price)
+	_coin.show()
+	_price.show()
+
+
+## Shows how many the player owns on the picture, or nothing for zero.
+func set_badge(count: int) -> void:
+	_badge.text = "x%d" % count
+	_badge.visible = count > 0
+
+
+## Moves the name up to make room.
+func _show_note() -> void:
+	_note.show()
+	for style_name in STYLES:
+		get_theme_stylebox(style_name).content_margin_bottom = CARD_SIZE.y - NOTE_RECT.position.y
 
 
 func _style(fill: Color, border: Color, border_width: int) -> StyleBoxFlat:
 	var style := HudStyle.box(fill, border, border_width)
 	# Leave room for the picture left of the name.
-	style.content_margin_left = 136
+	style.content_margin_left = TEXT_LEFT
 	return style

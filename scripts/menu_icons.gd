@@ -89,8 +89,6 @@ func _make_icon(menu: StringName) -> Control:
 	_pictures[menu] = picture
 	icon.add_child(button)
 	var title := HudStyle.label(TITLES[menu], 34)
-	title.add_theme_color_override("font_color", HudStyle.CARD)
-	title.add_theme_color_override("font_outline_color", HudStyle.TEXT)
-	title.add_theme_constant_override("outline_size", 14)
+	HudStyle.outline(title, 14)
 	icon.add_child(title)
 	return icon

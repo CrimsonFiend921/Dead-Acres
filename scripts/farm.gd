@@ -2,7 +2,7 @@ extends Node2D
 ## The farm: open grass where the player places plots, buildings and
 ## decorations, works the plots by tapping, and stores what they harvest. Everything standing on the
 ## farm was put there by the player. Drag to look around.
-## The farm saves itself after every change. Gold comes in the next milestone.
+## The farm saves itself after every change.
 
 enum Mode { WORK, PLACE, REMOVE }
 
@@ -25,9 +25,8 @@ const GROW_SECONDS: Dictionary[StringName, float] = {
 }
 
 const START_SIZE := 5
-## Crops planted in total before each expansion. Every expansion adds one
-## column and one row, so the last size is START_SIZE + EXPANSIONS.size().
-const EXPANSIONS: Array[int] = [16, 30, 45]
+## Every expansion the player buys adds one column and one row.
+static var max_size := START_SIZE + Prices.LAND.size()
 
 ## Changes made within this many seconds are saved together.
 const SAVE_DELAY := 0.5
@@ -42,7 +41,9 @@ const WORK_SPOT := Vector2(-112, 14)
 const BUILDING_SPOT := Vector2(-40, 170)
 
 var farm_size := START_SIZE
+## Only counted, for the player's records.
 var crops_planted := 0
+var inventory := Inventory.new()
 var plots: Dictionary[Vector2i, Plot] = {}
 var barn: Barn
 var barn_cells := Rect2i()
@@ -77,6 +78,8 @@ var _is_save_due := false
 @onready var _seeds: SeedPicker = _menu.seeds
 @onready var _building: BuildPicker = _menu.building
 @onready var _tools: ToolPicker = _menu.tools
+@onready var _store: StorePicker = _menu.store
+@onready var _gold: GoldCounter = $HUD/Gold
 @onready var _barn_panel: BarnPanel = $HUD/BarnPanel
 
 
@@ -88,17 +91,30 @@ func _ready() -> void:
 		_icons.set_picture(&"seeds", SeedPicker.packet(id))
 		_hint.text = "%s seeds ready. Tap a plowed plot!" % CROPS[id])
 	_icons.set_picture(&"seeds", SeedPicker.packet(_seeds.selected))
+	_seeds.store_wanted.connect(_open_store)
+	_store.setup(CROPS)
+	_store.buy_pressed.connect(_buy)
+	_store.land_pressed.connect(_expand)
+	_barn_panel.setup(CROPS)
+	_barn_panel.sold.connect(_sell)
+	_barn_panel.sold_everything.connect(_sell_everything)
+	inventory.changed.connect(_show_inventory)
 	_icons.icon_pressed.connect(_toggle_menu)
 	_building.build_pressed.connect(_start_placing)
+	_building.store_wanted.connect(_open_store)
 	_tools.remove_pressed.connect(_start_removing)
 	_actions.confirmed.connect(_confirm)
 	_actions.cancelled.connect(_cancel)
 	_actions.flipped.connect(_flip)
 	_farmer.position = FarmMap.to_world(Vector2(1, 1))
 	_load_save()
+	_show_inventory()
 	_camera.position = _farm_center()
 	_show_farm()
 	_stop()
+	if not BottomMenu.opening.is_empty():
+		_toggle_menu(BottomMenu.opening)
+		BottomMenu.opening = &""
 
 
 func _notification(what: int) -> void:
@@ -127,9 +143,48 @@ func _toggle_menu(menu: StringName) -> void:
 	if _menu.current == menu:
 		_menu.close()
 		return
-	_building.refresh(_find_spot(Vector2i.ONE) != Ground.NO_CELL, barn != null)
+	_show_inventory()
 	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty())
 	_menu.open(menu)
+
+
+## Opens the Store where it sells `id`.
+func _open_store(id: StringName) -> void:
+	_store.show_item(id)
+	_menu.open(&"store")
+
+
+## Updates every place that shows gold or what the player owns.
+func _show_inventory() -> void:
+	_gold.show_gold(inventory.gold)
+	_seeds.refresh(inventory)
+	_building.refresh(inventory, _find_spot(Vector2i.ONE) != Ground.NO_CELL, barn != null)
+	_store.refresh(inventory, _land_price())
+
+
+func _buy(id: StringName) -> void:
+	if not inventory.buy(id):
+		return
+	if CROPS.has(id):
+		_menu.say("You have %d %s seeds!" % [inventory.amount(id), CROPS[id].to_lower()])
+	else:
+		_menu.say("Bought! Place it from Building.")
+	_save_soon()
+
+
+func _sell(crop_id: StringName, amount: int) -> void:
+	inventory.earn(barn.take(crop_id, amount) * Prices.CROPS[crop_id])
+	_barn_panel.refresh(barn)
+	_save_soon()
+
+
+func _sell_everything() -> void:
+	var worth := barn.worth()
+	barn.crops.clear()
+	inventory.earn(worth)
+	_barn_panel.refresh(barn)
+	_hint.text = "Sold everything for %d gold!" % worth
+	_save_soon()
 
 
 ## Saves shortly, so a burst of taps writes the file once.
@@ -163,6 +218,7 @@ func _save_now() -> void:
 		"farm_size": farm_size, "crops_planted": crops_planted,
 		"plots": saved_plots, "structures": saved_structures,
 	}
+	data.merge(inventory.to_save())
 	if barn:
 		data["barn"] = {
 			"col": barn_cells.position.x, "row": barn_cells.position.y,
@@ -177,8 +233,9 @@ func _load_save() -> void:
 	var data := SaveFile.read()
 	if data.is_empty():
 		return
-	farm_size = clampi(int(data.get("farm_size", 0)), START_SIZE, START_SIZE + EXPANSIONS.size())
+	farm_size = clampi(int(data.get("farm_size", 0)), START_SIZE, max_size)
 	crops_planted = int(data.get("crops_planted", 0))
+	inventory.restore(data)
 	if data.has("barn"):
 		var saved: Dictionary = data["barn"]
 		var cells := Rect2i(Vector2i(int(saved["col"]), int(saved["row"])), Barn.SPAN)
@@ -221,11 +278,15 @@ func _show_farm() -> void:
 
 
 func _show_progress() -> void:
-	var step := farm_size - START_SIZE
-	if step >= EXPANSIONS.size():
+	if farm_size == max_size:
 		_progress.text = "Your farm is as big as it gets!"
 	else:
-		_progress.text = "Bigger farm: %d / %d crops planted" % [crops_planted, EXPANSIONS[step]]
+		_progress.text = "More land: %d gold in the Store" % _land_price()
+
+
+## What the next farm size costs, or 0 once the farm is as big as it gets.
+func _land_price() -> int:
+	return Prices.LAND[farm_size - START_SIZE] if farm_size < max_size else 0
 
 
 ## Touches arrive here as mouse events (Godot emulates them by default).
@@ -310,15 +371,15 @@ func _tap(cell: Vector2i) -> void:
 		Mode.WORK when plots.has(cell):
 			_work(cell)
 		Mode.WORK when barn_cells.has_point(cell):
-			_barn_panel.open(barn, CROPS.keys())
+			_barn_panel.open(barn)
 		Mode.WORK when structures.has(cell):
 			_hint.text = "%s. Remove it with Tools." % Structure.title(structures[cell].id)
 		Mode.WORK when _is_on_farm(cell):
 			mode = Mode.PLACE
 			placing = BuildPicker.PLOT
 			_move_preview(cell)
-		Mode.WORK when farm_size < START_SIZE + EXPANSIONS.size():
-			_hint.text = "Plant more crops to make your farm bigger."
+		Mode.WORK when farm_size < max_size:
+			_hint.text = "Buy more land in the Store to use this spot."
 
 
 ## Goes back to working the farm, dropping any preview or removal.
@@ -394,7 +455,7 @@ func _move_preview(cell: Vector2i) -> void:
 	elif placing == BuildPicker.PLOT:
 		_hint.text = "Tap again to place a plot here."
 	elif _placed_in_a_row > 0:
-		_hint.text = "Placed! Add another, or tap Done."
+		_hint.text = "Placed! You have %d more, or tap Done." % inventory.amount(placing)
 	else:
 		_hint.text = "Drag the %s where you want it." % BuildPicker.title(placing).to_lower()
 
@@ -440,7 +501,7 @@ func _place_barn(cells: Rect2i) -> void:
 	_add_barn(cells)
 	_farmer.work_at(barn.position + BUILDING_SPOT, &"celebrate")
 	_stop()
-	_hint.text = "Barn built! Your harvest goes in here."
+	_hint.text = "Barn built! Tap it to sell what you harvest."
 	_save_soon()
 
 
@@ -456,15 +517,19 @@ func _add_barn(cells: Rect2i) -> void:
 ## running the way a fence does.
 func _place_structure(cells: Rect2i) -> void:
 	_add_structure(placing, cells, _is_flipped)
+	inventory.use(placing)
 	var spot := WORK_SPOT if cells.size == Vector2i.ONE else BUILDING_SPOT
 	_farmer.work_at(FarmMap.center_of(cells) + spot, &"celebrate")
 	_save_soon()
 	var next := cells.position + (Vector2i.RIGHT if _is_flipped else Vector2i.DOWN)
 	if not _is_free(Rect2i(next, Vector2i.ONE)):
 		next = _find_spot(Vector2i.ONE)
-	if cells.size != Vector2i.ONE or next == Ground.NO_CELL:
+	var left := inventory.amount(placing)
+	if left == 0 or next == Ground.NO_CELL or cells.size != Vector2i.ONE:
 		_stop()
 		_hint.text = "%s placed!" % Structure.title(placing)
+		if left == 0:
+			_hint.text += " Buy more in the Store."
 		return
 	_placed_in_a_row += 1
 	_move_preview(next)
@@ -531,7 +596,8 @@ func _remove(cell: Vector2i) -> void:
 			if structures[covered] == structure:
 				structures.erase(covered)
 		structure.queue_free()
-		_hint.text = "%s removed." % Structure.title(structure.id)
+		inventory.add(structure.id)
+		_hint.text = "%s removed. It's back in Building." % Structure.title(structure.id)
 	else:
 		barn.queue_free()
 		barn = null
@@ -545,7 +611,7 @@ func _work(cell: Vector2i) -> void:
 	var plot := plots[cell]
 	var before := plot.state
 	var crop_name: String = CROPS.get(plot.crop_id, "")
-	if before == Plot.State.READY and not _store(plot.crop_id):
+	if before == Plot.State.READY and not _store_crop(plot.crop_id):
 		plot.wobble()
 		return
 	if before == Plot.State.PLOWED:
@@ -558,7 +624,8 @@ func _work(cell: Vector2i) -> void:
 		Plot.State.PLOWED:
 			_send_farmer(cell, &"plant")
 			_hint.text = "%s planted!" % CROPS[plot.crop_id]
-			_count_planted_crop()
+			_use_seed(plot.crop_id)
+			crops_planted += 1
 		Plot.State.PLANTED, Plot.State.GROWING:
 			_hint.text = "%s will be ready in %d seconds." % [crop_name, plot.seconds_left()]
 		Plot.State.READY:
@@ -567,13 +634,23 @@ func _work(cell: Vector2i) -> void:
 	_save_soon()
 
 
+## Goes back to the free seed after the last one of another kind.
+func _use_seed(crop_id: StringName) -> void:
+	inventory.use_seed(crop_id)
+	if not inventory.has_seed(crop_id):
+		_seeds.select(Prices.FREE_SEED)
+		_icons.set_picture(&"seeds", SeedPicker.packet(Prices.FREE_SEED))
+		_hint.text = "Last %s seed planted. %s seeds are next." % [
+			CROPS[crop_id].to_lower(), CROPS[Prices.FREE_SEED]]
+
+
 ## Puts a ripe crop in the barn, or tells the player why it has to wait.
-func _store(crop_id: StringName) -> bool:
+func _store_crop(crop_id: StringName) -> bool:
 	if barn == null:
 		_hint.text = "Build a barn to store your harvest."
 		return false
 	if not barn.store(crop_id):
-		_hint.text = "Your barn is full."
+		_hint.text = "Your barn is full. Tap it to sell."
 		return false
 	return true
 
@@ -582,18 +659,14 @@ func _send_farmer(cell: Vector2i, pose: StringName) -> void:
 	_farmer.work_at(FarmMap.to_world(cell) + WORK_SPOT, pose)
 
 
-func _count_planted_crop() -> void:
-	crops_planted += 1
-	var step := farm_size - START_SIZE
-	if step < EXPANSIONS.size() and crops_planted >= EXPANSIONS[step]:
-		_expand()
-	else:
-		_show_progress()
-
-
 func _expand() -> void:
+	if farm_size == max_size or not inventory.spend(_land_price()):
+		return
 	farm_size += 1
 	_show_farm()
+	_show_inventory()
+	_menu.close()
+	_save_soon()
 	_hint.text = "Your farm grew to %d x %d!" % [farm_size, farm_size]
 	_center_view()
 

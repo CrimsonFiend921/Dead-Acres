@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/action_bar.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/barn_panel.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/bottom_menu.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/gold_counter.gd" id="9"]
 
 [node name="Farm" type="Node2D"]
 script = ExtResource("1")
@@ -90,6 +91,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("2")
+
+[node name="Gold" type="PanelContainer" parent="HUD"]
+script = ExtResource("9")
 
 [node name="Menu" type="Panel" parent="HUD"]
 script = ExtResource("8")

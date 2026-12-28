@@ -1,0 +1,74 @@
+class_name Inventory
+extends RefCounted
+## What the player owns but hasn't put on the farm: gold, seeds, and things from
+## the Store that wait to be placed.
+
+signal changed
+
+var gold := Prices.STARTING_GOLD
+
+var _amounts: Dictionary[StringName, int] = {}
+
+
+func amount(id: StringName) -> int:
+	return _amounts.get(id, 0)
+
+
+## Free seeds never run out.
+func has_seed(crop_id: StringName) -> bool:
+	return crop_id == Prices.FREE_SEED or amount(crop_id) > 0
+
+
+func can_buy(id: StringName) -> bool:
+	return gold >= Prices.in_store(id)
+
+
+## Buys one pack or thing. Returns false if there isn't enough gold.
+func buy(id: StringName) -> bool:
+	if not spend(Prices.in_store(id)):
+		return false
+	add(id, Prices.pack_size(id))
+	return true
+
+
+func spend(price: int) -> bool:
+	if gold < price:
+		return false
+	gold -= price
+	changed.emit()
+	return true
+
+
+func earn(earned: int) -> void:
+	gold += earned
+	changed.emit()
+
+
+func add(id: StringName, count := 1) -> void:
+	_amounts[id] = amount(id) + count
+	changed.emit()
+
+
+func use(id: StringName) -> void:
+	if amount(id) > 0:
+		_amounts[id] -= 1
+		changed.emit()
+
+
+func use_seed(crop_id: StringName) -> void:
+	if crop_id != Prices.FREE_SEED:
+		use(crop_id)
+
+
+func to_save() -> Dictionary:
+	return {"gold": gold, "owned": _amounts}
+
+
+## Saves from before there was gold keep the starting amount.
+func restore(data: Dictionary) -> void:
+	gold = maxi(0, int(data.get("gold", Prices.STARTING_GOLD)))
+	var owned: Dictionary = data.get("owned", {})
+	for id: String in owned:
+		if Prices.SEED_PACKS.has(id) or Prices.STRUCTURES.has(id):
+			_amounts[StringName(id)] = maxi(0, int(owned[id]))
+	changed.emit()

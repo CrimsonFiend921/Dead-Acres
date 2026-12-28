@@ -30,7 +30,7 @@ func show_choice(confirm_text: String, color := HudStyle.GO, enabled := true,
 	_confirm.visible = not confirm_text.is_empty()
 	_confirm.text = confirm_text
 	_confirm.disabled = not enabled
-	_style(_confirm, color)
+	HudStyle.style_button(_confirm, color)
 	show()
 
 
@@ -40,14 +40,7 @@ func _add_button(color: Color, pressed_signal: Signal) -> Button:
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_size_override("font_size", 42)
 	HudStyle.color_text(button)
-	_style(button, color)
+	HudStyle.style_button(button, color)
 	button.pressed.connect(pressed_signal.emit)
 	add_child(button)
 	return button
-
-
-func _style(button: Button, color: Color) -> void:
-	for style_name in ["normal", "hover"]:
-		button.add_theme_stylebox_override(style_name, HudStyle.box(color, HudStyle.BORDER, 6))
-	button.add_theme_stylebox_override("pressed", HudStyle.box(color.darkened(0.12), HudStyle.TEXT, 8))
-	button.add_theme_stylebox_override("disabled", HudStyle.box(Color(color, 0.5), Color(HudStyle.BORDER, 0.5), 6))

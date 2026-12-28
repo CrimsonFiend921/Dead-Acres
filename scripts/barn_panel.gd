@@ -1,64 +1,107 @@
 class_name BarnPanel
 extends ColorRect
-## Shows what the barn holds. Covers the screen; a tap anywhere closes it.
+## Shows what the barn holds and sells it. Covers the screen; a tap outside the
+## panel closes it.
 
-const ICON_SIZE := Vector2(130, 130)
+signal sold(crop_id: StringName, amount: int)
+signal sold_everything
 
-var _count: Label
-var _shelf: GridContainer
+const ICON_SIZE := Vector2(96, 96)
+const NAME_WIDTH := 220.0
+const SELL_SIZE := Vector2(170, 88)
+
+var _count := HudStyle.label("", 40)
+var _rows: Dictionary[StringName, Dictionary] = {}
+var _sell_everything := _make_button("", Vector2(0, 110), 42)
 
 
-func _ready() -> void:
+## `crops` maps a crop id to its display name.
+func setup(crops: Dictionary[StringName, String]) -> void:
 	hide()
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	var panel := PanelContainer.new()
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := HudStyle.box(HudStyle.CARD, HudStyle.BORDER, 10)
-	style.set_content_margin_all(48)
+	style.set_content_margin_all(40)
 	panel.add_theme_stylebox_override("panel", style)
 	center.add_child(panel)
 	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 24)
-	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.add_theme_constant_override("separation", 20)
 	panel.add_child(rows)
 	rows.add_child(HudStyle.label("Beginner barn", 60))
-	_count = HudStyle.label("", 40)
 	rows.add_child(_count)
-	_shelf = GridContainer.new()
-	_shelf.columns = 3
-	_shelf.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_shelf.add_theme_constant_override("h_separation", 60)
-	_shelf.add_theme_constant_override("v_separation", 24)
-	rows.add_child(_shelf)
-	rows.add_child(HudStyle.label("Tap to close", 32))
+	for id in crops:
+		rows.add_child(_make_row(id, crops[id]))
+	_sell_everything.pressed.connect(sold_everything.emit)
+	rows.add_child(_sell_everything)
+	var close := _make_button("Close", Vector2(0, 88), 38, HudStyle.PANEL)
+	close.pressed.connect(hide)
+	rows.add_child(close)
 
 
-func open(barn: Barn, crop_ids: Array[StringName]) -> void:
-	_count.text = "%d / %d crops stored" % [barn.stored(), barn.capacity()]
-	for slot in _shelf.get_children():
-		_shelf.remove_child(slot)
-		slot.queue_free()
-	for id in crop_ids:
-		_shelf.add_child(_make_slot(id, barn.crops.get(id, 0)))
+func open(barn: Barn) -> void:
+	refresh(barn)
 	show()
 
 
-func _make_slot(crop_id: StringName, amount: int) -> Control:
-	var slot := VBoxContainer.new()
-	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slot.modulate.a = 1.0 if amount > 0 else 0.4
-	var icon := TextureRect.new()
-	icon.texture = Sprites.crop_stages(crop_id)[Plot.Stage.HARVESTED]
-	icon.custom_minimum_size = ICON_SIZE
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slot.add_child(icon)
-	slot.add_child(HudStyle.label(str(amount), 44))
-	return slot
+func refresh(barn: Barn) -> void:
+	_count.text = "%d / %d crops stored" % [barn.stored(), barn.capacity()]
+	for id in _rows:
+		var amount: int = barn.crops.get(id, 0)
+		var row := _rows[id]
+		row["amount"].text = "x%d" % amount
+		row["about"].modulate.a = 1.0 if amount > 0 else 0.4
+		row["one"].disabled = amount == 0
+		row["all"].disabled = amount == 0
+	var worth := barn.worth()
+	_sell_everything.disabled = worth == 0
+	_sell_everything.text = "Sell everything for %d gold" % worth if worth > 0 else "Nothing to sell yet"
+
+
+func _make_row(id: StringName, crop_name: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	var about := HBoxContainer.new()
+	about.add_theme_constant_override("separation", 18)
+	about.add_child(HudStyle.picture(Sprites.crop_stages(id)[Plot.Stage.HARVESTED], ICON_SIZE))
+	var words := VBoxContainer.new()
+	words.custom_minimum_size.x = NAME_WIDTH
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_theme_constant_override("separation", 0)
+	var title := HudStyle.label(crop_name, 38)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	words.add_child(title)
+	var price := HBoxContainer.new()
+	price.add_child(HudStyle.coin(34))
+	price.add_child(HudStyle.label("%d each" % Prices.CROPS[id], 30))
+	words.add_child(price)
+	about.add_child(words)
+	var amount := HudStyle.label("", 44)
+	amount.custom_minimum_size.x = 110
+	about.add_child(amount)
+	row.add_child(about)
+	var one := _make_button("Sell 1", SELL_SIZE, 36)
+	one.pressed.connect(sold.emit.bind(id, 1))
+	row.add_child(one)
+	var all := _make_button("Sell all", SELL_SIZE, 36)
+	all.pressed.connect(func() -> void: sold.emit(id, Barn.ALL))
+	row.add_child(all)
+	_rows[id] = {"about": about, "amount": amount, "one": one, "all": all}
+	return row
+
+
+func _make_button(title: String, minimum: Vector2, font_size: int, color := HudStyle.GO) -> Button:
+	var button := Button.new()
+	button.text = title
+	button.custom_minimum_size = minimum
+	button.size_flags_vertical = SIZE_SHRINK_CENTER
+	button.focus_mode = FOCUS_NONE
+	button.add_theme_font_size_override("font_size", font_size)
+	HudStyle.color_text(button)
+	HudStyle.style_button(button, color)
+	return button
 
 
 func _gui_input(event: InputEvent) -> void:

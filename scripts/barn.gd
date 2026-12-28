@@ -1,6 +1,6 @@
 class_name Barn
 extends Node2D
-## The barn the player places on the farm. It stores harvested crops.
+## The barn the player places on the farm. It stores harvested crops until they are sold.
 ## The node's position is the center of its footprint.
 
 const SPAN := Vector2i(2, 2)
@@ -10,6 +10,8 @@ const SPRITE_SCALE := 3.0
 const BASE := 128.0
 ## Crops each barn level can hold. Upgrades add further levels here.
 const CAPACITY: Array[int] = [100]
+## Takes out every crop of a kind.
+const ALL := -1
 
 var level := 0
 var crops: Dictionary[StringName, int] = {}
@@ -37,6 +39,22 @@ func store(crop_id: StringName) -> bool:
 		return false
 	crops[crop_id] = crops.get(crop_id, 0) + 1
 	return true
+
+
+## What everything in the barn would sell for.
+func worth() -> int:
+	var total := 0
+	for id in crops:
+		total += crops[id] * Prices.CROPS[id]
+	return total
+
+
+## Takes out up to `amount` crops, or ALL of them. Returns how many came out.
+func take(crop_id: StringName, amount: int) -> int:
+	var held: int = crops.get(crop_id, 0)
+	var taken := held if amount == ALL else mini(amount, held)
+	crops[crop_id] = held - taken
+	return taken
 
 
 func _draw() -> void:

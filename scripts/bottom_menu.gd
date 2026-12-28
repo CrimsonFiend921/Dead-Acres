@@ -5,7 +5,7 @@ extends Panel
 
 const HEIGHT := 520.0
 ## Menus that need more room than the others.
-const TALL: Dictionary[StringName, float] = {&"building": 620.0}
+const TALL: Dictionary[StringName, float] = {&"building": 620.0, &"store": 620.0}
 const SLIDE_SECONDS := 0.2
 
 ## Menus whose features don't exist yet: a picture, and what they will do.
@@ -18,13 +18,15 @@ const COMING_LATER: Dictionary[StringName, Array] = {
 		"The closet is empty for now.\nOutfits for your farmer are coming later."],
 	&"zompedia": [preload("res://assets/sprites/ui/thought_bubble.png"),
 		"Nothing discovered yet.\nEvery zombie you grow will be listed here later."],
-	&"store": [preload("res://assets/sprites/farmer/shopkeeper_portrait.png"),
-		"The store isn't open yet.\nCome back later!"],
 }
+
+## The menu to open as soon as the farm appears, or empty.
+static var opening: StringName = &""
 
 var seeds := SeedPicker.new()
 var building := BuildPicker.new()
 var tools := ToolPicker.new()
+var store := StorePicker.new()
 ## The menu that is open, or empty.
 var current: StringName = &""
 
@@ -48,6 +50,7 @@ func _ready() -> void:
 	_add_page(&"seeds", seeds)
 	_add_page(&"building", building)
 	_add_page(&"tools", tools)
+	_add_page(&"store", store)
 	for menu in COMING_LATER:
 		_add_page(menu, _make_note(COMING_LATER[menu][0], COMING_LATER[menu][1]))
 	_set_raised(0.0)
@@ -64,6 +67,11 @@ func open(menu: StringName) -> void:
 		_pages[id].visible = id == menu
 	show()
 	_slide_to(1.0)
+
+
+## Shows a message in place of the title until another menu opens.
+func say(message: String) -> void:
+	_title.text = message
 
 
 func close() -> void:
