@@ -45,6 +45,16 @@ static func can_fill(order: Dictionary, barn: Barn) -> bool:
 	return true
 
 
+## Every crop the open orders ask for.
+func wanted() -> Dictionary[StringName, int]:
+	var total: Dictionary[StringName, int] = {}
+	for index in list.size():
+		if is_open(index):
+			for id: StringName in list[index]["wants"]:
+				total[id] = total.get(id, 0) + list[index]["wants"][id]
+	return total
+
+
 ## The next order appears in place of a filled one, an hour later.
 func finish(index: int, level: int) -> void:
 	list[index] = _make(level, Time.get_unix_time_from_system() + NEXT_SECONDS)

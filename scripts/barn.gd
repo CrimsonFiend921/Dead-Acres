@@ -66,11 +66,11 @@ func store(crop_id: StringName) -> bool:
 	return true
 
 
-## What everything in the barn would sell for.
-func worth() -> int:
+## What everything in the barn would sell for, except the crops to keep.
+func worth(kept: Dictionary[StringName, int] = {}) -> int:
 	var total := 0
 	for id in crops:
-		total += crops[id] * Prices.CROPS[id]
+		total += maxi(0, crops[id] - kept.get(id, 0)) * Prices.CROPS[id]
 	return total
 
 

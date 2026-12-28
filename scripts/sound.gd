@@ -53,6 +53,12 @@ func play(id: String, spread := 0.06) -> void:
 	voice.play()
 
 
+## A short vibration, for the moments that count.
+func buzz(milliseconds := 25) -> void:
+	if GameSettings.vibrates():
+		Input.vibrate_handheld(milliseconds)
+
+
 func groan() -> void:
 	play(["groan", "groan_2", "groan_3"].pick_random(), 0.15)
 

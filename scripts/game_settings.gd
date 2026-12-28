@@ -20,6 +20,15 @@ static func set_volume(bus: String, percent: int) -> void:
 	_file.save(PATH)
 
 
+static func vibrates() -> bool:
+	return _load().get_value("feel", "vibration", true)
+
+
+static func set_vibrates(enabled: bool) -> void:
+	_load().set_value("feel", "vibration", enabled)
+	_file.save(PATH)
+
+
 static func _load() -> ConfigFile:
 	if _file == null:
 		_file = ConfigFile.new()

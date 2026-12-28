@@ -1,0 +1,52 @@
+class_name ResultsPanel
+extends Dialog
+## What an invasion brought home, and how every zombie did.
+
+const TEXT_WIDTH := 820.0
+const PORTRAIT_SIZE := Vector2(84, 84)
+const COLUMNS := 2
+
+var _news := HudStyle.paragraph("", 36, TEXT_WIDTH)
+var _grid := GridContainer.new()
+
+
+func _init() -> void:
+	super("", "Back to the farm")
+	rows.add_child(_news)
+	_grid.columns = COLUMNS
+	_grid.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_grid.add_theme_constant_override("h_separation", 24)
+	_grid.add_theme_constant_override("v_separation", 14)
+	rows.add_child(_grid)
+
+
+func open(title: String, news: String, fighters: Array[Fighter]) -> void:
+	set_title(title)
+	_news.text = news
+	for old in _grid.get_children():
+		old.queue_free()
+	var best := 0.0
+	for fighter in fighters:
+		best = maxf(best, fighter.dealt)
+	for fighter in fighters:
+		_grid.add_child(_make_row(fighter, best > 0.0 and fighter.dealt == best))
+	popup()
+
+
+func _make_row(fighter: Fighter, is_best: bool) -> Control:
+	var row := HBoxContainer.new()
+	row.custom_minimum_size.x = (TEXT_WIDTH - 24) / COLUMNS
+	row.add_theme_constant_override("separation", 14)
+	var portrait := HudStyle.picture(ZombieTypes.portrait(fighter.zombie.type), PORTRAIT_SIZE)
+	portrait.modulate = ZombieSlot.OUT_TINT if fighter.is_down else Color.WHITE
+	row.add_child(portrait)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 0)
+	for text: String in [
+			fighter.zombie.title() + (" - star!" if is_best else ""),
+			"%d damage" % roundi(fighter.dealt) + (", knocked out" if fighter.is_down else "")]:
+		var label := HudStyle.label(text, 28 if words.get_child_count() == 0 else 25)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		words.add_child(label)
+	row.add_child(words)
+	return row

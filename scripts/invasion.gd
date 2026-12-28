@@ -21,6 +21,8 @@ const THROW_SPEED := 900.0
 ## Where the fight takes place, as parts of the screen.
 const LANES := Vector2(0.52, 0.8)
 const END_PAUSE := 1.6
+## How fast a battle goes after a tap on the speed button.
+const FAST := 2
 const NIGHT_COLOR := Color(0.62, 0.68, 0.95)
 
 var line: Array[Zombie] = []
@@ -28,6 +30,8 @@ var wins := 0
 var zombies: Array[Fighter] = []
 var hands: Array[Fighter] = []
 var is_over := false
+## Remembered for the next invasion, until the game closes.
+static var is_fast := false
 
 var _enter_in := 0.6
 var _next_zombie := 0
@@ -70,10 +74,19 @@ func _ready() -> void:
 	_hint.offset_top = -210
 	_hint.offset_bottom = -150
 	var retreat := HudStyle.button("Retreat", Vector2(280, 96), 38, HudStyle.CARD)
-	add_child(retreat)
-	retreat.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
-	retreat.position.y -= 40
 	retreat.pressed.connect(retreat_now)
+	var speed := HudStyle.button("", Vector2(180, 96), 38, HudStyle.CARD)
+	speed.pressed.connect(func() -> void:
+		is_fast = not is_fast
+		_show_speed(speed))
+	_show_speed(speed)
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 24)
+	buttons.add_child(retreat)
+	buttons.add_child(speed)
+	add_child(buttons)
+	buttons.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
+	buttons.position.y -= 40
 	Sound.play_music("invasion")
 	for index in HANDS_AT_START:
 		_send_hand()
@@ -81,7 +94,13 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	step(minf(delta, 0.1))
+	for round in FAST if is_fast else 1:
+		step(minf(delta, 0.1))
+
+
+func _show_speed(button: Button) -> void:
+	button.text = "%dx" % (FAST if is_fast else 1)
+	HudStyle.style_button(button, HudStyle.SELECTED if is_fast else HudStyle.CARD)
 
 
 ## Everyone still standing goes home, and the loot stays.
@@ -169,7 +188,9 @@ func _throw(by: Fighter, target: Fighter) -> void:
 
 func _land(by: Fighter, target: Fighter) -> void:
 	var was_down := target.is_down
-	target.take_damage(by.damage)
+	by.dealt += target.take_damage(by.damage)
+	if by.zombie and target.is_down and not was_down:
+		Sound.buzz()
 	Sound.play("fall" if target.is_down and not was_down else "hit", 0.15)
 	_flash(target.position + Vector2(0, -90))
 	if by.zombie:
@@ -177,7 +198,7 @@ func _land(by: Fighter, target: Fighter) -> void:
 			&"tommy":
 				for other in hands:
 					if other != target and other.position.distance_to(target.position) < SPLASH_REACH * Fighter.TILE:
-						other.take_damage(by.damage * SPLASH)
+						by.dealt += other.take_damage(by.damage * SPLASH)
 			&"brutus":
 				var edge := _yard.get_viewport_rect().size.x - 60.0
 				var pushed := minf(target.position.x + KNOCK_BACK, maxf(edge, target.position.x))

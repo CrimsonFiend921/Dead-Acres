@@ -10,6 +10,7 @@ const NAMES: Dictionary[String, String] = {"Effects": "Sounds", "Music": "Music"
 
 var _levels: Dictionary[String, Label] = {}
 var _restart := HudStyle.button("", Vector2(760, 92), 34, HudStyle.STOP)
+var _vibration := HudStyle.button("", Vector2(760, 92), 38)
 var _taps := 0
 
 
@@ -17,6 +18,11 @@ func _init() -> void:
 	super("Settings")
 	for bus in NAMES:
 		rows.add_child(_make_volume(bus))
+	_vibration.pressed.connect(func() -> void:
+		GameSettings.set_vibrates(not GameSettings.vibrates())
+		Sound.buzz()
+		_show())
+	rows.add_child(_vibration)
 	rows.add_child(_restart)
 	rows.add_child(HudStyle.label("Version %s" % ProjectSettings.get_setting("application/config/version"), 28))
 	_restart.pressed.connect(_ask_restart)
@@ -54,6 +60,8 @@ func _show() -> void:
 	for bus in _levels:
 		var volume := GameSettings.volume(bus)
 		_levels[bus].text = "Off" if volume == 0 else "%d%%" % volume
+	_vibration.text = "Vibration: %s" % ("on" if GameSettings.vibrates() else "off")
+	HudStyle.style_button(_vibration, HudStyle.GO if GameSettings.vibrates() else HudStyle.PANEL)
 
 
 ## This can't be undone, so it takes three taps.

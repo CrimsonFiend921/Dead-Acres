@@ -2,7 +2,12 @@ class_name Zombie
 extends RefCounted
 ## One zombie of the player's army.
 
+## The longest name the player can give.
+const NAME_LENGTH := 12
+
 var type: StringName
+## Given by the player, or empty.
+var name := ""
 ## The crop that changed it in the grave, or empty.
 var mutation: StringName = &""
 ## The crop it ate for the next invasion, or empty.
@@ -21,6 +26,11 @@ func _init(zombie_type: StringName, crop := &"") -> void:
 
 
 func title() -> String:
+	return name if not name.is_empty() else kind()
+
+
+## What it is, whatever the player calls it.
+func kind() -> String:
 	var plain := ZombieTypes.title(type)
 	return plain if mutation.is_empty() else "%s %s" % [ZombieTypes.MUTATIONS[mutation]["title"], plain]
 
@@ -48,7 +58,8 @@ func stat(id: String) -> float:
 
 
 func to_save() -> Dictionary:
-	return {"type": type, "mutation": mutation, "meal": meal, "helping": is_helping, "back_at": back_at}
+	return {"type": type, "mutation": mutation, "meal": meal, "helping": is_helping,
+		"back_at": back_at, "name": name}
 
 
 ## Returns null for a zombie this version doesn't know.
@@ -58,6 +69,7 @@ static func from_save(saved: Dictionary) -> Zombie:
 	var zombie := Zombie.new(StringName(saved["type"]), known(saved["mutation"]))
 	zombie.meal = known(saved["meal"])
 	zombie.is_helping = saved["helping"]
+	zombie.name = str(saved.get("name", "")).left(NAME_LENGTH)
 	# A clock that was set back must not keep a zombie away for days.
 	var longest: float = ZombieTypes.ALL[zombie.type]["seconds"]
 	zombie.back_at = minf(saved["back_at"], Time.get_unix_time_from_system() + longest)

@@ -67,6 +67,8 @@ const INTRO_SCENE := "res://scenes/intro.tscn"
 ## Shifts the view so the farm is centered between the top and bottom icons.
 const VIEW_OFFSET := Vector2(0, 40)
 const CORNER_BUTTON_SIZE := 88.0
+## Where "+2 XP" starts, above the middle of a plot.
+const FLOAT_HEIGHT := 130.0
 ## Where the farmer stands to work a cell, from its center.
 const WORK_SPOT := Vector2(-112, 14)
 ## Where the farmer stands at a building of 2 x 2 cells, from its center.
@@ -131,6 +133,7 @@ var _open_grave: Grave
 var _walkers: Dictionary[Zombie, FarmZombie] = {}
 var _zombie_panel := ZombiePanel.new()
 var _ask_panel := AskPanel.new()
+var _results_panel := ResultsPanel.new()
 var _settings_panel := SettingsPanel.new()
 var _daily_panel := DailyPanel.new()
 var _guide := Guide.new()
@@ -182,6 +185,7 @@ func _ready() -> void:
 	_store.setup(CROPS)
 	_store.buy_pressed.connect(_buy)
 	_store.land_pressed.connect(_expand)
+	_store.packs_changed.connect(_show_inventory)
 	_barn_panel.setup(CROPS)
 	_barn_panel.sold.connect(_sell)
 	_barn_panel.sold_everything.connect(_sell_everything)
@@ -196,6 +200,9 @@ func _ready() -> void:
 	_zombie_panel.job_pressed.connect(_switch_job)
 	_zombie_panel.wake_pressed.connect(_wake)
 	_zombie_panel.release_pressed.connect(_release)
+	_zombie_panel.name_given.connect(func() -> void:
+		army.changed.emit()
+		_save_soon())
 	_zombies.zombie_pressed.connect(func(zombie: Zombie) -> void:
 		_zombie_panel.open(zombie, barn, inventory.brains))
 	_zombies.bury_pressed.connect(_bury)
@@ -208,7 +215,7 @@ func _ready() -> void:
 	_settings_panel.started_over.connect(_start_over)
 	_daily_panel.claim_pressed.connect(_open_present)
 	_add_guide()
-	for dialog: Dialog in [_zombie_panel, _order_panel, _level_panel, _ask_panel, _daily_panel, _settings_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _level_panel, _ask_panel, _results_panel, _daily_panel, _settings_panel]:
 		_hud.add_child(dialog)
 	inventory.changed.connect(_show_inventory)
 	_follow_daylight()
@@ -356,7 +363,7 @@ func _show_energy() -> void:
 
 
 func _buy(id: StringName) -> void:
-	if not inventory.buy(id):
+	if not inventory.buy(id, _store.packs_of(id)):
 		return
 	Sound.play("coin")
 	if id == Prices.DOG:
@@ -371,17 +378,33 @@ func _buy(id: StringName) -> void:
 
 func _sell(crop_id: StringName, amount: int) -> void:
 	_earn_gold(barn.take(crop_id, amount) * Prices.CROPS[crop_id])
-	_barn_panel.refresh(barn, inventory.gold)
+	_barn_panel.refresh(barn, inventory.gold, _kept_crops())
 	_save_soon()
 
 
 func _sell_everything() -> void:
-	var worth := barn.worth()
-	barn.crops.clear()
+	var kept := _kept_crops()
+	var worth := barn.worth(kept)
+	for id: StringName in barn.crops:
+		barn.crops[id] = mini(barn.crops[id], kept.get(id, 0))
 	_earn_gold(worth)
-	_barn_panel.refresh(barn, inventory.gold)
-	_hint.text = "Sold everything for %d gold!" % worth
+	_barn_panel.refresh(barn, inventory.gold, kept)
+	_hint.text = "Sold for %d gold!" % worth
+	_float("+%d" % worth, barn.position, true)
 	_save_soon()
+
+
+## What the open orders ask for, once there is a board to fill them at.
+func _kept_crops() -> Dictionary[StringName, int]:
+	for structure: Structure in structures.values():
+		if structure.id == &"order_board":
+			return orders.wanted()
+	return {}
+
+
+## Shows a few words rising from a spot on the farm.
+func _float(text: String, at: Vector2, has_coin := false, line := 0) -> void:
+	add_child(FloatingText.new(text, at - Vector2(0, FLOAT_HEIGHT), has_coin, line))
 
 
 func _earn_gold(amount: int) -> void:
@@ -399,7 +422,7 @@ func _upgrade_barn() -> void:
 	barn_level = barn.level
 	_show_army()
 	Sound.play("level_up")
-	_barn_panel.refresh(barn, inventory.gold)
+	_barn_panel.refresh(barn, inventory.gold, _kept_crops())
 	_hint.text = "Your %s is ready!" % barn.title().to_lower()
 	_save_soon()
 
@@ -913,7 +936,7 @@ func _tap(cell: Vector2i) -> void:
 		Mode.WORK when plots.has(cell):
 			_work(cell)
 		Mode.WORK when barn_cells.has_point(cell):
-			_barn_panel.open(barn, inventory.gold)
+			_barn_panel.open(barn, inventory.gold, _kept_crops())
 		Mode.WORK when structures.has(cell):
 			_visit(structures[cell])
 		Mode.WORK when dog and dog.spot == cell:
@@ -1087,6 +1110,7 @@ func _invade(line: Array[Zombie]) -> void:
 ## Beaten zombies go back into the ground for a while, without needing a grave.
 func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 	var line := _invasion.line
+	var fighters := _invasion.zombies
 	_invasion.queue_free()
 	_invasion = null
 	Sound.play_music("farm")
@@ -1112,11 +1136,9 @@ func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 		news = "The farmhands held out this time."
 	_earn_gold(gold)
 	if not down.is_empty():
-		news += "\n%s was knocked out, but will be back." % down[0].title() if down.size() == 1 \
-			else "\n%d were knocked out, but will be back." % down.size()
+		news += "\nThe ones who were knocked out will be back soon."
 	army.changed.emit()
-	_ask_panel.tell("Victory!" if is_won else "Not this time",
-		ZombieTypes.picture(line[0].type, "attack_1"), news)
+	_results_panel.open("Victory!" if is_won else "Not this time", news, fighters)
 	if is_won:
 		_gain_xp(Rival.xp(wins))
 	_save_soon()
@@ -1619,6 +1641,11 @@ func _work(cell: Vector2i, by_player := true) -> bool:
 			records.add(&"crops_harvested")
 			var coins := _pay_bonus(crop_id, bonus)
 			var earned := Experience.CROPS[crop_id]
+			_float("+%d XP" % earned, plot.position)
+			if coins > 0:
+				_float("+%d" % coins, plot.position, true, 1)
+			if by_player:
+				Sound.buzz()
 			if _gain_xp(earned):
 				_hint.text = "You reached level %d!" % experience.level
 			else:

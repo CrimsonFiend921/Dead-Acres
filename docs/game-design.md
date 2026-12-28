@@ -49,7 +49,8 @@ original. Nothing from the original game is reused.
   seed costs only time. Remove takes things off the farm.
 - **Barn:** the player places one beginner barn (2 x 2 tiles) for free. It stores
   up to 100 harvested crops, and tapping it sells them for gold: one at a time,
-  all of one kind, or everything. Ripe crops wait on their plot until there is a
+  all of one kind, or everything. With an order board on the farm, selling
+  everything keeps what the open orders ask for. Ripe crops wait on their plot until there is a
   barn with room. Gold upgrades it to the Big barn (200 crops, 400 gold) and the
   Grand barn (400 crops, 1500 gold). Upgrades also raise the army cap from 8 to
   12 and 16, and survive removing the barn.
@@ -63,7 +64,7 @@ original. Nothing from the original game is reused.
 - **Order board:** once placed, it holds three orders for a mix of crops, paying
   1.5 times their price and half their XP again. Orders never run out of time,
   can be swapped for free, and a new one comes an hour after each is filled.
-- **Store:** sells seeds in packs of 5, houses, fences, plants, decorations, and
+- **Store:** sells seeds in packs of 5 (1, 5 or 10 packs at a time), houses, fences, plants, decorations, and
   more land. Seeds go to the Seeds menu and things to place go to the Building
   menu. Store on the intro screen opens the farm with this menu showing.
 - **Building:** the Building menu holds everything the player can place. Plots
@@ -103,6 +104,9 @@ original. Nothing from the original game is reused.
   tomatoes. A distracted zombie stops for 6 seconds, unless a tap wakes it, which
   also makes it angry: 60% faster for 3 seconds. The side with someone left
   standing wins. The player can retreat at any time.
+  A 2x button speeds the battle up, and afterwards a page shows what every zombie
+  did.
+- **Names:** the player can give each zombie a name of up to 12 letters.
 - **Knocked out, not lost:** beaten zombies regrow in a quarter of their normal
   time, without needing a grave.
 - **Day/night cycle:** the farm gets dark in the hour after 6pm local time and
@@ -119,7 +123,7 @@ original. Nothing from the original game is reused.
   tap there digs up gold, seeds or, rarely, a brain.
 - **Guide:** a card that shows new players the next step, from the first barn to
   the first invasion. Steps already taken are skipped, and so can the guide be.
-- **Settings:** volume for sounds and music, and starting a new farm, which takes
+- **Settings:** volume for sounds and music, vibration on or off, and starting a new farm, which takes
   three taps. The gear is on the farm and on the intro screen.
 - **High Score:** the player's own records, opened from the intro screen.
 - **Sound:** short effects for every action, and a groan now and then. Music

@@ -7,6 +7,7 @@ signal feed_pressed(zombie: Zombie, crop_id: StringName)
 signal job_pressed(zombie: Zombie)
 signal wake_pressed(zombie: Zombie)
 signal release_pressed(zombie: Zombie)
+signal name_given
 
 const TEXT_WIDTH := 820.0
 const MEAL_SIZE := Vector2(262, 116)
@@ -14,6 +15,7 @@ const MEAL_SIZE := Vector2(262, 116)
 var _zombie: Zombie
 var _barn: Barn
 var _portrait := HudStyle.picture(null, Vector2(190, 190))
+var _name := LineEdit.new()
 var _stats := HudStyle.label("", 36)
 var _about := HudStyle.paragraph("", 34, TEXT_WIDTH)
 var _job := HudStyle.button("", Vector2(TEXT_WIDTH, 96), 34)
@@ -28,6 +30,19 @@ var _is_sure := false
 func _init() -> void:
 	super()
 	rows.add_child(_portrait)
+	_name.max_length = Zombie.NAME_LENGTH
+	_name.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name.custom_minimum_size = Vector2(TEXT_WIDTH, 84)
+	_name.add_theme_font_size_override("font_size", 38)
+	_name.add_theme_color_override("font_color", HudStyle.TEXT)
+	_name.add_theme_color_override("caret_color", HudStyle.TEXT)
+	_name.add_theme_color_override("font_placeholder_color", HudStyle.FADED_TEXT)
+	for style_name: String in ["normal", "focus"]:
+		_name.add_theme_stylebox_override(style_name, HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 4))
+	_name.placeholder_text = "Tap to give it a name"
+	_name.text_submitted.connect(func(_text: String) -> void: _name.release_focus())
+	_name.focus_exited.connect(_rename)
+	rows.add_child(_name)
 	rows.add_child(_stats)
 	rows.add_child(_about)
 	rows.add_child(_wake)
@@ -56,6 +71,7 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 func open(zombie: Zombie, barn: Barn, brains: int) -> void:
 	_zombie = zombie
 	_is_sure = false
+	_name.text = zombie.name
 	refresh(barn, brains)
 	popup()
 
@@ -67,7 +83,7 @@ func refresh(barn: Barn, brains: int) -> void:
 	_stats.text = "Health %d     Damage %d     Speed %d" % [
 		roundi(_zombie.stat("health")), roundi(_zombie.stat("damage")), roundi(_zombie.stat("speed") * 10)]
 	var about := ZombieTypes.ALL[_zombie.type]
-	_about.text = about["ability"]
+	_about.text = about["ability"] if _zombie.name.is_empty() else "%s. %s" % [_zombie.kind(), about["ability"]]
 	if not _zombie.mutation.is_empty():
 		var mutation := ZombieTypes.MUTATIONS[_zombie.mutation]
 		_about.text += "\n%s: %s." % [mutation["title"], mutation["text"]]
@@ -89,6 +105,21 @@ func refresh(barn: Barn, brains: int) -> void:
 		_meal_cards[id].set_badge(held)
 		_meal_cards[id].set_enabled(held > 0)
 	_release.text = "Really? It won't come back" if _is_sure else "Let it go"
+
+
+func _rename() -> void:
+	var given := _name.text.strip_edges()
+	if _zombie == null or given == _zombie.name:
+		return
+	_zombie.name = given
+	_name.text = given
+	name_given.emit()
+
+
+## A name still being typed counts when the panel closes.
+func dismiss() -> void:
+	_rename()
+	super()
 
 
 ## Letting go can't be undone, so it takes two taps.

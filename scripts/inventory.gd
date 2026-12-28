@@ -21,15 +21,15 @@ func has_seed(crop_id: StringName) -> bool:
 	return crop_id == Prices.FREE_SEED or amount(crop_id) > 0
 
 
-func can_buy(id: StringName) -> bool:
-	return gold >= Prices.in_store(id)
+func can_buy(id: StringName, packs := 1) -> bool:
+	return gold >= Prices.in_store(id) * packs
 
 
-## Buys one pack or thing. Returns false if there isn't enough gold.
-func buy(id: StringName) -> bool:
-	if not spend(Prices.in_store(id)):
+## Buys packs or things. Returns false if there isn't enough gold.
+func buy(id: StringName, packs := 1) -> bool:
+	if not spend(Prices.in_store(id) * packs):
 		return false
-	add(id, Prices.pack_size(id))
+	add(id, Prices.pack_size(id) * packs)
 	return true
 
 

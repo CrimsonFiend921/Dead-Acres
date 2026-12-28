@@ -28,12 +28,13 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 	rows.add_child(_upgrade)
 
 
-func open(barn: Barn, gold: int) -> void:
-	refresh(barn, gold)
+func open(barn: Barn, gold: int, kept: Dictionary[StringName, int]) -> void:
+	refresh(barn, gold, kept)
 	popup()
 
 
-func refresh(barn: Barn, gold: int) -> void:
+## `kept` holds the crops that Sell everything leaves for the order board.
+func refresh(barn: Barn, gold: int, kept: Dictionary[StringName, int]) -> void:
 	set_title(barn.title())
 	_count.text = "%d / %d crops stored" % [barn.stored(), barn.capacity()]
 	for id in _rows:
@@ -43,9 +44,13 @@ func refresh(barn: Barn, gold: int) -> void:
 		row["about"].modulate.a = 1.0 if amount > 0 else 0.4
 		row["one"].disabled = amount == 0
 		row["all"].disabled = amount == 0
-	var worth := barn.worth()
+	var worth := barn.worth(kept)
+	var keeps_some := worth < barn.worth()
 	_sell_everything.disabled = worth == 0
-	_sell_everything.text = "Sell everything for %d gold" % worth if worth > 0 else "Nothing to sell yet"
+	if worth > 0:
+		_sell_everything.text = ("Sell all but orders for %d gold" if keeps_some else "Sell everything for %d gold") % worth
+	else:
+		_sell_everything.text = "The rest is for orders" if keeps_some else "Nothing to sell yet"
 	_upgrade.visible = barn.can_upgrade()
 	if barn.can_upgrade():
 		var next: Dictionary = Barn.LEVELS[barn.level + 1]

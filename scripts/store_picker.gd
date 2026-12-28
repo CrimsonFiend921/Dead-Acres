@@ -5,12 +5,19 @@ extends CardTabs
 
 signal buy_pressed(id: StringName)
 signal land_pressed
+signal packs_changed
 
 const SEEDS := "Seeds"
 const LAND_TAB := "Farm"
 const PETS_TAB := "Decor"
+## How many seed packs one tap can buy.
+const PACKS: Array[int] = [1, 5, 10]
+
+## Chosen on the last card of the seeds.
+var packs := PACKS[0]
 
 var _cards: Dictionary[StringName, PictureCard] = {}
+var _packs := PictureCard.new("Packs", SeedPicker.packet(Prices.FREE_SEED))
 var _land := PictureCard.new("More land", preload("res://assets/sprites/terrain/grass_tile.png"))
 
 
@@ -20,6 +27,10 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 	for id in crops:
 		if Prices.SEED_PACKS.has(id):
 			seeds.append(_make_card(id, crops[id], SeedPicker.packet(id)))
+	_packs.pressed.connect(func() -> void:
+		packs = PACKS[(PACKS.find(packs) + 1) % PACKS.size()]
+		packs_changed.emit())
+	seeds.append(_packs)
 	add_tab(SEEDS, seeds)
 	for tab in BuildPicker.TABS:
 		var cards: Array[PictureCard] = []
@@ -32,6 +43,11 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 		if tab == PETS_TAB:
 			cards.append(_make_card(Prices.DOG, "Farm dog", preload("res://assets/sprites/farmer/dog_bark.png")))
 		add_tab(tab, cards)
+
+
+## How many packs of `id` the next tap buys.
+func packs_of(id: StringName) -> int:
+	return packs if Prices.SEED_PACKS.has(id) else 1
 
 
 ## Opens the tab that sells `id`.
@@ -55,9 +71,11 @@ func refresh(inventory: Inventory, level: int, land_price: int) -> void:
 		if Unlocks.level_of(id) > level:
 			card.set_locked(Unlocks.level_of(id))
 			continue
-		var count := Prices.pack_size(id)
-		card.set_price(Prices.in_store(id), "" if count == 1 else "%d for" % count)
-		card.set_enabled(inventory.can_buy(id))
+		var bought := packs_of(id)
+		var count := Prices.pack_size(id) * bought
+		card.set_price(Prices.in_store(id) * bought, "" if count == 1 else ("%d for" if bought == 1 else "x%d") % count)
+		card.set_enabled(inventory.can_buy(id, bought))
+	_packs.set_note("%d at a time" % packs)
 	if land_price > 0:
 		_land.set_price(land_price)
 	else:

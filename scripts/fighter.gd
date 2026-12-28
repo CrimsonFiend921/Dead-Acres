@@ -32,6 +32,8 @@ var zombie: Zombie
 var is_thrower := false
 
 var is_down := false
+## Health it has taken from the other side.
+var dealt := 0.0
 var dream := 0.0
 var anger := 0.0
 
@@ -132,9 +134,11 @@ func wake() -> void:
 	_bubble.hide()
 
 
-func take_damage(amount: float) -> void:
+## Returns how much health that cost.
+func take_damage(amount: float) -> float:
 	if is_down:
-		return
+		return 0.0
+	var lost := minf(amount * armor, health)
 	health -= amount * armor
 	queue_redraw()
 	if _hurt:
@@ -143,7 +147,7 @@ func take_damage(amount: float) -> void:
 	_hurt = create_tween()
 	if health > 0.0:
 		_hurt.tween_property(self, "modulate", Color.WHITE, 0.2)
-		return
+		return lost
 	is_down = true
 	_bubble.hide()
 	_sprite.pause()
@@ -151,6 +155,7 @@ func take_damage(amount: float) -> void:
 		.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	_hurt.tween_property(self, "modulate:a", 0.0, 0.5).set_delay(0.4)
 	_hurt.tween_callback(hide)
+	return lost
 
 
 func celebrate() -> void:
