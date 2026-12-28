@@ -80,14 +80,26 @@ original. Nothing from the original game is reused.
   The home button in the top left corner leads back to the intro screen.
 - **Two currencies:** gold (earned) and brains (premium, earned from
   invasions and daily rewards).
-- **Zombie types:** 10 to 15, each with a grow time, cost, and a combat
-  stat. Mutations: planting a crop next to a corpse can produce a themed
-  variant (e.g. tomato-headed zombie).
+  Every new level also gives a brain. A brain finishes a grave or wakes a
+  knocked out zombie at once.
+- **Graves:** bought and placed like other buildings. Tapping an empty one opens
+  the Zombies menu to buy a corpse for it. When the zombie has risen, a tap
+  adds it to the army, if the barn's army cap allows.
+- **Night shift:** graves get 25% more done between 6pm and 5am, also while the
+  app is closed.
+- **Mutations:** a crop growing right beside a grave when the corpse is buried
+  has a 1 in 2 chance to change the zombie. Each crop has its own mutation.
+- **Army:** the zombies stroll around the farm. The Zombies menu shows them all,
+  and a tap on one feeds it, gives it a job, or lets it go.
+- **Farm jobs:** a helper works by itself while the app is open, one plot every
+  12 seconds or so. Off duty is the default.
+- **Feeding:** one stored crop per zombie boosts it in its next invasion.
+- **Zompedia:** every zombie and mutation, as dark shapes until grown.
 - **Invasion mode:** simple auto-battler. Zombies walk in, defenders throw
   things, tap a distracted zombie's thought bubble to refocus it. Win/lose
   by who is left standing.
-- **Day/night cycle:** the farm darkens after 6pm local time, light again
-  at 5am.
+- **Day/night cycle:** the farm gets dark in the hour after 6pm local time and
+  is light again by 5am. Signs stay bright.
 - **Save system:** local save file (JSON) with one backup, written shortly
   after every change and again on pause/quit.
 - **Sound:** lighthearted music loop, plow/plant/harvest pops, zombie
@@ -118,9 +130,25 @@ or a farm saved before there was gold, starts with 50 gold.
 
 ### Zombies
 
-| Zombie | Corpse cost | Grow time | Health | Damage | Special ability |
-| ------ | ----------: | --------: | -----: | -----: | --------------- |
-| (6 types for v1) | TBD | TBD | TBD | TBD | TBD |
+Set in `scripts/zombie_types.gd`.
+
+| Zombie | Level | Corpse | Grow time | Health | Damage | In invasions | On the farm |
+| ------ | ----: | -----: | --------: | -----: | -----: | ------------ | ----------- |
+| Shambo | 2 | 20 | 2 min | 60 | 10 | Never distracted | Harvests |
+| Tommy | 3 | 40 | 5 min | 55 | 12 | Splashes those behind | Waters: skips 15% of a crop's time |
+| Corny | 4 | 60 | 10 min | 45 | 13 | Throws from far away | Plants the chosen seed |
+| Punkin | 5 | 100 | 20 min | 130 | 12 | Takes a third less damage | Guards: 10% extra gold |
+| Shroomy | 6 | 150 | 40 min | 75 | 20 | 50% stronger at night | Tends graves: 10% sooner |
+| Brutus | 8 | 300 | 2 h | 220 | 32 | Knocks farmhands back | Plows |
+
+| Crop | Mutation beside a grave | Meal before an invasion |
+| ---- | ----------------------- | ----------------------- |
+| Carrot | Crunchy: 25% faster | 30% faster |
+| Sunflower | Sunny: 10% faster and stronger | Never distracted |
+| Corn | Buttery: 20% stronger | 30% stronger |
+| Tomato | Juicy: 20% more health | Hits faster |
+| Potato | Spuddy: 35% more health, 10% slower | 30% more health |
+| Pumpkin | Glowing: 15% more health and stronger | 25% less harm |
 
 ### Store
 
@@ -131,6 +159,7 @@ Starting values, set in `scripts/prices.gd`.
 | Land: 6 x 6, 7 x 7, 8 x 8 | 100, 300, 800 |
 | House | 400 |
 | Silo | 200 |
+| Grave | 75 |
 | Well | 100 |
 | Order board, scarecrow | 50 |
 | Oak tree | 40 |
@@ -153,12 +182,13 @@ owns always work.
 
 | Level | Unlocks |
 | ----: | ------- |
-| 2 | Corn, well, order board, hay bale |
-| 3 | Tomato, scarecrow, oak tree |
-| 4 | Silo, dead tree |
-| 5 | Potato |
-| 6 | House |
+| 2 | Grave, Shambo, corn, well, order board, hay bale |
+| 3 | Tommy, tomato, scarecrow, oak tree |
+| 4 | Corny, silo, dead tree |
+| 5 | Punkin, potato |
+| 6 | Shroomy, house |
 | 7 | Pumpkin |
+| 8 | Brutus |
 
 ### Invasion maps
 

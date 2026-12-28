@@ -1,11 +1,13 @@
 class_name Inventory
 extends RefCounted
-## What the player owns but hasn't put on the farm: gold, seeds, and things from
+## What the player owns but hasn't put on the farm: gold, brains, seeds, and things from
 ## the Store that wait to be placed.
 
 signal changed
 
 var gold := Prices.STARTING_GOLD
+## The rare second currency. It hurries zombies along.
+var brains := 0
 
 var _amounts: Dictionary[StringName, int] = {}
 
@@ -44,6 +46,19 @@ func earn(earned: int) -> void:
 	changed.emit()
 
 
+func add_brains(count: int) -> void:
+	brains += count
+	changed.emit()
+
+
+func spend_brain() -> bool:
+	if brains < 1:
+		return false
+	brains -= 1
+	changed.emit()
+	return true
+
+
 func add(id: StringName, count := 1) -> void:
 	_amounts[id] = amount(id) + count
 	changed.emit()
@@ -61,12 +76,13 @@ func use_seed(crop_id: StringName) -> void:
 
 
 func to_save() -> Dictionary:
-	return {"gold": gold, "owned": _amounts}
+	return {"gold": gold, "brains": brains, "owned": _amounts}
 
 
 ## Saves from before there was gold keep the starting amount.
 func restore(data: Dictionary) -> void:
 	gold = maxi(0, int(data.get("gold", Prices.STARTING_GOLD)))
+	brains = maxi(0, int(data.get("brains", 0)))
 	var owned: Dictionary = data.get("owned", {})
 	for id: String in owned:
 		if Prices.SEED_PACKS.has(id) or Prices.STRUCTURES.has(id):

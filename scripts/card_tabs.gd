@@ -12,7 +12,7 @@ const PAGE_HEIGHT := 318.0
 var _tabs := HBoxContainer.new()
 var _group := ButtonGroup.new()
 var _buttons: Dictionary[String, Button] = {}
-var _pages: Dictionary[String, GridContainer] = {}
+var _pages: Dictionary[String, Control] = {}
 
 
 func _init() -> void:
@@ -22,18 +22,23 @@ func _init() -> void:
 	add_child(_tabs)
 
 
-## Adds a tab. The first one starts out open.
+## Adds a tab with cards.
 func add_tab(tab: String, cards: Array[PictureCard]) -> void:
-	var button := _make_button(tab)
-	_buttons[tab] = button
-	_tabs.add_child(button)
 	var page := GridContainer.new()
 	page.columns = COLUMNS
-	page.custom_minimum_size.y = PAGE_HEIGHT
 	page.add_theme_constant_override("h_separation", GAP)
 	page.add_theme_constant_override("v_separation", GAP)
 	for card in cards:
 		page.add_child(card)
+	add_page(tab, page)
+
+
+## Adds a tab with anything in it. The first one starts out open.
+func add_page(tab: String, page: Control) -> void:
+	var button := _make_button(tab)
+	_buttons[tab] = button
+	_tabs.add_child(button)
+	page.custom_minimum_size.y = PAGE_HEIGHT
 	_pages[tab] = page
 	add_child(page)
 	if _pages.size() == 1:

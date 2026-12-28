@@ -27,6 +27,10 @@ var _is_ripe := false
 
 func _init() -> void:
 	z_index = 2
+	# Signs stay bright at night.
+	var bright := CanvasItemMaterial.new()
+	bright.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	material = bright
 	hide()
 
 

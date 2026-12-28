@@ -59,10 +59,15 @@ func set_enabled(enabled: bool) -> void:
 	_note.modulate.a = alpha
 
 
+func tint_picture(color: Color) -> void:
+	_picture.modulate = color
+
+
 ## Writes a few words under the name.
 func set_note(note: String) -> void:
 	_note_text.text = note
 	_note_text.visible = not note.is_empty()
+	_note_text.add_theme_font_size_override("font_size", NOTE_SIZE if note.length() <= 10 else 25)
 	_coin.hide()
 	_price.hide()
 	_show_note()

@@ -45,6 +45,12 @@ const MIN_ZOOM := 0.45
 const MAX_ZOOM := 1.5
 ## How much one notch of a mouse wheel zooms, for playing on a computer.
 const WHEEL_ZOOM := 1.1
+## How much of its time a crop skips when Tommy waters it.
+const WATER_BOOST := 0.15
+## Bonuses from Punkin and Shroomy as helpers.
+const GUARD_BONUS := 0.1
+const TENDED_TIME := 0.9
+const LIGHT_CHECK_SECONDS := 20.0
 const INTRO_SCENE := "res://scenes/intro.tscn"
 ## Shifts the view so the farm is centered between the top and bottom icons.
 const VIEW_OFFSET := Vector2(0, 40)
@@ -62,6 +68,7 @@ var experience := Experience.new()
 var energy := Energy.new()
 var orders := Orders.new()
 var records := Records.new()
+var army := Army.new()
 var plots: Dictionary[Vector2i, Plot] = {}
 var barn: Barn
 var barn_cells := Rect2i()
@@ -99,6 +106,11 @@ var _camera_tween: Tween
 ## Where each finger is, while two of them zoom and move the view.
 var _fingers: Dictionary[int, Vector2] = {}
 var _is_save_due := false
+## The grave the player tapped to bury something in.
+var _open_grave: Grave
+var _walkers: Dictionary[Zombie, FarmZombie] = {}
+var _zombie_panel := ZombiePanel.new()
+var _ask_panel := AskPanel.new()
 ## Parts of a coin from harvest bonuses, until they make a whole one.
 var _bonus_change := 0.0
 ## The last level the player has seen the news about.
@@ -119,7 +131,11 @@ var _order_panel := OrderPanel.new()
 @onready var _building: BuildPicker = _menu.building
 @onready var _tools: ToolPicker = _menu.tools
 @onready var _store: StorePicker = _menu.store
+@onready var _zombies: ZombiePicker = _menu.zombies
+@onready var _zompedia: Zompedia = _menu.zompedia
+@onready var _light: CanvasModulate = $Light
 @onready var _gold: GoldCounter = $HUD/TopBar/Gold
+@onready var _brains: GoldCounter = $HUD/Brains
 @onready var _level: StatBar = $HUD/TopBar/Level
 @onready var _energy: StatBar = $HUD/TopBar/Energy
 @onready var _hud: CanvasLayer = $HUD
@@ -148,9 +164,21 @@ func _ready() -> void:
 		orders.swap(index, experience.level)
 		_order_panel.refresh(barn)
 		_save_soon())
-	for dialog: Dialog in [_order_panel, _level_panel]:
+	_zombie_panel.setup(CROPS)
+	_zombie_panel.feed_pressed.connect(_feed)
+	_zombie_panel.job_pressed.connect(_switch_job)
+	_zombie_panel.wake_pressed.connect(_wake)
+	_zombie_panel.release_pressed.connect(_release)
+	_zombies.zombie_pressed.connect(func(zombie: Zombie) -> void:
+		_zombie_panel.open(zombie, barn, inventory.brains))
+	_zombies.bury_pressed.connect(_bury)
+	_zompedia.zombie_pressed.connect(_describe_zombie)
+	_zompedia.mutation_pressed.connect(_describe_mutation)
+	army.changed.connect(_show_army)
+	for dialog: Dialog in [_zombie_panel, _order_panel, _level_panel, _ask_panel]:
 		_hud.add_child(dialog)
 	inventory.changed.connect(_show_inventory)
+	_follow_daylight()
 	experience.changed.connect(_show_level)
 	energy.changed.connect(_show_energy)
 	_icons.icon_pressed.connect(_toggle_menu)
@@ -167,7 +195,7 @@ func _ready() -> void:
 	_load_save()
 	_celebrated_level = experience.level
 	orders.fill_board(experience.level)
-	_show_inventory()
+	_show_army()
 	_show_level()
 	_show_energy()
 	_camera.position = _farm_center()
@@ -216,6 +244,7 @@ func _toggle_menu(menu: StringName) -> void:
 	if _menu.current == menu:
 		_menu.close()
 		return
+	_open_grave = null
 	_show_inventory()
 	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty(),
 		plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()))
@@ -230,10 +259,46 @@ func _open_store(id: StringName) -> void:
 
 ## Updates every place that shows gold or what the player owns.
 func _show_inventory() -> void:
-	_gold.show_gold(inventory.gold)
+	_gold.show_amount(inventory.gold)
+	_brains.show_amount(inventory.brains)
+	_zombies.refresh(army, inventory.gold, experience.level)
 	_seeds.refresh(inventory, experience.level)
 	_building.refresh(inventory, experience.level, _find_spot(Vector2i.ONE) != Ground.NO_CELL, barn != null)
 	_store.refresh(inventory, experience.level, _land_price())
+
+
+## Updates the menus and who strolls around the farm.
+func _show_army() -> void:
+	army.capacity = Barn.LEVELS[barn_level]["army"]
+	_show_inventory()
+	_zompedia.refresh(army)
+	for zombie: Zombie in _walkers.keys():
+		if zombie not in army.zombies:
+			_walkers[zombie].queue_free()
+			_walkers.erase(zombie)
+	for zombie in army.zombies:
+		if not _walkers.has(zombie):
+			var walker := FarmZombie.new(zombie, _random_spot)
+			walker.position = _random_spot()
+			walker.wants_work.connect(_find_work)
+			_plots.add_child(walker)
+			_walkers[zombie] = walker
+
+
+## A spot on the farm where no building stands, if there is one.
+func _random_spot() -> Vector2:
+	var spot := Vector2.ZERO
+	for attempt in 8:
+		spot = Vector2(randf(), randf()) * (farm_size - 1)
+		var cell := Vector2i(spot.round())
+		if not structures.has(cell) and not barn_cells.has_point(cell):
+			break
+	return FarmMap.to_world(spot)
+
+
+func _follow_daylight() -> void:
+	_light.color = Daylight.color()
+	get_tree().create_timer(LIGHT_CHECK_SECONDS).timeout.connect(_follow_daylight)
 
 
 func _show_level() -> void:
@@ -279,6 +344,7 @@ func _upgrade_barn() -> void:
 		return
 	barn.level += 1
 	barn_level = barn.level
+	_show_army()
 	_barn_panel.refresh(barn, inventory.gold)
 	_hint.text = "Your %s is ready!" % barn.title().to_lower()
 	_save_soon()
@@ -301,9 +367,11 @@ func _fill_order(index: int) -> void:
 
 ## Returns true if the player reached a new level.
 func _gain_xp(amount: int) -> bool:
+	var before := experience.level
 	if not experience.earn(amount):
 		return false
-	_show_inventory()
+	# A brain for every level. It also updates what is unlocked.
+	inventory.add_brains(experience.level - before)
 	_celebrate_level.call_deferred()
 	return true
 
@@ -317,6 +385,8 @@ func _celebrate_level() -> void:
 		for id in Unlocks.at_level(level):
 			if CROPS.has(id):
 				unlocked[CROPS[id]] = SeedPicker.packet(id)
+			elif ZombieTypes.ALL.has(id):
+				unlocked[ZombieTypes.title(id)] = ZombieTypes.picture(id)
 			else:
 				unlocked[Structure.title(id)] = Structure.texture(id)
 	_celebrated_level = experience.level
@@ -344,14 +414,18 @@ func _save_now() -> void:
 			"state": Plot.State.find_key(plot.state),
 			"crop": plot.crop_id, "planted_at": plot.planted_at,
 			"grow_seconds": plot.grow_seconds, "matched": plot.is_matched,
+			"watered": plot.is_watered,
 		})
 	var saved_structures: Array[Dictionary] = []
 	for cell in structures:
 		var structure := structures[cell]
 		if cell == structure.cells.position:
-			saved_structures.append({
+			var saved := {
 				"id": structure.id, "col": cell.x, "row": cell.y, "flipped": structure.flipped,
-			})
+			}
+			if structure is Grave:
+				saved.merge(structure.to_save())
+			saved_structures.append(saved)
 	var data := {
 		"farm_size": farm_size, "crops_planted": crops_planted,
 		"plots": saved_plots, "structures": saved_structures,
@@ -362,6 +436,7 @@ func _save_now() -> void:
 	data.merge(energy.to_save())
 	data.merge(orders.to_save())
 	data.merge(records.to_save())
+	data.merge(army.to_save())
 	if barn:
 		data["barn"] = {
 			"col": barn_cells.position.x, "row": barn_cells.position.y,
@@ -404,6 +479,10 @@ func _load_save() -> void:
 		var cells := Rect2i(Vector2i(int(saved["col"]), int(saved["row"])), Structure.span(id))
 		if _is_free(cells):
 			_add_structure(id, cells, saved["flipped"])
+			if id == Grave.ID:
+				(structures[cells.position] as Grave).restore(saved)
+	# Last, because it looks at the barn and at what stands where.
+	army.restore(data)
 	_hint.text = "Welcome back to your farm!"
 
 
@@ -418,6 +497,7 @@ func _restore_plot(plot: Plot, saved: Dictionary) -> void:
 			# A clock that was set back must not leave a crop waiting for days.
 			plot.planted_at = minf(saved["planted_at"], Time.get_unix_time_from_system())
 			plot.is_matched = saved.get("matched", false)
+			plot.is_watered = saved.get("watered", false)
 	plot.set_state(state, crop_id)
 
 
@@ -651,8 +731,179 @@ func _visit(structure: Structure) -> void:
 	if structure.id == &"order_board":
 		_order_panel.open(orders, barn)
 		return
+	if structure is Grave:
+		_visit_grave(structure)
+		return
 	_hint.text = "%s. %s" % [Structure.title(structure.id),
 		Structure.JOBS.get(structure.id, "Move or remove it with Tools.")]
+
+
+func _visit_grave(grave: Grave) -> void:
+	if grave.is_empty():
+		_toggle_menu(&"zombies")
+		_zombies.show_tab(ZombiePicker.GRAVES)
+		_open_grave = grave
+		_menu.say("Who goes in this grave?")
+	elif grave.is_ready():
+		_raise(grave)
+	else:
+		_ask_panel.ask(ZombieTypes.title(grave.type), ZombieTypes.portrait(grave.type),
+			"Rises in %s.\nA brain wakes it right away. You have %d." % [
+				PlotSign.brief_time(grave.seconds_left()), inventory.brains],
+			"Use 1 brain", func() -> void:
+				if not grave.is_ready() and inventory.spend_brain():
+					grave.finish_now()
+					_save_soon(),
+			inventory.brains > 0)
+
+
+## Buries a corpse in the grave the player tapped, or the first empty one.
+func _bury(type: StringName) -> void:
+	var grave := _open_grave
+	if not is_instance_valid(grave) or not grave.is_empty():
+		grave = null
+		for structure: Structure in structures.values():
+			if structure is Grave and structure.is_empty():
+				grave = structure
+				break
+	if grave == null:
+		_menu.say("Place an empty grave first.")
+		return
+	if not inventory.spend(ZombieTypes.ALL[type]["price"]):
+		return
+	var seconds: float = ZombieTypes.ALL[type]["seconds"]
+	if army.has_helper(&"shroomy"):
+		seconds *= TENDED_TIME
+	grave.bury(type, _find_mutation(grave.cells.position), seconds)
+	_open_grave = null
+	_menu.close()
+	_send_farmer(grave.cells.position, &"plant")
+	_hint.text = "%s rises in %s." % [ZombieTypes.title(type), PlotSign.brief_time(grave.seconds_left())]
+	if Daylight.is_night():
+		_hint.text += " Graves work faster at night!"
+	_save_soon()
+
+
+## A crop growing beside a grave may change the zombie in it.
+func _find_mutation(cell: Vector2i) -> StringName:
+	var crops: Array[StringName] = []
+	for near in Neighbors.beside(cell):
+		if plots.has(near) and not plots[near].crop_id.is_empty():
+			crops.append(plots[near].crop_id)
+	if crops.is_empty() or randf() >= ZombieTypes.MUTATION_CHANCE:
+		return &""
+	return crops.pick_random()
+
+
+func _raise(grave: Grave) -> void:
+	if army.is_full():
+		_hint.text = "Your farm is full: %d zombies. A bigger barn makes room." % army.zombies.size()
+		grave.wobble()
+		return
+	var zombie := grave.raise()
+	var is_first := army.add(zombie)
+	_walkers[zombie].position = grave.position + Vector2(0, 40)
+	records.add(&"zombies_grown")
+	var xp: int = ZombieTypes.ALL[zombie.type]["xp"]
+	_hint.text = "%s joined your army! +%d XP" % [zombie.title(), xp]
+	if is_first:
+		_ask_panel.tell("New zombie: %s!" % ZombieTypes.title(zombie.type),
+			ZombieTypes.picture(zombie.type), "%s\nFind it in Zombies and in the Zompedia." % ZombieTypes.ALL[zombie.type]["ability"])
+	_gain_xp(xp)
+	_save_soon()
+
+
+func _feed(zombie: Zombie, crop_id: StringName) -> void:
+	if not zombie.meal.is_empty() or barn == null or barn.take(crop_id, 1) == 0:
+		return
+	zombie.meal = crop_id
+	_zombie_panel.refresh(barn, inventory.brains)
+	army.changed.emit()
+	_save_soon()
+
+
+func _switch_job(zombie: Zombie) -> void:
+	zombie.is_helping = not zombie.is_helping
+	_zombie_panel.refresh(barn, inventory.brains)
+	army.changed.emit()
+	_save_soon()
+
+
+func _wake(zombie: Zombie) -> void:
+	if not zombie.is_out() or not inventory.spend_brain():
+		return
+	zombie.back_at = 0.0
+	_zombie_panel.refresh(barn, inventory.brains)
+	army.changed.emit()
+	_save_soon()
+
+
+func _release(zombie: Zombie) -> void:
+	army.remove(zombie)
+	_hint.text = "%s wandered off. Good luck out there!" % zombie.title()
+	_save_soon()
+
+
+func _describe_zombie(type: StringName) -> void:
+	var about := ZombieTypes.ALL[type]
+	if army.grown.get(type, 0) == 0:
+		_ask_panel.tell("???", ZombieTypes.picture(type),
+			"Nobody has seen this one yet. Its corpse is sold from level %d." % Unlocks.level_of(type))
+		_ask_panel.hide_picture()
+		return
+	_ask_panel.tell(about["title"], ZombieTypes.picture(type),
+		"Health %d, damage %d, speed %d\n\n%s\n\nOn the farm: %s" % [
+			about["health"], about["damage"], roundi(about["speed"] * 10), about["ability"], about["job"]])
+
+
+func _describe_mutation(crop_id: StringName) -> void:
+	var mutation := ZombieTypes.MUTATIONS[crop_id]
+	var picture := Sprites.crop_stages(crop_id)[Plot.Stage.HARVESTED]
+	if army.mutated.get(crop_id, 0) == 0:
+		_ask_panel.tell("???", picture, "What if something grew right beside a grave?")
+		_ask_panel.hide_picture()
+		return
+	_ask_panel.tell(mutation["title"], picture, "Zombies buried beside a %s can turn out like this: %s." % [
+		CROPS[crop_id].to_lower(), mutation["text"]])
+
+
+## Finds something for a helper to do. Helpers wait while the player is busy.
+func _find_work(walker: FarmZombie) -> void:
+	if mode != Mode.WORK or _is_pressing:
+		return
+	var type := walker.zombie.type
+	var cells := plots.keys().filter(func(cell: Vector2i) -> bool: return _has_work(type, plots[cell]))
+	if cells.is_empty():
+		return
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return walker.position.distance_to(plots[a].position) < walker.position.distance_to(plots[b].position))
+	var plot := plots[cells[0]]
+	walker.send_to_work(plot.position + WORK_SPOT * 0.6, func() -> void:
+		var cell: Variant = plots.find_key(plot)
+		# The player may have been faster, or taken the plot away.
+		if cell != null and mode == Mode.WORK and _has_work(type, plot):
+			_help(type, cell))
+
+
+func _has_work(type: StringName, plot: Plot) -> bool:
+	match type:
+		&"brutus":
+			return plot.state == Plot.State.EMPTY
+		&"corny":
+			return plot.state == Plot.State.PLOWED
+		&"shambo":
+			return plot.state == Plot.State.READY and barn != null and barn.stored() < barn.capacity()
+		&"tommy":
+			return plot.is_growing() and not plot.is_watered
+	return false
+
+
+func _help(type: StringName, cell: Vector2i) -> void:
+	if type == &"tommy":
+		plots[cell].water(WATER_BOOST)
+		_save_soon()
+	else:
+		_work(cell, false)
 
 
 ## Goes back to working the farm, dropping any preview or removal.
@@ -873,7 +1124,7 @@ func _place_structure(cells: Rect2i) -> void:
 
 
 func _add_structure(id: StringName, cells: Rect2i, is_flipped: bool) -> void:
-	var structure := Structure.new(id, cells, is_flipped)
+	var structure := Grave.new(cells, is_flipped) if id == Grave.ID else Structure.new(id, cells, is_flipped)
 	_plots.add_child(structure)
 	_cover(structure)
 
@@ -1040,6 +1291,8 @@ func _choose_removal(cell: Vector2i) -> void:
 	elif structures.has(cell):
 		_marker.mark(structures[cell].cells, Marker.BLOCKED)
 		_hint.text = "Remove the %s?" % Structure.title(structures[cell].id).to_lower()
+		if structures[cell] is Grave and not structures[cell].is_empty():
+			_hint.text = "Remove the grave? You lose the %s in it." % ZombieTypes.title(structures[cell].type)
 	else:
 		_marker.clear()
 		_start_removing()
@@ -1068,8 +1321,10 @@ func _remove(cell: Vector2i) -> void:
 
 
 ## Does the next job on a plot. Returns false if a ripe crop couldn't be stored.
-func _work(cell: Vector2i) -> bool:
+## Work by a helper leaves the farmer and the player's hint alone.
+func _work(cell: Vector2i, by_player := true) -> bool:
 	var plot := plots[cell]
+	var hint := _hint.text
 	var before := plot.state
 	var crop_id := plot.crop_id
 	var crop_name: String = CROPS.get(crop_id, "")
@@ -1082,12 +1337,12 @@ func _work(cell: Vector2i) -> bool:
 			plot.grow_seconds *= Neighbors.WELL_TIME
 	var bonus := _harvest_bonus(cell)
 	plot.tap(_seeds.selected)
+	if by_player and before not in [Plot.State.PLANTED, Plot.State.GROWING]:
+		_send_farmer(cell, &"celebrate" if before == Plot.State.READY else &"plant")
 	match before:
 		Plot.State.EMPTY:
-			_send_farmer(cell, &"plant")
 			_hint.text = "Plowed! Tap to plant, or swipe over several."
 		Plot.State.PLOWED:
-			_send_farmer(cell, &"plant")
 			_hint.text = "%s planted!" % CROPS[plot.crop_id]
 			_match_neighbors(cell)
 			_use_seed(plot.crop_id)
@@ -1096,7 +1351,6 @@ func _work(cell: Vector2i) -> bool:
 			_hint.text = "%s ripe in %s. Dig it up with Tools." % [
 				crop_name, PlotSign.brief_time(plot.seconds_left())]
 		Plot.State.READY:
-			_send_farmer(cell, &"celebrate")
 			records.add(&"crops_harvested")
 			var coins := _pay_bonus(crop_id, bonus)
 			var earned := Experience.CROPS[crop_id]
@@ -1106,6 +1360,8 @@ func _work(cell: Vector2i) -> bool:
 				_hint.text = "%s stored! +%d XP. Barn: %d / %d" % [crop_name, earned, barn.stored(), barn.capacity()]
 				if coins > 0:
 					_hint.text += "\n+%d bonus gold" % coins
+	if not by_player:
+		_hint.text = hint
 	_save_soon()
 	return true
 
@@ -1124,6 +1380,8 @@ func _harvest_bonus(cell: Vector2i) -> float:
 	var bonus := Neighbors.MATCH_BONUS if plots[cell].is_matched else 0.0
 	if Neighbors.find_helper(structures, cell, &"scarecrow") != Ground.NO_CELL:
 		bonus += Neighbors.SCARECROW_BONUS
+	if army.has_helper(&"punkin"):
+		bonus += GUARD_BONUS
 	return bonus
 
 

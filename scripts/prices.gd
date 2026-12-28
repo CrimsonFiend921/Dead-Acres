@@ -1,6 +1,6 @@
 class_name Prices
 extends RefCounted
-## Every price in the game, in gold. These are starting values to tune by
+## Prices in gold. Corpses have theirs in ZombieTypes, and barns in Barn. These are starting values to tune by
 ## playing. Carrots, plots and the barn stay free, so a player with no gold and
 ## nothing to sell can always grow some.
 
@@ -31,6 +31,7 @@ const CROPS: Dictionary[StringName, int] = {
 
 const STRUCTURES: Dictionary[StringName, int] = {
 	&"farmhouse": 400,
+	&"grave": 75,
 	&"silo": 200,
 	&"well": 100,
 	&"order_board": 50,

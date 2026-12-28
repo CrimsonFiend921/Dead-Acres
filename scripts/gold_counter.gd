@@ -1,8 +1,10 @@
 class_name GoldCounter
 extends PanelContainer
-## The player's gold, at the right end of the bar at the top of the farm screen. The frame is drawn
-## here until there is a blank counter to put behind the number: set that as
-## the "panel" style.
+## How much gold or how many brains the player has, at the top right of the farm
+## screen. The frame is drawn here until there is a blank counter to put behind
+## the number: set that as the "panel" style.
+
+@export var picture: Texture2D = HudStyle.COIN
 
 var _amount := HudStyle.label("", 44)
 var _shown := -1
@@ -21,17 +23,17 @@ func _ready() -> void:
 	var row := HBoxContainer.new()
 	row.mouse_filter = MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 10)
-	row.add_child(HudStyle.coin(60))
+	row.add_child(HudStyle.picture(picture, Vector2(60, 60)))
 	row.add_child(_amount)
 	add_child(row)
 
 
-func show_gold(gold: int) -> void:
-	if gold == _shown:
+func show_amount(amount: int) -> void:
+	if amount == _shown:
 		return
 	var is_first := _shown < 0
-	_shown = gold
-	_amount.text = str(gold)
+	_shown = amount
+	_amount.text = str(amount)
 	if is_first:
 		return
 	if _bounce:

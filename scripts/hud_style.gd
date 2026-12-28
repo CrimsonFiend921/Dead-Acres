@@ -37,6 +37,14 @@ static func label(text: String, font_size: int) -> Label:
 	return result
 
 
+## A label that wraps at `width`.
+static func paragraph(text: String, font_size: int, width: float) -> Label:
+	var result := label(text, font_size)
+	result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	result.custom_minimum_size.x = width
+	return result
+
+
 ## Makes a label readable on top of the farm or a picture.
 static func outline(target: Label, width: int) -> void:
 	target.add_theme_color_override("font_color", CARD)

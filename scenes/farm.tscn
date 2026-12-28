@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/stat_bar.gd" id="10"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/xp_star.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/icons/energy.svg" id="12"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/brain_icon.png" id="13"]
 
 [node name="Farm" type="Node2D"]
 script = ExtResource("1")
@@ -31,6 +32,8 @@ script = ExtResource("3")
 
 [node name="Marker" type="Node2D" parent="."]
 script = ExtResource("5")
+
+[node name="Light" type="CanvasModulate" parent="."]
 
 [node name="Camera" type="Camera2D" parent="."]
 zoom = Vector2(0.75, 0.75)
@@ -68,6 +71,18 @@ color = Color(0.95, 0.66, 0.13, 1)
 layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("9")
+
+[node name="Brains" type="PanelContainer" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -28.0
+offset_top = 166.0
+offset_right = -28.0
+offset_bottom = 242.0
+grow_horizontal = 0
+script = ExtResource("9")
+picture = ExtResource("13")
 
 [node name="Corner" type="HBoxContainer" parent="HUD"]
 offset_left = 28.0

@@ -1,0 +1,68 @@
+class_name ZombieTypes
+extends RefCounted
+## Every kind of zombie and every mutation, with starting values to tune by
+## playing. The keys match the pictures in assets/sprites/zombies/.
+
+## `price` is the corpse, in gold, and `seconds` how long it lies in the grave.
+## `pause` is the time between two hits, and `reach` how far they go, in tiles
+## of the invasion. `job` is what the zombie does as a helper on the farm.
+const ALL: Dictionary[StringName, Dictionary] = {
+	&"shambo": {"title": "Shambo", "price": 20, "seconds": 2 * 60.0, "xp": 5,
+		"health": 60, "damage": 10, "speed": 1.0, "pause": 1.0, "reach": 1.0,
+		"ability": "Steady: never gets distracted.",
+		"job": "Harvests ripe crops, one at a time."},
+	&"tommy": {"title": "Tommy", "price": 40, "seconds": 5 * 60.0, "xp": 9,
+		"health": 55, "damage": 12, "speed": 1.1, "pause": 1.0, "reach": 1.0,
+		"ability": "Splat: every hit also splashes those behind.",
+		"job": "Waters each crop once, so it ripens sooner."},
+	&"corny": {"title": "Corny", "price": 60, "seconds": 10 * 60.0, "xp": 14,
+		"health": 45, "damage": 13, "speed": 1.0, "pause": 1.2, "reach": 3.2,
+		"ability": "Popcorn: throws kernels from far away.",
+		"job": "Plants the chosen seed in plowed plots."},
+	&"punkin": {"title": "Punkin", "price": 100, "seconds": 20 * 60.0, "xp": 22,
+		"health": 130, "damage": 12, "speed": 0.85, "pause": 1.1, "reach": 1.0,
+		"ability": "Hard head: takes a third less damage.",
+		"job": "Guards the field: harvests pay 10% extra gold."},
+	&"shroomy": {"title": "Shroomy", "price": 150, "seconds": 40 * 60.0, "xp": 32,
+		"health": 75, "damage": 20, "speed": 1.15, "pause": 0.9, "reach": 1.0,
+		"ability": "Night owl: hits half again as hard after dark.",
+		"job": "Tends the graves: new corpses rise 10% sooner."},
+	&"brutus": {"title": "Brutus", "price": 300, "seconds": 2 * 60 * 60.0, "xp": 60,
+		"health": 220, "damage": 32, "speed": 0.7, "pause": 1.5, "reach": 1.2,
+		"ability": "Big fists: knocks farmhands back.",
+		"job": "Plows empty plots."},
+}
+
+## What growing beside a crop can do to a zombie. The numbers multiply its own.
+const MUTATIONS: Dictionary[StringName, Dictionary] = {
+	&"carrot": {"title": "Crunchy", "text": "25% faster", "speed": 1.25, "tint": Color("ffc79a")},
+	&"sunflower": {"title": "Sunny", "text": "10% faster and stronger", "speed": 1.1, "damage": 1.1, "tint": Color("fff08a")},
+	&"corn": {"title": "Buttery", "text": "20% stronger", "damage": 1.2, "tint": Color("ffe9a8")},
+	&"tomato": {"title": "Juicy", "text": "20% more health", "health": 1.2, "tint": Color("ffa8b4")},
+	&"potato": {"title": "Spuddy", "text": "35% more health, a little slower", "health": 1.35, "speed": 0.9, "tint": Color("d9b98c")},
+	&"pumpkin": {"title": "Glowing", "text": "15% more health and stronger", "health": 1.15, "damage": 1.15, "tint": Color("ffb35c")},
+}
+## How likely a crop beside the grave changes a zombie.
+const MUTATION_CHANCE := 0.5
+
+## What a crop does for the zombie that eats it, in its next invasion.
+const MEALS: Dictionary[StringName, Dictionary] = {
+	&"carrot": {"text": "+30% speed", "speed": 1.3},
+	&"potato": {"text": "+30% health", "health": 1.3},
+	&"corn": {"text": "+30% damage", "damage": 1.3},
+	&"pumpkin": {"text": "-25% harm", "armor": 0.75},
+	&"tomato": {"text": "Hits faster", "pause": 0.75},
+	&"sunflower": {"text": "Stays focused", "focus": true},
+}
+
+
+static func title(type: StringName) -> String:
+	return ALL[type]["title"]
+
+
+static func portrait(type: StringName) -> Texture2D:
+	return Sprites.texture("zombies/portrait_%s.png" % type)
+
+
+static func picture(type: StringName, pose := "idle") -> Texture2D:
+	return Sprites.texture("zombies/%s_%s.png" % [type, pose])

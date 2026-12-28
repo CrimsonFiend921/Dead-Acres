@@ -1,0 +1,75 @@
+class_name ZombiePicker
+extends CardTabs
+## The Zombies menu: the army, and the corpses to bury in graves.
+
+signal zombie_pressed(zombie: Zombie)
+signal bury_pressed(type: StringName)
+
+const ARMY := "Army"
+const GRAVES := "Bury"
+const SLOTS_ACROSS := 8
+const SLOT_SIZE := Vector2(116, 128)
+
+var _count := HudStyle.label("", 34)
+var _slots := GridContainer.new()
+var _cards: Dictionary[StringName, PictureCard] = {}
+var _refresh_in := 0.0
+var _army: Army
+
+
+func _init() -> void:
+	super()
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 6)
+	page.add_child(_count)
+	_slots.columns = SLOTS_ACROSS
+	_slots.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_slots.add_theme_constant_override("h_separation", 10)
+	_slots.add_theme_constant_override("v_separation", 6)
+	page.add_child(_slots)
+	add_page(ARMY, page)
+	var corpses: Array[PictureCard] = []
+	for type in ZombieTypes.ALL:
+		var card := PictureCard.new(ZombieTypes.title(type), ZombieTypes.portrait(type))
+		card.pressed.connect(bury_pressed.emit.bind(type))
+		_cards[type] = card
+		corpses.append(card)
+	add_tab(GRAVES, corpses)
+
+
+func refresh(army: Army, gold: int, level: int) -> void:
+	_army = army
+	for type in _cards:
+		if Unlocks.level_of(type) > level:
+			_cards[type].set_locked(Unlocks.level_of(type))
+			continue
+		var about := ZombieTypes.ALL[type]
+		_cards[type].set_price(about["price"], PlotSign.brief_time(int(about["seconds"])) + " ")
+		_cards[type].set_enabled(gold >= about["price"])
+	_show_army()
+
+
+## Knocked out zombies count down.
+func _process(delta: float) -> void:
+	_refresh_in -= delta
+	if _refresh_in <= 0.0 and is_visible_in_tree() and _army:
+		_show_army()
+
+
+func _show_army() -> void:
+	_refresh_in = 1.0
+	if _army.zombies.is_empty():
+		_count.text = "No zombies yet. Place a grave and bury a corpse!"
+	else:
+		_count.text = "%d / %d zombies. Tap one to feed it or give it a job." % [_army.zombies.size(), _army.capacity]
+	for index in maxi(_army.capacity, _army.zombies.size()):
+		if index == _slots.get_child_count():
+			var made := ZombieSlot.new(SLOT_SIZE)
+			made.pressed.connect(func() -> void:
+				if made.zombie:
+					zombie_pressed.emit(made.zombie))
+			_slots.add_child(made)
+		var slot: ZombieSlot = _slots.get_child(index)
+		slot.show_zombie(_army.zombies[index] if index < _army.zombies.size() else null)
+	for index in _slots.get_child_count():
+		_slots.get_child(index).visible = index < maxi(_army.capacity, _army.zombies.size())

@@ -11,6 +11,7 @@ const CANVAS := Vector2(420, 260)
 const FEET := Vector2(210, 250)
 
 static var _manifest: Dictionary
+static var _characters: Dictionary[String, SpriteFrames] = {}
 
 
 static func manifest() -> Dictionary:
@@ -35,6 +36,8 @@ static func crop_stages(crop_id: StringName) -> Array[Texture2D]:
 ## Builds the SpriteFrames for a character from its manifest animations.
 ## "farmer_idle" becomes the animation "idle" for the character "farmer".
 static func character(id: String) -> SpriteFrames:
+	if _characters.has(id):
+		return _characters[id]
 	var frames := SpriteFrames.new()
 	var animations: Dictionary = manifest()["animations"]
 	for key: String in animations:
@@ -48,6 +51,7 @@ static func character(id: String) -> SpriteFrames:
 		for path: String in info["frames"]:
 			frames.add_frame(animation, _on_canvas(texture(path)))
 	frames.remove_animation(&"default")
+	_characters[id] = frames
 	return frames
 
 

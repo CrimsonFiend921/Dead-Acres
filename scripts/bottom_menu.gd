@@ -5,19 +5,16 @@ extends Panel
 
 const HEIGHT := 520.0
 ## Menus that need more room than the others.
-const TALL: Dictionary[StringName, float] = {&"building": 620.0, &"store": 620.0}
+const TALL: Dictionary[StringName, float] = {&"building": 620.0, &"store": 620.0,
+	&"zombies": 620.0, &"zompedia": 620.0}
 const SLIDE_SECONDS := 0.2
 
 ## Menus whose features don't exist yet: a picture, and what they will do.
 const COMING_LATER: Dictionary[StringName, Array] = {
-	&"zombies": [preload("res://assets/sprites/zombies/tommy_grave.png"),
-		"No zombies yet.\nSoon you'll grow your own army here."],
 	&"invasion": [preload("res://assets/sprites/zombies/brutus_attack_1.png"),
 		"Invasions are coming later.\nYou'll send your zombies to raid the neighbors."],
 	&"closet": [preload("res://assets/sprites/farmer/farmer_idle_1.png"),
 		"The closet is empty for now.\nOutfits for your farmer are coming later."],
-	&"zompedia": [preload("res://assets/sprites/ui/thought_bubble.png"),
-		"Nothing discovered yet.\nEvery zombie you grow will be listed here later."],
 }
 
 ## The menu to open as soon as the farm appears, or empty.
@@ -27,6 +24,8 @@ var seeds := SeedPicker.new()
 var building := BuildPicker.new()
 var tools := ToolPicker.new()
 var store := StorePicker.new()
+var zombies := ZombiePicker.new()
+var zompedia := Zompedia.new()
 ## The menu that is open, or empty.
 var current: StringName = &""
 
@@ -51,6 +50,8 @@ func _ready() -> void:
 	_add_page(&"building", building)
 	_add_page(&"tools", tools)
 	_add_page(&"store", store)
+	_add_page(&"zombies", zombies)
+	_add_page(&"zompedia", zompedia)
 	for menu in COMING_LATER:
 		_add_page(menu, _make_note(COMING_LATER[menu][0], COMING_LATER[menu][1]))
 	_set_raised(0.0)

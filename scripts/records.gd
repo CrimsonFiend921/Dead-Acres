@@ -5,6 +5,7 @@ extends RefCounted
 const TITLES: Dictionary[StringName, String] = {
 	&"gold_earned": "Gold earned",
 	&"crops_harvested": "Crops harvested",
+	&"zombies_grown": "Zombies grown",
 	&"orders_filled": "Orders filled",
 }
 

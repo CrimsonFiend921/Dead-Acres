@@ -47,6 +47,9 @@ var growth := 0.0:
 		growth = value
 		queue_redraw()
 
+## A helper watered this crop already.
+var is_watered := false
+
 var pressed := false:
 	set(value):
 		pressed = value
@@ -112,6 +115,14 @@ func tap(seed_id: StringName) -> bool:
 	return true
 
 
+## Skips a part of the time the crop takes. Works once for each crop.
+func water(part: float) -> void:
+	is_watered = true
+	planted_at -= grow_seconds * part
+	_pop(HARVEST_EFFECT, EFFECT_SCALE, 60.0)
+	wobble()
+
+
 ## Takes an unripe crop out again. The plot stays plowed for the next seed.
 func dig_up() -> void:
 	set_state(State.PLOWED)
@@ -124,6 +135,7 @@ func set_state(new_state: State, new_crop: StringName = crop_id) -> void:
 	crop_id = &"" if state in [State.EMPTY, State.PLOWED] else new_crop
 	if crop_id.is_empty():
 		is_matched = false
+		is_watered = false
 	_stages = Sprites.crop_stages(crop_id) if crop_id else ([] as Array[Texture2D])
 	if state == State.READY:
 		_sign.show_ripe()
