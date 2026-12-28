@@ -21,6 +21,7 @@ const CROP_BASE := 48.0
 const SOIL := preload("res://assets/sprites/terrain/dirt_plot_empty.png")
 ## Unplowed soil is the same tile, dried out.
 const DRY_TINT := Color(1.5, 1.75, 1.9)
+const DIRT_EFFECT := preload("res://assets/sprites/effects/dirt_particles.png")
 const HARVEST_EFFECT := preload("res://assets/sprites/effects/harvest_sparkle.png")
 
 var state := State.EMPTY
@@ -47,6 +48,7 @@ func tap(seed_id: StringName) -> bool:
 	match state:
 		State.EMPTY:
 			set_state(State.PLOWED)
+			_pop(DIRT_EFFECT, EFFECT_SCALE, 0.0)
 		State.PLOWED:
 			set_state(State.PLANTED, seed_id)
 		State.READY:
