@@ -9,13 +9,13 @@ signal changed
 const CROPS: Dictionary[StringName, int] = {
 	&"carrot": 1,
 	&"sunflower": 2,
-	&"corn": 3,
-	&"tomato": 4,
-	&"potato": 5,
-	&"pumpkin": 6,
+	&"corn": 4,
+	&"tomato": 7,
+	&"potato": 12,
+	&"pumpkin": 20,
 }
 ## XP needed to go from level 1 to 2, from 2 to 3, and so on.
-const TO_NEXT: Array[int] = [10, 20, 35, 50, 70, 95, 125, 160, 200]
+const TO_NEXT: Array[int] = [10, 25, 60, 120, 200, 320, 480, 700, 1000]
 
 static var max_level := TO_NEXT.size() + 1
 

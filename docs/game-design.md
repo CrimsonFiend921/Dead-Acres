@@ -63,8 +63,9 @@ original. Nothing from the original game is reused.
 - **Never stuck:** carrot seeds, plots and the barn are free, and removing things
   is free, so a player with no gold can always grow and sell carrots.
 - **Real-time growth timers** that keep ticking while the app is closed
-  (save timestamps, compute on load). Until the crop table below is filled
-  in, crops take 20 to 75 seconds.
+  (save timestamps, compute on load). They run from half a minute to two hours.
+- **Looking around:** one finger drags the view, two fingers move and zoom it.
+  The home button in the top left corner leads back to the intro screen.
 - **Two currencies:** gold (earned) and brains (premium, earned from
   invasions and daily rewards).
 - **Zombie types:** 10 to 15, each with a grow time, cost, and a combat
@@ -96,12 +97,12 @@ or a farm saved before there was gold, starts with 50 gold.
 
 | Crop | 5 seeds | Grow time | Sell price | XP |
 | ---- | ------: | --------: | ---------: | -: |
-| Carrot | free | 20 s | 2 | 1 |
-| Sunflower | 10 | 30 s | 6 | 2 |
-| Corn | 15 | 40 s | 9 | 3 |
-| Tomato | 25 | 50 s | 13 | 4 |
-| Potato | 30 | 60 s | 16 | 5 |
-| Pumpkin | 50 | 75 s | 24 | 6 |
+| Carrot | free | 30 s | 2 | 1 |
+| Sunflower | 10 | 2 min | 6 | 2 |
+| Corn | 15 | 5 min | 10 | 4 |
+| Tomato | 25 | 15 min | 18 | 7 |
+| Potato | 40 | 45 min | 32 | 12 |
+| Pumpkin | 75 | 2 h | 60 | 20 |
 
 ### Zombies
 
@@ -125,7 +126,7 @@ Starting values, set in `scripts/prices.gd`. Plot upgrades TBD.
 | Hay bale | 20 |
 | Gate, bush, sign | 15 |
 | Flowers, rock | 10 |
-| Fence, corner | 5 |
+| Fence, any corner | 5 |
 
 ### Levels
 
@@ -133,7 +134,7 @@ Harvesting earns XP. Levels don't unlock anything yet.
 
 | To reach level | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 | -------------- | -: | -: | -: | -: | -: | -: | -: | -: | -: |
-| XP needed | 10 | 20 | 35 | 50 | 70 | 95 | 125 | 160 | 200 |
+| XP needed | 10 | 25 | 60 | 120 | 200 | 320 | 480 | 700 | 1000 |
 
 ### Invasion maps
 

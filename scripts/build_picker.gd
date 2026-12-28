@@ -11,7 +11,7 @@ const PLOT := &"plot"
 const BARN := &"barn"
 const TABS: Dictionary[String, Array] = {
 	"Farm": [PLOT, BARN, &"farmhouse", &"silo", &"well"],
-	"Fences": [&"fence", &"corner", &"gate"],
+	"Fences": [&"fence", &"gate", &"corner", &"corner_back", &"corner_side"],
 	"Plants": [&"flowers", &"bush", &"oak_tree", &"dead_tree"],
 	"Decor": [&"scarecrow", &"hay_bale", &"sign", &"rock"],
 }

@@ -15,15 +15,17 @@ const CROPS: Dictionary[StringName, String] = {
 	&"potato": "Potato",
 	&"sunflower": "Sunflower",
 }
-## Short stand-in times until the crop table in the design doc is filled in.
+## Quick crops for playing now, slow ones for coming back later.
 const GROW_SECONDS: Dictionary[StringName, float] = {
-	&"carrot": 20.0,
-	&"sunflower": 30.0,
-	&"corn": 40.0,
-	&"tomato": 50.0,
-	&"potato": 60.0,
-	&"pumpkin": 75.0,
+	&"carrot": 30.0,
+	&"sunflower": 2 * 60.0,
+	&"corn": 5 * 60.0,
+	&"tomato": 15 * 60.0,
+	&"potato": 45 * 60.0,
+	&"pumpkin": 2 * 60 * 60.0,
 }
+## No crop took longer than this in saves that don't say how long theirs take.
+const OLD_GROW_SECONDS := 75.0
 
 const START_SIZE := 5
 ## Every expansion the player buys adds one column and one row.
@@ -39,8 +41,14 @@ const TAP_SLOP := 24.0
 const SWIPE_STEP := 16.0
 ## The plot states a swipe can work on.
 const SWIPEABLE: Array[Plot.State] = [Plot.State.EMPTY, Plot.State.PLOWED, Plot.State.READY]
+const MIN_ZOOM := 0.45
+const MAX_ZOOM := 1.5
+## How much one notch of a mouse wheel zooms, for playing on a computer.
+const WHEEL_ZOOM := 1.1
+const INTRO_SCENE := "res://scenes/intro.tscn"
 ## Shifts the view so the farm is centered between the top and bottom icons.
 const VIEW_OFFSET := Vector2(0, 40)
+const CORNER_BUTTON_SIZE := 88.0
 ## Where the farmer stands to work a cell, from its center.
 const WORK_SPOT := Vector2(-112, 14)
 ## Where the farmer stands at a building of 2 x 2 cells, from its center.
@@ -84,6 +92,8 @@ var _moving: Node2D
 var _moving_from := Rect2i()
 var _moving_was_flipped := false
 var _camera_tween: Tween
+## Where each finger is, while two of them zoom and move the view.
+var _fingers: Dictionary[int, Vector2] = {}
 var _is_save_due := false
 
 @onready var _ground: Ground = $Ground
@@ -103,6 +113,7 @@ var _is_save_due := false
 @onready var _level: StatBar = $HUD/TopBar/Level
 @onready var _energy: StatBar = $HUD/TopBar/Energy
 @onready var _barn_panel: BarnPanel = $HUD/BarnPanel
+@onready var _corner: HBoxContainer = $HUD/Corner
 
 
 func _ready() -> void:
@@ -132,6 +143,7 @@ func _ready() -> void:
 	_actions.confirmed.connect(_confirm)
 	_actions.cancelled.connect(_cancel)
 	_actions.flipped.connect(_flip)
+	_add_corner_button(preload("res://assets/sprites/menus/icon_home.png"), _go_home)
 	_farmer.position = FarmMap.to_world(Vector2(1, 1))
 	_load_save()
 	_show_inventory()
@@ -164,6 +176,17 @@ func _go_back() -> void:
 		_cancel()
 	else:
 		get_tree().quit()
+
+
+func _add_corner_button(picture: Texture2D, action: Callable) -> void:
+	var button := HudStyle.icon_button(picture, CORNER_BUTTON_SIZE)
+	button.pressed.connect(action)
+	_corner.add_child(button)
+
+
+## Back to the intro screen. Leaving the farm saves it.
+func _go_home() -> void:
+	get_tree().change_scene_to_file(INTRO_SCENE)
 
 
 ## Opens the menu behind an icon, or closes it if it is already open.
@@ -243,6 +266,7 @@ func _save_now() -> void:
 			"col": cell.x, "row": cell.y,
 			"state": Plot.State.find_key(plot.state),
 			"crop": plot.crop_id, "planted_at": plot.planted_at,
+			"grow_seconds": plot.grow_seconds,
 		})
 	var saved_structures: Array[Dictionary] = []
 	for cell in structures:
@@ -307,7 +331,7 @@ func _restore_plot(plot: Plot, saved: Dictionary) -> void:
 		if not CROPS.has(crop_id):
 			state = Plot.State.EMPTY
 		else:
-			plot.grow_seconds = GROW_SECONDS[crop_id]
+			plot.grow_seconds = saved.get("grow_seconds", minf(GROW_SECONDS[crop_id], OLD_GROW_SECONDS))
 			# A clock that was set back must not leave a crop waiting for days.
 			plot.planted_at = minf(saved["planted_at"], Time.get_unix_time_from_system())
 	plot.set_state(state, crop_id)
@@ -324,16 +348,24 @@ func _land_price() -> int:
 
 ## Touches arrive here as mouse events (Godot emulates them by default).
 func _unhandled_input(event: InputEvent) -> void:
-	var touch := event as InputEventScreenTouch
-	if touch and touch.pressed and touch.index > 0:
-		# A second finger always looks around, even on a field full of work.
-		_is_swiping = false
+	if event is InputEventScreenTouch:
+		_touch(event)
+		return
+	if event is InputEventScreenDrag:
+		_pinch(event)
 		return
 	if event is InputEventMouseMotion and _is_pressing:
-		_drag(event)
+		if _fingers.size() < 2:
+			_drag(event)
 		return
 	var click := event as InputEventMouseButton
-	if click == null or click.button_index != MOUSE_BUTTON_LEFT:
+	if click == null:
+		return
+	if click.pressed and click.button_index == MOUSE_BUTTON_WHEEL_UP:
+		_zoom_at(click.position, WHEEL_ZOOM)
+	elif click.pressed and click.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		_zoom_at(click.position, 1.0 / WHEEL_ZOOM)
+	if click.button_index != MOUSE_BUTTON_LEFT:
 		return
 	if click.pressed:
 		_is_pressing = true
@@ -366,6 +398,57 @@ func _unhandled_input(event: InputEvent) -> void:
 			_tap(_cell_at(_press_position))
 
 
+func _touch(touch: InputEventScreenTouch) -> void:
+	if not touch.pressed:
+		_fingers.erase(touch.index)
+		return
+	_fingers[touch.index] = touch.position
+	if _fingers.size() < 2:
+		return
+	# A second finger always looks around, even on a field full of work.
+	_is_swiping = false
+	_grab = Ground.NO_CELL
+	# So lifting the first finger isn't taken for a tap.
+	_is_dragging = true
+	_release_highlight()
+	if _camera_tween:
+		_camera_tween.kill()
+
+
+## Two fingers zoom by spreading or closing, and move the view along.
+func _pinch(drag: InputEventScreenDrag) -> void:
+	if not _fingers.has(drag.index):
+		return
+	var before := _fingers.values()
+	_fingers[drag.index] = drag.position
+	if before.size() != 2:
+		return
+	var after := _fingers.values()
+	var middle: Vector2 = (after[0] + after[1]) / 2.0
+	var moved: Vector2 = middle - (before[0] + before[1]) / 2.0
+	_camera.position -= moved / _camera.zoom
+	var spread: float = before[0].distance_to(before[1])
+	if spread > 1.0:
+		_zoom_at(middle, after[0].distance_to(after[1]) / spread)
+	_keep_in_view()
+
+
+## Zooms while the spot at `screen_point` stays where it is.
+func _zoom_at(screen_point: Vector2, factor: float) -> void:
+	var from_center := screen_point - get_viewport_rect().size / 2.0
+	var before := _camera.zoom.x
+	var after := clampf(before * factor, MIN_ZOOM, MAX_ZOOM)
+	_camera.zoom = Vector2.ONE * after
+	_camera.position += from_center / before - from_center / after
+	_keep_in_view()
+
+
+func _keep_in_view() -> void:
+	var center := _farm_center()
+	var reach := FarmMap.TILE * farm_size / 2.0
+	_camera.position = _camera.position.clamp(center - reach, center + reach)
+
+
 func _drag(motion: InputEventMouseMotion) -> void:
 	if not _is_dragging:
 		if motion.position.distance_to(_press_position) < TAP_SLOP:
@@ -387,10 +470,8 @@ func _drag(motion: InputEventMouseMotion) -> void:
 	if _grab != Ground.NO_CELL:
 		_move_preview(_cell_at(motion.position) - _grab)
 		return
-	var center := _farm_center()
-	var reach := FarmMap.TILE * farm_size / 2.0
-	_camera.position = (_camera.position - motion.relative / _camera.zoom) \
-		.clamp(center - reach, center + reach)
+	_camera.position -= motion.relative / _camera.zoom
+	_keep_in_view()
 
 
 ## Does the swipe's job on every plot between two points on the screen. Plots

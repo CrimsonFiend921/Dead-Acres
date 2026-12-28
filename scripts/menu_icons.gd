@@ -8,7 +8,7 @@ signal icon_pressed(menu: StringName)
 
 const BUTTON_SIZE := Vector2(196, 212)
 const EDGE := 18.0
-const TOP := 258.0
+const TOP := 268.0
 const BOTTOM := 40.0
 const GAP := 16
 const PRESSED_SCALE := 0.9
@@ -16,7 +16,7 @@ const PRESSED_SCALE := 0.9
 ## Where the chosen crop goes on the front of the seed bag.
 const BAG_FRONT := Rect2(74, 85, 68, 68)
 ## Only the head of the grown sunflower: harvesting one leaves a plain seed.
-const SUNFLOWER_HEAD := Rect2(14, 0, 64, 64)
+const SUNFLOWER_HEAD := Rect2(5, 0, 68, 68)
 
 ## Shown in the open menu. The icons have their titles in the picture.
 const TITLES: Dictionary[StringName, String] = {

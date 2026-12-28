@@ -24,7 +24,7 @@ func _init(title: String, texture: Texture2D) -> void:
 	custom_minimum_size = CARD_SIZE
 	focus_mode = Control.FOCUS_NONE
 	alignment = HORIZONTAL_ALIGNMENT_LEFT
-	add_theme_font_size_override("font_size", 34)
+	add_theme_font_size_override("font_size", 34 if title.length() <= 10 else 27)
 	HudStyle.color_text(self)
 	for style_name in ["normal", "hover"]:
 		add_theme_stylebox_override(style_name, _style(HudStyle.CARD, HudStyle.BORDER, 6))

@@ -444,7 +444,7 @@
       "category": "crops"
     },
     "crops/pumpkin_seed_packet.png": {
-      "width": 80,
+      "width": 81,
       "height": 95,
       "category": "crops"
     },
@@ -460,7 +460,7 @@
     },
     "crops/sunflower_mature.png": {
       "width": 78,
-      "height": 116,
+      "height": 126,
       "category": "crops"
     },
     "crops/sunflower_mid.png": {

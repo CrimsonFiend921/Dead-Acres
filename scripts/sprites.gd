@@ -19,8 +19,9 @@ static func manifest() -> Dictionary:
 	return _manifest
 
 
+## `path` is within the asset pack, unless it is a full one.
 static func texture(path: String) -> Texture2D:
-	return load(ROOT + path)
+	return load(path if path.begins_with("res://") else ROOT + path)
 
 
 ## Sprites for one crop, in order: seed packet, sprout, mid, mature, harvested.

@@ -59,6 +59,17 @@ static func picture(texture: Texture2D, size: Vector2) -> TextureRect:
 	return result
 
 
+## A round picture button without a frame of its own.
+static func icon_button(texture: Texture2D, size: float) -> TextureButton:
+	var button := TextureButton.new()
+	button.texture_normal = texture
+	button.ignore_texture_size = true
+	button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	button.custom_minimum_size = Vector2(size, size)
+	button.focus_mode = Control.FOCUS_NONE
+	return button
+
+
 static func style_button(button: Button, color: Color) -> void:
 	for style_name in ["normal", "hover"]:
 		button.add_theme_stylebox_override(style_name, box(color, BORDER, 6))
