@@ -34,8 +34,8 @@ const SAVE_DELAY := 0.5
 
 ## How far a finger may slide, in pixels, and still count as a tap.
 const TAP_SLOP := 24.0
-## Shifts the view so the farm is centered above the buttons.
-const VIEW_OFFSET := Vector2(0, 230)
+## Shifts the view so the farm is centered between the top and bottom icons.
+const VIEW_OFFSET := Vector2(0, 40)
 ## Where the farmer stands to work a cell, from its center.
 const WORK_SPOT := Vector2(-112, 14)
 ## Where the farmer stands at the barn, from its center.
@@ -64,7 +64,10 @@ var _is_save_due := false
 @onready var _progress: Label = $HUD/Progress
 @onready var _hint: Label = $HUD/Hint
 @onready var _actions: ActionBar = $HUD/Actions
-@onready var _seeds: SeedPicker = $HUD/Seeds
+@onready var _icons: MenuIcons = $HUD/Icons
+@onready var _menu: BottomMenu = $HUD/Menu
+@onready var _seeds: SeedPicker = _menu.seeds
+@onready var _tools: ToolPicker = _menu.tools
 @onready var _barn_panel: BarnPanel = $HUD/BarnPanel
 
 
@@ -72,10 +75,14 @@ func _ready() -> void:
 	get_tree().quit_on_go_back = false
 	_seeds.setup(CROPS)
 	_seeds.seed_selected.connect(func(id: StringName) -> void:
-		_stop()
+		_menu.close()
+		_icons.set_picture(&"seeds", SeedPicker.packet(id))
 		_hint.text = "%s seeds ready. Tap a plowed plot!" % CROPS[id])
-	_actions.barn_pressed.connect(_start_barn)
-	_actions.remove_pressed.connect(_start_removing)
+	_icons.set_picture(&"seeds", SeedPicker.packet(_seeds.selected))
+	_icons.icon_pressed.connect(_toggle_menu)
+	_tools.plot_pressed.connect(_start_plot)
+	_tools.barn_pressed.connect(_start_barn)
+	_tools.remove_pressed.connect(_start_removing)
 	_actions.confirmed.connect(_confirm)
 	_actions.cancelled.connect(_cancel)
 	_farmer.position = FarmMap.to_world(Vector2(1, 1))
@@ -98,10 +105,22 @@ func _notification(what: int) -> void:
 func _go_back() -> void:
 	if _barn_panel.visible:
 		_barn_panel.hide()
+	elif not _menu.current.is_empty():
+		_menu.close()
 	elif mode != Mode.WORK:
 		_cancel()
 	else:
 		get_tree().quit()
+
+
+## Opens the menu behind an icon, or closes it if it is already open.
+func _toggle_menu(menu: StringName) -> void:
+	if _menu.current == menu:
+		_menu.close()
+		return
+	_tools.refresh(_find_spot(Vector2i.ONE) != Ground.NO_CELL, barn != null,
+		barn != null or not plots.is_empty())
+	_menu.open(menu)
 
 
 ## Saves shortly, so a burst of taps writes the file once.
@@ -199,13 +218,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		_grab = Ground.NO_CELL
 		if _is_placing() and _marker.cells.has_point(cell):
 			_grab = cell - _marker.cells.position
-		_ground.highlighted = cell if mode == Mode.WORK and _is_on_farm(cell) else Ground.NO_CELL
-		if mode == Mode.WORK and plots.has(cell):
+		var is_working := mode == Mode.WORK and _menu.current.is_empty()
+		_ground.highlighted = cell if is_working and _is_on_farm(cell) else Ground.NO_CELL
+		if is_working and plots.has(cell):
 			plots[cell].pressed = true
 	elif _is_pressing:
 		_is_pressing = false
 		_release_highlight()
-		if not _is_dragging:
+		if _is_dragging:
+			return
+		if not _menu.current.is_empty():
+			_menu.close()
+		else:
 			_tap(_cell_at(_press_position))
 
 
@@ -276,7 +300,15 @@ func _tap(cell: Vector2i) -> void:
 func _stop() -> void:
 	mode = Mode.WORK
 	_marker.clear()
-	_actions.show_tools(barn == null, barn != null or not plots.is_empty())
+	_actions.hide()
+	_icons.show()
+
+
+## Swaps the icons for Cancel and a confirm button, so the farm stays clear.
+func _ask(confirm_text: String, color := HudStyle.GO, enabled := true) -> void:
+	_menu.close()
+	_icons.hide()
+	_actions.show_choice(confirm_text, color, enabled)
 
 
 func _cancel() -> void:
@@ -312,7 +344,7 @@ func _move_preview(cell: Vector2i) -> void:
 		_marker.mark(cells, color, Barn.TEXTURE, Barn.sprite_rect())
 	else:
 		_marker.mark(cells, color, Plot.SOIL, Plot.soil_rect())
-	_actions.show_choice("Place barn" if is_barn else "Place plot", HudStyle.GO, free)
+	_ask("Place barn" if is_barn else "Place plot", HudStyle.GO, free)
 	if not free:
 		_hint.text = "Something is in the way. Try another spot."
 	elif is_barn:
@@ -321,21 +353,28 @@ func _move_preview(cell: Vector2i) -> void:
 		_hint.text = "Tap again to place a plot here."
 
 
+func _start_plot() -> void:
+	mode = Mode.PLACE_PLOT
+	_center_view()
+	_move_preview(_find_spot(Vector2i.ONE))
+
+
 func _start_barn() -> void:
 	mode = Mode.PLACE_BARN
 	_center_view()
-	_move_preview(_find_barn_spot())
+	# With no room anywhere, the preview shows what is in the way.
+	_move_preview(_find_spot(Barn.SPAN).max(Vector2i.ZERO))
 
 
-## The free spot for a barn nearest to the back of the farm, where it hides
-## the least. Falls back to the back corner if there is none.
-func _find_barn_spot() -> Vector2i:
-	var best := Vector2i.ZERO
+## The free spot of this size nearest to the back of the farm, where it hides
+## the least. Returns Ground.NO_CELL if there is none.
+func _find_spot(span: Vector2i) -> Vector2i:
+	var best := Ground.NO_CELL
 	var best_depth := INF
 	for col in farm_size:
 		for row in farm_size:
 			var cell := Vector2i(col, row)
-			if col + row < best_depth and _is_free(Rect2i(cell, Barn.SPAN)):
+			if col + row < best_depth and _is_free(Rect2i(cell, span)):
 				best = cell
 				best_depth = col + row
 	return best
@@ -376,7 +415,7 @@ func _add_plot(cell: Vector2i) -> Plot:
 
 func _start_removing() -> void:
 	mode = Mode.REMOVE
-	_actions.show_choice("")
+	_ask("")
 	_hint.text = "Tap what you want to remove."
 
 
@@ -393,7 +432,7 @@ func _choose_removal(cell: Vector2i) -> void:
 		_marker.clear()
 		_start_removing()
 		return
-	_actions.show_choice("Remove", HudStyle.STOP)
+	_ask("Remove", HudStyle.STOP)
 
 
 func _remove(cell: Vector2i) -> void:

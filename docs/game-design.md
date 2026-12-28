@@ -23,6 +23,11 @@ original. Nothing from the original game is reused.
 
 ## Systems
 
+- **Farm screen:** seven icons around the edges, each opening a menu that
+  slides up from the bottom and stays hidden otherwise. Along the bottom, near
+  the thumbs: Seeds, Tools, Zombies, and Battle. Near the top: Closet (the
+  farmer's outfits), Zompedia, and Store. While the player places or removes
+  something, Cancel and a confirm button take the icons' place.
 - **Farm grid:** the farm is open grass on one isometric tile grid, and
   everything standing on it was placed by the player. Tapping empty grass
   previews a plot, which the player confirms or cancels. Plots have states

@@ -1,12 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/farm.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/seed_picker.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/menu_icons.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/farmer.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/ground.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/marker.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/action_bar.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/barn_panel.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/bottom_menu.gd" id="8"]
 
 [node name="Farm" type="Node2D"]
 script = ExtResource("1")
@@ -61,8 +62,8 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -620.0
-offset_bottom = -530.0
+offset_top = -390.0
+offset_bottom = -300.0
 theme_override_colors/font_color = Color(1, 0.95, 0.84, 1)
 theme_override_colors/font_outline_color = Color(0.231, 0.141, 0.09, 1)
 theme_override_constants/outline_size = 18
@@ -76,27 +77,22 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -516.0
-offset_bottom = -412.0
+offset_top = -240.0
+offset_bottom = -112.0
 mouse_filter = 2
 theme_override_constants/separation = 18
 alignment = 1
 script = ExtResource("6")
 
-[node name="Seeds" type="GridContainer" parent="HUD"]
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
+[node name="Icons" type="Control" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -504.0
-offset_top = -390.0
-offset_right = 504.0
-offset_bottom = -72.0
-theme_override_constants/h_separation = 18
-theme_override_constants/v_separation = 18
-columns = 3
+mouse_filter = 2
 script = ExtResource("2")
+
+[node name="Menu" type="Panel" parent="HUD"]
+script = ExtResource("8")
 
 [node name="BarnPanel" type="ColorRect" parent="HUD"]
 anchors_preset = 15

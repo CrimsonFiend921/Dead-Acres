@@ -3,6 +3,7 @@ extends RefCounted
 ## The look shared by the buttons and panels on the HUD.
 
 const CARD := Color("fff3d6")
+const PANEL := Color("f1d9a8")
 const SELECTED := Color("ffe07a")
 const GO := Color("b9e36c")
 const STOP := Color("ffb199")
