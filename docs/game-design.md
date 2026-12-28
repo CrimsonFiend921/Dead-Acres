@@ -33,6 +33,16 @@ original. Nothing from the original game is reused.
   previews a plot, which the player confirms or cancels. Plots have states
   (empty, plowed, planted, growing, ready) and stay in place after harvest.
   Anything placed can be removed again, after a confirmation.
+- **Swiping:** a drag that starts on a plot with work to do plows, plants or
+  harvests every plot it crosses. The first plot decides the job, and plots in
+  another state are left alone. Planting stops when the chosen seed runs out. A
+  drag that starts anywhere else, or with two fingers, moves the view.
+- **Plot signs:** growing crops show the time left and a progress bar, and ripe
+  crops carry a bobbing badge. Signs are drawn above everything on the farm.
+- **Tools:** Move picks up a plot (with its crop), the barn (with what it stores)
+  or anything else placed, and puts it down elsewhere for free. Dig up takes an
+  unripe crop out, keeps the plot plowed, and gives the seed back, so a wrong
+  seed costs only time. Remove takes things off the farm.
 - **Barn:** the player places one beginner barn (2 x 2 tiles) for free. It stores
   up to 100 harvested crops, and tapping it sells them for gold: one at a time,
   all of one kind, or everything. Ripe crops wait on their plot until there is a
@@ -43,7 +53,7 @@ original. Nothing from the original game is reused.
 - **Building:** the Building menu holds everything the player can place. Plots
   and the barn are free, and the rest has to be bought first: a card the player
   owns none of leads to the Store. Something removed from the farm goes back to
-  Building, so moving it costs nothing. Houses take 2 x 2 tiles and the rest one.
+  Building, so nothing bought is lost. Houses take 2 x 2 tiles and the rest one.
   Everything but plots and the barn can be flipped, and only looks good for now.
 - **Farm expansion:** the farm starts at 5 x 5 tiles. Buying land in the Store
   adds one column and one row at a time, up to 8 x 8.

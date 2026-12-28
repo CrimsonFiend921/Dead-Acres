@@ -1,10 +1,11 @@
 extends Node2D
 ## The farm: open grass where the player places plots, buildings and
-## decorations, works the plots by tapping, and stores what they harvest. Everything standing on the
-## farm was put there by the player. Drag to look around.
+## decorations, works the plots by tapping or swiping, and stores what they
+## harvest. Everything standing on the farm was put there by the player.
+## Dragging looks around, unless it starts on a plot with work to do.
 ## The farm saves itself after every change.
 
-enum Mode { WORK, PLACE, REMOVE }
+enum Mode { WORK, PLACE, MOVE, DIG, REMOVE }
 
 const CROPS: Dictionary[StringName, String] = {
 	&"carrot": "Carrot",
@@ -33,6 +34,11 @@ const SAVE_DELAY := 0.5
 
 ## How far a finger may slide, in pixels, and still count as a tap.
 const TAP_SLOP := 24.0
+## A swipe is checked for plots this often along its way, in pixels, so a quick
+## finger skips none.
+const SWIPE_STEP := 16.0
+## The plot states a swipe can work on.
+const SWIPEABLE: Array[Plot.State] = [Plot.State.EMPTY, Plot.State.PLOWED, Plot.State.READY]
 ## Shifts the view so the farm is centered between the top and bottom icons.
 const VIEW_OFFSET := Vector2(0, 40)
 ## Where the farmer stands to work a cell, from its center.
@@ -62,6 +68,17 @@ var _is_pressing := false
 var _is_dragging := false
 ## While the player drags a preview: the pressed cell within it.
 var _grab := Ground.NO_CELL
+## While the player swipes over plots: the job, which is the state of the first
+## plot, the chosen seed, and how many plots are done.
+var _is_swiping := false
+var _swipe_state := Plot.State.EMPTY
+var _swipe_seed: StringName = &""
+var _swipe_count := 0
+## The plot, barn or structure being moved. It follows the marker, and its old
+## cells and direction are kept in case the player cancels.
+var _moving: Node2D
+var _moving_from := Rect2i()
+var _moving_was_flipped := false
 var _camera_tween: Tween
 var _is_save_due := false
 
@@ -102,6 +119,8 @@ func _ready() -> void:
 	_icons.icon_pressed.connect(_toggle_menu)
 	_building.build_pressed.connect(_start_placing)
 	_building.store_wanted.connect(_open_store)
+	_tools.move_pressed.connect(_start_moving)
+	_tools.dig_pressed.connect(_start_digging)
 	_tools.remove_pressed.connect(_start_removing)
 	_actions.confirmed.connect(_confirm)
 	_actions.cancelled.connect(_cancel)
@@ -144,7 +163,8 @@ func _toggle_menu(menu: StringName) -> void:
 		_menu.close()
 		return
 	_show_inventory()
-	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty())
+	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty(),
+		plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()))
 	_menu.open(menu)
 
 
@@ -291,6 +311,11 @@ func _land_price() -> int:
 
 ## Touches arrive here as mouse events (Godot emulates them by default).
 func _unhandled_input(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
+	if touch and touch.pressed and touch.index > 0:
+		# A second finger always looks around, even on a field full of work.
+		_is_swiping = false
+		return
 	if event is InputEventMouseMotion and _is_pressing:
 		_drag(event)
 		return
@@ -303,12 +328,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		_press_position = click.position
 		var cell := _cell_at(click.position)
 		_grab = Ground.NO_CELL
-		if mode == Mode.PLACE and _marker.cells.has_point(cell):
+		if mode in [Mode.PLACE, Mode.MOVE] and _marker.cells.has_point(cell):
 			_grab = cell - _marker.cells.position
+		_is_swiping = false
 		var is_working := mode == Mode.WORK and _menu.current.is_empty()
 		_ground.highlighted = cell if is_working and _is_on_farm(cell) else Ground.NO_CELL
 		if is_working and plots.has(cell):
 			plots[cell].pressed = true
+			if plots[cell].state in SWIPEABLE:
+				_is_swiping = true
+				_swipe_state = plots[cell].state
+				_swipe_seed = _seeds.selected
+				_swipe_count = 0
 	elif _is_pressing:
 		_is_pressing = false
 		_release_highlight()
@@ -328,6 +359,16 @@ func _drag(motion: InputEventMouseMotion) -> void:
 		_release_highlight()
 		if _camera_tween:
 			_camera_tween.kill()
+		if _is_swiping:
+			_swipe(_press_position, motion.position)
+			return
+		var pressed_cell := _cell_at(_press_position)
+		if mode == Mode.MOVE and _moving == null and _cells_at(pressed_cell).has_area():
+			_pick_up(pressed_cell)
+			_grab = pressed_cell - _marker.cells.position
+	if _is_swiping:
+		_swipe(motion.position - motion.relative, motion.position)
+		return
 	if _grab != Ground.NO_CELL:
 		_move_preview(_cell_at(motion.position) - _grab)
 		return
@@ -335,6 +376,37 @@ func _drag(motion: InputEventMouseMotion) -> void:
 	var reach := FarmMap.TILE * farm_size / 2.0
 	_camera.position = (_camera.position - motion.relative / _camera.zoom) \
 		.clamp(center - reach, center + reach)
+
+
+## Does the swipe's job on every plot between two points on the screen. Plots
+## in another state are left alone, so one swipe never plows and plants at once.
+func _swipe(from: Vector2, to: Vector2) -> void:
+	var steps := maxi(1, ceili(from.distance_to(to) / SWIPE_STEP))
+	for step in steps + 1:
+		var cell := _cell_at(from.lerp(to, float(step) / steps))
+		if not plots.has(cell) or plots[cell].state != _swipe_state:
+			continue
+		# The chosen seed ran out. Planting another kind is up to the player.
+		if _swipe_state == Plot.State.PLOWED and _seeds.selected != _swipe_seed:
+			return
+		if not _work(cell):
+			_is_swiping = false
+			# Nothing left to do, but the view shouldn't jump either.
+			_is_pressing = false
+			return
+		_swipe_count += 1
+		if _swipe_count > 1:
+			_show_swipe()
+
+
+func _show_swipe() -> void:
+	match _swipe_state:
+		Plot.State.EMPTY:
+			_hint.text = "%d plots plowed! Swipe again to plant." % _swipe_count
+		Plot.State.PLOWED when _seeds.selected == _swipe_seed:
+			_hint.text = "%s planted in %d plots!" % [CROPS[_swipe_seed], _swipe_count]
+		Plot.State.READY:
+			_hint.text = "%d crops stored! Barn: %d / %d" % [_swipe_count, barn.stored(), barn.capacity()]
 
 
 func _release_highlight() -> void:
@@ -366,6 +438,10 @@ func _tap(cell: Vector2i) -> void:
 				_confirm()
 			elif _is_on_farm(cell):
 				_move_preview(cell)
+		Mode.MOVE:
+			_tap_moving(cell)
+		Mode.DIG:
+			_choose_digging(cell)
 		Mode.REMOVE:
 			_choose_removal(cell)
 		Mode.WORK when plots.has(cell):
@@ -373,7 +449,7 @@ func _tap(cell: Vector2i) -> void:
 		Mode.WORK when barn_cells.has_point(cell):
 			_barn_panel.open(barn)
 		Mode.WORK when structures.has(cell):
-			_hint.text = "%s. Remove it with Tools." % Structure.title(structures[cell].id)
+			_hint.text = "%s. Move or remove it with Tools." % Structure.title(structures[cell].id)
 		Mode.WORK when _is_on_farm(cell):
 			mode = Mode.PLACE
 			placing = BuildPicker.PLOT
@@ -392,15 +468,21 @@ func _stop() -> void:
 
 
 ## Swaps the icons for Cancel and a confirm button, so the farm stays clear.
-func _ask(confirm_text: String, color := HudStyle.GO, enabled := true, can_flip := false) -> void:
+func _ask(confirm_text: String, color := HudStyle.GO, enabled := true, can_flip := false,
+		is_done := false) -> void:
 	_menu.close()
 	_icons.hide()
 	_actions.show_choice(confirm_text, color, enabled, can_flip,
-		"Done" if mode == Mode.PLACE and _placed_in_a_row > 0 else "Cancel")
+		"Done" if is_done or mode == Mode.PLACE and _placed_in_a_row > 0 else "Cancel")
 
 
 func _cancel() -> void:
-	if mode == Mode.REMOVE:
+	if _moving:
+		_put_back()
+		_hint.text = "Moving cancelled."
+	elif mode == Mode.MOVE or mode == Mode.DIG:
+		_hint.text = "Your farm looks great!"
+	elif mode == Mode.REMOVE:
 		_hint.text = "Nothing was removed."
 	elif _placed_in_a_row > 0:
 		_hint.text = "Your farm looks great!"
@@ -419,23 +501,43 @@ func _confirm() -> void:
 					_place_barn(_marker.cells)
 				_:
 					_place_structure(_marker.cells)
+		Mode.MOVE when _moving and _is_free(_marker.cells):
+			_put_down()
+		Mode.DIG when _marker.cells.has_area():
+			_dig_up(_marker.cells.position)
 		Mode.REMOVE when _marker.cells.has_area():
 			_remove(_marker.cells.position)
 
 
+## Something being moved doesn't stand in its own way.
 func _is_free(cells: Rect2i) -> bool:
-	if not Rect2i(0, 0, farm_size, farm_size).encloses(cells) or cells.intersects(barn_cells):
+	if not Rect2i(0, 0, farm_size, farm_size).encloses(cells):
+		return false
+	if cells.intersects(barn_cells) and _moving != barn:
 		return false
 	for col in range(cells.position.x, cells.end.x):
 		for row in range(cells.position.y, cells.end.y):
 			var cell := Vector2i(col, row)
-			if plots.has(cell) or structures.has(cell):
+			var standing: Node2D = plots.get(cell, structures.get(cell))
+			if standing and standing != _moving:
 				return false
 	return true
 
 
-## Moves the preview to `cell`, kept on the farm.
+## The cells of whatever stands on `cell`, or an empty area.
+func _cells_at(cell: Vector2i) -> Rect2i:
+	if plots.has(cell):
+		return Rect2i(cell, Vector2i.ONE)
+	if structures.has(cell):
+		return structures[cell].cells
+	return barn_cells if barn_cells.has_point(cell) else Rect2i()
+
+
+## Moves the preview, or the thing being moved, to `cell`, kept on the farm.
 func _move_preview(cell: Vector2i) -> void:
+	if mode == Mode.MOVE:
+		_carry_to(cell)
+		return
 	var span := _span_of(placing)
 	var cells := Rect2i(cell.clamp(Vector2i.ZERO, Vector2i.ONE * farm_size - span), span)
 	var free := _is_free(cells)
@@ -479,6 +581,8 @@ func _start_placing(id: StringName) -> void:
 
 
 func _flip() -> void:
+	if _moving is Structure:
+		_moving.flipped = not _moving.flipped
 	_is_flipped = not _is_flipped
 	_move_preview(_marker.cells.position)
 
@@ -538,9 +642,20 @@ func _place_structure(cells: Rect2i) -> void:
 func _add_structure(id: StringName, cells: Rect2i, is_flipped: bool) -> void:
 	var structure := Structure.new(id, cells, is_flipped)
 	_plots.add_child(structure)
+	_cover(structure)
+
+
+func _cover(structure: Structure) -> void:
+	var cells := structure.cells
 	for col in range(cells.position.x, cells.end.x):
 		for row in range(cells.position.y, cells.end.y):
 			structures[Vector2i(col, row)] = structure
+
+
+func _lift_structure(structure: Structure) -> void:
+	for covered: Vector2i in structures.keys():
+		if structures[covered] == structure:
+			structures.erase(covered)
 
 
 func _place_plot(cell: Vector2i) -> void:
@@ -558,6 +673,115 @@ func _add_plot(cell: Vector2i) -> Plot:
 	_plots.add_child(plot)
 	plots[cell] = plot
 	return plot
+
+
+func _start_moving() -> void:
+	mode = Mode.MOVE
+	_moving = null
+	_marker.clear()
+	_ask("")
+	_hint.text = "Drag something to a new spot."
+
+
+func _tap_moving(cell: Vector2i) -> void:
+	var there := _cells_at(cell)
+	if _marker.cells.has_point(cell):
+		_confirm()
+	elif there.has_area() and (_moving == null or _marker.cells == _moving_from):
+		if _moving:
+			_put_back()
+		_pick_up(cell)
+	elif _moving and _is_on_farm(cell):
+		_carry_to(cell)
+
+
+func _pick_up(cell: Vector2i) -> void:
+	_moving_from = _cells_at(cell)
+	_moving = plots.get(cell, structures.get(cell, barn))
+	_moving_was_flipped = _moving is Structure and _moving.flipped
+	_carry_to(_moving_from.position)
+
+
+func _carry_to(cell: Vector2i) -> void:
+	var span := _moving_from.size
+	var cells := Rect2i(cell.clamp(Vector2i.ZERO, Vector2i.ONE * farm_size - span), span)
+	var free := _is_free(cells)
+	_moving.position = FarmMap.center_of(cells)
+	_marker.mark(cells, Marker.FREE if free else Marker.BLOCKED)
+	_ask("Move here", HudStyle.GO, free, _moving is Structure)
+	if not free:
+		_hint.text = "Something is in the way. Try another spot."
+	else:
+		_hint.text = "Drag the %s where you want it." % _moving_title().to_lower()
+
+
+func _moving_title() -> String:
+	if _moving is Structure:
+		return Structure.title(_moving.id)
+	return BuildPicker.title(BuildPicker.PLOT if _moving is Plot else BuildPicker.BARN)
+
+
+## Leaves the thing on its new cells, and lets the player move another.
+func _put_down() -> void:
+	var cells := _marker.cells
+	if _moving is Plot:
+		plots.erase(_moving_from.position)
+		plots[cells.position] = _moving
+	elif _moving is Structure:
+		_lift_structure(_moving)
+		_moving.cells = cells
+		_cover(_moving)
+	else:
+		barn_cells = cells
+	var moved := _moving_title()
+	_start_moving()
+	_ask("", HudStyle.GO, true, false, true)
+	_hint.text = "%s moved! Drag another, or tap Done." % moved
+	_save_soon()
+
+
+func _put_back() -> void:
+	_moving.position = FarmMap.center_of(_moving_from)
+	if _moving is Structure:
+		_moving.flipped = _moving_was_flipped
+	_moving = null
+
+
+func _start_digging() -> void:
+	mode = Mode.DIG
+	_marker.clear()
+	_ask("")
+	_hint.text = "Tap a growing crop to dig it up."
+
+
+func _choose_digging(cell: Vector2i) -> void:
+	if not plots.has(cell) or not plots[cell].is_growing():
+		_start_digging()
+		if plots.has(cell) and plots[cell].state == Plot.State.READY:
+			_hint.text = "This one is ripe. Harvest it instead!"
+		return
+	_marker.mark(Rect2i(cell, Vector2i.ONE), Marker.BLOCKED)
+	_ask("Dig up", HudStyle.STOP)
+	_hint.text = "Dig up this %s? You get the seed back." % CROPS[plots[cell].crop_id].to_lower()
+
+
+## Gives the seed back, so a mistake costs only time.
+func _dig_up(cell: Vector2i) -> void:
+	var plot := plots[cell]
+	# It may have ripened while the player was deciding.
+	if not plot.is_growing():
+		_choose_digging(cell)
+		return
+	var crop_id := plot.crop_id
+	plot.dig_up()
+	if crop_id != Prices.FREE_SEED:
+		inventory.add(crop_id)
+	crops_planted = maxi(0, crops_planted - 1)
+	_send_farmer(cell, &"plant")
+	_marker.clear()
+	_ask("", HudStyle.GO, true, false, true)
+	_hint.text = "%s seed saved! The plot is ready to plant." % CROPS[crop_id]
+	_save_soon()
 
 
 func _start_removing() -> void:
@@ -592,9 +816,7 @@ func _remove(cell: Vector2i) -> void:
 		_hint.text = "Plot removed."
 	elif structures.has(cell):
 		var structure := structures[cell]
-		for covered: Vector2i in structures.keys():
-			if structures[covered] == structure:
-				structures.erase(covered)
+		_lift_structure(structure)
 		structure.queue_free()
 		inventory.add(structure.id)
 		_hint.text = "%s removed. It's back in Building." % Structure.title(structure.id)
@@ -607,31 +829,34 @@ func _remove(cell: Vector2i) -> void:
 	_save_soon()
 
 
-func _work(cell: Vector2i) -> void:
+## Does the next job on a plot. Returns false if a ripe crop couldn't be stored.
+func _work(cell: Vector2i) -> bool:
 	var plot := plots[cell]
 	var before := plot.state
 	var crop_name: String = CROPS.get(plot.crop_id, "")
 	if before == Plot.State.READY and not _store_crop(plot.crop_id):
 		plot.wobble()
-		return
+		return false
 	if before == Plot.State.PLOWED:
 		plot.grow_seconds = GROW_SECONDS[_seeds.selected]
 	plot.tap(_seeds.selected)
 	match before:
 		Plot.State.EMPTY:
 			_send_farmer(cell, &"plant")
-			_hint.text = "Plowed! Tap again to plant."
+			_hint.text = "Plowed! Tap to plant, or swipe over several."
 		Plot.State.PLOWED:
 			_send_farmer(cell, &"plant")
 			_hint.text = "%s planted!" % CROPS[plot.crop_id]
 			_use_seed(plot.crop_id)
 			crops_planted += 1
 		Plot.State.PLANTED, Plot.State.GROWING:
-			_hint.text = "%s will be ready in %d seconds." % [crop_name, plot.seconds_left()]
+			_hint.text = "%s ripe in %s. Wrong seed? Dig it up with Tools." % [
+				crop_name, PlotSign.brief_time(plot.seconds_left())]
 		Plot.State.READY:
 			_send_farmer(cell, &"celebrate")
 			_hint.text = "%s stored! Barn: %d / %d" % [crop_name, barn.stored(), barn.capacity()]
 	_save_soon()
+	return true
 
 
 ## Goes back to the free seed after the last one of another kind.

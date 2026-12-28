@@ -46,10 +46,15 @@ var pressed := false:
 
 var _stages: Array[Texture2D] = []
 var _bounce: Tween
+var _sign := PlotSign.new()
+
+
+func _ready() -> void:
+	add_child(_sign)
 
 
 func _process(_delta: float) -> void:
-	if state != State.PLANTED and state != State.GROWING:
+	if not is_growing():
 		return
 	var age := Time.get_unix_time_from_system() - planted_at
 	if age >= grow_seconds:
@@ -59,6 +64,13 @@ func _process(_delta: float) -> void:
 		if state == State.PLANTED:
 			set_state(State.GROWING)
 		growth = age / grow_seconds
+	if is_growing():
+		_sign.show_time(seconds_left(), age / grow_seconds)
+
+
+## Planted, but not ripe yet.
+func is_growing() -> bool:
+	return state == State.PLANTED or state == State.GROWING
 
 
 func seconds_left() -> int:
@@ -92,10 +104,21 @@ func tap(seed_id: StringName) -> bool:
 	return true
 
 
+## Takes an unripe crop out again. The plot stays plowed for the next seed.
+func dig_up() -> void:
+	set_state(State.PLOWED)
+	_pop(DIRT_EFFECT, EFFECT_SCALE, 0.0)
+	wobble()
+
+
 func set_state(new_state: State, new_crop: StringName = crop_id) -> void:
 	state = new_state
 	crop_id = &"" if state in [State.EMPTY, State.PLOWED] else new_crop
 	_stages = Sprites.crop_stages(crop_id) if crop_id else ([] as Array[Texture2D])
+	if state == State.READY:
+		_sign.show_ripe()
+	elif not is_growing():
+		_sign.hide()
 	queue_redraw()
 	state_changed.emit(self)
 

@@ -25,7 +25,10 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 
 var id: StringName
 var cells: Rect2i
-var flipped: bool
+var flipped: bool:
+	set(value):
+		flipped = value
+		queue_redraw()
 
 
 func _init(structure_id: StringName, covered: Rect2i, is_flipped: bool) -> void:
