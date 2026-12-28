@@ -71,11 +71,13 @@ var _is_dragging := false
 ## While the player drags a preview: the pressed cell within it.
 var _grab := Ground.NO_CELL
 ## While the player swipes over plots: the job, which is the state of the first
-## plot, the chosen seed, and how many plots are done.
+## plot, the chosen seed, how many plots are done, and the player's level before.
 var _is_swiping := false
 var _swipe_state := Plot.State.EMPTY
 var _swipe_seed: StringName = &""
 var _swipe_count := 0
+var _swipe_xp := 0
+var _swipe_level := 1
 ## The plot, barn or structure being moved. It follows the marker, and its old
 ## cells and direction are kept in case the player cancels.
 var _moving: Node2D
@@ -351,6 +353,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_swipe_state = plots[cell].state
 				_swipe_seed = _seeds.selected
 				_swipe_count = 0
+				_swipe_xp = 0
+				_swipe_level = experience.level
 	elif _is_pressing:
 		_is_pressing = false
 		_release_highlight()
@@ -400,12 +404,15 @@ func _swipe(from: Vector2, to: Vector2) -> void:
 		# The chosen seed ran out. Planting another kind is up to the player.
 		if _swipe_state == Plot.State.PLOWED and _seeds.selected != _swipe_seed:
 			return
+		var crop_id := plots[cell].crop_id
 		if not _work(cell):
 			_is_swiping = false
 			# Nothing left to do, but the view shouldn't jump either.
 			_is_pressing = false
 			return
 		_swipe_count += 1
+		if _swipe_state == Plot.State.READY:
+			_swipe_xp += Experience.CROPS[crop_id]
 		if _swipe_count > 1:
 			_show_swipe()
 
@@ -416,8 +423,12 @@ func _show_swipe() -> void:
 			_hint.text = "%d plots plowed! Swipe again to plant." % _swipe_count
 		Plot.State.PLOWED when _seeds.selected == _swipe_seed:
 			_hint.text = "%s planted in %d plots!" % [CROPS[_swipe_seed], _swipe_count]
+		# Reaching a level is the bigger news, so that message stays.
+		Plot.State.READY when experience.level == _swipe_level:
+			_hint.text = "%d crops stored! +%d XP. Barn: %d / %d" % [
+				_swipe_count, _swipe_xp, barn.stored(), barn.capacity()]
 		Plot.State.READY:
-			_hint.text = "%d crops stored! Barn: %d / %d" % [_swipe_count, barn.stored(), barn.capacity()]
+			_hint.text = "You reached level %d!" % experience.level
 
 
 func _release_highlight() -> void:
@@ -718,7 +729,8 @@ func _carry_to(cell: Vector2i) -> void:
 	var cells := Rect2i(cell.clamp(Vector2i.ZERO, Vector2i.ONE * farm_size - span), span)
 	var free := _is_free(cells)
 	_moving.position = FarmMap.center_of(cells)
-	_marker.mark(cells, Marker.FREE if free else Marker.BLOCKED)
+	# Faint, because it lies over the thing itself.
+	_marker.mark(cells, Color(Marker.FREE if free else Marker.BLOCKED, 0.3))
 	_ask("Move here", HudStyle.GO, free, _moving is Structure)
 	if not free:
 		_hint.text = "Something is in the way. Try another spot."
@@ -791,7 +803,7 @@ func _dig_up(cell: Vector2i) -> void:
 	_send_farmer(cell, &"plant")
 	_marker.clear()
 	_ask("", HudStyle.GO, true, false, true)
-	_hint.text = "%s seed saved! The plot is ready to plant." % CROPS[crop_id]
+	_hint.text = "%s seed saved! Ready to plant again." % CROPS[crop_id]
 	_save_soon()
 
 
@@ -862,7 +874,7 @@ func _work(cell: Vector2i) -> bool:
 			_use_seed(plot.crop_id)
 			crops_planted += 1
 		Plot.State.PLANTED, Plot.State.GROWING:
-			_hint.text = "%s ripe in %s. Wrong seed? Dig it up with Tools." % [
+			_hint.text = "%s ripe in %s. Dig it up with Tools." % [
 				crop_name, PlotSign.brief_time(plot.seconds_left())]
 		Plot.State.READY:
 			_send_farmer(cell, &"celebrate")

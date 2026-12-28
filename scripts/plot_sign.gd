@@ -17,7 +17,7 @@ const BOB_SECONDS := 1.4
 const BAR := Rect2(-66, 38, 132, 20)
 const BAR_BORDER := 5.0
 const TIME_BASELINE := 30.0
-const TIME_SIZE := 38
+const TIME_SIZE := 46
 const TIME_OUTLINE := 14
 
 var _time := ""
