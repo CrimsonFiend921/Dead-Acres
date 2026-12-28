@@ -47,6 +47,17 @@ func add_page(tab: String, page: Control) -> void:
 		page.hide()
 
 
+## Where to tap for this card: the card itself, or its tab while another is open.
+func spot_of(card: Control) -> Vector2:
+	if card.is_visible_in_tree():
+		return card.get_global_rect().position + Vector2(card.size.x / 2.0, 20)
+	for tab in _pages:
+		if _pages[tab].is_ancestor_of(card):
+			var button := _buttons[tab]
+			return button.get_global_rect().position + Vector2(button.size.x / 2.0, 10)
+	return Vector2.INF
+
+
 func show_tab(tab: String) -> void:
 	_buttons[tab].button_pressed = true
 	for other in _pages:

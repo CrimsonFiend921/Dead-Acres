@@ -1,16 +1,56 @@
 class_name Guide
 extends PanelContainer
-## Shows new players the next thing to do, from the first barn to the first
-## invasion. Steps the player has already taken are skipped.
+## The tutorial. It walks new players through every first step, from the barn to
+## the first invasion, with an arrow at what to tap. It also explains each menu
+## the first time it is opened. Settings can turn it off.
 
-signal skipped
+signal turned_off
+signal tip_seen
 
 const TEXT_WIDTH := 540.0
+const REFRESH_SECONDS := 0.15
 
+## Shown the first time, by menu, dialog or event. The last lessons take place in
+## the invasion itself, see Invasion.
+const TIPS: Dictionary[StringName, String] = {
+	&"seeds": "Pick what you plant next. Carrots are free and never run out. The Store sells other seeds.",
+	&"building": "Place plots, your barn and what you bought in the Store. You can move everything later with Tools.",
+	&"tools": "Move things around, dig up a growing crop, or remove something you don't want.",
+	&"store": "Spend your gold here. New seeds, buildings and decorations open up as you reach higher levels.",
+	&"zombies": "This is your army. Tap a zombie to feed it, name it, or give it a job on the farm.",
+	&"zompedia": "Every zombie and mutation there is. The dark ones are still waiting to be grown.",
+	&"invasion": "Pick a neighbor and send at least 3 zombies. Each one uses 5 energy, which comes back over time.",
+	&"closet": "Dress up your farmer. Tap something to buy it, and tap again to wear it.",
+	&"barn": "Your harvest is kept here. Sell it for gold, or save some to feed your zombies and fill orders.",
+	&"orders": "Neighbors pay extra for these crops. Tap Send when your barn has enough.",
+	&"zombie": "Feed it before an invasion, or let it help on the farm. Every invasion it wins brings it closer to a star.",
+	&"goals": "Reach these goals as you play, and collect gold and brains for them here.",
+	&"brains": "You have a brain! Brains are rare. One wakes a knocked out zombie, or finishes a grave right away.",
+	&"looking": "Drag with one finger to look around, and spread two fingers to zoom in.",
+	&"swiping": "Swipe over several plots to plow, plant or harvest them all at once.",
+	&"dream": "",
+	&"bolt": "",
+	&"land": "Your farm is filling up. You can buy more land in the Store.",
+}
+
+## Every first step is taken.
 var is_done := false
+## Tips the player has seen.
+var seen: Array[StringName] = []
+## Returns the next step: its "text", the spot on the screen to point "at", and
+## "in_menu" when it leads through the open menu. Empty when there is nothing
+## to say right now.
+var next_step := Callable()
+var pointer := Pointer.new()
 
 var _text := HudStyle.paragraph("", 34, TEXT_WIDTH)
-var _steps: Array[Dictionary] = []
+var _got_it := HudStyle.button("Got it", Vector2(220, 72), 32)
+var _off := HudStyle.button("Turn off tutorials", Vector2(280, 58), 24, HudStyle.PANEL)
+var _tip: StringName = &""
+var _queue: Array[StringName] = []
+var _menu: StringName = &""
+var _is_busy := false
+var _refresh_in := 0.0
 
 
 func _init() -> void:
@@ -18,33 +58,91 @@ func _init() -> void:
 	style.set_content_margin_all(18)
 	add_theme_stylebox_override("panel", style)
 	mouse_filter = MOUSE_FILTER_STOP
+	hide()
 	var parts := VBoxContainer.new()
 	parts.add_theme_constant_override("separation", 10)
 	parts.add_child(_text)
-	var skip := HudStyle.button("Skip the guide", Vector2(260, 66), 26, HudStyle.PANEL)
-	skip.size_flags_horizontal = SIZE_SHRINK_CENTER
-	skip.pressed.connect(func() -> void:
-		is_done = true
-		hide()
-		skipped.emit())
-	parts.add_child(skip)
+	for button: Button in [_got_it, _off]:
+		button.size_flags_horizontal = SIZE_SHRINK_CENTER
+		parts.add_child(button)
 	add_child(parts)
+	_got_it.pressed.connect(func() -> void:
+		mark_seen(_tip)
+		refresh())
+	_off.pressed.connect(func() -> void:
+		GameSettings.set_tutorials(false)
+		refresh()
+		turned_off.emit())
 
 
-## `is_taken` says whether the player has done it.
-func add_step(text: String, is_taken: Callable) -> void:
-	_steps.append({"text": text, "is_taken": is_taken})
+## The tip for something that is opened now, or nothing if the player knows it.
+func first_time(id: StringName) -> String:
+	return "" if id in seen or not GameSettings.tutorials() else TIPS[id]
+
+
+func mark_seen(id: StringName) -> void:
+	if id not in seen and TIPS.has(id):
+		seen.append(id)
+		tip_seen.emit()
+	_queue.erase(id)
+
+
+## Shows a tip when the player has a moment, unless it was seen before.
+func suggest(id: StringName) -> void:
+	if id not in seen and id not in _queue:
+		_queue.append(id)
+
+
+## The farm tells which menu is open, and whether something covers the farm.
+func watch(menu: StringName, is_busy: bool) -> void:
+	if menu != _menu:
+		if _tip == _menu:
+			mark_seen(_menu)
+		_menu = menu
+		_refresh_in = 0.0
+	_is_busy = is_busy
+
+
+func _process(delta: float) -> void:
+	_refresh_in -= delta
+	if _refresh_in <= 0.0:
+		refresh()
+
+
+## Starts over with every tip, for players who turn the tutorials on again.
+func start_over() -> void:
+	seen.clear()
 
 
 func refresh() -> void:
-	if is_done:
-		hide()
+	_refresh_in = REFRESH_SECONDS
+	_tip = &""
+	if _is_busy or not GameSettings.tutorials() or not next_step.is_valid():
+		_say("")
 		return
-	for step in _steps:
-		if not step["is_taken"].call():
-			_text.text = step["text"]
-			show()
-			reset_size()
-			return
-	is_done = true
-	hide()
+	var step: Dictionary = {} if is_done else next_step.call()
+	if not _menu.is_empty() and TIPS.has(_menu) and _menu not in seen and not step.get("in_menu", false):
+		_tip = _menu
+	elif _menu.is_empty() and not _queue.is_empty() and not step.has("at"):
+		_tip = _queue[0]
+	if not _tip.is_empty():
+		_say(TIPS[_tip])
+	elif _menu.is_empty() or step.get("in_menu", false):
+		_say(step.get("text", ""), step.get("at", Vector2.INF))
+	else:
+		_say("")
+
+
+## Whether it leads the player right now, rather than showing a tip.
+func is_leading() -> bool:
+	return visible and _tip.is_empty()
+
+
+func _say(text: String, at := Vector2.INF) -> void:
+	visible = not text.is_empty()
+	pointer.point_at(at if visible else Vector2.INF)
+	_got_it.visible = not _tip.is_empty()
+	_off.visible = _tip.is_empty()
+	if _text.text != text:
+		_text.text = text
+		reset_size()

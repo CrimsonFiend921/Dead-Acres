@@ -20,7 +20,8 @@ var _tip := HudStyle.label("", 30)
 var _line := LineUp.new()
 var _slots := GridContainer.new()
 var _go := HudStyle.button("", Vector2(700, 104), 42)
-var _is_filled := false
+## The player arranged the line. Until then, new zombies join it by themselves.
+var _is_arranged := false
 
 
 func _init() -> void:
@@ -47,7 +48,9 @@ func _init() -> void:
 	add_child(_slots)
 	_go.size_flags_horizontal = SIZE_SHRINK_CENTER
 	add_child(_go)
-	_line.changed.connect(_show)
+	_line.changed.connect(func() -> void:
+		_is_arranged = true
+		_show())
 	_go.pressed.connect(func() -> void: invade_pressed.emit(_line.zombies.duplicate(), rival))
 
 
@@ -60,13 +63,17 @@ func refresh(army: Army, energy: Energy, records: Records) -> void:
 	for zombie in _line.zombies:
 		if zombie in army.zombies and not zombie.is_out():
 			kept.append(zombie)
-	if not _is_filled:
+	if not _is_arranged:
 		for zombie in army.zombies:
 			if kept.size() < LineUp.MOST and not zombie.is_out() and zombie not in kept:
 				kept.append(zombie)
-		_is_filled = not kept.is_empty()
 	_line.zombies = kept
 	_show()
+
+
+## The button that starts the invasion.
+func go_spot() -> Vector2:
+	return _go.get_global_rect().position + Vector2(_go.size.x / 2.0, 0) if not _go.disabled else Vector2.INF
 
 
 func _show() -> void:
@@ -111,6 +118,7 @@ func _show() -> void:
 
 
 func _switch(zombie: Zombie) -> void:
+	_is_arranged = true
 	if zombie in _line.zombies:
 		_line.zombies.erase(zombie)
 	elif _line.zombies.size() < LineUp.MOST:

@@ -140,6 +140,10 @@ func is_charged() -> bool:
 	return charge >= 1.0
 
 
+func shows_bolt() -> bool:
+	return _bolt.visible
+
+
 func act(delta: float, enemies: Array[Fighter]) -> void:
 	_hits_in -= delta
 	anger = maxf(0.0, anger - delta)

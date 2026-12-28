@@ -76,3 +76,7 @@ func _make_card(id: StringName) -> PictureCard:
 			store_wanted.emit(id))
 	_cards[id] = card
 	return card
+
+
+func spot(id: StringName) -> Vector2:
+	return spot_of(_cards[id])

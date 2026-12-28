@@ -42,6 +42,7 @@ const PICTURES: Dictionary[StringName, Texture2D] = {
 	&"goals": preload("res://assets/icons/goals.png"),
 }
 
+var _buttons: Dictionary[StringName, TextureButton] = {}
 var _seed := TextureRect.new()
 var _goals_mark := HudStyle.label("", 38)
 
@@ -71,6 +72,12 @@ func show_seed(crop_id: StringName) -> void:
 		_seed.texture = stages[Plot.Stage.HARVESTED]
 
 
+## Where the arrow of the tutorial points for this icon.
+func spot(menu: StringName) -> Vector2:
+	var button := _buttons[menu]
+	return button.get_global_rect().position + Vector2(button.size.x / 2.0, 24)
+
+
 ## Shows how many goals have a reward to collect.
 func show_reached_goals(count: int) -> void:
 	_goals_mark.text = str(count)
@@ -88,6 +95,7 @@ func _add_group(group: BoxContainer, menus: Array[StringName]) -> BoxContainer:
 
 func _make_icon(menu: StringName) -> TextureButton:
 	var button := TextureButton.new()
+	_buttons[menu] = button
 	button.name = String(menu).capitalize()
 	button.texture_normal = PICTURES[menu]
 	button.ignore_texture_size = true

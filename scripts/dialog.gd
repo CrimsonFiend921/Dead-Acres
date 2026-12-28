@@ -10,6 +10,7 @@ const POP_SECONDS := 0.22
 
 var rows := VBoxContainer.new()
 
+var _tip := HudStyle.paragraph("", 32, 700.0)
 var _title := HudStyle.label("", 60)
 var _panel := PanelContainer.new()
 var _pop: Tween
@@ -32,6 +33,11 @@ func _init(title := "", close_text := "Close") -> void:
 	_panel.add_child(parts)
 	_title.text = title
 	parts.add_child(_title)
+	var note := HudStyle.box(HudStyle.SELECTED, HudStyle.BORDER, 4)
+	note.set_content_margin_all(16)
+	_tip.add_theme_stylebox_override("normal", note)
+	_tip.hide()
+	parts.add_child(_tip)
 	rows.add_theme_constant_override("separation", 20)
 	parts.add_child(rows)
 	var close := HudStyle.button(close_text, Vector2(0, 92), 38, HudStyle.PANEL)
@@ -41,6 +47,12 @@ func _init(title := "", close_text := "Close") -> void:
 
 func set_title(title: String) -> void:
 	_title.text = title
+
+
+## Explains the dialog under its title, or shows nothing for an empty text.
+func set_tip(text: String) -> void:
+	_tip.text = text
+	_tip.visible = not text.is_empty()
 
 
 func popup() -> void:

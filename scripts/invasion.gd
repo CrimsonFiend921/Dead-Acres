@@ -33,7 +33,16 @@ const END_PAUSE := 1.6
 const FAST := 2
 const NIGHT_COLOR := Color(0.62, 0.68, 0.95)
 
+## Things the battle stops for once, until the player does them.
+const LESSONS: Dictionary[StringName, String] = {
+	&"dream": "%s is dreaming of brains and stopped fighting.\nTap it to wake it!",
+	&"bolt": "%s is charged up!\nTap it to use its special move.",
+}
+
 var line: Array[Zombie] = []
+## Lessons still to teach, and those the player has done here.
+var lessons: Array[StringName] = []
+var learned: Array[StringName] = []
 ## Whose farm this is, and how often it was beaten before.
 var rival := Rival.FIRST
 var wins := 0
@@ -45,6 +54,9 @@ var moves_used := 0
 ## Remembered for the next invasion, until the game closes.
 static var is_fast := false
 
+## The zombie the battle waits for the player to tap, or null.
+var _pupil: Fighter
+var _pointer := Pointer.new()
 var _enter_in := 0.6
 var _next_zombie := 0
 var _hand_in := NEXT_HAND_SECONDS
@@ -84,9 +96,11 @@ func _ready() -> void:
 	top.add_child(_counts)
 	add_child(top)
 	add_child(_hint)
+	add_child(_pointer)
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_hint.offset_top = -210
 	_hint.offset_bottom = -150
+	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var retreat := HudStyle.button("Retreat", Vector2(280, 96), 38, HudStyle.CARD)
 	retreat.pressed.connect(retreat_now)
 	var speed := HudStyle.button("", Vector2(180, 96), 38, HudStyle.CARD)
@@ -124,7 +138,7 @@ func retreat_now() -> void:
 
 
 func step(delta: float) -> void:
-	if is_over:
+	if is_over or _pupil:
 		return
 	_enter_in -= delta
 	if _enter_in <= 0.0 and _next_zombie < line.size():
@@ -143,10 +157,25 @@ func step(delta: float) -> void:
 	for fighter in hands:
 		if not fighter.is_down:
 			fighter.act(delta, zombies)
+	_teach()
 	if _next_hand == Rival.hands(rival, wins) and _standing(hands) == 0:
 		_end(true)
 	elif _next_zombie == line.size() and _standing(zombies) == 0:
 		_end(false)
+
+
+## Stops the battle the first time a zombie needs the player's finger.
+func _teach() -> void:
+	for lesson in lessons:
+		for fighter in zombies:
+			if fighter.is_down or not (fighter.is_dreaming() if lesson == &"dream" else fighter.shows_bolt()):
+				continue
+			_pupil = fighter
+			learned.append(lesson)
+			lessons.erase(lesson)
+			_hint.text = LESSONS[lesson] % fighter.zombie.title()
+			_pointer.point_at(fighter.position + Vector2(0, -300))
+			return
 
 
 func _send_zombie() -> void:
@@ -312,6 +341,18 @@ func _tap(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
 		return
+	if _pupil:
+		if minf((_pupil.position + Vector2(0, -90)).distance_to(click.position),
+				(_pupil.position + Vector2(30, -250)).distance_to(click.position)) > TAP_REACH:
+			return
+		var pupil := _pupil
+		_pupil = null
+		_pointer.hide()
+		if pupil.is_dreaming():
+			_wake(pupil)
+		else:
+			use_move(pupil)
+		return
 	var nearest: Fighter = null
 	var charged: Fighter = null
 	var charged_at := TAP_REACH
@@ -327,11 +368,15 @@ func _tap(event: InputEvent) -> void:
 			charged = fighter
 			charged_at = away
 	if nearest:
-		nearest.wake()
-		Sound.play("wake")
-		_hint.text = "%s is back, and angry!" % nearest.zombie.title()
+		_wake(nearest)
 	elif charged:
 		use_move(charged)
+
+
+func _wake(fighter: Fighter) -> void:
+	fighter.wake()
+	Sound.play("wake")
+	_hint.text = "%s is back, and angry!" % fighter.zombie.title()
 
 
 func _standing(side: Array[Fighter]) -> int:
@@ -345,6 +390,7 @@ func _show_counts() -> void:
 
 
 func _end(is_won: bool) -> void:
+	_pointer.hide()
 	is_over = true
 	var down: Array[Zombie] = []
 	for fighter in zombies:

@@ -88,3 +88,7 @@ func _make_card(id: StringName, title: String, texture: Texture2D) -> PictureCar
 	card.pressed.connect(buy_pressed.emit.bind(id))
 	_cards[id] = card
 	return card
+
+
+func spot(id: StringName) -> Vector2:
+	return spot_of(_cards[id])

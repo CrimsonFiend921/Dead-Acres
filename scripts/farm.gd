@@ -144,6 +144,10 @@ var _goals_panel := GoalsPanel.new()
 var _told_goals: Array[StringName] = []
 var _daily_panel := DailyPanel.new()
 var _guide := Guide.new()
+## The player saw a tip that isn't saved yet.
+var _is_tip_new := false
+## Dialogs that explain themselves the first time, and their tips.
+var _dialog_tips: Dictionary[Dialog, StringName] = {}
 ## The battle that covers the farm, or null.
 var _invasion: Invasion
 ## Parts of a coin from harvest bonuses, until they make a whole one.
@@ -222,9 +226,15 @@ func _ready() -> void:
 	_settings_panel.started_over.connect(_start_over)
 	_daily_panel.claim_pressed.connect(_open_present)
 	_goals_panel.collect_pressed.connect(_collect_goal)
-	_add_guide()
+	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _zombie_panel: &"zombie", _goals_panel: &"goals"}
+	for dialog: Dialog in _dialog_tips:
+		dialog.visibility_changed.connect(func() -> void:
+			if dialog.visible:
+				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
+	_settings_panel.closed.connect(_apply_tutorials)
 	for dialog: Dialog in [_zombie_panel, _order_panel, _level_panel, _ask_panel, _results_panel, _daily_panel, _settings_panel, _goals_panel]:
 		_hud.add_child(dialog)
+	_add_guide()
 	inventory.changed.connect(_show_inventory)
 	_follow_daylight()
 	experience.changed.connect(_show_level)
@@ -250,6 +260,8 @@ func _ready() -> void:
 	_show_energy()
 	_told_goals = goals.reached()
 	_show_goals()
+	_apply_tutorials()
+	GameSettings.apply_screen()
 	_guide.refresh()
 	Sound.play_music("farm")
 	_show_farm()
@@ -554,34 +566,148 @@ func _start_over() -> void:
 	get_tree().reload_current_scene()
 
 
+func _apply_tutorials() -> void:
+	if GameSettings.take_explain_again():
+		_guide.start_over()
+		_save_soon()
+
+
 func _add_guide() -> void:
-	_guide.is_done = false
-	_guide.add_step("Welcome! Open Building below and place your free barn.",
-		func() -> bool: return barn != null)
-	_guide.add_step("Tap the grass and place a plot. You can have as many as fit.",
-		func() -> bool: return not plots.is_empty())
-	_guide.add_step("Tap the plot to plow it. Then tap again to plant a carrot.",
-		func() -> bool: return crops_planted > 0)
-	_guide.add_step("Carrots take 30 seconds. Tap the ripe one to harvest it!",
-		func() -> bool: return records.count(&"crops_harvested") > 0)
-	_guide.add_step("Your harvest is in the barn. Tap the barn to sell it.",
-		func() -> bool: return records.count(&"gold_earned") > 0)
-	_guide.add_step("Keep farming to reach level 2. Swipe over plots to work faster.",
-		func() -> bool: return experience.level > 1)
-	_guide.add_step("Time for zombies! Buy a grave in the Store and place it.",
-		func() -> bool: return (records.count(&"zombies_grown") > 0
-			or structures.values().any(func(structure: Structure) -> bool: return structure is Grave)))
-	_guide.add_step("Tap the grave, buy a corpse, and tap again when it rises.",
-		func() -> bool: return records.count(&"zombies_grown") > 0)
-	_guide.add_step("Grow 3 zombies, then tap Invasion to raid the neighbor.",
-		func() -> bool: return records.count(&"invasions_won") > 0)
-	_guide.skipped.connect(_save_soon)
+	_guide.next_step = _next_step
+	_guide.tip_seen.connect(func() -> void: _is_tip_new = true)
+	_guide.turned_off.connect(func() -> void:
+		_hint.text = "Settings can turn the tutorials on again.")
 	_hud.add_child(_guide)
-	# Under the menus and dialogs.
-	_hud.move_child(_guide, 0)
+	# Under the dialogs.
+	_hud.move_child(_guide, _menu.get_index() + 1)
 	_guide.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_guide.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_guide.position.y = GUIDE_TOP
+	_hud.add_child(_guide.pointer)
+	_hud.move_child(_guide.pointer, _guide.get_index() + 1)
+	for dialog: Dialog in _dialog_tips:
+		dialog.closed.connect(func() -> void: _guide.mark_seen(_dialog_tips[dialog]))
+
+
+## Keeps the tutorial up to date with what is on the screen.
+func _process(_delta: float) -> void:
+	var is_covered := _hud.get_children().any(func(child: Node) -> bool: return child is Dialog and child.visible)
+	_guide.watch(_menu.current, is_covered or _invasion != null)
+	if _is_tip_new:
+		_is_tip_new = false
+		_save_soon()
+	# One instruction at a time.
+	_hint.visible = not _guide.is_leading()
+
+
+## The next thing a new player has to do, for the tutorial. See Guide.next_step.
+func _next_step() -> Dictionary:
+	if barn == null:
+		return _lead_to_building(BuildPicker.BARN, "This is your barn. Drag it where you want it, then tap Place.",
+			"Your first barn is free. Tap Barn.",
+			"First you need a barn. It keeps everything you harvest. Tap Building." if crops_planted > 0
+			else "Welcome to Dead Acres! First you need a barn, which keeps everything you harvest. Tap Building.")
+	if mode != Mode.WORK and not (mode == Mode.PLACE and placing == BuildPicker.PLOT):
+		return _lead_to_placing()
+	var has_sold := records.count(&"gold_earned") > 0
+	if records.count(&"crops_harvested") == 0 or not has_sold and barn.stored() == 0:
+		return _teach_harvest()
+	if not has_sold:
+		return {"text": "Your harvest is in the barn. Tap the barn to see your crops and sell them.",
+			"at": _screen_spot(barn.position + Vector2(0, -90))}
+	if records.count(&"zombies_grown") == 0:
+		return _teach_graves()
+	if records.count(&"invasions_won") == 0:
+		return _teach_invasion()
+	_guide.is_done = true
+	return {}
+
+
+func _screen_spot(point: Vector2) -> Vector2:
+	return get_canvas_transform() * point
+
+
+## Points at the button that places what the player is holding.
+func _lead_to_placing() -> Dictionary:
+	if mode != Mode.PLACE or records.count(&"zombies_grown") > 0:
+		return {}
+	return {"text": "Drag the %s where you want it, then tap Place." % BuildPicker.title(placing).to_lower(),
+		"at": _actions.confirm_spot()}
+
+
+## Points at the Building icon, then at the card, then at Place.
+func _lead_to_building(id: StringName, place_text: String, card_text: String, icon_text: String) -> Dictionary:
+	if mode == Mode.PLACE and placing == id:
+		return {"text": place_text, "at": _actions.confirm_spot()}
+	if mode != Mode.WORK:
+		return {}
+	if _menu.current == &"building":
+		return {"text": card_text, "at": _building.spot(id), "in_menu": true}
+	if not _menu.current.is_empty():
+		return {"text": "%s Close this menu first." % icon_text, "at": _menu.close_spot(), "in_menu": true}
+	return {"text": icon_text, "at": _icons.spot(&"building")}
+
+
+func _teach_harvest() -> Dictionary:
+	if mode == Mode.PLACE:
+		return {"text": "Crops grow on plots. Tap Place to put one here.", "at": _actions.confirm_spot()}
+	if plots.is_empty():
+		var spot := _find_spot(Vector2i.ONE)
+		return {"text": "Now make a plot to grow crops on. Tap the grass.",
+			"at": _screen_spot(FarmMap.to_world(spot)) if spot != Ground.NO_CELL else Vector2.INF}
+	# The plot that has come furthest.
+	var plot: Plot = plots.values().reduce(func(best: Plot, other: Plot) -> Plot:
+		return other if other.state > best.state else best)
+	var at := _screen_spot(plot.position + Vector2(0, -20))
+	match plot.state:
+		Plot.State.EMPTY:
+			return {"text": "Tap the plot to plow it.", "at": at}
+		Plot.State.PLOWED:
+			return {"text": "The soil is ready. Tap it again to plant a %s." % CROPS[_seeds.selected].to_lower(), "at": at}
+		Plot.State.READY:
+			return {"text": "Your %s is ripe! Tap it to harvest it." % CROPS[plot.crop_id].to_lower(),
+				"at": at + Vector2(0, -200) * _camera.zoom.x}
+	return {"text": "Your %s is growing. Tap it to see how long it still needs." % CROPS[plot.crop_id].to_lower(),
+		"at": at + Vector2(0, -40) * _camera.zoom.x}
+
+
+func _teach_graves() -> Dictionary:
+	var level := Unlocks.level_of(Grave.ID)
+	if experience.level < level:
+		_guide.suggest(&"swiping")
+		return {"text": "Well done! Keep planting and harvesting to reach level %d. Then you can grow zombies." % level}
+	var graves := structures.values().filter(func(structure: Structure) -> bool: return structure is Grave)
+	if graves.is_empty():
+		if inventory.amount(Grave.ID) > 0:
+			return _lead_to_building(Grave.ID, "", "Tap Grave to place it.", "You have a grave. Tap Building to place it.")
+		if _menu.current == &"store":
+			return {"text": "Zombies grow in graves. Tap Grave to buy one.", "at": _store.spot(Grave.ID), "in_menu": true}
+		if inventory.gold < Prices.in_store(Grave.ID):
+			return {"text": "Time to grow zombies! A grave costs %d gold. Harvest and sell a few more crops." % Prices.in_store(Grave.ID)}
+		return {"text": "Time to grow zombies! They need a grave. Tap Store.", "at": _icons.spot(&"store")}
+	var grave: Grave = graves[0]
+	var at := _screen_spot(grave.position + Vector2(0, -60))
+	if grave.is_empty():
+		if _menu.current == &"zombies":
+			return {"text": "Choose who to bury. Shambo is a good first zombie.", "at": _zombies.spot(&"shambo"), "in_menu": true}
+		return {"text": "Tap the grave to bury someone in it.", "at": at}
+	if grave.is_ready():
+		return {"text": "%s wants to get out! Tap the grave." % ZombieTypes.title(grave.type), "at": at}
+	return {"text": "%s rises in %s. Keep farming until then." % [
+		ZombieTypes.title(grave.type), PlotSign.brief_time(grave.seconds_left())]}
+
+
+func _teach_invasion() -> Dictionary:
+	var ready := army.zombies.filter(func(zombie: Zombie) -> bool: return not zombie.is_out()).size()
+	if army.zombies.size() < InvasionPicker.FEWEST:
+		return {"text": "You have %d of the %d zombies you need to invade a neighbor. Grow some more!" % [
+			army.zombies.size(), InvasionPicker.FEWEST]}
+	if ready < InvasionPicker.FEWEST:
+		return {}
+	if _menu.current == &"invasion":
+		return {"text": "Your zombies fight by themselves, first in line first. Tap Invade when you're ready.",
+			"at": _raid.go_spot(), "in_menu": true}
+	return {"text": "Your army is ready! Tap Invasion to raid Old Pete's farm.", "at": _icons.spot(&"invasion")}
 
 
 func _bring_dog() -> void:
@@ -626,6 +752,12 @@ func _dig_up_find(cell: Vector2i) -> void:
 ## farm comes through here.
 func _save_soon() -> void:
 	_show_goals()
+	if inventory.brains > 0:
+		_guide.suggest(&"brains")
+	if plots.size() >= 6:
+		_guide.suggest(&"looking")
+	if farm_size < max_size and _find_spot(Vector2i.ONE) == Ground.NO_CELL:
+		_guide.suggest(&"land")
 	_guide.refresh()
 	if dog and dog.spot != Ground.NO_CELL and not _is_free(Rect2i(dog.spot, Vector2i.ONE)):
 		dog.leave_spot(false)
@@ -662,7 +794,7 @@ func _save_now() -> void:
 	var data := {
 		"farm_size": farm_size, "crops_planted": crops_planted,
 		"plots": saved_plots, "structures": saved_structures,
-		"guide_done": _guide.is_done, "barn_level": barn_level, "bonus_change": _bonus_change,
+		"guide_done": _guide.is_done, "tips_seen": _guide.seen, "barn_level": barn_level, "bonus_change": _bonus_change,
 	}
 	data.merge(inventory.to_save())
 	data.merge(experience.to_save())
@@ -724,7 +856,10 @@ func _load_save() -> void:
 	army.restore(data)
 	outfit.restore(data)
 	daily.restore(data)
-	_guide.is_done = data.get("guide_done", false)
+	# Older versions also counted a skipped guide as done.
+	_guide.is_done = data.get("guide_done", false) and records.count(&"crops_harvested") > 0
+	for id: String in data.get("tips_seen", []):
+		_guide.mark_seen(StringName(id))
 	if inventory.amount(Prices.DOG) > 0:
 		_bring_dog()
 		dog.restore(data)
@@ -1175,6 +1310,10 @@ func _invade(line: Array[Zombie], rival := Rival.FIRST) -> void:
 	for zombie in line:
 		zombie.is_away = true
 	_invasion = Invasion.new(line, rival, records.wins_at(rival))
+	if GameSettings.tutorials():
+		for lesson: StringName in Invasion.LESSONS:
+			if lesson not in _guide.seen:
+				_invasion.lessons.append(lesson)
 	_invasion.finished.connect(_come_home)
 	add_child(_invasion)
 	_hud.hide()
@@ -1187,6 +1326,8 @@ func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 	var fighters := _invasion.zombies
 	records.add(&"moves_used", _invasion.moves_used)
 	var rival := _invasion.rival
+	for lesson in _invasion.learned:
+		_guide.mark_seen(lesson)
 	_invasion.queue_free()
 	_invasion = null
 	Sound.play_music("farm")

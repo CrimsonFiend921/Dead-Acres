@@ -23,6 +23,7 @@ var closet := ClosetPicker.new()
 ## The menu that is open, or empty.
 var current: StringName = &""
 
+var _close := Button.new()
 var _title := HudStyle.label("", 52)
 var _pages: Dictionary[StringName, Control] = {}
 var _slide: Tween
@@ -77,6 +78,10 @@ func close() -> void:
 	_slide.tween_callback(hide)
 
 
+func close_spot() -> Vector2:
+	return _close.get_global_rect().position + Vector2(_close.size.x / 2.0, 10)
+
+
 func _slide_to(raised: float) -> void:
 	if _slide:
 		_slide.kill()
@@ -92,7 +97,7 @@ func _set_raised(raised: float) -> void:
 
 
 func _add_close_button() -> void:
-	var button := Button.new()
+	var button := _close
 	button.name = "Close"
 	button.icon = preload("res://assets/sprites/ui/close.png")
 	button.expand_icon = true

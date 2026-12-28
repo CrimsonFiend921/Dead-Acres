@@ -73,3 +73,7 @@ func _show_army() -> void:
 		slot.show_zombie(_army.zombies[index] if index < _army.zombies.size() else null)
 	for index in _slots.get_child_count():
 		_slots.get_child(index).visible = index < maxi(_army.capacity, _army.zombies.size())
+
+
+func spot(id: StringName) -> Vector2:
+	return spot_of(_cards[id])

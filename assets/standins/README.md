@@ -30,6 +30,7 @@ Drawn by code, so there is no file yet:
 | `scripts/rival_yard.gd` | 2160 x 4800, ground from 36% down | The neighbor's farm behind an invasion, with clear grass in the middle for the fight |
 | Farmhand who throws, `scripts/fighter.gd` | Like `../sprites/farmer/farmhand_*.png` | A farmhand with a basket of tomatoes: idle, 4 walk frames, 2 throwing frames. Now the same farmhand, tinted |
 | Mutated zombies, `scripts/farm_zombie.gd` | Like `../sprites/zombies/*.png` | Now each zombie is tinted and wears the crop on its head |
+| The arrow of the tutorial, `scripts/pointer.gd` | 200 x 240 | An arrow or a hand that points straight down |
 
 Repaired pictures in the asset pack, which also need final art:
 

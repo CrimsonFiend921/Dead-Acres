@@ -136,10 +136,15 @@ original. Nothing from the original game is reused.
   Missing a day loses nothing.
 - **Farm dog:** sold in the Store. Up to 3 times a day it barks at a spot, and a
   tap there digs up gold, seeds or, rarely, a brain.
-- **Guide:** a card that shows new players the next step, from the first barn to
-  the first invasion. Steps already taken are skipped, and so can the guide be.
-- **Settings:** volume for sounds and music, vibration on or off, and starting a new farm, which takes
-  three taps. The gear is on the farm and on the intro screen.
+- **Tutorials:** a card and a bouncing arrow lead new players through every first
+  step, from the first barn to the first invasion. Steps already taken are skipped.
+  Each menu, the barn, the order board and more explain themselves the first time
+  they are opened, and the first dreaming zombie and the first charged zombie stop
+  the battle until the player taps them. Texts are in `scripts/guide.gd`.
+- **Settings:** volume for sounds and music, vibration, tutorials, keeping the
+  screen on, a place for the Google Play ID (there is no sign-in yet), and starting
+  a new farm, which takes three taps. Turning tutorials off and on explains
+  everything again. The gear is on the farm and on the intro screen.
 - **High Score:** the player's own records, opened from the intro screen.
 - **Sound:** short effects for every action, and a groan now and then. Music
   plays once `assets/music/` has a `farm` and an `invasion` piece.

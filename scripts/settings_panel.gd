@@ -11,6 +11,8 @@ const NAMES: Dictionary[String, String] = {"Effects": "Sounds", "Music": "Music"
 var _levels: Dictionary[String, Label] = {}
 var _restart := HudStyle.button("", Vector2(760, 92), 34, HudStyle.STOP)
 var _vibration := HudStyle.button("", Vector2(760, 92), 38)
+var _tutorials := HudStyle.button("", Vector2(760, 92), 38)
+var _screen := HudStyle.button("", Vector2(760, 92), 38)
 var _taps := 0
 
 
@@ -22,7 +24,16 @@ func _init() -> void:
 		GameSettings.set_vibrates(not GameSettings.vibrates())
 		Sound.buzz()
 		_show())
+	_tutorials.pressed.connect(func() -> void:
+		GameSettings.set_tutorials(not GameSettings.tutorials())
+		_show())
+	_screen.pressed.connect(func() -> void:
+		GameSettings.set_keeps_screen_on(not GameSettings.keeps_screen_on())
+		_show())
 	rows.add_child(_vibration)
+	rows.add_child(_tutorials)
+	rows.add_child(_screen)
+	rows.add_child(_make_google_play())
 	rows.add_child(_restart)
 	rows.add_child(HudStyle.label("Version %s" % ProjectSettings.get_setting("application/config/version"), 28))
 	_restart.pressed.connect(_ask_restart)
@@ -33,6 +44,19 @@ func open() -> void:
 	_restart.text = "Start a new farm"
 	_show()
 	popup()
+
+
+## The place for the player's Google Play ID. There is no sign-in yet.
+func _make_google_play() -> Control:
+	var card := PanelContainer.new()
+	var style := HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 4)
+	style.set_content_margin_all(16)
+	card.add_theme_stylebox_override("panel", style)
+	var words := VBoxContainer.new()
+	words.add_child(HudStyle.label("Google Play ID", 38))
+	words.add_child(HudStyle.label("Not signed in. Sign-in comes in a later version.", 28))
+	card.add_child(words)
+	return card
 
 
 func _make_volume(bus: String) -> Control:
@@ -60,8 +84,14 @@ func _show() -> void:
 	for bus in _levels:
 		var volume := GameSettings.volume(bus)
 		_levels[bus].text = "Off" if volume == 0 else "%d%%" % volume
-	_vibration.text = "Vibration: %s" % ("on" if GameSettings.vibrates() else "off")
-	HudStyle.style_button(_vibration, HudStyle.GO if GameSettings.vibrates() else HudStyle.PANEL)
+	_show_switch(_vibration, "Vibration", GameSettings.vibrates())
+	_show_switch(_tutorials, "Tutorials", GameSettings.tutorials())
+	_show_switch(_screen, "Keep the screen on", GameSettings.keeps_screen_on())
+
+
+func _show_switch(button: Button, title: String, is_on: bool) -> void:
+	button.text = "%s: %s" % [title, "on" if is_on else "off"]
+	HudStyle.style_button(button, HudStyle.GO if is_on else HudStyle.PANEL)
 
 
 ## This can't be undone, so it takes three taps.
