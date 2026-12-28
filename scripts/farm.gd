@@ -106,6 +106,9 @@ var _is_flipped := false
 var _placed_in_a_row := 0
 
 var _press_position := Vector2.ZERO
+var _press_cell := Vector2i.ZERO
+## A ripe crop that goes into the barn as soon as there is one.
+var _waiting_harvest := Ground.NO_CELL
 var _is_pressing := false
 var _is_dragging := false
 ## While the player drags a preview: the pressed cell within it.
@@ -267,6 +270,7 @@ func _notification(what: int) -> void:
 			_go_back()
 		# Android can end a paused app without warning.
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_EXIT_TREE:
+			_fingers.clear()
 			_save_now()
 
 
@@ -789,7 +793,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_is_pressing = true
 		_is_dragging = false
 		_press_position = click.position
-		var cell := _cell_at(click.position)
+		var cell := _target_at(click.position)
+		_press_cell = cell
 		_grab = Ground.NO_CELL
 		if mode in [Mode.PLACE, Mode.MOVE] and _marker.cells.has_point(cell):
 			_grab = cell - _marker.cells.position
@@ -814,13 +819,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not _menu.current.is_empty():
 			_menu.close()
 		else:
-			_tap(_cell_at(_press_position))
+			_tap(_press_cell)
 
 
 func _touch(touch: InputEventScreenTouch) -> void:
 	if not touch.pressed:
 		_fingers.erase(touch.index)
 		return
+	# The first finger starts over, in case an earlier one left unnoticed.
+	if touch.index == 0:
+		_fingers.clear()
 	_fingers[touch.index] = touch.position
 	if _fingers.size() < 2:
 		return
@@ -902,7 +910,8 @@ func _drag(motion: InputEventMouseMotion) -> void:
 func _swipe(from: Vector2, to: Vector2) -> void:
 	var steps := maxi(1, ceili(from.distance_to(to) / SWIPE_STEP))
 	for step in steps + 1:
-		var cell := _cell_at(from.lerp(to, float(step) / steps))
+		var point := from.lerp(to, float(step) / steps)
+		var cell := _target_at(point) if _swipe_state == Plot.State.READY else _cell_at(point)
 		if not plots.has(cell) or plots[cell].state != _swipe_state:
 			continue
 		# The chosen seed ran out. Planting another kind is up to the player.
@@ -944,6 +953,32 @@ func _release_highlight() -> void:
 
 func _cell_at(screen_point: Vector2) -> Vector2i:
 	return FarmMap.to_cell(get_canvas_transform().affine_inverse() * screen_point)
+
+
+## The cell the player means: the crop under the finger, even where it stands
+## in front of another cell, or else the cell itself.
+func _target_at(screen_point: Vector2) -> Vector2i:
+	var cell := _cell_at(screen_point)
+	if mode != Mode.WORK and not (mode == Mode.PLACE and placing == BuildPicker.PLOT):
+		return cell
+	if mode == Mode.PLACE and _marker.cells.has_point(cell):
+		return cell
+	if plots.has(cell) and plots[cell].state == Plot.State.READY:
+		return cell
+	# Graves and order boards have something to tap for themselves.
+	if structures.has(cell) and (structures[cell] is Grave or structures[cell].id == &"order_board"):
+		return cell
+	var point := get_canvas_transform().affine_inverse() * screen_point
+	var best := Ground.NO_CELL
+	for near: Vector2i in plots:
+		var plot := plots[near]
+		# Only a ripe crop counts before what stands right under the finger.
+		if _cells_at(cell).has_area() and plot.state != Plot.State.READY:
+			continue
+		if plot.is_crop_at(point - plot.position) and (best == Ground.NO_CELL
+				or plot.position.y > plots[best].position.y):
+			best = near
+	return cell if best == Ground.NO_CELL else best
 
 
 func _is_on_farm(cell: Vector2i) -> bool:
@@ -1242,6 +1277,7 @@ func _help(type: StringName, cell: Vector2i) -> void:
 
 ## Goes back to working the farm, dropping any preview or removal.
 func _stop() -> void:
+	_waiting_harvest = Ground.NO_CELL
 	mode = Mode.WORK
 	_placed_in_a_row = 0
 	_marker.clear()
@@ -1415,9 +1451,12 @@ func _place_barn(cells: Rect2i) -> void:
 	_add_barn(cells)
 	Sound.play("place")
 	_farmer.work_at(barn.position + BUILDING_SPOT, &"celebrate")
+	var cell := _waiting_harvest
 	_stop()
 	_hint.text = "Barn built! Tap it to sell what you harvest."
 	_save_soon()
+	if plots.has(cell) and plots[cell].state == Plot.State.READY:
+		_work(cell)
 
 
 func _add_barn(cells: Rect2i) -> void:
@@ -1672,6 +1711,11 @@ func _work(cell: Vector2i, by_player := true) -> bool:
 		plot.wobble()
 		if by_player:
 			Sound.play("no")
+		if by_player and barn == null:
+			_waiting_harvest = cell
+			_start_placing(BuildPicker.BARN)
+			if _is_free(_marker.cells):
+				_hint.text = "Your harvest needs a barn. It's free!\nDrag it where you want it, then tap Place."
 		return false
 	if before == Plot.State.PLOWED:
 		plot.grow_seconds = GROW_SECONDS[_seeds.selected]

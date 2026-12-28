@@ -26,6 +26,10 @@ const DRY_TINT := Color(1.5, 1.75, 1.9)
 const DIRT_EFFECT := preload("res://assets/sprites/effects/dirt_particles.png")
 ## A new planting shows its seed packet this long before it sprouts.
 const PACKET_SECONDS := 2.0
+## How long a tap shows the time a crop still needs.
+const PEEK_SECONDS := 4.0
+## A finger this close to the ripe badge means the badge.
+const BADGE_TOUCH := 48.0
 const HARVEST_EFFECT := preload("res://assets/sprites/effects/harvest_sparkle.png")
 
 var state := State.EMPTY
@@ -55,6 +59,8 @@ var pressed := false:
 		pressed = value
 		queue_redraw()
 
+## Seconds the time stays in view.
+var _peek := 0.0
 var _stages: Array[Texture2D] = []
 var _bounce: Tween
 var _sign := PlotSign.new()
@@ -64,7 +70,7 @@ func _ready() -> void:
 	add_child(_sign)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not is_growing():
 		return
 	var age := Time.get_unix_time_from_system() - planted_at
@@ -75,8 +81,14 @@ func _process(_delta: float) -> void:
 		if state == State.PLANTED:
 			set_state(State.GROWING)
 		growth = age / grow_seconds
-	if is_growing():
+	if not is_growing():
+		return
+	# The crop itself shows how far it is. The time only comes up on a tap.
+	_peek -= delta
+	if _peek > 0.0:
 		_sign.show_time(seconds_left(), age / grow_seconds)
+	else:
+		_sign.hide()
 
 
 ## Planted, but not ripe yet.
@@ -91,6 +103,18 @@ func seconds_left() -> int:
 static func soil_rect() -> Rect2:
 	var size := SOIL.get_size() * TILE_SCALE
 	return Rect2(-size / 2.0, size)
+
+
+## Whether a spot, seen from the plot's center, is on its crop or ripe badge.
+## Crops stand taller than their cell, and players tap the face.
+func is_crop_at(point: Vector2) -> bool:
+	if state == State.READY and point.distance_to(PlotSign.BADGE_CENTER) < BADGE_TOUCH:
+		return true
+	if crop_id.is_empty():
+		return false
+	var stage := Stage.MATURE if state == State.READY else Stage.MID
+	var drawn := _stages[stage].get_size() * CROP_SCALE
+	return Rect2(Vector2(-drawn.x / 2.0, CROP_BASE - drawn.y), drawn).has_point(point)
 
 
 ## Applies a tap and returns true if it changed the plot.
@@ -109,6 +133,7 @@ func tap(seed_id: StringName) -> bool:
 			_pop(_stages[Stage.HARVESTED], CROP_SCALE, 130.0)
 			set_state(State.EMPTY)
 		_:
+			_peek = PEEK_SECONDS
 			wobble()
 			return false
 	wobble()
@@ -132,6 +157,7 @@ func dig_up() -> void:
 
 func set_state(new_state: State, new_crop: StringName = crop_id) -> void:
 	state = new_state
+	_peek = 0.0 if not is_growing() else _peek
 	crop_id = &"" if state in [State.EMPTY, State.PLOWED] else new_crop
 	if crop_id.is_empty():
 		is_matched = false

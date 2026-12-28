@@ -115,6 +115,9 @@ original. Nothing from the original game is reused.
   by, Corny throws at four farmhands, Punkin halves the harm to all zombies for 5
   seconds, Shroomy puts farmhands close by to sleep for 3 seconds, and Brutus
   hurts everyone close by and throws them back.
+- **Harvesting:** a tap anywhere on a crop counts, also on its face or its ripe
+  badge. Without a barn, a tap on a ripe crop offers the free barn and stores the
+  crop once it stands. The time left only shows for 4 seconds after a tap.
 - **Goals:** twelve goals with two to four steps each, such as harvesting 100
   pumpkins or winning with only Shambos, pay gold and brains. The Goals page
   collects them, and a green number on its icon shows how many wait.
