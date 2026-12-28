@@ -1,7 +1,10 @@
 extends Node2D
-## The farm: the player places plots on its grass, works them by tapping, and
-## the farm grows as they plant. Drag to look around.
-## Growth timers, saving, and gold come in the next milestones.
+## The farm: open grass where the player places plots and a barn, works the
+## plots by tapping, and stores what they harvest. Everything standing on the
+## farm was put there by the player. Drag to look around.
+## Saving and gold come in the next milestones.
+
+enum Mode { WORK, PLACE_PLOT, PLACE_BARN, REMOVE }
 
 const CROPS: Dictionary[StringName, String] = {
 	&"carrot": "Carrot",
@@ -11,50 +14,86 @@ const CROPS: Dictionary[StringName, String] = {
 	&"potato": "Potato",
 	&"sunflower": "Sunflower",
 }
+## Short stand-in times until the crop table in the design doc is filled in.
+const GROW_SECONDS: Dictionary[StringName, float] = {
+	&"carrot": 20.0,
+	&"sunflower": 30.0,
+	&"corn": 40.0,
+	&"tomato": 50.0,
+	&"potato": 60.0,
+	&"pumpkin": 75.0,
+}
 
-const START_SIZE := 4
+const START_SIZE := 5
 ## Crops planted in total before each expansion. Every expansion adds one
 ## column and one row, so the last size is START_SIZE + EXPANSIONS.size().
-const EXPANSIONS: Array[int] = [10, 22, 33, 45]
+const EXPANSIONS: Array[int] = [16, 30, 45]
 
 ## How far a finger may slide, in pixels, and still count as a tap.
 const TAP_SLOP := 24.0
-## Shifts the view so the farm is centered above the seed cards.
-const VIEW_OFFSET := Vector2(0, 150)
+## Shifts the view so the farm is centered above the buttons.
+const VIEW_OFFSET := Vector2(0, 230)
 ## Where the farmer stands to work a cell, from its center.
 const WORK_SPOT := Vector2(-112, 14)
+## Where the farmer stands at the barn, from its center.
+const BARN_SPOT := Vector2(-40, 170)
 
 var farm_size := START_SIZE
 var crops_planted := 0
 var plots: Dictionary[Vector2i, Plot] = {}
+var barn: Barn
+var barn_cells := Rect2i()
+var mode := Mode.WORK
 
 var _press_position := Vector2.ZERO
 var _is_pressing := false
 var _is_dragging := false
+## While the player drags a preview: the pressed cell within it.
+var _grab := Ground.NO_CELL
 var _camera_tween: Tween
 
 @onready var _ground: Ground = $Ground
-@onready var _scenery: Scenery = $World/Scenery
 @onready var _plots: Node2D = $World/Plots
 @onready var _farmer: Farmer = $World/Farmer
+@onready var _marker: Marker = $Marker
 @onready var _camera: Camera2D = $Camera
 @onready var _progress: Label = $HUD/Progress
 @onready var _hint: Label = $HUD/Hint
+@onready var _actions: ActionBar = $HUD/Actions
 @onready var _seeds: SeedPicker = $HUD/Seeds
+@onready var _barn_panel: BarnPanel = $HUD/BarnPanel
 
 
 func _ready() -> void:
+	get_tree().quit_on_go_back = false
 	_seeds.setup(CROPS)
 	_seeds.seed_selected.connect(func(id: StringName) -> void:
+		_stop()
 		_hint.text = "%s seeds ready. Tap a plowed plot!" % CROPS[id])
+	_actions.barn_pressed.connect(_start_barn)
+	_actions.remove_pressed.connect(_start_removing)
+	_actions.confirmed.connect(_confirm)
+	_actions.cancelled.connect(_cancel)
 	_farmer.position = FarmMap.to_world(Vector2(1, 1))
 	_camera.position = _farm_center()
 	_show_farm()
+	_stop()
+
+
+## The phone's back button backs out of what is open before it quits.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if _barn_panel.visible:
+		_barn_panel.hide()
+	elif mode != Mode.WORK:
+		_cancel()
+	else:
+		get_tree().quit()
 
 
 func _show_farm() -> void:
 	_ground.farm_size = farm_size
-	_scenery.surround(farm_size)
 	_show_progress()
 
 
@@ -79,8 +118,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_is_dragging = false
 		_press_position = click.position
 		var cell := _cell_at(click.position)
-		_ground.highlighted = cell if _is_on_farm(cell) else Ground.NO_CELL
-		if plots.has(cell):
+		_grab = Ground.NO_CELL
+		if _is_placing() and _marker.cells.has_point(cell):
+			_grab = cell - _marker.cells.position
+		_ground.highlighted = cell if mode == Mode.WORK and _is_on_farm(cell) else Ground.NO_CELL
+		if mode == Mode.WORK and plots.has(cell):
 			plots[cell].pressed = true
 	elif _is_pressing:
 		_is_pressing = false
@@ -97,6 +139,9 @@ func _drag(motion: InputEventMouseMotion) -> void:
 		_release_highlight()
 		if _camera_tween:
 			_camera_tween.kill()
+	if _grab != Ground.NO_CELL:
+		_move_preview(_cell_at(motion.position) - _grab)
+		return
 	var center := _farm_center()
 	var reach := FarmMap.TILE * farm_size / 2.0
 	_camera.position = (_camera.position - motion.relative / _camera.zoom) \
@@ -122,13 +167,111 @@ func _farm_center() -> Vector2:
 	return FarmMap.to_world(Vector2.ONE * (farm_size - 1) / 2.0) + VIEW_OFFSET
 
 
+func _is_placing() -> bool:
+	return mode == Mode.PLACE_PLOT or mode == Mode.PLACE_BARN
+
+
 func _tap(cell: Vector2i) -> void:
-	if plots.has(cell):
-		_work(cell)
-	elif _is_on_farm(cell):
-		_place_plot(cell)
-	elif cell.x >= 0 and cell.y >= 0 and farm_size < START_SIZE + EXPANSIONS.size():
-		_hint.text = "Plant more crops to clear this land."
+	match mode:
+		Mode.PLACE_PLOT when plots.has(cell) or barn_cells.has_point(cell):
+			_stop()
+			_tap(cell)
+		Mode.PLACE_PLOT, Mode.PLACE_BARN:
+			if _marker.cells.has_point(cell):
+				_confirm()
+			elif _is_on_farm(cell):
+				_move_preview(cell)
+		Mode.REMOVE:
+			_choose_removal(cell)
+		Mode.WORK when plots.has(cell):
+			_work(cell)
+		Mode.WORK when barn_cells.has_point(cell):
+			_barn_panel.open(barn, CROPS.keys())
+		Mode.WORK when _is_on_farm(cell):
+			mode = Mode.PLACE_PLOT
+			_move_preview(cell)
+		Mode.WORK when farm_size < START_SIZE + EXPANSIONS.size():
+			_hint.text = "Plant more crops to make your farm bigger."
+
+
+## Goes back to working the farm, dropping any preview or removal.
+func _stop() -> void:
+	mode = Mode.WORK
+	_marker.clear()
+	_actions.show_tools(barn == null, barn != null or not plots.is_empty())
+
+
+func _cancel() -> void:
+	var was_removing := mode == Mode.REMOVE
+	_stop()
+	_hint.text = "Nothing was removed." if was_removing else "Placement cancelled."
+
+
+func _confirm() -> void:
+	match mode:
+		Mode.PLACE_PLOT when _is_free(_marker.cells):
+			_place_plot(_marker.cells.position)
+		Mode.PLACE_BARN when _is_free(_marker.cells):
+			_place_barn(_marker.cells)
+		Mode.REMOVE when _marker.cells.has_area():
+			_remove(_marker.cells.position)
+
+
+func _is_free(cells: Rect2i) -> bool:
+	if not Rect2i(0, 0, farm_size, farm_size).encloses(cells) or cells.intersects(barn_cells):
+		return false
+	return not plots.keys().any(func(cell: Vector2i) -> bool: return cells.has_point(cell))
+
+
+## Moves the preview to `cell`, kept on the farm.
+func _move_preview(cell: Vector2i) -> void:
+	var is_barn := mode == Mode.PLACE_BARN
+	var span := Barn.SPAN if is_barn else Vector2i.ONE
+	var cells := Rect2i(cell.clamp(Vector2i.ZERO, Vector2i.ONE * farm_size - span), span)
+	var free := _is_free(cells)
+	var color := Marker.FREE if free else Marker.BLOCKED
+	if is_barn:
+		_marker.mark(cells, color, Barn.TEXTURE, Barn.sprite_rect())
+	else:
+		_marker.mark(cells, color, Plot.SOIL, Plot.soil_rect())
+	_actions.show_choice("Place barn" if is_barn else "Place plot", HudStyle.GO, free)
+	if not free:
+		_hint.text = "Something is in the way. Try another spot."
+	elif is_barn:
+		_hint.text = "Drag the barn where you want it."
+	else:
+		_hint.text = "Tap again to place a plot here."
+
+
+func _start_barn() -> void:
+	mode = Mode.PLACE_BARN
+	_center_view()
+	_move_preview(_find_barn_spot())
+
+
+## The free spot for a barn nearest to the back of the farm, where it hides
+## the least. Falls back to the back corner if there is none.
+func _find_barn_spot() -> Vector2i:
+	var best := Vector2i.ZERO
+	var best_depth := INF
+	for col in farm_size:
+		for row in farm_size:
+			var cell := Vector2i(col, row)
+			if col + row < best_depth and _is_free(Rect2i(cell, Barn.SPAN)):
+				best = cell
+				best_depth = col + row
+	return best
+
+
+func _place_barn(cells: Rect2i) -> void:
+	barn = Barn.new()
+	barn.name = "Barn"
+	barn.position = FarmMap.center_of(cells)
+	barn_cells = cells
+	_plots.add_child(barn)
+	_farmer.work_at(barn.position + BARN_SPOT, &"celebrate")
+	_stop()
+	_hint.text = "Barn built! Your harvest goes in here."
 
 
 func _place_plot(cell: Vector2i) -> void:
@@ -139,13 +282,54 @@ func _place_plot(cell: Vector2i) -> void:
 	plots[cell] = plot
 	plot.wobble()
 	_send_farmer(cell, &"idle")
+	_stop()
 	_hint.text = "New plot! Tap it to plow."
+
+
+func _start_removing() -> void:
+	mode = Mode.REMOVE
+	_actions.show_choice("")
+	_hint.text = "Tap what you want to remove."
+
+
+func _choose_removal(cell: Vector2i) -> void:
+	if plots.has(cell):
+		var crop: String = CROPS.get(plots[cell].crop_id, "")
+		_marker.mark(Rect2i(cell, Vector2i.ONE), Marker.BLOCKED)
+		_hint.text = "Remove this plot?" if crop.is_empty() else "Remove this plot and its %s?" % crop.to_lower()
+	elif barn_cells.has_point(cell):
+		_marker.mark(barn_cells, Marker.BLOCKED)
+		var stored := barn.stored()
+		_hint.text = "Remove the barn?" if stored == 0 else "Remove the barn and the %d crops in it?" % stored
+	else:
+		_marker.clear()
+		_start_removing()
+		return
+	_actions.show_choice("Remove", HudStyle.STOP)
+
+
+func _remove(cell: Vector2i) -> void:
+	if plots.has(cell):
+		plots[cell].queue_free()
+		plots.erase(cell)
+		_hint.text = "Plot removed."
+	else:
+		barn.queue_free()
+		barn = null
+		barn_cells = Rect2i()
+		_hint.text = "Barn removed."
+	_stop()
 
 
 func _work(cell: Vector2i) -> void:
 	var plot := plots[cell]
 	var before := plot.state
 	var crop_name: String = CROPS.get(plot.crop_id, "")
+	if before == Plot.State.READY and not _store(plot.crop_id):
+		plot.wobble()
+		return
+	if before == Plot.State.PLOWED:
+		plot.grow_seconds = GROW_SECONDS[_seeds.selected]
 	plot.tap(_seeds.selected)
 	match before:
 		Plot.State.EMPTY:
@@ -156,10 +340,21 @@ func _work(cell: Vector2i) -> void:
 			_hint.text = "%s planted!" % CROPS[plot.crop_id]
 			_count_planted_crop()
 		Plot.State.PLANTED, Plot.State.GROWING:
-			_hint.text = "%s is still growing." % crop_name
+			_hint.text = "%s will be ready in %d seconds." % [crop_name, plot.seconds_left()]
 		Plot.State.READY:
 			_send_farmer(cell, &"celebrate")
-			_hint.text = "%s harvested!" % crop_name
+			_hint.text = "%s stored! Barn: %d / %d" % [crop_name, barn.stored(), barn.capacity()]
+
+
+## Puts a ripe crop in the barn, or tells the player why it has to wait.
+func _store(crop_id: StringName) -> bool:
+	if barn == null:
+		_hint.text = "Build a barn to store your harvest."
+		return false
+	if not barn.store(crop_id):
+		_hint.text = "Your barn is full."
+		return false
+	return true
 
 
 func _send_farmer(cell: Vector2i, pose: StringName) -> void:
@@ -179,6 +374,10 @@ func _expand() -> void:
 	farm_size += 1
 	_show_farm()
 	_hint.text = "Your farm grew to %d x %d!" % [farm_size, farm_size]
+	_center_view()
+
+
+func _center_view() -> void:
 	if _camera_tween:
 		_camera_tween.kill()
 	_camera_tween = create_tween()

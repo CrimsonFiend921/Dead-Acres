@@ -23,15 +23,20 @@ original. Nothing from the original game is reused.
 
 ## Systems
 
-- **Farm grid:** the farm is open grass on one isometric tile grid. The player
-  places plots by tapping empty grass, then works them. Plots have states
+- **Farm grid:** the farm is open grass on one isometric tile grid, and
+  everything standing on it was placed by the player. Tapping empty grass
+  previews a plot, which the player confirms or cancels. Plots have states
   (empty, plowed, planted, growing, ready) and stay in place after harvest.
-- **Farm expansion:** the farm starts at 4 x 4 tiles and grows one column and
-  one row at a time, up to 8 x 8, clearing the wild land in front of it. For
-  now each step is earned by the total number of crops planted (10, 22, 33,
-  45). Revisit once levels and gold exist.
+  Anything placed can be removed again, after a confirmation.
+- **Barn:** the player places one beginner barn (2 x 2 tiles), which stores up
+  to 100 harvested crops. Ripe crops wait on their plot until there is a barn
+  with room. Barn upgrades come later.
+- **Farm expansion:** the farm starts at 5 x 5 tiles and grows one column and
+  one row at a time, up to 8 x 8. For now each step is earned by the total
+  number of crops planted (16, 30, 45). Revisit once levels and gold exist.
 - **Real-time growth timers** that keep ticking while the app is closed
-  (save timestamps, compute on load).
+  (save timestamps, compute on load). Until the crop table below is filled
+  in, crops take 20 to 75 seconds.
 - **Two currencies:** gold (earned) and brains (premium, earned from
   invasions and daily rewards).
 - **Zombie types:** 10 to 15, each with a grow time, cost, and a combat

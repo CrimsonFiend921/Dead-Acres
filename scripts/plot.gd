@@ -22,10 +22,16 @@ const SOIL := preload("res://assets/sprites/terrain/dirt_plot_empty.png")
 ## Unplowed soil is the same tile, dried out.
 const DRY_TINT := Color(1.5, 1.75, 1.9)
 const DIRT_EFFECT := preload("res://assets/sprites/effects/dirt_particles.png")
+## A new planting shows its seed packet this long before it sprouts.
+const PACKET_SECONDS := 2.0
 const HARVEST_EFFECT := preload("res://assets/sprites/effects/harvest_sparkle.png")
 
 var state := State.EMPTY
 var crop_id: StringName = &""
+
+## When the crop was planted, in Unix time, and how long it takes to ripen.
+var planted_at := 0.0
+var grow_seconds := 60.0
 
 ## How far a growing crop has come, from 0 to 1.
 var growth := 0.0:
@@ -42,6 +48,28 @@ var _stages: Array[Texture2D] = []
 var _bounce: Tween
 
 
+func _process(_delta: float) -> void:
+	if state != State.PLANTED and state != State.GROWING:
+		return
+	var age := Time.get_unix_time_from_system() - planted_at
+	if age >= grow_seconds:
+		set_state(State.READY)
+		wobble()
+	elif age >= PACKET_SECONDS:
+		if state == State.PLANTED:
+			set_state(State.GROWING)
+		growth = age / grow_seconds
+
+
+func seconds_left() -> int:
+	return maxi(1, ceili(planted_at + grow_seconds - Time.get_unix_time_from_system()))
+
+
+static func soil_rect() -> Rect2:
+	var size := SOIL.get_size() * TILE_SCALE
+	return Rect2(-size / 2.0, size)
+
+
 ## Applies a tap and returns true if it changed the plot.
 ## Planted and growing plots only wobble: they have to ripen first.
 func tap(seed_id: StringName) -> bool:
@@ -50,6 +78,8 @@ func tap(seed_id: StringName) -> bool:
 			set_state(State.PLOWED)
 			_pop(DIRT_EFFECT, EFFECT_SCALE, 0.0)
 		State.PLOWED:
+			planted_at = Time.get_unix_time_from_system()
+			growth = 0.0
 			set_state(State.PLANTED, seed_id)
 		State.READY:
 			_pop(HARVEST_EFFECT, EFFECT_SCALE, 0.0)
@@ -97,9 +127,8 @@ func _pop(sprite_texture: Texture2D, sprite_scale: float, rise: float) -> void:
 func _draw() -> void:
 	if pressed:
 		draw_set_transform(Vector2(0, PRESSED_OFFSET))
-	var tile_size := SOIL.get_size() * TILE_SCALE
 	var tint := DRY_TINT if state == State.EMPTY else Color.WHITE
-	draw_texture_rect(SOIL, Rect2(-tile_size / 2.0, tile_size), false, tint)
+	draw_texture_rect(SOIL, soil_rect(), false, tint)
 	match state:
 		State.PLANTED:
 			_draw_stage(Stage.SEED_PACKET, PACKET_SCALE)

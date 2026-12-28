@@ -23,3 +23,8 @@ static func diamond(cell: Vector2, span := Vector2.ONE) -> PackedVector2Array:
 		to_world(back), to_world(back + Vector2(span.x, 0)),
 		to_world(back + span), to_world(back + Vector2(0, span.y)),
 	])
+
+
+## Center of a block of cells.
+static func center_of(cells: Rect2i) -> Vector2:
+	return to_world(Vector2(cells.position) + Vector2(cells.size - Vector2i.ONE) / 2.0)
