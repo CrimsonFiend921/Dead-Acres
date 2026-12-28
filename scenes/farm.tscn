@@ -9,6 +9,9 @@
 [ext_resource type="Script" path="res://scripts/barn_panel.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/bottom_menu.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/gold_counter.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/stat_bar.gd" id="10"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/xp_star.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/icons/energy.svg" id="12"]
 
 [node name="Farm" type="Node2D"]
 script = ExtResource("1")
@@ -34,29 +37,37 @@ zoom = Vector2(0.75, 0.75)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
-[node name="Title" type="Label" parent="HUD"]
+[node name="TopBar" type="HBoxContainer" parent="HUD"]
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 60.0
-offset_bottom = 160.0
-theme_override_colors/font_color = Color(1, 0.95, 0.84, 1)
-theme_override_colors/font_outline_color = Color(0.231, 0.141, 0.09, 1)
-theme_override_constants/outline_size = 24
-theme_override_font_sizes/font_size = 76
-text = "DEAD ACRES"
-horizontal_alignment = 1
+offset_left = 24.0
+offset_top = 64.0
+offset_right = -28.0
+offset_bottom = 148.0
+mouse_filter = 2
+theme_override_constants/separation = 18
 
-[node name="Progress" type="Label" parent="HUD"]
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 160.0
-offset_bottom = 220.0
-theme_override_colors/font_color = Color(1, 0.95, 0.84, 1)
-theme_override_colors/font_outline_color = Color(0.231, 0.141, 0.09, 1)
-theme_override_constants/outline_size = 14
-theme_override_font_sizes/font_size = 38
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Level" type="Control" parent="HUD/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+size_flags_stretch_ratio = 1.25
+script = ExtResource("10")
+picture = ExtResource("11")
+color = Color(0.47, 0.74, 0.22, 1)
+
+[node name="Energy" type="Control" parent="HUD/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+script = ExtResource("10")
+picture = ExtResource("12")
+color = Color(0.95, 0.66, 0.13, 1)
+
+[node name="Gold" type="PanelContainer" parent="HUD/TopBar"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("9")
 
 [node name="Hint" type="Label" parent="HUD"]
 anchors_preset = 12
@@ -91,9 +102,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("2")
-
-[node name="Gold" type="PanelContainer" parent="HUD"]
-script = ExtResource("9")
 
 [node name="Menu" type="Panel" parent="HUD"]
 script = ExtResource("8")

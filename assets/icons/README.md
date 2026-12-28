@@ -7,3 +7,7 @@ Each file is 392 x 424 pixels, twice its size on screen, with the picture at
 the bottom center. To replace one, keep that size and the file name. The game
 draws the chosen crop on the front of the blank bag in `seeds.png`, at
 `BAG_FRONT` in `scripts/menu_icons.gd`.
+
+`energy.svg` is a stand-in for the bolt on the energy bar. The bars themselves
+are drawn in `scripts/stat_bar.gd`, because the ones in the asset pack have
+their fill and numbers painted in.

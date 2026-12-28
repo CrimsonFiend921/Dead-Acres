@@ -23,6 +23,9 @@ original. Nothing from the original game is reused.
 
 ## Systems
 
+- **Top of the farm screen:** level and XP progress, energy, and gold. Energy is
+  the zombies' stamina: invasions use it up and it refills over time. Farming
+  never costs energy. It stays full until invasions exist.
 - **Farm screen:** eight icons around the edges, each opening a menu that
   slides up from the bottom and stays hidden otherwise. Along the bottom, near
   the thumbs: Seeds, Building, Tools, Zombies, and Invasion. Near the top: Closet (the
@@ -83,12 +86,12 @@ or a farm saved before there was gold, starts with 50 gold.
 
 | Crop | 5 seeds | Grow time | Sell price | XP |
 | ---- | ------: | --------: | ---------: | -: |
-| Carrot | free | 20 s | 2 | TBD |
-| Sunflower | 10 | 30 s | 6 | TBD |
-| Corn | 15 | 40 s | 9 | TBD |
-| Tomato | 25 | 50 s | 13 | TBD |
-| Potato | 30 | 60 s | 16 | TBD |
-| Pumpkin | 50 | 75 s | 24 | TBD |
+| Carrot | free | 20 s | 2 | 1 |
+| Sunflower | 10 | 30 s | 6 | 2 |
+| Corn | 15 | 40 s | 9 | 3 |
+| Tomato | 25 | 50 s | 13 | 4 |
+| Potato | 30 | 60 s | 16 | 5 |
+| Pumpkin | 50 | 75 s | 24 | 6 |
 
 ### Zombies
 
@@ -116,7 +119,11 @@ Starting values, set in `scripts/prices.gd`. Plot upgrades TBD.
 
 ### Levels
 
-Level/XP curve for levels 1 to 10 TBD.
+Harvesting earns XP. Levels don't unlock anything yet.
+
+| To reach level | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| -------------- | -: | -: | -: | -: | -: | -: | -: | -: | -: |
+| XP needed | 10 | 20 | 35 | 50 | 70 | 95 | 125 | 160 | 200 |
 
 ### Invasion maps
 

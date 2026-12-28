@@ -1,11 +1,8 @@
 class_name GoldCounter
 extends PanelContainer
-## The player's gold, at the top right of the farm screen. The frame is drawn
+## The player's gold, at the right end of the bar at the top of the farm screen. The frame is drawn
 ## here until there is a blank counter to put behind the number: set that as
 ## the "panel" style.
-
-const EDGE := 36.0
-const TOP := 72.0
 
 var _amount := HudStyle.label("", 44)
 var _shown := -1
@@ -27,12 +24,6 @@ func _ready() -> void:
 	row.add_child(HudStyle.coin(60))
 	row.add_child(_amount)
 	add_child(row)
-	# Longer numbers make it wider to the left.
-	grow_horizontal = GROW_DIRECTION_BEGIN
-	set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
-	offset_left = -EDGE
-	offset_right = -EDGE
-	offset_top = TOP
 
 
 func show_gold(gold: int) -> void:

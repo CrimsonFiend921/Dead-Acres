@@ -44,6 +44,8 @@ var farm_size := START_SIZE
 ## Only counted, for the player's records.
 var crops_planted := 0
 var inventory := Inventory.new()
+var experience := Experience.new()
+var energy := Energy.new()
 var plots: Dictionary[Vector2i, Plot] = {}
 var barn: Barn
 var barn_cells := Rect2i()
@@ -70,7 +72,6 @@ var _is_save_due := false
 @onready var _farmer: Farmer = $World/Farmer
 @onready var _marker: Marker = $Marker
 @onready var _camera: Camera2D = $Camera
-@onready var _progress: Label = $HUD/Progress
 @onready var _hint: Label = $HUD/Hint
 @onready var _actions: ActionBar = $HUD/Actions
 @onready var _icons: MenuIcons = $HUD/Icons
@@ -79,7 +80,9 @@ var _is_save_due := false
 @onready var _building: BuildPicker = _menu.building
 @onready var _tools: ToolPicker = _menu.tools
 @onready var _store: StorePicker = _menu.store
-@onready var _gold: GoldCounter = $HUD/Gold
+@onready var _gold: GoldCounter = $HUD/TopBar/Gold
+@onready var _level: StatBar = $HUD/TopBar/Level
+@onready var _energy: StatBar = $HUD/TopBar/Energy
 @onready var _barn_panel: BarnPanel = $HUD/BarnPanel
 
 
@@ -99,6 +102,8 @@ func _ready() -> void:
 	_barn_panel.sold.connect(_sell)
 	_barn_panel.sold_everything.connect(_sell_everything)
 	inventory.changed.connect(_show_inventory)
+	experience.changed.connect(_show_level)
+	energy.changed.connect(_show_energy)
 	_icons.icon_pressed.connect(_toggle_menu)
 	_building.build_pressed.connect(_start_placing)
 	_building.store_wanted.connect(_open_store)
@@ -109,6 +114,8 @@ func _ready() -> void:
 	_farmer.position = FarmMap.to_world(Vector2(1, 1))
 	_load_save()
 	_show_inventory()
+	_show_level()
+	_show_energy()
 	_camera.position = _farm_center()
 	_show_farm()
 	_stop()
@@ -160,6 +167,14 @@ func _show_inventory() -> void:
 	_seeds.refresh(inventory)
 	_building.refresh(inventory, _find_spot(Vector2i.ONE) != Ground.NO_CELL, barn != null)
 	_store.refresh(inventory, _land_price())
+
+
+func _show_level() -> void:
+	_level.show_value("Level %d" % experience.level, experience.progress())
+
+
+func _show_energy() -> void:
+	_energy.show_value("Energy", float(energy.amount) / Energy.FULL)
 
 
 func _buy(id: StringName) -> void:
@@ -219,6 +234,8 @@ func _save_now() -> void:
 		"plots": saved_plots, "structures": saved_structures,
 	}
 	data.merge(inventory.to_save())
+	data.merge(experience.to_save())
+	data.merge(energy.to_save())
 	if barn:
 		data["barn"] = {
 			"col": barn_cells.position.x, "row": barn_cells.position.y,
@@ -236,6 +253,8 @@ func _load_save() -> void:
 	farm_size = clampi(int(data.get("farm_size", 0)), START_SIZE, max_size)
 	crops_planted = int(data.get("crops_planted", 0))
 	inventory.restore(data)
+	experience.restore(data)
+	energy.restore(data)
 	if data.has("barn"):
 		var saved: Dictionary = data["barn"]
 		var cells := Rect2i(Vector2i(int(saved["col"]), int(saved["row"])), Barn.SPAN)
@@ -274,14 +293,6 @@ func _restore_plot(plot: Plot, saved: Dictionary) -> void:
 
 func _show_farm() -> void:
 	_ground.farm_size = farm_size
-	_show_progress()
-
-
-func _show_progress() -> void:
-	if farm_size == max_size:
-		_progress.text = "Your farm is as big as it gets!"
-	else:
-		_progress.text = "More land: %d gold in the Store" % _land_price()
 
 
 ## What the next farm size costs, or 0 once the farm is as big as it gets.
@@ -610,7 +621,8 @@ func _remove(cell: Vector2i) -> void:
 func _work(cell: Vector2i) -> void:
 	var plot := plots[cell]
 	var before := plot.state
-	var crop_name: String = CROPS.get(plot.crop_id, "")
+	var crop_id := plot.crop_id
+	var crop_name: String = CROPS.get(crop_id, "")
 	if before == Plot.State.READY and not _store_crop(plot.crop_id):
 		plot.wobble()
 		return
@@ -630,7 +642,11 @@ func _work(cell: Vector2i) -> void:
 			_hint.text = "%s will be ready in %d seconds." % [crop_name, plot.seconds_left()]
 		Plot.State.READY:
 			_send_farmer(cell, &"celebrate")
-			_hint.text = "%s stored! Barn: %d / %d" % [crop_name, barn.stored(), barn.capacity()]
+			var earned := Experience.CROPS[crop_id]
+			if experience.earn(earned):
+				_hint.text = "You reached level %d!" % experience.level
+			else:
+				_hint.text = "%s stored! +%d XP. Barn: %d / %d" % [crop_name, earned, barn.stored(), barn.capacity()]
 	_save_soon()
 
 
