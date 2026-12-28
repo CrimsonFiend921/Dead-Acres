@@ -1,0 +1,57 @@
+class_name SeedPicker
+extends HBoxContainer
+## Row of seed cards along the bottom of the farm. One seed is always selected.
+
+signal seed_selected(crop_id: StringName)
+
+const CARD_SIZE := Vector2(300, 250)
+const CARD_COLOR := Color("fff3d6")
+const SELECTED_COLOR := Color("ffe07a")
+const BORDER_COLOR := Color("a8743f")
+
+var selected: StringName
+
+
+## `crops` maps a crop id to its display name.
+func setup(crops: Dictionary[StringName, String]) -> void:
+	var group := ButtonGroup.new()
+	for id in crops:
+		var card := _make_card(id, crops[id])
+		card.button_group = group
+		add_child(card)
+		if selected.is_empty():
+			selected = id
+			card.set_pressed_no_signal(true)
+
+
+func _make_card(id: StringName, title: String) -> Button:
+	var card := Button.new()
+	card.custom_minimum_size = CARD_SIZE
+	card.toggle_mode = true
+	card.focus_mode = Control.FOCUS_NONE
+	card.text = title
+	card.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card.add_theme_font_size_override("font_size", 44)
+	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		card.add_theme_color_override(color_name, FarmArt.OUTLINE)
+	for style_name in ["normal", "hover"]:
+		card.add_theme_stylebox_override(style_name, _card_style(CARD_COLOR, BORDER_COLOR, 6))
+	for style_name in ["pressed", "hover_pressed"]:
+		card.add_theme_stylebox_override(style_name, _card_style(SELECTED_COLOR, FarmArt.OUTLINE, 10))
+	card.draw.connect(func() -> void:
+		FarmArt.crop(card, id, Vector2(card.size.x / 2.0, 148), 1.5, true))
+	card.pressed.connect(func() -> void:
+		selected = id
+		seed_selected.emit(id))
+	return card
+
+
+func _card_style(fill: Color, border: Color, border_width: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(border_width)
+	style.set_corner_radius_all(36)
+	# Push the label below the crop picture.
+	style.content_margin_top = 160
+	return style
