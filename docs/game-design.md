@@ -23,7 +23,13 @@ original. Nothing from the original game is reused.
 
 ## Systems
 
-- **Farm grid:** plots with states (empty, plowed, planted, growing, ready).
+- **Farm grid:** the farm is open grass on one isometric tile grid. The player
+  places plots by tapping empty grass, then works them. Plots have states
+  (empty, plowed, planted, growing, ready) and stay in place after harvest.
+- **Farm expansion:** the farm starts at 4 x 4 tiles and grows one column and
+  one row at a time, up to 8 x 8, clearing the wild land in front of it. For
+  now each step is earned by the total number of crops planted (10, 22, 33,
+  45). Revisit once levels and gold exist.
 - **Real-time growth timers** that keep ticking while the app is closed
   (save timestamps, compute on load).
 - **Two currencies:** gold (earned) and brains (premium, earned from

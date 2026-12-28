@@ -1,7 +1,7 @@
 class_name Plot
 extends Node2D
-## One isometric farm plot: its state, its crop, and how it looks.
-## The node's position is the center of the plot's top face.
+## A plot the player placed on the farm: its state, its crop, and how it looks.
+## The node's position is the center of its cell.
 
 signal state_changed(plot: Plot)
 
@@ -10,7 +10,6 @@ enum State { EMPTY, PLOWED, PLANTED, GROWING, READY }
 ## Order of the sprites in a crop's stage list.
 enum Stage { SEED_PACKET, SPROUT, MID, MATURE, HARVESTED }
 
-const TILE := Vector2(284, 150)
 const PRESSED_OFFSET := 8.0
 const TILE_SCALE := 1.95
 const CROP_SCALE := 1.55
@@ -19,8 +18,9 @@ const EFFECT_SCALE := 2.6
 ## Where the bottom of a crop sprite sits, below the tile center.
 const CROP_BASE := 48.0
 
-const GRASS := preload("res://assets/sprites/terrain/grass_tile.png")
 const SOIL := preload("res://assets/sprites/terrain/dirt_plot_empty.png")
+## Unplowed soil is the same tile, dried out.
+const DRY_TINT := Color(1.5, 1.75, 1.9)
 const HARVEST_EFFECT := preload("res://assets/sprites/effects/harvest_sparkle.png")
 
 var state := State.EMPTY
@@ -54,9 +54,9 @@ func tap(seed_id: StringName) -> bool:
 			_pop(_stages[Stage.HARVESTED], CROP_SCALE, 130.0)
 			set_state(State.EMPTY)
 		_:
-			_wobble()
+			wobble()
 			return false
-	_wobble()
+	wobble()
 	return true
 
 
@@ -68,13 +68,7 @@ func set_state(new_state: State, new_crop: StringName = crop_id) -> void:
 	state_changed.emit(self)
 
 
-## True if a point, in the parent's coordinates, is on this plot's diamond.
-func contains(point: Vector2) -> bool:
-	var from_center := (point - position).abs() / (TILE / 2.0)
-	return from_center.x + from_center.y <= 1.0
-
-
-func _wobble() -> void:
+func wobble() -> void:
 	if _bounce:
 		_bounce.kill()
 	scale = Vector2(1.08, 0.88)
@@ -101,9 +95,9 @@ func _pop(sprite_texture: Texture2D, sprite_scale: float, rise: float) -> void:
 func _draw() -> void:
 	if pressed:
 		draw_set_transform(Vector2(0, PRESSED_OFFSET))
-	var tile := GRASS if state == State.EMPTY else SOIL
-	var tile_size := tile.get_size() * TILE_SCALE
-	draw_texture_rect(tile, Rect2(-tile_size / 2.0, tile_size), false)
+	var tile_size := SOIL.get_size() * TILE_SCALE
+	var tint := DRY_TINT if state == State.EMPTY else Color.WHITE
+	draw_texture_rect(SOIL, Rect2(-tile_size / 2.0, tile_size), false, tint)
 	match state:
 		State.PLANTED:
 			_draw_stage(Stage.SEED_PACKET, PACKET_SCALE)
