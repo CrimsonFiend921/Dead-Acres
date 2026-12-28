@@ -889,8 +889,8 @@
       "category": "terrain"
     },
     "ui/arrow.png": {
-      "width": 48,
-      "height": 43,
+      "width": 47,
+      "height": 42,
       "category": "ui"
     },
     "ui/brain_icon.png": {
@@ -914,8 +914,8 @@
       "category": "ui"
     },
     "ui/check.png": {
-      "width": 47,
-      "height": 42,
+      "width": 48,
+      "height": 43,
       "category": "ui"
     },
     "ui/clock.png": {
