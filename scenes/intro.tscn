@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/intro/backdrop.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/intro/logo.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/intro/button_play.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/intro/button_shop.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/intro/button_store.png" id="5"]
 [ext_resource type="Texture2D" path="res://assets/intro/button_invasion.png" id="6"]
 [ext_resource type="Texture2D" path="res://assets/intro/button_settings.png" id="7"]
 [ext_resource type="Texture2D" path="res://assets/intro/button_high_score.png" id="8"]
@@ -42,7 +42,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Shop" type="TextureButton" parent="Buttons"]
+[node name="Store" type="TextureButton" parent="Buttons"]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5

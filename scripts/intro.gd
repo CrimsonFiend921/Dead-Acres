@@ -8,7 +8,7 @@ const FARM_SCENE := "res://scenes/farm.tscn"
 
 ## Buttons whose features don't exist yet, and what they say when tapped.
 const COMING_SOON: Dictionary[StringName, String] = {
-	&"Shop": "The shop isn't open yet!",
+	&"Store": "The store isn't open yet!",
 	&"Invasion": "Invasions are coming later!",
 	&"Settings": "Settings are coming later!",
 	&"HighScore": "High scores are coming later!",
