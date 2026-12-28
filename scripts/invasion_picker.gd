@@ -1,14 +1,19 @@
 class_name InvasionPicker
 extends VBoxContainer
-## The Invasion menu: who the neighbor is, who goes, and in which order.
+## The Invasion menu: which neighbor to visit, who goes, and in which order.
 
-signal invade_pressed(line: Array[Zombie])
+signal invade_pressed(line: Array[Zombie], rival: StringName)
 
 ## Fewer zombies than this never leave the farm.
 const FEWEST := 3
 const SLOT_SIZE := Vector2(116, 120)
 
+## The farm the player chose.
+var rival := Rival.FIRST
+
 var _army: Army
+var _records: Records
+var _farms: Dictionary[StringName, Button] = {}
 var _energy: Energy
 var _about := HudStyle.label("", 34)
 var _tip := HudStyle.label("", 30)
@@ -20,6 +25,17 @@ var _is_filled := false
 
 func _init() -> void:
 	add_theme_constant_override("separation", 14)
+	var farms := HBoxContainer.new()
+	farms.alignment = BoxContainer.ALIGNMENT_CENTER
+	farms.add_theme_constant_override("separation", 14)
+	for id in Rival.ALL:
+		var farm := HudStyle.button("", Vector2(320, 92), 30, HudStyle.CARD)
+		farm.pressed.connect(func() -> void:
+			rival = id
+			_show())
+		farms.add_child(farm)
+		_farms[id] = farm
+	add_child(farms)
 	add_child(_about)
 	add_child(_line)
 	add_child(_tip)
@@ -32,11 +48,12 @@ func _init() -> void:
 	_go.size_flags_horizontal = SIZE_SHRINK_CENTER
 	add_child(_go)
 	_line.changed.connect(_show)
-	_go.pressed.connect(func() -> void: invade_pressed.emit(_line.zombies.duplicate()))
+	_go.pressed.connect(func() -> void: invade_pressed.emit(_line.zombies.duplicate(), rival))
 
 
 ## The last line is kept, without the zombies that can't go.
-func refresh(army: Army, energy: Energy, wins: int) -> void:
+func refresh(army: Army, energy: Energy, records: Records) -> void:
+	_records = records
 	_army = army
 	_energy = energy
 	var kept: Array[Zombie] = []
@@ -49,13 +66,25 @@ func refresh(army: Army, energy: Energy, wins: int) -> void:
 				kept.append(zombie)
 		_is_filled = not kept.is_empty()
 	_line.zombies = kept
-	_about.text = "%s: %d farmhands. Win %d gold and %s!" % [
-		Rival.TITLE, Rival.hands(wins), Rival.gold(wins),
-		"a brain" if Rival.brains(wins) == 1 else "%d brains" % Rival.brains(wins)]
 	_show()
 
 
 func _show() -> void:
+	for id in _farms:
+		var missing := Rival.wins_missing(id, _records)
+		_farms[id].text = Rival.ALL[id]["short"] if missing == 0 else "Win %d more at\n%s" % [
+			missing, Rival.ALL[Rival.before(id)]["short"]]
+		# A farm further on says what it takes once the one before is open.
+		if missing > 0 and not Rival.is_open(Rival.before(id), _records):
+			_farms[id].text = "???"
+		_farms[id].disabled = missing > 0
+		HudStyle.style_button(_farms[id], HudStyle.SELECTED if id == rival else HudStyle.CARD)
+	var wins := _records.wins_at(rival)
+	var guards := Rival.hands(rival, wins)
+	_about.text = "%s. Win %d gold and %s!" % [
+		"%s and %d farmhands" % [Rival.ALL[rival]["short"], guards - 1] if Rival.ALL[rival].has("boss")
+			else "%d farmhands" % guards,
+		Rival.gold(rival, wins), Rival.brains_text(rival, wins)]
 	var count := _line.zombies.size()
 	var cost := count * Energy.PER_ZOMBIE
 	_go.text = "Invade for %d energy" % cost if count > 0 else "Invade"

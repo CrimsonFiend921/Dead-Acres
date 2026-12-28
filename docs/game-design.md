@@ -106,6 +106,8 @@ original. Nothing from the original game is reused.
   standing wins. The player can retreat at any time.
   A 2x button speeds the battle up, and afterwards a page shows what every zombie
   did.
+- **Neighbors:** three farms to invade. Three wins on one open the next, and the
+  second and third end with a boss, whose hits splash.
 - **Names:** the player can give each zombie a name of up to 12 letters.
 - **Knocked out, not lost:** beaten zombies regrow in a quarter of their normal
   time, without needing a grave.
@@ -131,7 +133,7 @@ original. Nothing from the original game is reused.
 
 ## Scope for version 1 (keep it shippable)
 
-- Farm grid, 6 crops, 6 zombie types, shop, one invasion map, levels 1 to
+- Farm grid, 6 crops, 6 zombie types, shop, three invasion maps, levels 1 to
   10, local save only.
 - Cut for later: multiplayer, friends, leaderboards, in-app purchases,
   cloud save.
@@ -217,9 +219,20 @@ owns always work.
 
 ### Invasion maps
 
-One for now, Old Pete's farm, set in `scripts/rival.gd`. It starts with 3
-farmhands and gets better guarded with every win, up to 10 farmhands and 20
-wins. Each win adds 14% to their health and 9% to their damage.
+Three, set in `scripts/rival.gd`. Each farm gets better guarded with every win on
+it, up to 20 wins. Each win adds 14% to the guards' health and 9% to their damage.
+Every two wins or so bring one more guard.
+
+| Farm | Opens after | Guards | Compared with Old Pete's | Gold | Brains | XP |
+| ---- | ----------- | -----: | -----------------------: | ---: | -----: | -: |
+| Old Pete's farm | Start | 3 to 10 | 1x | 60, +20 per win | 1 | 15 |
+| Grandpa Plum's orchard | 3 wins at Old Pete's | 5 to 11, half throw tomatoes | 1.3x | 140, +25 per win | 2 | 35 |
+| Baron Bristle's ranch | 3 wins at Grandpa Plum's | 6 to 12 | 1.75x | 260, +35 per win | 3 | 70 |
+
+Grandpa Plum comes out last, throws pumpkins and has 5 times a farmhand's health.
+Baron Bristle hits everyone close by and has 9 times the health.
+
+Old Pete's farm in numbers:
 
 | Wins so far | Farmhands | Gold | Brains | XP |
 | ----------: | --------: | ---: | -----: | -: |

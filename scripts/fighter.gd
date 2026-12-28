@@ -9,6 +9,9 @@ signal hit(target: Fighter)
 const TILE := 112.0
 const WALK := 120.0
 const BAR := Rect2(-46, 14, 92, 14)
+## Where a boss wears the hat, on the farmhand's picture.
+const BOSS_HAT := Vector2(0, -132)
+const BOSS_HAT_SCALE := 0.18
 const FALL_SECONDS := 0.45
 
 ## Seconds a distracted zombie dreams if the player doesn't tap it.
@@ -30,6 +33,11 @@ var is_focused := false
 ## The zombie of the army behind this fighter, or null for a farmhand.
 var zombie: Zombie
 var is_thrower := false
+## What a farmhand with a long reach throws.
+var thrown := &"tomato"
+## Only for a boss: the name, and how far hits splash, in tiles.
+var title := ""
+var splash := 0.0
 
 var is_down := false
 ## Health it has taken from the other side.
@@ -82,11 +90,30 @@ static func from_zombie(of: Zombie, at_night: bool) -> Fighter:
 	return fighter
 
 
-static func farmhand(stats: Dictionary, throws: bool) -> Fighter:
+static func farmhand(stats: Dictionary, throws: bool, tint := Color.WHITE) -> Fighter:
 	var fighter := Fighter.new("farmhand", 1.3, stats)
 	fighter.is_thrower = throws
-	if throws:
-		fighter._sprite.self_modulate = Color("ffd2a8")
+	fighter._sprite.self_modulate = tint * Color("ffd2a8") if throws else tint
+	return fighter
+
+
+## The owner of the farm: larger, with a hat and a name.
+static func boss(stats: Dictionary, about: Dictionary) -> Fighter:
+	var fighter := Fighter.new("farmhand", 2.0, stats)
+	fighter.title = about["title"]
+	fighter.splash = about["splash"]
+	fighter.thrown = about.get("thrown", &"tomato")
+	fighter._sprite.self_modulate = about["tint"]
+	var hat := Sprite2D.new()
+	hat.texture = Sprites.texture("../standins/hats/%s.svg" % about["hat"])
+	hat.scale = Vector2.ONE * BOSS_HAT_SCALE
+	hat.position = BOSS_HAT
+	fighter._sprite.add_child(hat)
+	var name_tag := HudStyle.label(fighter.title, 34)
+	HudStyle.outline(name_tag, 12)
+	name_tag.position = Vector2(-160, 34)
+	name_tag.size.x = 320
+	fighter.add_child(name_tag)
 	return fighter
 
 

@@ -12,6 +12,8 @@ const TITLES: Dictionary[StringName, String] = {
 }
 
 var _counts: Dictionary[StringName, int] = {}
+## Invasions won on each neighbor's farm.
+var _wins: Dictionary[StringName, int] = {}
 
 
 func count(id: StringName) -> int:
@@ -27,8 +29,17 @@ func beat(id: StringName, result: int) -> void:
 	_counts[id] = maxi(count(id), result)
 
 
+func wins_at(rival: StringName) -> int:
+	return _wins.get(rival, 0)
+
+
+func add_win(rival: StringName) -> void:
+	_wins[rival] = wins_at(rival) + 1
+	add(&"invasions_won")
+
+
 func to_save() -> Dictionary:
-	return {"records": _counts}
+	return {"records": _counts, "wins_at": _wins}
 
 
 func restore(data: Dictionary) -> void:
@@ -37,3 +48,8 @@ func restore(data: Dictionary) -> void:
 	for id: String in saved:
 		if TITLES.has(id):
 			_counts[StringName(id)] = maxi(0, int(saved[id]))
+	# Older saves come from when there was only the first farm.
+	var wins: Dictionary = data.get("wins_at", {Rival.FIRST: count(&"invasions_won")})
+	for id: String in wins:
+		if Rival.ALL.has(id):
+			_wins[StringName(id)] = maxi(0, int(wins[id]))

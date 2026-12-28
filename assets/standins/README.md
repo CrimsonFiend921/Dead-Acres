@@ -38,3 +38,7 @@ Repaired pictures in the asset pack, which also need final art:
 | `../sprites/crops/pumpkin_seed_packet.png` | 81 x 95 | Paper seed bag with a pumpkin on it |
 | `../sprites/crops/corn_seed_packet.png` | 81 x 95 | Paper seed bag with corn on it |
 | `../sprites/crops/sunflower_mature.png` | 78 x 126 | Grown sunflower with a zombie face, on its soil |
+
+Bosses in invasions (Grandpa Plum, Baron Bristle) are the farmhand's pictures,
+larger, in another color and with a closet hat. Their yards are drawn by
+`scripts/rival_yard.gd`.

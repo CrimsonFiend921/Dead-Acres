@@ -6,7 +6,7 @@ extends Panel
 const HEIGHT := 520.0
 ## Menus that need more room than the others.
 const TALL: Dictionary[StringName, float] = {&"building": 620.0, &"store": 620.0,
-	&"zombies": 620.0, &"zompedia": 620.0, &"invasion": 860.0, &"closet": 620.0}
+	&"zombies": 620.0, &"zompedia": 620.0, &"invasion": 950.0, &"closet": 620.0}
 const SLIDE_SECONDS := 0.2
 
 ## The menu to open as soon as the farm appears, or empty.

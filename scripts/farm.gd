@@ -312,7 +312,7 @@ func _show_inventory() -> void:
 	_gold.show_amount(inventory.gold)
 	_brains.show_amount(inventory.brains)
 	_zombies.refresh(army, inventory.gold, experience.level)
-	_raid.refresh(army, energy, records.count(&"invasions_won"))
+	_raid.refresh(army, energy, records)
 	_seeds.refresh(inventory, experience.level)
 	_building.refresh(inventory, experience.level, _find_spot(Vector2i.ONE) != Ground.NO_CELL, barn != null)
 	_store.refresh(inventory, experience.level, _land_price())
@@ -359,7 +359,7 @@ func _show_level() -> void:
 
 func _show_energy() -> void:
 	_energy.show_value("Energy %d" % energy.amount, float(energy.amount) / Energy.FULL)
-	_raid.refresh(army, energy, records.count(&"invasions_won"))
+	_raid.refresh(army, energy, records)
 
 
 func _buy(id: StringName) -> void:
@@ -1094,13 +1094,13 @@ func _describe_mutation(crop_id: StringName) -> void:
 		CROPS[crop_id].to_lower(), mutation["text"]])
 
 
-func _invade(line: Array[Zombie]) -> void:
-	if _invasion or line.size() < InvasionPicker.FEWEST or not energy.spend(line.size() * Energy.PER_ZOMBIE):
+func _invade(line: Array[Zombie], rival := Rival.FIRST) -> void:
+	if _invasion or not Rival.is_open(rival, records) or line.size() < InvasionPicker.FEWEST or not energy.spend(line.size() * Energy.PER_ZOMBIE):
 		return
 	_menu.close()
 	for zombie in line:
 		zombie.is_away = true
-	_invasion = Invasion.new(line, records.count(&"invasions_won"))
+	_invasion = Invasion.new(line, rival, records.wins_at(rival))
 	_invasion.finished.connect(_come_home)
 	add_child(_invasion)
 	_hud.hide()
@@ -1111,6 +1111,7 @@ func _invade(line: Array[Zombie]) -> void:
 func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 	var line := _invasion.line
 	var fighters := _invasion.zombies
+	var rival := _invasion.rival
 	_invasion.queue_free()
 	_invasion = null
 	Sound.play_music("farm")
@@ -1121,14 +1122,17 @@ func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 		zombie.meal = &""
 	for zombie in down:
 		zombie.back_at = now + ZombieTypes.ALL[zombie.type]["seconds"] * REGROW_TIME
-	var wins := records.count(&"invasions_won")
-	var gold := Rival.gold(wins) if is_won else beaten * Rival.CONSOLATION
+	var wins := records.wins_at(rival)
+	var closed := Rival.ALL.keys().filter(func(id: StringName) -> bool: return not Rival.is_open(id, records))
+	var gold := Rival.gold(rival, wins) if is_won else beaten * Rival.CONSOLATION
 	var news := ""
 	if is_won:
-		news = "You brought home %d gold and %s!" % [gold,
-			"a brain" if Rival.brains(wins) == 1 else "%d brains" % Rival.brains(wins)]
-		inventory.add_brains(Rival.brains(wins))
-		records.add(&"invasions_won")
+		news = "You brought home %d gold and %s!" % [gold, Rival.brains_text(rival, wins)]
+		inventory.add_brains(Rival.brains(rival, wins))
+		records.add_win(rival)
+		for id: StringName in closed:
+			if Rival.is_open(id, records):
+				news += "\nYou can now invade %s!" % Rival.title(id)
 		records.beat(&"best_loot", gold)
 	elif gold > 0:
 		news = "The farmhands held out, but you grabbed %d gold on the way." % gold
@@ -1140,7 +1144,7 @@ func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 	army.changed.emit()
 	_results_panel.open("Victory!" if is_won else "Not this time", news, fighters)
 	if is_won:
-		_gain_xp(Rival.xp(wins))
+		_gain_xp(Rival.xp(rival, wins))
 	_save_soon()
 
 

@@ -1,6 +1,6 @@
 class_name Invasion
 extends CanvasLayer
-## A battle on the neighbor's farm. The zombies shamble in one by one, in the
+## A battle on a neighbor's farm. The zombies shamble in one by one, in the
 ## order the player chose, and fight by themselves. Some get distracted by the
 ## thought of brains, and the player taps them back into the fight.
 
@@ -26,6 +26,8 @@ const FAST := 2
 const NIGHT_COLOR := Color(0.62, 0.68, 0.95)
 
 var line: Array[Zombie] = []
+## Whose farm this is, and how often it was beaten before.
+var rival := Rival.FIRST
 var wins := 0
 var zombies: Array[Fighter] = []
 var hands: Array[Fighter] = []
@@ -44,10 +46,12 @@ var _hint := HudStyle.label("Tap a zombie that thinks of brains!", 42)
 var _is_night := Daylight.is_night()
 
 
-func _init(marching: Array[Zombie], won_before: int) -> void:
+func _init(marching: Array[Zombie], on_farm: StringName, won_before: int) -> void:
 	layer = 5
 	line = marching
+	rival = on_farm
 	wins = won_before
+	_yard.rival = rival
 
 
 func _ready() -> void:
@@ -63,7 +67,7 @@ func _ready() -> void:
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	top.offset_top = 70
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var title := HudStyle.label(Rival.TITLE, 60)
+	var title := HudStyle.label(Rival.title(rival), 60)
 	for text: Label in [title, _counts, _hint]:
 		HudStyle.outline(text, 18)
 	top.add_child(title)
@@ -117,7 +121,7 @@ func step(delta: float) -> void:
 		_enter_in = ENTER_SECONDS
 		_send_zombie()
 	_hand_in -= delta
-	if _hand_in <= 0.0 and _next_hand < Rival.hands(wins):
+	if _hand_in <= 0.0 and _next_hand < Rival.hands(rival, wins):
 		_hand_in = NEXT_HAND_SECONDS
 		_send_hand()
 	for fighter in zombies:
@@ -129,7 +133,7 @@ func step(delta: float) -> void:
 	for fighter in hands:
 		if not fighter.is_down:
 			fighter.act(delta, zombies)
-	if _next_hand == Rival.hands(wins) and _standing(hands) == 0:
+	if _next_hand == Rival.hands(rival, wins) and _standing(hands) == 0:
 		_end(true)
 	elif _next_zombie == line.size() and _standing(zombies) == 0:
 		_end(false)
@@ -143,7 +147,12 @@ func _send_zombie() -> void:
 
 
 func _send_hand() -> void:
-	var fighter := Fighter.farmhand(Rival.stats(_next_hand, wins), Rival.is_thrower(_next_hand))
+	var fighter := Fighter.boss(Rival.stats(rival, _next_hand, wins), Rival.ALL[rival]["boss"]) \
+			if Rival.is_boss(rival, _next_hand, wins) else Fighter.farmhand(
+			Rival.stats(rival, _next_hand, wins), Rival.is_thrower(rival, _next_hand), Rival.ALL[rival]["tint"])
+	if fighter.splash > 0.0:
+		_hint.text = "Here comes %s!" % fighter.title
+		Sound.play("bark")
 	_next_hand += 1
 	_add(fighter, hands, _yard.get_viewport_rect().size.x + 90.0)
 
@@ -170,7 +179,7 @@ func _hit(target: Fighter, by: Fighter) -> void:
 func _throw(by: Fighter, target: Fighter) -> void:
 	Sound.play("throw")
 	var thrown := Sprite2D.new()
-	var crop := &"corn" if by.zombie else &"tomato"
+	var crop := &"corn" if by.zombie else by.thrown
 	thrown.texture = Sprites.crop_stages(crop)[Plot.Stage.HARVESTED]
 	thrown.scale = Vector2.ONE * 0.5
 	thrown.position = by.position + Vector2(0, -110)
@@ -203,6 +212,10 @@ func _land(by: Fighter, target: Fighter) -> void:
 				var edge := _yard.get_viewport_rect().size.x - 60.0
 				var pushed := minf(target.position.x + KNOCK_BACK, maxf(edge, target.position.x))
 				create_tween().tween_property(target, "position:x", pushed, 0.15)
+	elif by.splash > 0.0:
+		for other in zombies:
+			if other != target and other.position.distance_to(target.position) < by.splash * Fighter.TILE:
+				by.dealt += other.take_damage(by.damage * SPLASH)
 	_show_counts()
 
 
@@ -245,7 +258,7 @@ func _standing(side: Array[Fighter]) -> int:
 func _show_counts() -> void:
 	_counts.text = "Zombies %d     Farmhands %d" % [
 		_standing(zombies) + line.size() - _next_zombie,
-		_standing(hands) + Rival.hands(wins) - _next_hand]
+		_standing(hands) + Rival.hands(rival, wins) - _next_hand]
 
 
 func _end(is_won: bool) -> void:

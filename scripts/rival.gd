@@ -1,12 +1,27 @@
 class_name Rival
 extends RefCounted
-## The neighbor's farm that zombies invade. It gets better guarded after every
-## win. All starting values, to tune by playing.
+## The neighbors that zombies invade. Each farm gets better guarded after every
+## win on it. All starting values, to tune by playing.
 
-const TITLE := "Old Pete's farm"
-const MOST_HANDS := 10
-## Every third farmhand stays back and throws tomatoes.
-const THROWER_EVERY := 3
+## `needs` wins on the farm before it open the next one. `hands` guard it at
+## first, and `power` makes them stronger than the first farm's. Every
+## `thrower_every`th stays back and throws tomatoes. The `boss` comes out last.
+const ALL: Dictionary[StringName, Dictionary] = {
+	&"pete": {"title": "Old Pete's farm", "short": "Old Pete",
+		"needs": 0, "hands": 3, "most_hands": 10, "power": 1.0, "thrower_every": 3,
+		"tint": Color.WHITE, "gold": 60, "gold_step": 20, "brains": 1, "xp": 15},
+	&"plum": {"title": "Grandpa Plum's orchard", "short": "Grandpa Plum",
+		"needs": 3, "hands": 5, "most_hands": 11, "power": 1.3, "thrower_every": 2,
+		"tint": Color("e6c8ff"), "gold": 140, "gold_step": 25, "brains": 2, "xp": 35,
+		"boss": {"title": "Grandpa Plum", "health": 5.0, "damage": 1.7, "speed": 0.75, "pause": 2.0,
+			"reach": 3.4, "splash": 1.5, "tint": Color("d9a0ff"), "hat": "party", "thrown": &"pumpkin"}},
+	&"bristle": {"title": "Baron Bristle's ranch", "short": "Baron Bristle",
+		"needs": 3, "hands": 6, "most_hands": 12, "power": 1.75, "thrower_every": 4,
+		"tint": Color("ffc0a0"), "gold": 260, "gold_step": 35, "brains": 3, "xp": 70,
+		"boss": {"title": "Baron Bristle", "health": 9.0, "damage": 2.4, "speed": 0.7, "pause": 1.8,
+			"reach": 1.4, "splash": 1.8, "tint": Color("ff9a80"), "hat": "top_hat"}},
+}
+const FIRST := &"pete"
 
 const HAND: Dictionary = {"health": 42, "damage": 7, "speed": 0.8, "pause": 1.1, "reach": 1.15}
 const THROWER: Dictionary = {"health": 30, "damage": 6, "speed": 0.7, "pause": 1.7, "reach": 3.4}
@@ -19,32 +34,71 @@ const MOST_WINS := 20
 const CONSOLATION := 4
 
 
-static func hands(wins: int) -> int:
+## The farm that has to be beaten to open this one, or empty for the first.
+static func before(id: StringName) -> StringName:
+	var index := ALL.keys().find(id)
+	return ALL.keys()[index - 1] if index > 0 else &""
+
+
+static func is_open(id: StringName, records: Records) -> bool:
+	return wins_missing(id, records) == 0
+
+
+## How many more wins on the farm before it open this one.
+static func wins_missing(id: StringName, records: Records) -> int:
+	return 0 if id == FIRST else maxi(0, ALL[id]["needs"] - records.wins_at(before(id)))
+
+
+static func title(id: StringName) -> String:
+	return ALL[id]["title"]
+
+
+## Everyone who guards the farm, the boss included.
+static func hands(id: StringName, wins: int) -> int:
 	@warning_ignore("integer_division")
-	return mini(3 + (wins + 1) / 2, MOST_HANDS)
+	return mini(ALL[id]["hands"] + (wins + 1) / 2, ALL[id]["most_hands"])
 
 
-## The stats of the farmhand who comes out at `index`.
-static func stats(index: int, wins: int) -> Dictionary:
-	wins = mini(wins, MOST_WINS)
-	var result := (THROWER if is_thrower(index) else HAND).duplicate()
-	result["health"] *= 1.0 + HEALTH_STEP * wins
-	result["damage"] *= 1.0 + DAMAGE_STEP * wins
+static func is_boss(id: StringName, index: int, wins: int) -> bool:
+	return ALL[id].has("boss") and index == hands(id, wins) - 1
+
+
+static func is_thrower(id: StringName, index: int) -> bool:
+	var every: int = ALL[id]["thrower_every"]
+	return index % every == every - 1
+
+
+## The stats of the one who comes out at `index`.
+static func stats(id: StringName, index: int, wins: int) -> Dictionary:
+	var result: Dictionary
+	var grown := mini(wins, MOST_WINS)
+	if is_boss(id, index, wins):
+		result = HAND.duplicate()
+		var boss: Dictionary = ALL[id]["boss"]
+		result["health"] *= boss["health"]
+		result["damage"] *= boss["damage"]
+		for stat: String in ["speed", "pause", "reach"]:
+			result[stat] = boss[stat]
+	else:
+		result = (THROWER if is_thrower(id, index) else HAND).duplicate()
+	result["health"] *= ALL[id]["power"] * (1.0 + HEALTH_STEP * grown)
+	result["damage"] *= ALL[id]["power"] * (1.0 + DAMAGE_STEP * grown)
 	return result
 
 
-static func is_thrower(index: int) -> bool:
-	return index % THROWER_EVERY == THROWER_EVERY - 1
-
-
-static func gold(wins: int) -> int:
-	return 60 + 20 * mini(wins, MOST_WINS)
+static func gold(id: StringName, wins: int) -> int:
+	return ALL[id]["gold"] + ALL[id]["gold_step"] * mini(wins, MOST_WINS)
 
 
 @warning_ignore("integer_division")
-static func brains(wins: int) -> int:
-	return 1 + mini(wins, MOST_WINS) / 5
+static func brains(id: StringName, wins: int) -> int:
+	return ALL[id]["brains"] + mini(wins, MOST_WINS) / 5
 
 
-static func xp(wins: int) -> int:
-	return 15 + 5 * mini(wins, MOST_WINS)
+static func xp(id: StringName, wins: int) -> int:
+	return ALL[id]["xp"] + 5 * mini(wins, MOST_WINS)
+
+
+static func brains_text(id: StringName, wins: int) -> String:
+	var count := brains(id, wins)
+	return "a brain" if count == 1 else "%d brains" % count
