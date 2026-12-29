@@ -9,6 +9,14 @@ extends PanelContainer
 var _amount := HudStyle.label("", 44)
 var _shown := -1
 var _bounce: Tween
+var _count: Tween
+## Counts up to the amount after gold comes in.
+var _counted := 0:
+	set(value):
+		_counted = value
+		_amount.text = str(value)
+
+const COUNT_SECONDS := 0.6
 
 
 func _ready() -> void:
@@ -33,7 +41,13 @@ func show_amount(amount: int) -> void:
 		return
 	var is_first := _shown < 0
 	_shown = amount
-	_amount.text = str(amount)
+	if _count:
+		_count.kill()
+	if is_first or amount < _counted:
+		_counted = amount
+	else:
+		_count = create_tween()
+		_count.tween_property(self, "_counted", amount, COUNT_SECONDS).set_ease(Tween.EASE_OUT)
 	if is_first:
 		return
 	if _bounce:

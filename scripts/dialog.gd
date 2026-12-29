@@ -7,6 +7,7 @@ signal closed
 
 const DIM := Color(0, 0, 0, 0.45)
 const POP_SECONDS := 0.22
+const LEAVE_SECONDS := 0.12
 
 var rows := VBoxContainer.new()
 
@@ -14,6 +15,7 @@ var _tip := HudStyle.paragraph("", 32, 700.0)
 var _title := HudStyle.label("", 60)
 var _panel := PanelContainer.new()
 var _pop: Tween
+var _is_leaving := false
 
 
 func _init(title := "", close_text := "Close") -> void:
@@ -56,6 +58,11 @@ func set_tip(text: String) -> void:
 
 
 func popup() -> void:
+	_is_leaving = false
+	modulate.a = 1.0
+	mouse_behavior_recursive = MOUSE_BEHAVIOR_INHERITED
+	if _pop:
+		_pop.kill()
 	show()
 	await get_tree().process_frame
 	_panel.pivot_offset = _panel.size / 2.0
@@ -68,9 +75,18 @@ func popup() -> void:
 
 
 func dismiss() -> void:
-	if visible:
-		hide()
-		closed.emit()
+	if not visible or _is_leaving:
+		return
+	_is_leaving = true
+	# Taps go to what is behind it right away.
+	mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED
+	if _pop:
+		_pop.kill()
+	_pop = create_tween().set_parallel()
+	_pop.tween_property(self, "modulate:a", 0.0, LEAVE_SECONDS)
+	_pop.tween_property(_panel, "scale", Vector2.ONE * 0.9, LEAVE_SECONDS)
+	_pop.chain().tween_callback(hide)
+	closed.emit()
 
 
 func _gui_input(event: InputEvent) -> void:

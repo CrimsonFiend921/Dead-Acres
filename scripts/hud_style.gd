@@ -12,6 +12,7 @@ const TEXT := Color("3b2417")
 const FADED_TEXT := Color("3b241780")
 ## How much larger the text gets with the setting for it.
 const LARGE := 1.18
+const PRESSED_SCALE := 0.95
 const COIN := preload("res://assets/sprites/ui/gold_coin.png")
 
 
@@ -101,7 +102,16 @@ static func button(text: String, minimum: Vector2, font_size: int, color := GO) 
 	result.add_theme_font_size_override("font_size", text_size(font_size))
 	color_text(result)
 	style_button(result, color)
+	squash(result)
 	return result
+
+
+## Makes a button give way under the finger.
+static func squash(button: Control) -> void:
+	for down: bool in [true, false]:
+		button.connect(&"button_down" if down else &"button_up", func() -> void:
+			button.pivot_offset = button.size / 2.0
+			button.create_tween().tween_property(button, "scale", Vector2.ONE * (PRESSED_SCALE if down else 1.0), 0.08))
 
 
 static func style_button(button: Button, color: Color) -> void:

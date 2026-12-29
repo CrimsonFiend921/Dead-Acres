@@ -549,9 +549,13 @@ func _float(text: String, at: Vector2, has_coin := false, line := 0) -> void:
 	add_child(FloatingText.new(text, at - Vector2(0, FLOAT_HEIGHT), has_coin, line))
 
 
-func _earn_gold(amount: int) -> void:
+## Coins fly to the counter from this spot on the screen, or from its middle.
+func _earn_gold(amount: int, from := Vector2.INF) -> void:
 	if amount <= 0:
 		return
+	if not from.is_finite():
+		from = get_viewport_rect().size / 2.0
+	_hud.add_child(FlyingCoins.new(amount, from, _gold.get_global_rect().get_center()))
 	Sound.play("coin")
 	inventory.earn(amount)
 	records.add(&"gold_earned", amount)
@@ -616,6 +620,7 @@ func _celebrate_level() -> void:
 	Sound.play("level_up", 0.0)
 	_order_panel.hide()
 	_level_panel.open(experience.level, unlocked)
+	_hud.add_child(Confetti.new())
 
 
 func _dress(id: StringName) -> void:
@@ -686,6 +691,7 @@ func _collect_goal(id: StringName) -> void:
 	if paid[2] > 0:
 		inventory.add_brains(paid[2])
 	_earn_gold(paid[1])
+	_hud.add_child(Confetti.new())
 	_save_soon()
 	_goals_panel.refresh()
 
@@ -900,7 +906,7 @@ func _dig_up_find(cell: Vector2i) -> void:
 		_hint.text = "The dog found 2 %s seeds!" % CROPS[id].to_lower()
 	else:
 		var coins := randi_range(FIND_COINS.x, FIND_COINS.y)
-		_earn_gold(coins)
+		_earn_gold(coins, _screen_spot(FarmMap.to_world(cell)))
 		_hint.text = "The dog found %d gold!" % coins
 	_save_soon()
 
@@ -1367,7 +1373,7 @@ func _serve(kitchen: Kitchen) -> void:
 	var gold: int = Recipes.ALL[dish]["gold"]
 	var xp: int = Recipes.ALL[dish]["xp"]
 	records.add(&"dishes_cooked")
-	_earn_gold(gold)
+	_earn_gold(gold, _screen_spot(kitchen.position))
 	Sound.buzz()
 	_float("+%d XP" % xp, kitchen.position)
 	_float("+%d" % gold, kitchen.position, true, 1)
@@ -1587,6 +1593,7 @@ func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 	army.changed.emit()
 	_results_panel.open("Victory!" if is_won else "Not this time", news, line, fighters, promoted)
 	if is_won:
+		_hud.add_child(Confetti.new())
 		_gain_xp(Rival.xp(rival, wins))
 	_save_soon()
 
@@ -2106,7 +2113,7 @@ func _work(cell: Vector2i, by_player := true) -> bool:
 			records.add(&"crops_harvested")
 			if crop_id == &"pumpkin":
 				records.add(&"pumpkins_harvested")
-			var coins := _pay_bonus(crop_id, bonus)
+			var coins := _pay_bonus(crop_id, bonus, plot.position)
 			var earned := Experience.CROPS[crop_id]
 			_float("+%d XP" % earned, plot.position)
 			if coins > 0:
@@ -2171,13 +2178,13 @@ func _harvest_bonus(cell: Vector2i) -> float:
 
 
 ## Pays whole coins and keeps the change for the next harvest.
-func _pay_bonus(crop_id: StringName, bonus: float) -> int:
+func _pay_bonus(crop_id: StringName, bonus: float, at: Vector2) -> int:
 	_bonus_change += Prices.CROPS[crop_id] * bonus
 	# Tenths add up a hair short of a whole coin.
 	var coins := floori(_bonus_change + 0.001)
 	if coins > 0:
 		_bonus_change = maxf(0.0, _bonus_change - coins)
-		_earn_gold(coins)
+		_earn_gold(coins, _screen_spot(at))
 	return coins
 
 

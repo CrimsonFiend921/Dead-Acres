@@ -21,7 +21,7 @@ func _initialize() -> void:
 	ok(farm.inventory.gold == g + 1, "bonus coin %d" % (farm.inventory.gold - g))
 	ok(is_equal_approx(farm._bonus_change, 0.6), "change %f" % farm._bonus_change)
 	await wait(0.4); ok(farm._level_panel.visible, "level panel"); await shot("s2_level")
-	await tap("Hooray!"); ok(not farm._level_panel.visible, "closed")
+	await tap("Hooray!"); await wait(0.2); ok(not farm._level_panel.visible, "closed")
 	await click(at(Vector2i(3,0))); await wait(0.4)
 	ok(farm._order_panel.visible, "orders open")
 	farm.orders.list[0]["wants"] = {&"carrot": 5, &"tomato": 2, &"corn": 3} as Dictionary[StringName, int]

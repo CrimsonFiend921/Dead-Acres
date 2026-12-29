@@ -101,6 +101,7 @@ func _make_icon(menu: StringName) -> TextureButton:
 	button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	button.custom_minimum_size = BUTTON_SIZE
 	button.pivot_offset = BUTTON_SIZE / 2.0
+	button.material = _light_edge()
 	button.button_down.connect(_squash.bind(button, PRESSED_SCALE))
 	button.button_up.connect(_squash.bind(button, 1.0))
 	button.pressed.connect(icon_pressed.emit.bind(menu))
@@ -119,6 +120,12 @@ func _make_icon(menu: StringName) -> TextureButton:
 		_goals_mark.hide()
 		button.add_child(_goals_mark)
 	return button
+
+
+static func _light_edge() -> ShaderMaterial:
+	var edge := ShaderMaterial.new()
+	edge.shader = preload("res://assets/shaders/light_edge.gdshader")
+	return edge
 
 
 func _squash(button: TextureButton, to: float) -> void:

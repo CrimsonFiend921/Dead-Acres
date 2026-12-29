@@ -31,6 +31,15 @@ func _initialize() -> void:
 	var fa := Fighter.from_zombie(a, false); var fb := Fighter.from_zombie(b, false); fa.dealt = 42; fb.dealt = 0
 	farm._results_panel.open("Victory!", "You brought home 140 gold and a brain!", [a, b, c] as Array[Zombie], [fa, fb] as Array[Fighter], [a] as Array[Zombie])
 	await wait(0.4); ok(farm._results_panel._grid.get_child_count() == 3, "everyone is in the results"); await shot("t_results"); fa.free(); fb.free()
+	farm._results_panel.dismiss(); ok(farm._results_panel._is_leaving, "window fades"); await wait(0.3); ok(not farm._results_panel.visible, "and is gone")
+	farm._settings_panel.open(); await frames(2); farm._settings_panel.dismiss(); farm._settings_panel.open(); await wait(0.4)
+	ok(farm._settings_panel.visible and farm._settings_panel.modulate.a == 1.0, "opened again while closing"); farm._settings_panel.dismiss(); await wait(0.3)
+	var had: int = farm.inventory.gold; farm._earn_gold(200); await wait(0.2)
+	ok(farm._gold._counted > had and farm._gold._counted < had + 200, "gold counts up"); await shot("t_coins")
+	await wait(1.2); ok(farm._gold._amount.text == str(had + 200), "to the full amount")
+	ok(not farm._hud.get_children().any(func(c): return c is FlyingCoins), "coins are gone")
+	farm._gain_xp(300); await wait(0.9); ok(farm._hud.get_children().any(func(c): return c is Confetti), "confetti"); await shot("t_confetti")
+	await wait(3); ok(not farm._hud.get_children().any(func(c): return c is Confetti), "confetti is gone"); farm._level_panel.dismiss()
 	teaches = true
 	for menu in [&"", &"store"]:
 		await start({"farm_size": 5, "gold": 500, "level": 2, "barn": {"col": 1, "row": 1, "crops": {}}, "records": {"crops_harvested": 5, "gold_earned": 40}})
