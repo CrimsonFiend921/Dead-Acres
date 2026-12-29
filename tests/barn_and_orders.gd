@@ -33,7 +33,7 @@ func _initialize() -> void:
 	farm._order_panel.dismiss(); farm._level_panel.dismiss()
 	await click(farm.get_canvas_transform() * FarmMap.center_of(farm.barn_cells)); await wait(0.4); await shot("s2_barn")
 	farm._upgrade_barn(); ok(farm.barn.capacity() == 250, "upgraded"); farm._barn_panel.dismiss()
-	farm._toggle_menu(&"store"); farm._store.show_tab("Farm"); await wait(0.4); await shot("s2_store")
+	farm._toggle_menu(&"shop"); farm._shop.show_tab("Farm"); await wait(0.4); await shot("s2_store")
 	farm._menu.close(); farm._saver._is_save_due = true; farm._saver.save_now()
 	change_scene_to_file("res://scenes/farm.tscn"); await frames(4); farm = current_scene
 	ok(farm.barn.level == 1 and farm.barn.capacity() == 250 and farm.records.count(&"orders_filled") == 1 and not farm.orders.is_open(0), "reloaded")

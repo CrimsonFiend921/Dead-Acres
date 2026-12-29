@@ -94,7 +94,7 @@ func _make(level: int, opens_at: float) -> Dictionary:
 	var wants: Dictionary[StringName, int] = {}
 	var gold := 0
 	var xp := 0
-	for id: StringName in kinds.slice(0, randi_range(1, 3 if level >= 4 else 2)):
+	for id: StringName in kinds.slice(0, randi_range(1, 3 if level >= 6 else 2)):
 		# Fewer of the slow crops.
 		var most := 8 if Prices.CROPS[id] < 15 else 4
 		wants[id] = randi_range(2, most)

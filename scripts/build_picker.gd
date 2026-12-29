@@ -1,16 +1,19 @@
 class_name BuildPicker
 extends CardTabs
-## The Building menu: everything the player can place. Plots and the barn are
-## free. The rest comes from the Store, and a card the player owns none of
+## The Building menu: everything the player can place. Plots, the barn and the
+## shop are free. The rest comes from the shop, and a card the player owns none of
 ## leads there.
 
 signal build_pressed(id: StringName)
-signal store_wanted(id: StringName)
+signal shop_wanted(id: StringName)
 
 const PLOT := &"plot"
 const BARN := &"barn"
+const SHOP := &"shop"
+## These cost nothing, and a farm has only one barn and one shop.
+const FREE: Array[StringName] = [PLOT, BARN, SHOP]
 const TABS: Dictionary[String, Array] = {
-	"Farm": [PLOT, BARN, &"grave", &"silo", &"well", &"order_board", &"kitchen", &"greenhouse", &"wheelbarrow", &"windmill"],
+	"Farm": [PLOT, BARN, SHOP, &"grave", &"silo", &"well", &"order_board", &"kitchen", &"greenhouse", &"wheelbarrow", &"windmill"],
 	"Fences": [&"fence", &"gate", &"corner", &"corner_back", &"corner_side", SentryFence.ID],
 	"Plants": [&"flowers", &"bush", &"oak_tree", &"dead_tree", &"topiary"],
 	"Decor": [&"farmhouse", &"scarecrow", &"hay_bale", &"sign", &"rock",
@@ -42,7 +45,7 @@ static func title(id: StringName) -> String:
 
 
 ## Shows what the player owns, and greys out what can't be placed right now.
-func refresh(inventory: Inventory, level: int, has_room: bool, has_barn: bool) -> void:
+func refresh(inventory: Inventory, level: int, has_room: bool, has_barn: bool, has_shop: bool) -> void:
 	_inventory = inventory
 	for id in _cards:
 		var card := _cards[id]
@@ -50,7 +53,7 @@ func refresh(inventory: Inventory, level: int, has_room: bool, has_barn: bool) -
 		card.visible = Holidays.sells(id) and id not in Trophies.METALS or inventory.amount(id) > 0
 		if not card.visible:
 			continue
-		if id == PLOT or id == BARN:
+		if id in FREE:
 			card.set_note("Free")
 			card.set_enabled(has_room)
 		elif inventory.amount(id) > 0:
@@ -64,6 +67,9 @@ func refresh(inventory: Inventory, level: int, has_room: bool, has_barn: bool) -
 	if has_barn:
 		_cards[BARN].set_note("Built")
 		_cards[BARN].set_enabled(false)
+	if has_shop:
+		_cards[SHOP].set_note("Built")
+		_cards[SHOP].set_enabled(false)
 
 
 func _make_card(id: StringName) -> PictureCard:
@@ -77,10 +83,10 @@ func _make_card(id: StringName) -> PictureCard:
 			texture = Structure.texture(id)
 	var card := PictureCard.new(title(id), texture)
 	card.pressed.connect(func() -> void:
-		if id == PLOT or id == BARN or _inventory.amount(id) > 0:
+		if id in FREE or _inventory.amount(id) > 0:
 			build_pressed.emit(id)
 		else:
-			store_wanted.emit(id))
+			shop_wanted.emit(id))
 	_cards[id] = card
 	return card
 

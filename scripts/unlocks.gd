@@ -5,59 +5,75 @@ extends RefCounted
 ## "land_9" is the land that makes the farm 9 x 9, and "barn_3" the barn at that
 ## place in Barn.LEVELS.
 ## Anything not listed is there from the start. What a player already owns can
-## always be used.
+## always be used. New things come at every second level only, like the rewards.
 
 const LEVELS: Dictionary[StringName, int] = {
 	&"grave": 2,
 	&"shambo": 2,
-	&"tommy": 3,
-	&"corny": 4,
-	&"punkin": 5,
-	&"shroomy": 6,
-	&"brutus": 8,
-	&"farmhand": 10,
+	&"tommy": 4,
+	&"corny": 6,
+	&"punkin": 8,
+	&"shroomy": 10,
+	&"brutus": 14,
+	&"farmhand": 18,
 	&"corn": 2,
 	&"well": 2,
 	&"order_board": 2,
 	&"hay_bale": 2,
-	&"tomato": 3,
-	&"strawberry": 3,
-	&"melon": 3,
-	&"grapes": 3,
-	&"frost_cabbage": 3,
-	&"scarecrow": 3,
-	&"oak_tree": 3,
-	&"silo": 4,
-	&"zomb_gro": 4,
-	&"dead_tree": 4,
-	&"dog": 4,
-	&"potato": 5,
-	&"kitchen": 5,
-	&"farmhouse": 6,
-	&"harvest_all": 6,
-	&"pumpkin": 7,
-	&"greenhouse": 7,
-	&"water_all": 9,
-	&"lamp_post": 9,
-	&"fountain": 10,
-	&"chili": 11,
-	&"training": 11,
-	&"land_9": 12,
-	&"wheelbarrow": 12,
-	&"eggplant": 13,
-	&"barn_3": 14,
-	&"sentry_fence": 14,
-	&"plant_all": 15,
-	&"land_10": 16,
-	&"garlic": 17,
-	&"windmill": 18,
-	&"topiary": 19,
-	&"golden_shambo": 20,
+	&"tomato": 4,
+	&"strawberry": 4,
+	&"melon": 4,
+	&"grapes": 4,
+	&"frost_cabbage": 4,
+	&"scarecrow": 4,
+	&"oak_tree": 4,
+	&"silo": 6,
+	&"zomb_gro": 6,
+	&"dead_tree": 6,
+	&"dog": 6,
+	&"potato": 8,
+	&"kitchen": 8,
+	&"farmhouse": 10,
+	&"harvest_all": 10,
+	&"pumpkin": 12,
+	&"greenhouse": 12,
+	&"water_all": 16,
+	&"lamp_post": 16,
+	&"fountain": 18,
+	&"chili": 20,
+	&"training": 14,
+	&"land_9": 22,
+	&"wheelbarrow": 22,
+	&"eggplant": 24,
+	&"barn_3": 26,
+	&"sentry_fence": 26,
+	&"plant_all": 28,
+	&"land_10": 30,
+	&"garlic": 32,
+	&"windmill": 34,
+	&"topiary": 36,
+	&"golden_shambo": 40,
 }
 
 
+## Until version 0.56 there was something new at every level up to 20. Whoever got it
+## by then keeps it: this is the level they had when that changed, or 0.
+static var early_level := 0
+
+
 static func level_of(id: StringName) -> int:
-	return LEVELS.get(id, 1)
+	var level: int = LEVELS.get(id, 1)
+	return 1 if early_level > 0 and _early_level_of(id) <= early_level else level
+
+
+## The same for what isn't in the list, such as raids.
+static func has(level: int, from: int) -> bool:
+	return level >= from or early_level >= from / 2 + 1
+
+
+## Where it was until version 0.56.
+static func _early_level_of(id: StringName) -> int:
+	return mini(LEVELS.get(id, 1) / 2 + 1, 20)
 
 
 ## The level for buying the land that makes the farm this big.
@@ -71,4 +87,10 @@ static func level_of_barn(barn_level: int) -> int:
 
 ## Everything that opens up at exactly this level.
 static func at_level(level: int) -> Array[StringName]:
+	return LEVELS.keys().filter(func(id: StringName) -> bool: return level_of(id) == level and Seasons.sells(id))
+
+
+## What the list says about a level that is behind the player, also for those who
+## had some of it earlier.
+static func listed_at(level: int) -> Array[StringName]:
 	return LEVELS.keys().filter(func(id: StringName) -> bool: return LEVELS[id] == level and Seasons.sells(id))

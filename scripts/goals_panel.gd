@@ -70,7 +70,7 @@ func open(goals: Goals, challenges: Challenges, records: Records, level: int) ->
 	_challenges = challenges
 	_records = records
 	_level = level
-	_order = goals.sorted()
+	_order = goals.sorted(level)
 	_crops.assign(Farm.CROPS.keys().filter(func(id: StringName) -> bool:
 		return records.crop_count(id) > 0 or Unlocks.level_of(id) <= level and Seasons.sells(id)))
 	var has_today := not challenges.tasks.is_empty()

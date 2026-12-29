@@ -135,7 +135,7 @@ func _give_bag() -> void:
 	if not is_instance_valid(_plot) or not _plot.is_growing() or _plot.is_fed:
 		return
 	if farm.inventory.amount(ZOMB_GRO) == 0:
-		farm._open_store(ZOMB_GRO)
+		farm._open_shop(ZOMB_GRO)
 		return
 	farm.inventory.use(ZOMB_GRO)
 	_plot.feed(FEED_BOOST)

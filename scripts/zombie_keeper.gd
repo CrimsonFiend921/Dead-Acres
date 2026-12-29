@@ -89,7 +89,7 @@ func _raise(grave: Grave) -> void:
 	farm.records.add(&"zombies_grown")
 	if not zombie.mutation.is_empty():
 		farm.records.add(&"mutants_grown")
-	var xp: int = ZombieTypes.ALL[zombie.type]["xp"]
+	var xp := farm._boosted_xp(ZombieTypes.ALL[zombie.type]["xp"])
 	farm._hint.text = "%s joined your army! +%d XP\n%s" % [zombie.title(), xp, Natures.text(zombie.nature)]
 	if is_first:
 		farm._ask_panel.tell("New zombie: %s!" % ZombieTypes.title(zombie.type),
@@ -311,7 +311,7 @@ func _end_invasion(battle: Invasion, is_won: bool, down: Array[Zombie], beaten: 
 	farm._results_panel.open("Victory!" if is_won else "Not this time", news, line, battle.zombies, promoted)
 	if is_won:
 		farm._hud.add_child(Confetti.new())
-		farm._gain_xp(Rival.xp(rival, wins))
+		farm._gain_xp(farm._boosted_xp(Rival.xp(rival, wins)))
 
 
 func _end_endless(battle: EndlessInvasion, down: Array[Zombie]) -> void:
@@ -333,7 +333,7 @@ func _end_endless(battle: EndlessInvasion, down: Array[Zombie]) -> void:
 	if is_record:
 		farm._hud.add_child(Confetti.new())
 	if waves > 0:
-		farm._gain_xp(EndlessInvasion.xp(waves))
+		farm._gain_xp(farm._boosted_xp(EndlessInvasion.xp(waves)))
 
 
 ## So close to home, the ones who were knocked out are up again at once.
@@ -350,7 +350,7 @@ func _end_raid(battle: Raid, is_won: bool) -> void:
 		farm._hud.add_child(Confetti.new())
 	farm._results_panel.open("You defended your farm!" if is_won else "Not this time", news, battle.line, battle.zombies, promoted)
 	if is_won:
-		farm._gain_xp(Raid.xp(battle.rival, battle.wins))
+		farm._gain_xp(farm._boosted_xp(Raid.xp(battle.rival, battle.wins)))
 
 
 ## Finds something for a helper to do. Helpers wait while the player is busy.

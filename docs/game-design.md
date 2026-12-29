@@ -52,8 +52,8 @@ original. Nothing from the original game is reused.
   each. The line waits while the player edits or fights (`scripts/chores.gd`).
 - **Strolling:** with nothing to do the farmer rests 4 to 9 seconds, then walks
   slowly to another spot on the farm. Any job, edit or fight ends the walk.
-- **Buying:** one tap never spends gold or brains. In the Store, the Closet and the
-  Zombies menu a tap chooses a card, and the Buy button below names it and its
+- **Buying:** one tap never spends gold or brains. In the shop, the Store, the Closet
+  and the Zombies menu a tap chooses a card, and the Buy button below names it and its
   price (`scripts/buy_bar.gd`). Clothes are tried on by the farmer above the menu
   first. Buttons elsewhere that spend something say what and how much.
 - **Seeds run out:** planting uses up a seed of the chosen kind. After the last one
@@ -77,7 +77,7 @@ original. Nothing from the original game is reused.
   all of one kind, or everything. With an order board on the farm, selling
   everything keeps what the open orders ask for. Ripe crops wait on their plot until there is a
   barn with room. Gold upgrades it to the Big barn (200 crops, 400 gold), the
-  Grand barn (400 crops, 1500 gold) and, from level 14, the Monster barn (800
+  Grand barn (400 crops, 1500 gold) and, from level 26, the Monster barn (800
   crops, 10000 gold). Upgrades also raise the army cap from 8 to 12, 16 and 20, and survive removing the barn.
 - **Placement bonuses:** what stands beside a plot matters, and only what the
   player placed counts. Two plots with the same crop side by side each pay 10%
@@ -89,17 +89,26 @@ original. Nothing from the original game is reused.
 - **Order board:** once placed, it holds three orders for a mix of crops, paying
   1.5 times their price and half their XP again. Orders never run out of time,
   can be swapped for free, and a new one comes an hour after each is filled.
-- **Store:** sells seeds in packs of 5 (1, 5 or 10 packs at a time), houses, fences, plants, decorations, and
+- **Shop:** a free building that every farm gets one of. A tap on it sells seeds in packs of 5 (1, 5 or 10 packs at a time), houses, fences, plants, decorations, and
   more land. Seeds go to the Seeds menu and things to place go to the Building
-  menu. Store on the intro screen opens the farm with this menu showing.
-- **Building:** the Building menu holds everything the player can place. Plots
-  and the barn are free, and the rest has to be bought first: a card the player
-  owns none of leads to the Store. Something removed from the farm goes back to
+  menu. The tutorial has new players put it up after their first sale, and whatever leads
+  to the shop starts with placing it if it isn't there. It can be moved, not deleted.
+- **Store:** the icon at the top right and the button on the intro screen. It sells
+  boosters for half an hour (`scripts/boosters.gd`): double XP and crops that sell for
+  50% more cost 3 brains each, full energy 2 brains, crops that grow twice as fast 100
+  gold and a farmer who is twice as quick 60 gold for each of the player's levels. More
+  of one kind add up to 2 hours. Signs under the icon show the time left.
+- **Real money:** special looks, brains and gold have tabs in the Store that say "Soon"
+  (`scripts/paid_items.gd`). Nothing can be bought, and there is no payment code yet.
+  Boosters never cost real money, and everything that helps can be earned by playing.
+- **Building:** the Building menu holds everything the player can place. Plots,
+  the barn and the shop are free, and the rest has to be bought first: a card the player
+  owns none of leads to the shop. Something removed from the farm goes back to
   Building, so nothing bought is lost. Houses take 2 x 2 tiles and the rest one.
   Everything but plots and the barn can be flipped.
-- **What it does, before buying:** the line above the Buy button in the Store says
+- **What it does, before buying:** the line above the Buy button in the shop says
   what the chosen thing does, with the game's own numbers, or that it is only a
-  decoration (`Structure.about()`, `StorePicker.about()`). Seeds show their time
+  decoration (`Structure.about()`, `ShopPicker.about()`). Seeds show their time
   and price. `tests/buying.gd` compares the texts with the numbers in the scripts.
 - **Walking around things:** zombies, farmer and dog find ways around buildings,
   fences, decorations and plots (`scripts/paths.gd`). Gates open for everyone.
@@ -107,9 +116,9 @@ original. Nothing from the original game is reused.
   job may cross plots and jump a straight fence when there is no other way, and
   where walls leave no way at all, dives into the ground and comes up at the job.
   So no job ever gets stuck.
-- **Farm expansion:** the farm starts at 5 x 5 tiles. Buying land in the Store
+- **Farm expansion:** the farm starts at 5 x 5 tiles. Buying land in the shop
   adds one column and one row at a time, up to 10 x 10. The last
-  two steps need level 12 and level 16.
+  two steps need level 22 and level 30.
 - **Never stuck:** carrot seeds, plots and the barn are free, and removing things
   is free, so a player with no gold can always grow and sell carrots.
 - **Real-time growth timers** that keep ticking while the app is closed
@@ -133,8 +142,8 @@ original. Nothing from the original game is reused.
   the background, it plans up to four notifications: all crops ripe, first zombie,
   first dish, energy full. Nothing within 5 minutes, and nothing between 10 pm and
   8 am. (`scripts/reminders.gd`, Android part in `addons/reminders/`)
-- **Seasons:** each has a crop that the Store sells only then: strawberry (spring),
-  melon (summer), grapes (autumn), frost cabbage (winter). All open at level 3, take 20
+- **Seasons:** each has a crop that the shop sells only then: strawberry (spring),
+  melon (summer), grapes (autumn), frost cabbage (winter). All open at level 4, take 20
   minutes, cost 30 gold for 5, sell for 24 and give 9 XP. (`scripts/seasons.gd`)
 - **Holidays:** Zombie Hearts Week (Feb 7 to 16), the Great Egg Hunt (Mar 20 to Apr 25),
   the Midsummer Moon (Jun 15 to Jul 10), Fright Night (Oct 15 to Nov 3) and the
@@ -142,11 +151,11 @@ original. Nothing from the original game is reused.
   player keeps. (`scripts/holidays.gd`)
 - **Hats for zombies:** any hat bought in the Closet, chosen on the zombie's own panel
   (`scripts/zombie_hat.gd`). It is only for looks.
-- **Greenhouse:** from level 7, for 800 gold. It covers 2 x 2 tiles and grows the crops
+- **Greenhouse:** from level 12, for 800 gold. It covers 2 x 2 tiles and grows the crops
   of all four seasons, whatever the date is: 5 of one kind at a time, in 30 minutes.
   It uses the player's own seeds, or else buys a pack. A brain finishes it right away.
   What a full barn has no room for waits inside (`scripts/greenhouse.gd`).
-- **Kitchen:** from level 5. It takes crops from the barn and cooks one dish at a
+- **Kitchen:** from level 8. It takes crops from the barn and cooks one dish at a
   time, from carrot juice in 2 minutes to garlic bread in four hours. A windmill
   on the farm makes every dish 25% faster. A tap on the finished
   dish sells it for about twice what its crops are worth, with the XP for harvesting them again. A brain
@@ -176,17 +185,17 @@ original. Nothing from the original game is reused.
   second and third end with a boss, whose hits splash.
 - **Stars:** a zombie earns stars after 1, 3, 6, 10 and 15 invasions won, also
   when it was knocked out in one. Each star adds 8% health and damage.
-- **Sentry fence:** a 2 x 2 pen with lanterns, from level 14. Every 8 hours a nosy
+- **Sentry fence:** a 2 x 2 pen with lanterns, from level 26. Every 8 hours a nosy
   neighbor runs from it and drops 15 gold for each of the player's levels, and
   every fifth one a brain too. A coin over the fence shows it, and a tap collects it.
   A farm without one loses nothing (`scripts/sentry_fence.gd`).
-- **Wheelbarrow:** from level 12. While it stands on the farm, every fifth crop
+- **Wheelbarrow:** from level 22. While it stands on the farm, every fifth crop
   harvested from a plot brings one more, if the barn has room.
-- **Training:** from level 11 a zombie can be trained with gold, up to 10 times. Each
+- **Training:** from level 14 a zombie can be trained with gold, up to 10 times. Each
   training adds 5% health and damage for good. The first costs 400 gold and every next
-  one 1.4 times as much, about 27,000 gold for all ten. From level 25 on, every fifth
-  level allows one more, up to 26 at level 100. Most players will reach
-  level 10 with gold left over, and this is where it goes. The last growth steps
+  one 1.4 times as much, about 27,000 gold for all ten. From level 30 on, every tenth
+  level allows two more, up to 26 at level 100. Most players will have
+  gold left over by then, and this is where it goes. The last growth steps
   of Bristle's farm are meant for trained zombies with stars.
 - **Special moves:** after 9 seconds of fighting a bolt floats over a zombie, and
   a tap uses its move: Shambo makes everyone angry, Tommy splashes everyone close
@@ -216,7 +225,7 @@ original. Nothing from the original game is reused.
 - **Daily present:** one for every day the player visits: 30 gold, corn seeds, 60
   gold, tomato seeds, a brain, pumpkin seeds, 3 brains, and then over again.
   Missing a day loses nothing.
-- **Farm dog:** sold in the Store. Up to 3 times a day it barks at a spot, and a
+- **Farm dog:** sold in the shop. Up to 3 times a day it barks at a spot, and a
   tap there digs up gold, seeds or, rarely, a brain.
 - **Tutorials:** a card and a bouncing zombie hand lead new players through every first
   step, from the first barn to the first invasion. Steps already taken are skipped.
@@ -232,24 +241,24 @@ original. Nothing from the original game is reused.
   it, because this repository is public. Two codes for testing, for unlimited gold and
   the highest level, exist only in the builds of pull requests: `android.yml` adds them
   there, and stops any other build that has them.
-- **Daily challenges:** from level 3, three small tasks for every day on the Today page of
+- **Daily challenges:** from level 4, three small tasks for every day on the Today page of
   Goals, picked from what the farm can do. Each pays gold and 1.5% of the XP to the
   next level, and all three together pay as much again and a brain. New ones come at
   midnight, and what wasn't collected is paid then (`scripts/challenges.gd`).
 - **Trophies:** twelve big milestones, each won once: four in bronze, four in silver and
   four in gold. A trophy is also a decoration that the player can put on the farm. The
   shelf is in the plank menu (`scripts/trophies.gd`).
-- **Harvest all:** from level 6, a card in Tools that harvests every ripe crop, one
+- **Harvest all:** from level 10, a card in Tools that harvests every ripe crop, one
   after the other, until the barn is full.
-- **Plant all:** from level 15, a card in Tools that plows and plants every empty
+- **Plant all:** from level 28, a card in Tools that plows and plants every empty
   plot with the chosen seed, as far as the seeds go.
 - **Watering and Zomb-Gro:** a tap on a growing crop shows its time and two buttons
   over it for as long. The watering can saves 15% of the crop's whole time, for free.
-  A bag of Zomb-Gro, from level 4 and 5 for 75 gold in the Store, saves half of it.
+  A bag of Zomb-Gro, from level 6 and 5 for 75 gold in the shop, saves half of it.
   Each works once for every crop. Rain and Tommy use up the watering. Watered soil
   is darker, and Zomb-Gro leaves green grains (`scripts/crop_care.gd`).
-- **Water all:** from level 9, a card in Tools that waters every dry crop.
-- **Levels page:** a tap on the level bar shows what each of the 20 levels opens and
+- **Water all:** from level 16, a card in Tools that waters every dry crop.
+- **Levels page:** a tap on the level bar shows what the levels open and
   what comes next. The player's rank grows from Greenhorn to Legend of Dead Acres.
 - **Lights:** lamp posts, campfires, jack-o'-lanterns and kitchens glow in the dark.
 - **Wind and dust:** crops sway together, and plowing raises dust.
@@ -314,12 +323,13 @@ fork charge, stabs everyone in front.
 | Eggplant | Velvety: 45% more health | 55% more health |
 | Garlic | Stinky: 25% more health, 20% stronger | 45% less harm |
 
-### Store
+### Shop
 
 Starting values, set in `scripts/prices.gd`.
 
 | Item | Gold |
 | ---- | ---: |
+| Shop | free |
 | Land: 6 x 6 to 10 x 10 | 100, 300, 800, 5000, 15000 |
 | Gold Shambo | 50000 |
 | Windmill | 12000 |
@@ -356,38 +366,38 @@ Harvesting and orders earn XP. Set in `scripts/experience.gd`.
 | -------------- | -: | -: | -: | -: | -: | -: | -: | -: | -: | -: |
 | XP needed | 1800 | 2500 | 3400 | 4500 | 6000 | 8000 | 10500 | 13500 | 17000 | 21000 |
 
-What each level unlocks, set in `scripts/unlocks.gd`. Things a player already
-owns always work.
+New things and rewards come at every second level only. What each level unlocks, set in `scripts/unlocks.gd`. Things a player already
+owns always work, and farms from before 0.57.0 keep all that they had reached.
 
 | Level | Unlocks |
 | ----: | ------- |
 | 2 | Grave, Shambo, corn, well, order board, hay bale |
-| 3 | Tommy, tomato, scarecrow, oak tree |
-| 4 | Corny, silo, Zomb-Gro, farm dog, dead tree |
-| 5 | Punkin, potato |
-| 6 | Shroomy, house |
-| 7 | Pumpkin, greenhouse |
-| 8 | Brutus |
-| 9 | Water all, lamp post |
-| 10 | Fountain |
-| 11 | Chili, hot chili, zombie training |
-| 12 | Land for 9 x 9, wheelbarrow |
-| 13 | Eggplant, eggplant bake |
-| 14 | Monster barn, sentry fence |
-| 15 | Plant all |
-| 16 | Land for 10 x 10 |
-| 17 | Garlic, garlic bread |
-| 18 | Windmill |
-| 19 | Fancy bush |
-| 20 | Gold Shambo |
+| 4 | Tommy, tomato, the seasonal crops, scarecrow, oak tree |
+| 6 | Corny, silo, Zomb-Gro, dead tree, farm dog |
+| 8 | Punkin, potato, kitchen |
+| 10 | Shroomy, house, harvest all |
+| 12 | Pumpkin, greenhouse |
+| 14 | Brutus, zombie training |
+| 16 | Water all, lamp post |
+| 18 | Farmhand seed, fountain |
+| 20 | Chili |
+| 22 | Land for 9 x 9, wheelbarrow |
+| 24 | Eggplant |
+| 26 | Monster barn, sentry fence |
+| 28 | Plant all |
+| 30 | Land for 10 x 10 |
+| 32 | Garlic |
+| 34 | Windmill |
+| 36 | Fancy bush |
+| 40 | Gold Shambo |
 
 The last level is 100. From level 20 on, every level needs 150 XP more than the one
-before, up to 33,000. Each of them pays 25 gold for each of its number and a brain, and
-adds a small bonus for good, in turns (`scripts/perks.gd`): 2% more gold for harvests,
-room for 25 more crops, crops that grow 1% faster, and zombies 1% stronger. Every fifth
-level is a chest instead: 250 gold for each of its number, 3 brains and one more
-training for every zombie. At level 100
-that is 32% more gold, 400 more crops, 16% faster and 16% stronger.
+before, up to 33,000. Every second level gives a
+brain, and every tenth one 3. From level 22 on, every second level also pays 25 gold
+for each of its number, and adds a small bonus for good, in turns (`scripts/perks.gd`):
+more gold for harvests, more room in the barn, faster crops and stronger zombies.
+Every tenth level is a chest instead: 250 gold for each of its number and two more
+trainings for every zombie.
 
 ### Goals
 
@@ -457,7 +467,7 @@ The bosses pay 1, 2, 3 brains and so on. The best wave is in High Score.
 
 ### Raids
 
-From level 9, and after a win somewhere, a neighbor raids the farm every 18 to 30
+From level 16, and after a win somewhere, a neighbor raids the farm every 18 to 30
 hours, while the player is there (`scripts/raids.gd`, `scripts/raid.gd`). They are 15%
 weaker than at home and come without the farmer. A sentry fence keeps two of them out.
 Defending costs no energy and nobody has to rest after it. A win pays half the gold and
@@ -471,11 +481,10 @@ farm is opened.
 
 ### From level 1 to 100
 
-A simulated player reaches level 20 after about 2 weeks and level 100 after about 7
-months of two visits of 10 minutes a day, or 6 months of four. From level 20 on every
-level needs 150 XP more than the one before. Late farms earn 30,000 to 60,000 gold a
-day, and the extra trainings are what it goes to: all 26 for eight zombies cost
-several times what a farm earns on the way to level 100. Nobody has played it yet.
+A simulated player reaches level 6 on the first day, level 40, the last one with
+something to unlock, after 2 to 3 months, and level 100 after 6 to 9 months of two to four
+visits of 10 minutes a day. From level 20 on every level needs 150 XP more than the one
+before. The trainings, and boosters, are what late gold goes to. Nobody has played it yet.
 
 ### Farm photo
 

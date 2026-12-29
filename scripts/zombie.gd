@@ -15,7 +15,7 @@ const RANK_BONUS := 0.08
 const TRAINING := &"training"
 const TRAINING_TITLE := "Training"
 const MOST_TRAINING := 10
-## The chests of the late levels each allow one more, up to this many at the last level.
+## The chests of the late levels each allow one more. Nobody can have more than this.
 const MOST_EVER := 26
 ## Health and damage that every training adds.
 const TRAINING_BONUS := 0.05

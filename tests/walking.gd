@@ -40,7 +40,7 @@ func _initialize() -> void:
 	for z in farm.army.zombies: z.is_helping = false
 	var spots := {}
 	for c in farm.plots:
-		farm._farmer.work_by(Rect2i(c, Vector2i.ONE), &"dig"); await watch(1.4, "to plot %s" % c); spots[c] = farm._farmer.position
+		var takes: float = farm._farmer.work_by(Rect2i(c, Vector2i.ONE), &"dig"); await watch(maxf(1.4, takes + 0.3), "to plot %s" % c); spots[c] = farm._farmer.position
 		ok(farm._farmer.position.distance_to(farm.plots[c].position) < 150, "beside the plot %d" % farm._farmer.position.distance_to(farm.plots[c].position))
 	# Building where someone stands.
 	var f = farm._farmer; f.position = FarmMap.to_world(Vector2(7, 7)); put(&"rock", 7, 7); await wait(1.5)

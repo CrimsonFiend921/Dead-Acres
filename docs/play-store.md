@@ -61,6 +61,14 @@ Every upload needs a higher `version/code` in `export_presets.cfg` than the last
    - **Target audience:** your choice. Including children under 13 brings
      Google's extra rules for families.
 
+## Payments (later)
+
+The Store shows special looks, brains and gold as coming soon (`scripts/paid_items.gd`).
+Selling them needs, in this order: a payments profile and the ten products in the
+owner's Play Console, the Google Play Billing plugin in the game, prices that come from
+Google, and a new answer for **Purchases** in the forms and the store text. Until then
+`PaidItems.can_be_bought()` stays false, and nobody can pay for anything.
+
 ## 5. Test, then publish
 
 A personal account made after November 13, 2023 first needs a closed test with at

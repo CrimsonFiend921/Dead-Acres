@@ -4,7 +4,7 @@ extends RefCounted
 ## pays gold and XP, and all three together pay a bonus. Missing a day loses nothing.
 
 const COUNT := 3
-const FROM_LEVEL := 3
+const FROM_LEVEL := 4
 ## `text` has room for the number. `record` is what Records counts, or CROP.
 const KINDS: Dictionary[StringName, Dictionary] = {
 	&"harvest": {"text": "Harvest %d crops", "record": &"crops_harvested"},
@@ -21,7 +21,7 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 ## all three.
 const XP_PART := 0.015
 const LEAST_XP := 5
-const LATE_LEVEL := 20
+const LATE_LEVEL := 40
 
 ## The day of these tasks, like "2026-12-28".
 var day := ""
@@ -39,7 +39,7 @@ func _init(records: Records) -> void:
 
 ## Whether it is time for new tasks. Turning the clock back gives none.
 func is_due(level: int) -> bool:
-	return level >= FROM_LEVEL and DailyReward.today() > day
+	return Unlocks.has(level, FROM_LEVEL) and DailyReward.today() > day
 
 
 ## `kinds` are the ones that the farm can do, and `crops` those it can plant.

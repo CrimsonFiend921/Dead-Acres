@@ -14,10 +14,12 @@ const REFRESH_SECONDS := 0.15
 ## the invasion itself, see Invasion.
 const TIPS: Dictionary[StringName, String] = {
 	&"menu": "Everything for your farm is in here now. The bag at the bottom left is a short way to your seeds.",
-	&"seeds": "Pick what you plant next. Every plot uses up one seed, except carrots, which never run out. When seeds are gone, buy more in the Store or switch.",
-	&"building": "Place plots, your barn and what you bought in the Store. The pencil at the top moves, rotates and deletes them later.",
-	&"tools": "Dig up a growing crop to get its seed back. From level 6 you can harvest everything at once.",
-	&"store": "Spend your gold here. Tap something to choose it, and press Buy. New seeds, buildings and decorations open up as you reach higher levels.",
+	&"seeds": "Pick what you plant next. Every plot uses up one seed, except carrots, which never run out. When seeds are gone, buy more in the shop or switch.",
+	&"building": "Place plots, your barn and what you bought in the shop. The pencil at the top moves, rotates and deletes them later.",
+	&"tools": "Dig up a growing crop to get its seed back. From level 10 you can harvest everything at once.",
+	&"shop": "Spend your gold here. Tap something to choose it, and press Buy. New seeds, buildings and decorations open up as you reach higher levels.",
+	&"store": "Boosters help you for half an hour. They cost gold or brains that you earned. Seeds and buildings are in the shop on your farm.",
+	&"shop_building": "New: your shop is a building now! It's free, and waits for you under Building. It sells seeds, buildings and land.",
 	&"zombies": "This is your army. Tap a zombie to feed it, name it, or give it a job on the farm.",
 	&"zompedia": "Every zombie and mutation there is. The dark ones are still waiting to be grown.",
 	&"invasion": "Pick a neighbor and send at least 3 zombies. Each one uses 5 energy, which comes back over time.",
@@ -43,10 +45,10 @@ const TIPS: Dictionary[StringName, String] = {
 	&"brains": "You have a brain! Brains are rare. One wakes a knocked out zombie, or finishes a grave right away.",
 	&"weather": "The weather changes every few hours. Tap the cloud at the top to see what it does for your farm.",
 	&"night": "It gets dark on your farm when it gets dark outside. Graves work faster until the morning.",
-	&"season": "Each season has its own crop in the Store. Around holidays, the Store and the Closet have something special too.",
+	&"season": "Each season has its own crop in the shop. Around holidays, the shop and the Closet have something special too.",
 	&"reminders": "Want to know when your crops are ripe? Turn on reminders in Settings, and your phone tells you.",
 	&"watering": "Tap a growing crop, then the watering can over it. Each crop can be watered once, and ripens sooner.",
-	&"zomb_gro": "The Store now sells bags of Zomb-Gro, in the Farm tab. One bag saves a growing crop half of its time.",
+	&"zomb_gro": "The shop now sells bags of Zomb-Gro, in the Farm tab. One bag saves a growing crop half of its time.",
 	&"farmhand": "The Zombies menu now sells a rare seed. It grows a farmhand who plows, plants and harvests for you. Each seed costs more than the last.",
 	&"editing": "Tap a plot, building or decoration to pick it up. Then drag it, rotate it or delete it. Tap Done when you like your farm.",
 	&"looking": "Drag with one finger to look around, and spread two fingers to zoom in.",
@@ -54,7 +56,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"chores": "The farmer does one plot at a time. Plots with a white edge are next in line, and you can add more meanwhile.",
 	&"dream": "",
 	&"bolt": "",
-	&"land": "Your farm is filling up. You can buy more land in the Store.",
+	&"land": "Your farm is filling up. You can buy more land in the shop.",
 }
 
 ## Every first step is taken.

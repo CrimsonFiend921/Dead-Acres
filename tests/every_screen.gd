@@ -23,7 +23,7 @@ func _initialize() -> void:
 		"records":{"crops_harvested":120,"gold_earned":470,"zombies_grown":4,"invasions_won":4}})
 	farm._celebrated_level = 9
 	await wait(1); await shot("u_farm")
-	for m in [&"seeds",&"building",&"tools",&"zombies",&"invasion",&"closet",&"store",&"zompedia"]:
+	for m in [&"seeds",&"building",&"tools",&"zombies",&"invasion",&"closet",&"shop",&"store",&"zompedia"]:
 		farm._menu.close(); await wait(0.3); farm._toggle_menu(m); await wait(0.5); await shot("u_" + m)
 		var page: Control = farm._menu._pages[m].get_child(0)
 		ok(page.size.x <= 1064 and page.size.y <= farm._menu._pages[m].size.y, "%s is %s in %s" % [m, page.size, farm._menu._pages[m].size])

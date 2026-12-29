@@ -9,7 +9,7 @@ signal upgrade_pressed
 const ICON_SIZE := Vector2(92, 92)
 const NAME_WIDTH := 220.0
 ## Crops up to this level show from the start, as something to look forward to.
-const ALWAYS_SHOWN := 10
+const ALWAYS_SHOWN := 18
 const PER_PAGE := 8
 const UPGRADE_WIDTH := 780.0
 const SELL_SIZE := Vector2(170, 84)
@@ -62,6 +62,7 @@ func refresh(barn: Barn, gold: int, kept: Dictionary[StringName, int], level: in
 		var amount: int = barn.crops.get(id, 0)
 		var row := _rows[id]
 		row["amount"].text = "x%d" % amount
+		row["each"].text = "%d each" % Prices.of_crop(id)
 		row["about"].modulate.a = 1.0 if amount > 0 else 0.4
 		row["one"].disabled = amount == 0
 		row["all"].disabled = amount == 0
@@ -124,7 +125,8 @@ func _make_row(id: StringName, crop_name: String) -> Control:
 	words.add_child(title)
 	var price := HBoxContainer.new()
 	price.add_child(HudStyle.coin(34))
-	price.add_child(HudStyle.label("%d each" % Prices.CROPS[id], 30))
+	var each := HudStyle.label("%d each" % Prices.of_crop(id), 30)
+	price.add_child(each)
 	words.add_child(price)
 	about.add_child(words)
 	var amount := HudStyle.label("", 44)
@@ -137,5 +139,5 @@ func _make_row(id: StringName, crop_name: String) -> Control:
 	var all := HudStyle.button("Sell all", SELL_SIZE, 36)
 	all.pressed.connect(func() -> void: sold.emit(id, Barn.ALL))
 	row.add_child(all)
-	_rows[id] = {"row": row, "about": about, "amount": amount, "one": one, "all": all}
+	_rows[id] = {"row": row, "about": about, "amount": amount, "each": each, "one": one, "all": all}
 	return row

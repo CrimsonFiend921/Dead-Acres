@@ -90,7 +90,9 @@ func open(level: int, unlocked: Array[StringName]) -> void:
 	set_title("Level %d!" % level)
 	_rank.visible = Experience.RANKS.has(level)
 	_rank.text = Experience.rank(level)
-	_brain_text.text = "+%d" % Experience.brains(level)
+	var brains := Experience.brains(level)
+	_brains.visible = brains > 0
+	_brain_text.text = "+%d" % brains
 	_gold_text.text = "+%s" % HudStyle.number(Perks.gold(level))
 	_coin.visible = Perks.gold(level) > 0
 	_gold_text.visible = _coin.visible
@@ -111,13 +113,14 @@ func open(level: int, unlocked: Array[StringName]) -> void:
 		_grid.add_child(thing)
 	if not perk.is_empty() and unlocked.is_empty():
 		_grid.add_child(HudStyle.picture(Perks.PICTURES[perk], PICTURE_SIZE))
-	var next := Unlocks.at_level(level + 1)
-	var next_perk := Perks.at_level(level + 1) if level < Experience.MAX_LEVEL else &""
+	var next_level := Experience.next_reward(level)
+	var next := Unlocks.at_level(next_level)
+	var next_perk := Perks.at_level(next_level)
 	_next.visible = not next.is_empty() or not next_perk.is_empty()
 	if not next_perk.is_empty():
-		_next.text = "Next, at level %d: %s" % [level + 1, Perks.TEXTS[next_perk]]
+		_next.text = "Next, at level %d: %s" % [next_level, Perks.TEXTS[next_perk]]
 	if not next.is_empty():
-		_next.text = "Next, at level %d: %s" % [level + 1, name_of(next[0])]
+		_next.text = "Next, at level %d: %s" % [next_level, name_of(next[0])]
 		if next.size() > 1:
-			_next.text = "Next, at level %d: %s and more" % [level + 1, name_of(next[0])]
+			_next.text = "Next, at level %d: %s and more" % [next_level, name_of(next[0])]
 	popup()

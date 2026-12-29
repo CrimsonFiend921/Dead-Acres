@@ -4,7 +4,7 @@ extends HFlowContainer
 ## player has no seeds for leads to the Store.
 
 signal seed_selected(crop_id: StringName)
-signal store_wanted(crop_id: StringName)
+signal shop_wanted(crop_id: StringName)
 
 var selected := Prices.FREE_SEED
 
@@ -68,4 +68,4 @@ func _choose(crop_id: StringName) -> void:
 	else:
 		# The tap pressed this card, so press the chosen seed's card again.
 		select(selected)
-		store_wanted.emit(crop_id)
+		shop_wanted.emit(crop_id)

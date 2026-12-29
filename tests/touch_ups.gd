@@ -41,8 +41,8 @@ func _initialize() -> void:
 	farm._gain_xp(300); await wait(0.9); ok(farm._hud.get_children().any(func(c): return c is Confetti), "confetti"); await shot("t_confetti")
 	await wait(3); ok(not farm._hud.get_children().any(func(c): return c is Confetti), "confetti is gone"); farm._level_panel.dismiss()
 	teaches = true
-	for menu in [&"", &"store"]:
-		await start({"farm_size": 5, "gold": 500, "level": 2, "barn": {"col": 1, "row": 1, "crops": {}}, "records": {"crops_harvested": 5, "gold_earned": 40}})
+	for menu in [&"", &"shop"]:
+		await start({"farm_size": 5, "gold": 500, "level": 2, "barn": {"col": 1, "row": 1, "crops": {}}, "structures": [{"id": "shop", "col": 4, "row": 4, "flipped": false}], "records": {"crops_harvested": 5, "gold_earned": 40}})
 
 		for d in farm._hud.get_children(): if d is Dialog and d.visible: d.dismiss()
 		if menu != &"": farm._toggle_menu(menu)

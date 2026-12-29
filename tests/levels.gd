@@ -1,10 +1,10 @@
 extends "res://tests/base.gd"
-## Levels 11 to 20 and what they open up.
+## Levels 22 to 40 and what they open up.
 
 
 func _initialize() -> void:
 	var barn := {"col": 0, "row": 0, "crops": {"chili": 5, "tomato": 5, "eggplant": 3, "garlic": 3, "potato": 9, "pumpkin": 3, "corn": 2}}
-	var save := {"farm_size": 8, "level": 11, "xp": 1790, "gold": 40000, "barn": barn, "barn_level": 2, "present_day": "2099-01-01",
+	var save := {"farm_size": 8, "level": 21, "early_level": 0, "xp": 21290, "gold": 40000, "barn": barn, "barn_level": 2, "present_day": "2099-01-01",
 		"plots": [{"col": 3, "row": 3, "state": "READY", "crop": "corn", "planted_at": 0, "grow_seconds": 60},
 			{"col": 4, "row": 3, "state": "EMPTY", "crop": "", "planted_at": 0, "grow_seconds": 0}, {"col": 4, "row": 4, "state": "PLOWED", "crop": "", "planted_at": 0, "grow_seconds": 0}, {"col": 3, "row": 4, "state": "EMPTY", "crop": "", "planted_at": 0, "grow_seconds": 0}],
 		"structures": [{"id": "kitchen", "col": 2, "row": 5, "flipped": false}]}
@@ -23,27 +23,32 @@ func _initialize() -> void:
 	farm._expand()
 	farm._upgrade_barn()
 	ok(farm.farm_size == 8 and farm.barn.level == 2 and farm.inventory.gold == 40000, "more land and the fourth barn wait for their levels")
-	farm._toggle_menu(&"store")
-	farm._store.show_tab("Farm")
+	farm._toggle_menu(&"shop")
+	farm._shop.show_tab("Farm")
 	await wait(0.4)
-	ok(farm._store._land.disabled, "land is locked in the Store")
+	ok(farm._shop._land.disabled, "land is locked in the shop")
 	await shot("l_store_11")
-	farm._store.show_tab("Seeds")
+	farm._shop.show_tab("Seeds")
 	await wait(0.1)
 	await shot("l_seeds_11")
 	farm._menu.close()
 	var brains: int = farm.inventory.brains
-	farm._gain_xp(2500)
+	farm._gain_xp(100)
 	await wait(0.6)
-	ok(farm.experience.level == 12 and farm.inventory.brains == brains + 1, "level 12: %s" % farm.experience.title())
+	ok(farm.experience.level == 22 and farm.inventory.brains == brains + 1, "level 22: %s" % farm.experience.title())
 	await shot("l_up")
 	farm._level_panel.dismiss()
+	farm.inventory.gold = 40000
 	farm._expand()
 	ok(farm.farm_size == 9 and farm.inventory.gold == 35000, "9 x 9")
-	farm._gain_xp(82110)
+	var xp: int = -farm.experience.points
+	for level in range(22, 40):
+		xp += Experience.to_next(level)
+	farm._gain_xp(xp)
+	farm.inventory.gold = 35000
 	await wait(0.4)
-	ok(farm.experience.level == 20 and farm.experience.title().begins_with("Level 20: 0 / 21"), farm.experience.title())
-	ok(farm.inventory.brains == brains + 1 + 6 + 2 * 3, "brains for every level: %d" % (farm.inventory.brains - brains))
+	ok(farm.experience.level == 40 and farm.experience.title().begins_with("Level 40: 0 / 24"), farm.experience.title())
+	ok(farm.inventory.brains == brains + 1 + 7 + 2 * 3, "brains for every second level: %d" % (farm.inventory.brains - brains))
 	await shot("l_top")
 	farm._level_panel.dismiss()
 	farm._expand()
@@ -92,11 +97,11 @@ func _initialize() -> void:
 	farm._toggle_menu(&"seeds")
 	await wait(0.4)
 	await shot("l_seeds")
-	farm._toggle_menu(&"store")
-	farm._store.show_tab("Seeds")
+	farm._toggle_menu(&"shop")
+	farm._shop.show_tab("Seeds")
 	await wait(0.4)
 	await shot("l_store_seeds")
-	farm._store.show_tab("Decor")
+	farm._shop.show_tab("Decor")
 	await wait(0.1)
 	await shot("l_store_decor")
 	farm._menu.close()
@@ -118,5 +123,5 @@ func _initialize() -> void:
 	change_scene_to_file("res://scenes/farm.tscn")
 	await frames(4)
 	farm = current_scene
-	ok(farm.farm_size == 10 and farm.barn.level == 3 and farm.experience.level == 20 and farm.structures[Vector2i(5, 1)].id == &"golden_shambo", "saved")
+	ok(farm.farm_size == 10 and farm.barn.level == 3 and farm.experience.level == 40 and farm.structures[Vector2i(5, 1)].id == &"golden_shambo", "saved")
 	quit()

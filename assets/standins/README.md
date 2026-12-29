@@ -8,6 +8,10 @@ larger with the same proportions. Then remove its line here.
 | --- | --- | --- |
 | `hats/cap.svg`, `party.svg`, `pumpkin.svg`, `top_hat.svg`, `crown.svg` | 440 x 400 | A hat, with the brim where the head is in the file now |
 | `hats/straw.png` | 440 x 410 | The straw hat of the first farmer, placed like the other hats |
+| `../sprites/buildings/shop.png` | 440 x 470 | The shop building |
+| `../sprites/boosters/*.png` | About 180 x 230 | The five boosters |
+| `../sprites/paid/*.png` | About 230 x 240 | Looks, brains and gold in the Store that come later |
+| `../intro/backdrop_wide.png` | As it is | The title screen on its side |
 | `clothes/shirt.svg`, `overalls.svg`, `fork.svg` | 320 x 320 | Closet cards, in white and grey. The game colors them |
 
 Clothes drawn as full farmer pictures, one set for each outfit, would look

@@ -5,8 +5,8 @@ extends "res://tests/base.gd"
 func _initialize() -> void:
 	await start({"farm_size": 6, "level": 5, "gold": 1000, "brains": 2, "present_day": "2099-01-01",
 		"barn": {"col": 0, "row": 0, "crops": {"carrot": 12, "tomato": 2}}})
-	farm._toggle_menu(&"store")
-	farm._store.show_tab("Farm")
+	farm._toggle_menu(&"shop")
+	farm._shop.show_tab("Farm")
 	await wait(0.4)
 	await shot("k_store")
 	await tap("Kitchen"); await tap("Buy")

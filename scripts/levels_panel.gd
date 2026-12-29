@@ -1,6 +1,7 @@
 class_name LevelsPanel
 extends Dialog
-## What every level opens up. A tap on the level at the top of the screen shows it.
+## What the levels open up, and what they pay. Levels that bring nothing are left out.
+## A tap on the level at the top of the screen shows it.
 
 const PER_PAGE := 5
 const ROW_SIZE := Vector2(900, 172)
@@ -11,10 +12,13 @@ const PICTURE_SIZE := Vector2(92, 92)
 const BRAINS_WIDTH := 70.0
 const GOLD_WIDTH := 120.0
 const PERK_WIDTH := 400.0
+## For a bonus beside something new.
+const SHARED_WIDTH := 210.0
 const TURN_SIZE := Vector2(250, 84)
 
 var _level := 1
 var _page := 0
+var _next := 2
 var _progress := HudStyle.label("", 36)
 var _list := VBoxContainer.new()
 var _page_text := HudStyle.label("", 34)
@@ -43,7 +47,8 @@ func open(experience: Experience) -> void:
 	_level = experience.level
 	set_title(Experience.rank(_level))
 	_progress.text = experience.title()
-	_page = (mini(_level + 1, Experience.MAX_LEVEL) - 1) / PER_PAGE
+	_next = Experience.next_reward(_level)
+	_page = maxi(0, _listed().find(_next)) / PER_PAGE if _next > 0 else _pages() - 1
 	refresh()
 	popup()
 
@@ -57,19 +62,24 @@ func refresh() -> void:
 	for old in _list.get_children():
 		_list.remove_child(old)
 		old.queue_free()
-	for level in range(_page * PER_PAGE + 1, mini((_page + 1) * PER_PAGE, Experience.MAX_LEVEL) + 1):
+	for level in _listed().slice(_page * PER_PAGE, (_page + 1) * PER_PAGE):
 		_list.add_child(_make_row(level))
 	_page_text.text = "%d / %d" % [_page + 1, _pages()]
 
 
 func _pages() -> int:
-	return ceili(float(Experience.MAX_LEVEL) / PER_PAGE)
+	return ceili(float(_listed().size()) / PER_PAGE)
+
+
+## The first level, and all that bring something.
+static func _listed() -> Array:
+	return [1] + range(Experience.REWARD_STEP, Experience.MAX_LEVEL + 1, Experience.REWARD_STEP)
 
 
 func _make_row(level: int) -> Control:
 	var card := PanelContainer.new()
 	card.custom_minimum_size = ROW_SIZE
-	var is_next := level == _level + 1
+	var is_next := level == _next
 	var style := HudStyle.box(HudStyle.SELECTED if is_next else HudStyle.PANEL, HudStyle.BORDER, 5)
 	style.set_content_margin_all(12)
 	card.add_theme_stylebox_override("panel", style)
@@ -89,14 +99,14 @@ func _make_row(level: int) -> Control:
 	things.size_flags_horizontal = SIZE_EXPAND_FILL
 	things.add_theme_constant_override("separation", 2)
 	row.add_child(things)
-	var unlocked := Unlocks.at_level(level)
+	var unlocked := Unlocks.listed_at(level) if level <= _level else Unlocks.at_level(level)
+	var perk := Perks.at_level(level)
 	if level == 1:
 		unlocked = [&"carrot", &"sunflower", &"fence", &"flowers"]
 	for id in unlocked:
-		things.add_child(_make_thing(LevelPanel.picture_of(id), LevelPanel.name_of(id), minf(THING_WIDTH, 640.0 / unlocked.size())))
-	var perk := Perks.at_level(level)
+		things.add_child(_make_thing(LevelPanel.picture_of(id), LevelPanel.name_of(id), minf(THING_WIDTH, (640.0 if perk.is_empty() else PERK_WIDTH - SHARED_WIDTH) / unlocked.size())))
 	if not perk.is_empty():
-		things.add_child(_make_thing(Perks.PICTURES[perk], Perks.TEXTS[perk], PERK_WIDTH))
+		things.add_child(_make_thing(Perks.PICTURES[perk], Perks.TEXTS[perk], PERK_WIDTH if unlocked.is_empty() else SHARED_WIDTH))
 		row.add_child(_make_thing(HudStyle.COIN, "+%s" % HudStyle.number(Perks.gold(level)), GOLD_WIDTH))
 	if level > 1:
 		var brains := _make_thing(LevelPanel.BRAIN, "+%d" % Experience.brains(level), BRAINS_WIDTH)

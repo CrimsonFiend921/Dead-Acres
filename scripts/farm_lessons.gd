@@ -26,6 +26,9 @@ func next_step() -> Dictionary:
 		return {"text": "Your harvest is in the barn. Tap the barn to see your crops and sell them.",
 			"at": farm._view.screen_spot(farm.barn.position + Vector2(0, -90))}
 	if farm.records.count(&"zombies_grown") == 0:
+		if not farm._has(BuildPicker.SHOP) and farm._can_build_shop():
+			return _lead_to_building(BuildPicker.SHOP, "This is your shop. Drag it where you want it, then tap Place.",
+				"The shop is free. Tap Shop.", "You have gold to spend! Put up a shop, where you buy seeds and buildings. Tap Building.")
 		return _teach_graves()
 	if farm.records.count(&"invasions_won") == 0:
 		return _teach_invasion()
@@ -88,6 +91,13 @@ func _teach_harvest() -> Dictionary:
 		"at": at + Vector2(0, -40) * farm._camera.zoom.x}
 
 
+func _shop_spot() -> Vector2:
+	for structure: Structure in farm.structures.values():
+		if structure.id == BuildPicker.SHOP:
+			return farm._view.screen_spot(structure.position + Vector2(0, -60))
+	return Vector2.INF
+
+
 func _teach_graves() -> Dictionary:
 	var level := Unlocks.level_of(Grave.ID)
 	if farm.experience.level < level:
@@ -97,11 +107,11 @@ func _teach_graves() -> Dictionary:
 	if graves.is_empty():
 		if farm.inventory.amount(Grave.ID) > 0:
 			return _lead_to_building(Grave.ID, "", "Tap Grave to place it.", "You have a grave. Tap Building to place it.")
-		if farm._menu.current == &"store":
-			return {"text": "Zombies grow in graves. Tap Grave, and then Buy.", "at": farm._store.spot_to_buy(Grave.ID), "in_menu": true}
+		if farm._menu.current == &"shop":
+			return {"text": "Zombies grow in graves. Tap Grave, and then Buy.", "at": farm._shop.spot_to_buy(Grave.ID), "in_menu": true}
 		if farm.inventory.gold < Prices.in_store(Grave.ID):
 			return {"text": "Time to grow zombies! A grave costs %d gold. Harvest and sell a few more crops." % Prices.in_store(Grave.ID)}
-		return {"text": "Time to grow zombies! They need a grave. Tap Store.", "at": farm._icons.spot(&"store")}
+		return {"text": "Time to grow zombies! They need a grave. Tap your shop.", "at": _shop_spot()}
 	var grave: Grave = graves[0]
 	var at := farm._view.screen_spot(grave.position + Vector2(0, -60))
 	if grave.is_empty():

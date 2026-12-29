@@ -3,7 +3,7 @@ extends RefCounted
 ## When a neighbor comes to raid the farm: about once a day, and only while the
 ## player is there.
 
-const FROM_LEVEL := 9
+const FROM_LEVEL := 16
 const HOURS := Vector2(18, 30)
 
 ## When the next raid may come, or 0 before the first one is planned.
@@ -11,7 +11,7 @@ var next_at := 0.0
 
 
 func is_due(level: int, records: Records) -> bool:
-	return level >= FROM_LEVEL and records.count(&"invasions_won") > 0 and Time.get_unix_time_from_system() >= next_at
+	return Unlocks.has(level, FROM_LEVEL) and records.count(&"invasions_won") > 0 and Time.get_unix_time_from_system() >= next_at
 
 
 func plan_next() -> void:

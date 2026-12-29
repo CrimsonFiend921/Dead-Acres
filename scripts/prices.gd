@@ -8,7 +8,7 @@ extends RefCounted
 const STARTING_GOLD := 50
 
 const FREE_SEED := &"carrot"
-## The Store sells seeds in packs of this many.
+## The shop sells seeds in packs of this many.
 const SEED_PACK := 5
 ## For one pack. Crops that take longer earn more for each second and each tap.
 const SEED_PACKS: Dictionary[StringName, int] = {
@@ -78,6 +78,9 @@ const STRUCTURES: Dictionary[StringName, int] = {
 	&"golden_shambo": 50000,
 }
 
+## Above 1 while a booster for good prices is on, see Boosters.
+static var boost := 1.0
+
 ## Used up on the farm, and sold in packs like seeds.
 const SUPPLIES: Dictionary[StringName, int] = {&"zomb_gro": 75}
 const DOG := &"dog"
@@ -88,7 +91,12 @@ const PETS: Dictionary[StringName, int] = {DOG: 300}
 const LAND: Array[int] = [100, 300, 800, 5000, 15000]
 
 
-## What one purchase in the Store costs.
+## What one stored crop sells for right now.
+static func of_crop(id: StringName) -> int:
+	return roundi(CROPS[id] * boost)
+
+
+## What one purchase in the shop costs.
 static func in_store(id: StringName) -> int:
 	if PETS.has(id):
 		return PETS[id]

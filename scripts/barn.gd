@@ -85,7 +85,7 @@ func store(crop_id: StringName) -> bool:
 func worth(kept: Dictionary[StringName, int] = {}) -> int:
 	var total := 0
 	for id in crops:
-		total += maxi(0, crops[id] - kept.get(id, 0)) * Prices.CROPS[id]
+		total += maxi(0, crops[id] - kept.get(id, 0)) * Prices.of_crop(id)
 	return total
 
 

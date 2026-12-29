@@ -5,31 +5,33 @@ extends RefCounted
 ## starting values, to tune by playing.
 
 ## `text` is the goal, with room for the number. `record` is what Records counts.
+## `from` is what the player needs for it, so that nothing asks for what is still
+## locked.
 ## Every step is a number to reach, then the gold and the brains it pays.
 const ALL: Dictionary[StringName, Dictionary] = {
 	&"harvest": {"text": "Harvest %d crops", "record": &"crops_harvested",
 		"steps": [[25, 40, 0], [100, 100, 1], [500, 300, 2], [2000, 1000, 5]]},
-	&"pumpkins": {"text": "Harvest %d pumpkins", "record": &"pumpkins_harvested",
+	&"pumpkins": {"text": "Harvest %d pumpkins", "record": &"pumpkins_harvested", "from": &"pumpkin",
 		"steps": [[10, 100, 0], [100, 400, 2], [500, 1200, 5]]},
 	&"gold": {"text": "Earn %d gold", "record": &"gold_earned",
 		"steps": [[500, 0, 1], [2500, 0, 2], [10000, 0, 4], [50000, 0, 10]]},
-	&"orders": {"text": "Fill %d orders", "record": &"orders_filled",
+	&"orders": {"text": "Fill %d orders", "record": &"orders_filled", "from": &"order_board",
 		"steps": [[3, 60, 0], [15, 200, 1], [50, 600, 3]]},
-	&"dishes": {"text": "Cook %d dishes", "record": &"dishes_cooked",
+	&"dishes": {"text": "Cook %d dishes", "record": &"dishes_cooked", "from": &"kitchen",
 		"steps": [[3, 80, 0], [20, 300, 1], [100, 1000, 4]]},
-	&"zombies": {"text": "Grow %d zombies", "record": &"zombies_grown",
+	&"zombies": {"text": "Grow %d zombies", "record": &"zombies_grown", "from": &"grave",
 		"steps": [[3, 50, 0], [10, 150, 1], [30, 400, 2], [100, 1200, 5]]},
-	&"mutants": {"text": "Grow %d mutated zombies", "record": &"mutants_grown",
+	&"mutants": {"text": "Grow %d mutated zombies", "record": &"mutants_grown", "from": &"grave",
 		"steps": [[1, 50, 1], [5, 200, 1], [20, 600, 3]]},
-	&"invasions": {"text": "Win %d invasions", "record": &"invasions_won",
+	&"invasions": {"text": "Win %d invasions", "record": &"invasions_won", "from": &"grave",
 		"steps": [[1, 50, 0], [10, 250, 2], [30, 700, 3], [100, 2000, 8]]},
-	&"bosses": {"text": "Beat %d bosses", "record": &"bosses_beaten",
+	&"bosses": {"text": "Beat %d bosses", "record": &"bosses_beaten", "from": &"grave",
 		"steps": [[1, 150, 1], [5, 400, 2], [25, 1500, 5]]},
-	&"unhurt": {"text": "Win %d times with nobody knocked out", "record": &"unhurt_wins",
+	&"unhurt": {"text": "Win %d times with nobody knocked out", "record": &"unhurt_wins", "from": &"grave",
 		"steps": [[1, 80, 0], [10, 300, 2], [30, 800, 4]]},
-	&"shambos": {"text": "Win %d times with only Shambos", "record": &"shambo_wins",
+	&"shambos": {"text": "Win %d times with only Shambos", "record": &"shambo_wins", "from": &"grave",
 		"steps": [[1, 100, 1], [5, 300, 2]]},
-	&"moves": {"text": "Use %d special moves", "record": &"moves_used",
+	&"moves": {"text": "Use %d special moves", "record": &"moves_used", "from": &"grave",
 		"steps": [[10, 80, 0], [50, 250, 1], [250, 800, 3]]},
 	&"presents": {"text": "Open %d daily presents", "record": &"presents_opened",
 		"steps": [[3, 60, 0], [14, 250, 2], [60, 1000, 5]]},
@@ -84,9 +86,10 @@ func reached() -> Array[StringName]:
 
 
 ## Reached goals come first, then those that are nearly there, and finished last.
-func sorted() -> Array[StringName]:
+func sorted(level: int) -> Array[StringName]:
 	var ids: Array[StringName] = []
-	ids.assign(ALL.keys())
+	ids.assign(ALL.keys().filter(func(id: StringName) -> bool:
+		return not ALL[id].has("from") or Unlocks.level_of(ALL[id]["from"]) <= level or count(id) > 0))
 	var places: Dictionary[StringName, float] = {}
 	for index in ids.size():
 		var id := ids[index]

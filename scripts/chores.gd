@@ -83,7 +83,7 @@ func follow(delta: float) -> void:
 		return
 	if not _is_started:
 		_is_started = true
-		_seconds_left = WORK_SECONDS + farm._farmer.work_by(
+		_seconds_left = WORK_SECONDS / farm._farmer.pace + farm._farmer.work_by(
 			Rect2i(farm.plots.find_key(job["plot"]), Vector2i.ONE), POSES[job["from"]])
 		return
 	_seconds_left -= delta

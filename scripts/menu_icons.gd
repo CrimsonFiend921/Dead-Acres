@@ -7,6 +7,7 @@ signal icon_pressed(menu: StringName)
 
 const BUTTON_SIZE := Vector2(196, 212)
 const EDGE := 18.0
+const CLOCK_WIDTH := 176.0
 ## What is in the menu behind the planks. The last ones are smaller, without a
 ## painted title.
 const IN_MENU: Array[StringName] = [&"seeds", &"building", &"tools", &"zombies", &"invasion", &"closet", &"zompedia", &"goals"]
@@ -51,6 +52,7 @@ const TITLES: Dictionary[StringName, String] = {
 	&"closet": "Closet",
 	&"zompedia": "Zompedia",
 	&"store": "Store",
+	&"shop": "Shop",
 	&"goals": "Goals",
 	&"trophies": "Trophies",
 	&"high_score": "High Score",
@@ -79,6 +81,8 @@ var is_open := false
 
 var _panel := PanelContainer.new()
 var _store: TextureButton
+## The boosters that help right now, under the Store.
+var clock := BoosterClock.new()
 var _planks := _make_picture_button(PLANKS, PLANKS_SIZE)
 var _seed_button := HudStyle.button("", SEED_SIZE, 34, HudStyle.CARD)
 var _seed_bag := HudStyle.picture(null, SEED_SIZE - Vector2(32, 32))
@@ -90,6 +94,8 @@ func _ready() -> void:
 	var store := _make_icon(&"store")
 	_store = store
 	add_child(store)
+	clock.name = "Boosters"
+	add_child(clock)
 	_planks.name = "Menu"
 	_planks.pressed.connect(func() -> void: set_open(not is_open))
 	_add_goals_mark(_planks, Vector2(PLANKS_SIZE.x - 50, -12))
@@ -114,6 +120,9 @@ func fit_screen() -> void:
 	_store.size = BUTTON_SIZE
 	_store.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_KEEP_SIZE)
 	_store.position += Vector2(-EDGE - insets.y, SIDE_TOP if is_wide else TOP)
+	clock.size = Vector2(CLOCK_WIDTH, 0)
+	clock.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_KEEP_SIZE)
+	clock.position += Vector2(-EDGE - insets.y, _store.position.y + BUTTON_SIZE.y + 10)
 	_planks.size = PLANKS_SIZE
 	_planks.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_KEEP_SIZE)
 	_planks.position -= Vector2(EDGE + insets.y, bottom)

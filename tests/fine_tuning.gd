@@ -27,8 +27,8 @@ func _initialize() -> void:
 	farm._barn_panel.dismiss()
 	await wait(0.3)
 	# Long messages stay clear of the Close button.
-	farm._toggle_menu(&"store")
-	farm._store.show_tab("Farm")
+	farm._toggle_menu(&"shop")
+	farm._shop.show_tab("Farm")
 	farm._buy(&"zomb_gro")
 	await wait(0.4)
 	await shot("k_store")

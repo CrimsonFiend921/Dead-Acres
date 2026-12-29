@@ -189,8 +189,10 @@ func place_structure(cells: Rect2i) -> void:
 	if left == 0 or next == Ground.NO_CELL or cells.size != Vector2i.ONE:
 		farm._stop()
 		farm._hint.text = "%s placed!" % Structure.title(farm.placing)
-		if left == 0 and farm.placing not in Trophies.METALS and farm.placing not in ONE_IS_ENOUGH:
-			farm._hint.text += " Buy more in the Store."
+		if farm.placing == BuildPicker.SHOP:
+			farm._hint.text = "Your shop is open! Tap it to buy seeds and buildings."
+		if left == 0 and farm.placing not in Trophies.METALS and farm.placing not in ONE_IS_ENOUGH and farm.placing != BuildPicker.SHOP:
+			farm._hint.text += " Buy more in the shop."
 		return
 	farm._placed_in_a_row += 1
 	move_preview(next)
@@ -312,7 +314,8 @@ func _carry_to(cell: Vector2i) -> void:
 	# Faint, because it lies over the thing itself.
 	farm._marker.mark(cells, Color(Marker.FREE if free else Marker.BLOCKED, 0.3))
 	farm._marker.glowing = _helpful_cells(_moving_id(), cells.position)
-	farm._ask("Place", HudStyle.GO, free, not farm._moving is Plot, false, true)
+	# Without a shop, nobody could buy anything.
+	farm._ask("Place", HudStyle.GO, free, not farm._moving is Plot, false, _moving_id() != BuildPicker.SHOP)
 	if not free:
 		farm._hint.text = "Something is in the way. Try another spot."
 	else:

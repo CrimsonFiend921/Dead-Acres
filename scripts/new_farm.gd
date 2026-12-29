@@ -53,6 +53,7 @@ static func save_of(farm: Farm) -> Dictionary:
 	for id in farm.trophies.won:
 		var metal: StringName = Trophies.ALL[id]["metal"]
 		trophies[metal] = trophies.get(metal, 0) + 1
+	data["early_level"] = 0
 	data["gold"] = Prices.STARTING_GOLD
 	data["owned"] = trophies
 	var best := best_zombie(farm.army)

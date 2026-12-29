@@ -75,6 +75,7 @@ func save_now() -> void:
 	data.merge(farm.inventory.to_save())
 	data.merge(farm.experience.to_save())
 	data.merge(farm.energy.to_save())
+	data.merge(farm.boosters.to_save())
 	data.merge(farm.promo_codes.to_save())
 	data.merge(farm.orders.to_save())
 	data.merge(farm.records.to_save())
@@ -99,6 +100,7 @@ func save_now() -> void:
 ## Anything in the save that doesn't fit the farm is left out.
 func load_save() -> void:
 	var data := SaveFile.read()
+	Unlocks.early_level = 0
 	if data.is_empty():
 		return
 	farm.farm_size = clampi(int(data.get("farm_size", 0)), Farm.START_SIZE, Farm.max_size)
@@ -109,6 +111,7 @@ func load_save() -> void:
 	Experience.part = NewFarm.level_part(farm.records)
 	farm.experience.restore(data)
 	farm.energy.restore(data)
+	farm.boosters.restore(data)
 	farm.promo_codes.restore(data)
 	farm.orders.restore(data)
 	farm.goals.restore(data)

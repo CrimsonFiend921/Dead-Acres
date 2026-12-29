@@ -9,7 +9,7 @@ signal moved
 
 const HEIGHT := 788.0
 ## Menus that need more room than the others.
-const TALL: Dictionary[StringName, float] = {&"invasion": 950.0, &"closet": 966.0, &"store": 1016.0, &"zombies": 908.0}
+const TALL: Dictionary[StringName, float] = {&"invasion": 950.0, &"closet": 966.0, &"shop": 1016.0, &"store": 848.0, &"zombies": 908.0}
 ## On a phone on its side.
 const SIDE_WIDTH := 1080.0
 const SLIDE_SECONDS := 0.2
@@ -23,6 +23,7 @@ static var opening: StringName = &""
 var seeds := SeedPicker.new()
 var building := BuildPicker.new()
 var tools := ToolPicker.new()
+var shop := ShopPicker.new()
 var store := StorePicker.new()
 var zombies := ZombiePicker.new()
 var zompedia := Zompedia.new()
@@ -52,6 +53,7 @@ func _ready() -> void:
 	_add_page(&"seeds", seeds)
 	_add_page(&"building", building)
 	_add_page(&"tools", tools)
+	_add_page(&"shop", shop)
 	_add_page(&"store", store)
 	_add_page(&"zombies", zombies)
 	_add_page(&"zompedia", zompedia)

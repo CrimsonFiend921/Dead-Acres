@@ -21,7 +21,7 @@ func _initialize() -> void:
 	ok(farm.records.count(&"crops_harvested") == 1 and not farm.plots[C].is_watered and not care.visible, "harvested, and dry again")
 
 	# Zomb-Gro
-	await start({"level": 5, "gold": 200, "seeds": {}})
+	await start({"level": 5, "gold": 200, "seeds": {}, "farm_size": 5, "structures": [{"id": "shop", "col": 4, "row": 4, "flipped": false}]})
 	farm._builder.add_barn(Rect2i(0, 0, 2, 2))
 	var plot = farm._builder.add_plot(C)
 	plot.grow_seconds = 2700.0; plot.planted_at = Time.get_unix_time_from_system() - 10; plot.set_state(Plot.State.GROWING, &"potato")
@@ -29,7 +29,7 @@ func _initialize() -> void:
 	care = farm._care
 	ok(care._feed.visible and care._bags.text == "+", "no bags yet")
 	await click(care._feed.get_global_rect().get_center()); await wait(0.6); await shot("w_store")
-	ok(farm._menu.current == &"store" and farm._store.is_visible_in_tree(), "the empty bag opens the Store")
+	ok(farm._menu.current == &"shop" and farm._shop.is_visible_in_tree(), "the empty bag opens the shop")
 	await tap("Zomb-Gro"); await tap("Buy"); await wait(0.3); await shot("w_bought")
 	ok(farm.inventory.amount(&"zomb_gro") == 5 and farm.inventory.gold == 125, "5 bags for 75 gold")
 	farm._menu.close(); await wait(0.5); await click(at(C)); await wait(0.3)

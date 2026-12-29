@@ -8,7 +8,7 @@ func _initialize() -> void:
 	await wait(0.4); ok(farm._daily_panel.visible, "present waits"); await shot("s5_daily")
 	await tap("Open today's present"); ok(farm.inventory.gold == 80 and not farm.daily.is_waiting(), "present")
 	# closet
-	farm.inventory.gold = 5000; farm.inventory.brains = 30; farm.experience.level = 5; farm.inventory.changed.emit()
+	farm.inventory.gold = 5000; farm.inventory.brains = 30; farm.experience.level = 8; farm.inventory.changed.emit()
 	farm._toggle_menu(&"closet"); await wait(0.4)
 	await tap("Party hat"); await tap("Buy"); ok(farm.outfit.is_worn(&"hat_party") and farm.inventory.gold == 4800, "hat bought"); 
 	farm._dress(&"shirt_pink"); farm._dress(&"overalls_green"); farm._dress(&"tool_gold")
@@ -26,7 +26,7 @@ func _initialize() -> void:
 	farm._hud.show(); for c in farm.get_children(): if c is Farmer: c.queue_free()
 	farm._farmer.show()
 	# dog
-	farm._toggle_menu(&"store"); farm._store.show_tab("Decor"); await wait(0.3); await tap("Farm dog"); await tap("Buy"); ok(farm.dog != null, "dog"); await shot("s5_store"); farm._menu.close(); await wait(0.3)
+	farm._toggle_menu(&"shop"); farm._shop.show_tab("Decor"); await wait(0.3); await tap("Farm dog"); await tap("Buy"); ok(farm.dog != null, "dog"); await shot("s5_store"); farm._menu.close(); await wait(0.3)
 	farm.dog.point_at(Vector2i(4,1)); await wait(5); await shot("s5_dog")
 	var before := [farm.inventory.gold, farm.inventory.brains, farm.inventory._amounts.duplicate()]
 	await click(at(Vector2i(4,1))); ok(farm.dog.finds == 1 and [farm.inventory.gold, farm.inventory.brains, farm.inventory._amounts] != before, farm._hint.text)

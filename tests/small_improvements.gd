@@ -11,7 +11,7 @@ func _initialize() -> void:
 	farm._barn_panel.open(farm.barn, farm.inventory.gold, farm._kept_crops(), farm.experience.level); await wait(0.3); await shot("t7_barn")
 	await tap("Sell all but orders for 44 gold"); ok(farm.barn.crops[&"carrot"] == 8 and farm.barn.crops[&"corn"] == 4, "kept %s" % farm.barn.crops); farm._barn_panel.dismiss()
 	root.gui_release_focus(); var g: int = farm.inventory.gold
-	farm._toggle_menu(&"store"); await wait(0.4); await tap("Packs at a time: 1. Tap to change"); await shot("t7_store"); await tap("Sunflower"); await tap("Buy"); ok(farm.inventory.amount(&"sunflower") == 25 and farm.inventory.gold == g - 50, "25 seeds"); farm._menu.close(); await wait(0.3)
+	farm._toggle_menu(&"shop"); await wait(0.4); await tap("Packs at a time: 1. Tap to change"); await shot("t7_store"); await tap("Sunflower"); await tap("Buy"); ok(farm.inventory.amount(&"sunflower") == 25 and farm.inventory.gold == g - 50, "25 seeds"); farm._menu.close(); await wait(0.3)
 	var z: Zombie = farm.army.zombies[0]
 	farm._zombie_panel.open(z, farm.barn, 0); await wait(0.3); farm._zombie_panel._name.text = "Big Bob"; await shot("t7_name"); farm._zombie_panel.dismiss(); ok(z.title() == "Big Bob", "named")
 	var line: Array[Zombie] = farm.army.zombies.duplicate(); load("res://scripts/invasion.gd").is_fast = false

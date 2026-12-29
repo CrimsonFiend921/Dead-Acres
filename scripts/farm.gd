@@ -41,7 +41,7 @@ const GROW_SECONDS: Dictionary[StringName, float] = {
 	&"garlic": 8 * 60 * 60.0,
 }
 ## From this level the game tells about seasons and holidays.
-const SEASON_LEVEL := 3
+const SEASON_LEVEL := 4
 
 const START_SIZE := 5
 ## Every expansion the player buys adds one column and one row.
@@ -102,6 +102,7 @@ var raids := Raids.new()
 var left_at := 0.0
 var golden_chance := GOLDEN_CHANCE
 var trophies := Trophies.new()
+var boosters := Boosters.new()
 var army := Army.new()
 var outfit := Outfit.new()
 var daily := DailyReward.new()
@@ -214,6 +215,7 @@ var _care := CropCare.new(self)
 @onready var _seeds: SeedPicker = _menu.seeds
 @onready var _building: BuildPicker = _menu.building
 @onready var _tools: ToolPicker = _menu.tools
+@onready var _shop: ShopPicker = _menu.shop
 @onready var _store: StorePicker = _menu.store
 @onready var _zombies: ZombiePicker = _menu.zombies
 @onready var _closet: ClosetPicker = _menu.closet
@@ -244,11 +246,15 @@ func _ready() -> void:
 		_show_seed()
 		_hint.text = "%s seeds ready. Tap a plowed plot!" % CROPS[id])
 	_show_seed()
-	_seeds.store_wanted.connect(_open_store)
-	_store.setup(CROPS)
-	_store.buy_pressed.connect(_buy)
-	_store.land_pressed.connect(_expand)
-	_store.packs_changed.connect(_show_inventory)
+	_seeds.shop_wanted.connect(_open_shop)
+	_shop.setup(CROPS)
+	_shop.buy_pressed.connect(_buy)
+	_shop.land_pressed.connect(_expand)
+	_shop.packs_changed.connect(_show_inventory)
+	_store.setup()
+	_store.booster_bought.connect(_boost)
+	_icons.clock.boosters = boosters
+	boosters.changed.connect(_follow_boosters)
 	_barn_panel.setup(CROPS)
 	_barn_panel.sold.connect(_sell)
 	_barn_panel.sold_everything.connect(_sell_everything)
@@ -305,7 +311,7 @@ func _ready() -> void:
 	energy.changed.connect(_show_energy)
 	_icons.icon_pressed.connect(_toggle_menu)
 	_building.build_pressed.connect(_builder.start_placing)
-	_building.store_wanted.connect(_open_store)
+	_building.shop_wanted.connect(_open_shop)
 	_tools.move_pressed.connect(_toggle_edit)
 	_tools.dig_pressed.connect(_builder.start_digging)
 	_tools.harvest_pressed.connect(_harvest_all)
@@ -352,6 +358,8 @@ func _ready() -> void:
 	_fit_screen()
 	_stop()
 	_challenge_keeper.renew()
+	if _guide.is_done and not _has(BuildPicker.SHOP) and barn:
+		_guide.suggest(&"shop_building")
 	if not BottomMenu.opening.is_empty():
 		_toggle_menu(BottomMenu.opening)
 		BottomMenu.opening = &""
@@ -362,7 +370,7 @@ func _ready() -> void:
 		var holiday := Holidays.now()
 		if not holiday.is_empty():
 			var about := Holidays.ALL[holiday]
-			_hint.text = "It's %s!\nThe Store has a %s, and the Closet has a new hat." % [
+			_hint.text = "It's %s!\nThe shop has a %s, and the Closet has a new hat." % [
 				about["title"], Structure.title(about["decoration"]).to_lower()]
 	if outfit.person.is_empty():
 		_farmer_panel.popup()
@@ -512,10 +520,22 @@ func _start_photo() -> void:
 	add_child(_photo_mode)
 
 
-## Opens the Store where it sells `id`.
-func _open_store(id: StringName) -> void:
-	_menu.open(&"store")
-	_store.show_item(id)
+## Whether there is still a spot for the shop.
+func _can_build_shop() -> bool:
+	return _builder.find_spot(Vector2i.ONE) != Ground.NO_CELL
+
+
+## Opens the shop where it sells `id`. Without one, the player puts it up first,
+## unless the farm is full.
+func _open_shop(id: StringName) -> void:
+	if not _has(BuildPicker.SHOP) and _can_build_shop():
+		_menu.close()
+		_builder.start_placing(BuildPicker.SHOP)
+		_hint.text = "First you need a shop. It's free!\nDrag it where you want it, then tap Place."
+		return
+	_show_inventory()
+	_menu.open(&"shop")
+	_shop.show_item(id)
 
 
 ## Shows the seed in use on its button on the farm.
@@ -533,8 +553,9 @@ func _show_inventory() -> void:
 	_raid.refresh(army, energy, records)
 	_seeds.refresh(inventory, experience.level)
 	_show_seed()
-	_building.refresh(inventory, experience.level, _builder.find_spot(Vector2i.ONE) != Ground.NO_CELL, barn != null)
-	_store.refresh(inventory, experience.level, _land_price(), Unlocks.level_of_land(farm_size + 1))
+	_building.refresh(inventory, experience.level, _builder.find_spot(Vector2i.ONE) != Ground.NO_CELL, barn != null, _has(BuildPicker.SHOP))
+	_shop.refresh(inventory, experience.level, _land_price(), Unlocks.level_of_land(farm_size + 1))
+	_store.refresh(boosters, inventory, energy, experience.level)
 	_closet.refresh(outfit, inventory)
 
 
@@ -677,7 +698,7 @@ func _show_level() -> void:
 	_apply_perks()
 
 
-## The bonuses from the levels after 20.
+## The bonuses from the levels, see Perks.
 func _apply_perks() -> void:
 	Zombie.training_limit = Zombie.MOST_TRAINING + int(Perks.total(Perks.CHEST, experience.level))
 	Zombie.farm_strength = Perks.total(Perks.STRENGTH, experience.level)
@@ -688,10 +709,45 @@ func _apply_perks() -> void:
 func _show_energy() -> void:
 	_energy.show_value("Energy %d" % energy.amount, float(energy.amount) / Energy.FULL)
 	_raid.refresh(army, energy, records)
+	_store.refresh(boosters, inventory, energy, experience.level)
+
+
+## Pays for a booster and starts it.
+func _boost(id: StringName) -> void:
+	var price := Boosters.price(id, experience.level)
+	if id == Boosters.ENERGY and energy.amount == Energy.FULL or id != Boosters.ENERGY and not boosters.has_room(id):
+		return
+	if not (inventory.spend_brains(price) if Boosters.in_brains(id) else inventory.spend(price)):
+		return
+	Sound.play("gift")
+	if id == Boosters.ENERGY:
+		energy.amount = Energy.FULL
+		_menu.say("Your zombies feel fresh again!")
+	else:
+		boosters.start(id)
+		_menu.say("%s is on!" % Boosters.ALL[id]["title"])
+	_show_inventory()
+	_saver.save_soon()
+
+
+## Boosters run out by the clock, so the farm asks again in every frame.
+func _follow_boosters() -> void:
+	_farmer.pace = Boosters.HANDS_TIMES if boosters.is_on(Boosters.HANDS) else 1.0
+	var boost := Boosters.PRICE_TIMES if boosters.is_on(Boosters.PRICES) else 1.0
+	if boost == Prices.boost:
+		return
+	Prices.boost = boost
+	if _barn_panel.visible:
+		_barn_panel.refresh(barn, inventory.gold, _kept_crops(), experience.level)
+
+
+## The XP the player gets instead of the usual `amount`.
+func _boosted_xp(amount: int) -> int:
+	return amount * (Boosters.XP_TIMES if boosters.is_on(Boosters.XP) else 1)
 
 
 func _buy(id: StringName) -> void:
-	if not inventory.buy(id, _store.packs_of(id)):
+	if not inventory.buy(id, _shop.packs_of(id)):
 		return
 	Sound.play("coin")
 	if id == Prices.DOG:
@@ -707,7 +763,7 @@ func _buy(id: StringName) -> void:
 
 
 func _sell(crop_id: StringName, amount: int) -> void:
-	_earn_gold(barn.take(crop_id, amount) * Prices.CROPS[crop_id])
+	_earn_gold(barn.take(crop_id, amount) * Prices.of_crop(crop_id))
 	_barn_panel.refresh(barn, inventory.gold, _kept_crops(), experience.level)
 	_saver.save_soon()
 
@@ -801,10 +857,11 @@ func _fill_order(index: int) -> void:
 		barn.take(id, order["wants"][id])
 	_earn_gold(order["gold"])
 	records.add(&"orders_filled")
-	_hint.text = "%s says thanks! +%d gold, +%d XP" % [order["from"], order["gold"], order["xp"]]
+	var xp := _boosted_xp(order["xp"])
+	_hint.text = "%s says thanks! +%d gold, +%d XP" % [order["from"], order["gold"], xp]
 	orders.finish(index, experience.level)
 	_order_panel.refresh(barn)
-	_gain_xp(order["xp"])
+	_gain_xp(xp)
 	_saver.save_soon()
 
 
@@ -813,7 +870,7 @@ func _gain_xp(amount: int) -> bool:
 	var before := experience.level
 	if not experience.earn(amount):
 		return false
-	# Brains for every level. It also updates what is unlocked.
+	# Brains for every second level. It also updates what is unlocked.
 	var brains := 0
 	for level in range(before + 1, experience.level + 1):
 		brains += Experience.brains(level)
@@ -1076,6 +1133,7 @@ func _process(delta: float) -> void:
 	if not is_covered:
 		_announce_raid()
 		_celebrate_trophies()
+	_follow_boosters()
 	_chores.follow(delta)
 	_farmer.may_stroll = strolls and mode == Mode.WORK and not _chores.is_busy() and not _photo_mode
 	_guide_figures()
@@ -1328,13 +1386,17 @@ func _tap(cell: Vector2i) -> void:
 			placing = BuildPicker.PLOT
 			_builder.move_preview(cell)
 		Mode.WORK when farm_size < max_size:
-			_hint.text = "Buy more land in the Store to use this spot."
+			_hint.text = "Buy more land in the shop to use this spot."
 
 
 ## A tap on something the player built.
 func _visit(structure: Structure) -> void:
 	if structure.id == &"order_board":
 		_order_panel.open(orders, barn)
+		return
+	if structure.id == BuildPicker.SHOP:
+		structure.wobble()
+		_toggle_menu(&"shop")
 		return
 	if structure is Grave:
 		_keeper.visit_grave(structure)
@@ -1437,7 +1499,7 @@ func _empty_greenhouse(greenhouse: Greenhouse) -> void:
 	else:
 		greenhouse.wobble()
 	records.add_crop(crop_id, count)
-	var earned: int = Experience.CROPS[crop_id] * count
+	var earned: int = _boosted_xp(Experience.CROPS[crop_id] * count)
 	Sound.play("harvest")
 	Sound.buzz()
 	_float("+%d XP" % earned, greenhouse.position)
@@ -1469,7 +1531,7 @@ func _has(id: StringName) -> bool:
 func _serve(kitchen: Kitchen) -> void:
 	var dish := kitchen.take_out()
 	var gold: int = Recipes.ALL[dish]["gold"]
-	var xp: int = Recipes.ALL[dish]["xp"]
+	var xp := _boosted_xp(Recipes.ALL[dish]["xp"])
 	records.add(&"dishes_cooked")
 	_earn_gold(gold, _view.screen_spot(kitchen.position))
 	Sound.buzz()
@@ -1591,6 +1653,8 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 			plot.grow_seconds *= Neighbors.WELL_TIME
 		plot.grow_seconds *= 1.0 - Perks.total(Perks.GROWTH, experience.level)
 		plot.grow_seconds *= Mastery.time(seed_id, records)
+		if boosters.is_on(Boosters.GROWTH):
+			plot.grow_seconds *= Boosters.GROW_TIME
 	var bonus := _harvest_bonus(cell)
 	plot.tap(seed_id)
 	Sound.play({Plot.State.EMPTY: "plow", Plot.State.PLOWED: "plant", Plot.State.READY: "harvest"}.get(before, "no"))
@@ -1615,7 +1679,7 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 				records.add(&"pumpkins_harvested")
 			var brings_more := _has(&"wheelbarrow") and records.count(&"crops_harvested") % WHEELBARROW_EVERY == 0 and barn.store(crop_id)
 			var coins := _pay_bonus(crop_id, bonus, plot.position)
-			var earned := Experience.CROPS[crop_id]
+			var earned := _boosted_xp(Experience.CROPS[crop_id])
 			_float("+%d XP" % earned, plot.position)
 			if coins > 0:
 				_float("+%d" % coins, plot.position, true, 1)
@@ -1735,7 +1799,7 @@ func _use_seed(crop_id: StringName) -> void:
 
 
 func _say_seeds_are_out(crop_id: StringName) -> void:
-	_hint.text = "No %s seeds left. Switch to another seed, or buy more in the Store." % CROPS[crop_id].to_lower()
+	_hint.text = "No %s seeds left. Switch to another seed, or buy more in the shop." % CROPS[crop_id].to_lower()
 
 
 ## Whether there is a seed that no plot in the line needs.

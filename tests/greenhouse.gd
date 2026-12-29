@@ -4,11 +4,11 @@ const C := Vector2i(3, 2)
 func inside() -> Vector2: return farm._view.screen_spot(farm.structures[C].position + Vector2(0, -60))
 func _initialize() -> void:
 	await start({"farm_size": 6, "level": 7, "gold": 1000, "brains": 2, "barn": {"col": 0, "row": 0, "crops": {}}})
-	farm._toggle_menu(&"store"); farm._store.show_tab("Farm"); await wait(0.4); await shot("g_store")
+	farm._toggle_menu(&"shop"); farm._shop.show_tab("Farm"); await wait(0.4); await shot("g_store")
 	await tap("Greenhouse"); await tap("Buy")
 	ok(farm.inventory.amount(&"greenhouse") == 1 and farm.inventory.gold == 200, "bought for 800 gold")
 	farm._menu.close(); await wait(0.3); farm._toggle_menu(&"building"); await wait(0.4); await shot("g_build")
-	ok(farm._building._cards[&"wheelbarrow"].get_global_rect().end.y < 1900, "every card fits")
+	ok(farm._building._cards[&"greenhouse"].get_global_rect().end.y < 1900, "every card fits")
 	await tap("Greenhouse"); await wait(0.4); farm._builder.move_preview(C); await shot("g_place"); await tap("Place"); await wait(0.6)
 	var house = farm.structures[C]
 	ok(farm.structures[C + Vector2i.ONE] == house, "it stands on 2 x 2 tiles")

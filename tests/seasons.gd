@@ -16,9 +16,9 @@ func _initialize() -> void:
 		Seasons.forced = season
 		Holidays.forced = &"frost" if season == &"winter" else Holidays.NONE
 		await start(SAVE.duplicate(true))
-		farm._toggle_menu(&"store")
+		farm._toggle_menu(&"shop")
 		await wait(0.4)
-		ok(farm._store._cards.has(crop) and farm._store._cards.size() == (39 if season == &"winter" else 38), "%s sells %s, %d cards" % [season, crop, farm._store._cards.size()])
+		ok(farm._shop._cards.has(crop) and farm._shop._cards.size() == (39 if season == &"winter" else 38), "%s sells %s, %d cards" % [season, crop, farm._shop._cards.size()])
 		await shot("s_store_" + season)
 		farm._buy(crop)
 		farm._toggle_menu(&"seeds")
@@ -37,8 +37,8 @@ func _initialize() -> void:
 		await click(at(Vector2i(3, 4)))
 		ok(farm.barn.crops.get(crop, 0) == 1, "harvested")
 	# The last one was winter, with its holiday.
-	farm._store.show_item(&"lit_tree")
-	farm._toggle_menu(&"store")
+	farm._shop.show_item(&"lit_tree")
+	farm._toggle_menu(&"shop")
 	await wait(0.4)
 	await shot("s_decor")
 	farm._buy(&"lit_tree")

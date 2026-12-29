@@ -45,8 +45,9 @@ const RANKS: Dictionary[int, String] = {
 	90: "Pride of the Valley",
 	100: "Legend of Dead Acres",
 }
-## Every new level gives a brain, and every fifth one gives more.
-const BIG_STEP := 5
+## Every second level gives a brain, and every tenth one gives more.
+const REWARD_STEP := 2
+const BIG_STEP := 10
 const BIG_BRAINS := 3
 
 ## The part of the usual XP a level takes, see NewFarm.
@@ -81,7 +82,14 @@ static func rank(at_level: int) -> String:
 
 
 static func brains(for_level: int) -> int:
+	if for_level % REWARD_STEP != 0:
+		return 0
 	return BIG_BRAINS if for_level % BIG_STEP == 0 else 1
+
+
+## The next level after this one that brings something, or 0 after the last.
+static func next_reward(after: int) -> int:
+	return after + REWARD_STEP - after % REWARD_STEP if after < MAX_LEVEL else 0
 
 
 ## The points it takes from here to the highest level.
@@ -103,12 +111,13 @@ func title() -> String:
 
 
 func to_save() -> Dictionary:
-	return {"level": level, "xp": points}
+	return {"level": level, "xp": points, "early_level": Unlocks.early_level}
 
 
 ## Saves from before there were levels start at level 1.
 func restore(data: Dictionary) -> void:
 	level = clampi(int(data.get("level", 1)), 1, MAX_LEVEL)
+	Unlocks.early_level = int(data.get("early_level", level if level > 1 else 0))
 	points = maxi(0, int(data.get("xp", 0)))
 	_level_up()
 	changed.emit()

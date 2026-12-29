@@ -10,6 +10,7 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"farmhouse": {"title": "House", "art": "buildings/farmhouse.png", "span": Vector2i(2, 2), "scale": Vector2(1.575, 1.575), "base": 135.0},
 	&"silo": {"title": "Silo", "art": "buildings/silo.png", "scale": Vector2(1.208, 1.208), "base": 58.0},
 	&"well": {"title": "Well", "art": "buildings/well.png", "scale": Vector2(1.05, 1.05), "base": 55.0},
+	&"shop": {"title": "Shop", "art": "buildings/shop.png", "scale": Vector2(0.5, 0.5), "base": 60.0},
 	&"kitchen": {"title": "Kitchen", "art": "buildings/kitchen.png", "scale": Vector2(0.5, 0.5), "base": 62.0},
 	&"greenhouse": {"title": "Greenhouse", "art": "buildings/greenhouse.png", "span": Vector2i(2, 2), "scale": Vector2(1.1, 1.1), "base": 126.0},
 	&"grave": {"title": "Grave", "art": "terrain/grave_plot_fresh.png", "scale": Vector2(0.5635, 0.5635), "base": 78.0},
@@ -52,6 +53,7 @@ const LIGHTS: Dictionary[StringName, Array] = {
 	&"jack_o_lantern": [Vector2(0, -14), 280.0],
 	&"sentry_fence": [Vector2(0, -60), 560.0],
 	&"kitchen": [Vector2(-44, -22), 180.0],
+	&"shop": [Vector2(26, -26), 220.0],
 	&"greenhouse": [Vector2(0, -40), 460.0],
 }
 ## The two halves of a gate between its posts, as parts of the picture's width.
@@ -70,8 +72,9 @@ const JOBS: Dictionary[StringName, String] = {
 	&"wheelbarrow": "It carries bigger harvests: every fifth crop you pick brings one more.",
 	&"silo": "It makes room for 50 more crops in your barn.",
 }
-## What the Store says about everything else that does something.
+## What the shop says about everything else that does something.
 const USES: Dictionary[StringName, String] = {
+	&"shop": "It sells seeds, buildings, decorations and land.",
 	&"grave": "Bury a corpse in it, and a zombie for your army rises from it.",
 	&"order_board": "Neighbors order crops here and pay half as much again as the barn does.",
 	&"kitchen": "It cooks crops into dishes that sell for about twice as much.",
@@ -87,7 +90,7 @@ const ONLY_PRETTY := "Only a decoration. It makes your farm look nice."
 const ONLY_LIGHT := "Only a decoration. It shines at night."
 
 ## Buildings that do something when they are tapped.
-const TAPPABLE: Array[StringName] = [&"grave", &"order_board", &"kitchen", &"greenhouse", &"sentry_fence"]
+const TAPPABLE: Array[StringName] = [&"shop", &"grave", &"order_board", &"kitchen", &"greenhouse", &"sentry_fence"]
 
 var id: StringName
 ## Only for gates.
@@ -123,7 +126,7 @@ func _init(structure_id: StringName, covered: Rect2i, is_flipped: bool) -> void:
 	material = FarmSky.caps()
 
 
-## What it is good for, for the Store.
+## What it is good for, for the shop.
 static func about(structure_id: StringName) -> String:
 	if JOBS.has(structure_id):
 		return JOBS[structure_id]
