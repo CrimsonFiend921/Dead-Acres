@@ -69,7 +69,7 @@ func open(cell: Vector2i) -> void:
 ## Stays over the crop while its time is in view.
 func follow() -> void:
 	visible = is_instance_valid(_plot) and farm.plots.get(_cell) == _plot and _plot.is_peeking() \
-		and farm.mode == Farm.Mode.WORK and farm._menu.current.is_empty() and farm._invasion == null
+		and farm.mode == Farm.Mode.WORK and farm._menu.current.is_empty() and not farm._icons.is_open and farm._invasion == null
 	if not visible:
 		return
 	_feed.visible = farm.experience.level >= Unlocks.level_of(ZOMB_GRO) or farm.inventory.amount(ZOMB_GRO) > 0

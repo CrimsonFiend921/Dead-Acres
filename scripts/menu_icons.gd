@@ -1,13 +1,26 @@
 class_name MenuIcons
 extends Control
-## The icons around the edges of the farm. Each one opens its bottom menu.
-## What the player uses all the time sits along the bottom, near the thumbs.
-## What they visit now and then sits near the top, clear of the farm.
+## The buttons on the farm: the Store, the planks that open the menu with everything
+## else, and the seed in use, which is a short way to the seeds.
 
 signal icon_pressed(menu: StringName)
 
 const BUTTON_SIZE := Vector2(196, 212)
 const EDGE := 18.0
+## What is in the menu behind the planks. The last ones are smaller, without a
+## painted title.
+const IN_MENU: Array[StringName] = [&"seeds", &"building", &"tools", &"zombies", &"invasion", &"closet", &"zompedia", &"goals"]
+const COLUMNS := 4
+const SMALL: Dictionary[StringName, Texture2D] = {
+	&"high_score": preload("res://assets/sprites/menus/trophy.png"),
+	&"settings": preload("res://assets/sprites/menus/icon_settings.png"),
+	&"home": preload("res://assets/sprites/menus/icon_home.png"),
+}
+const SMALL_SIZE := Vector2(267, 112)
+const PLANKS := preload("res://assets/icons/menu.png")
+const PLANKS_SIZE := Vector2(184, 164)
+const SEED_SIZE := Vector2(148, 164)
+const POP_SECONDS := 0.15
 const TOP := 268.0
 const BOTTOM := 40.0
 const GAP := 16
@@ -32,6 +45,9 @@ const TITLES: Dictionary[StringName, String] = {
 	&"zompedia": "Zompedia",
 	&"store": "Store",
 	&"goals": "Goals",
+	&"high_score": "High Score",
+	&"settings": "Settings",
+	&"home": "Home",
 }
 const PICTURES: Dictionary[StringName, Texture2D] = {
 	&"seeds": preload("res://assets/icons/seeds.png"),
@@ -47,20 +63,64 @@ const PICTURES: Dictionary[StringName, Texture2D] = {
 
 var _buttons: Dictionary[StringName, TextureButton] = {}
 var _seed := TextureRect.new()
-var _goals_mark := HudStyle.label("", 38)
+var _goals_marks: Array[Label] = []
+## Whether the menu behind the planks is open.
+var is_open := false
+
+var _panel := PanelContainer.new()
+var _planks := _make_picture_button(PLANKS, PLANKS_SIZE)
+var _seed_button := HudStyle.button("", SEED_SIZE, 34, HudStyle.CARD)
+var _seed_bag := HudStyle.picture(null, SEED_SIZE - Vector2(32, 32))
+var _seed_count := HudStyle.label("", 36)
+var _pop: Tween
 
 
 func _ready() -> void:
-	var your_things := _add_group(VBoxContainer.new(), [&"closet", &"zompedia"])
-	your_things.set_anchors_and_offsets_preset(PRESET_TOP_LEFT, PRESET_MODE_MINSIZE)
-	your_things.position += Vector2(EDGE, TOP)
-	var store := _add_group(VBoxContainer.new(), [&"store", &"goals"])
-	store.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_MINSIZE)
+	var store := _make_icon(&"store")
+	add_child(store)
+	store.size = BUTTON_SIZE
+	store.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_KEEP_SIZE)
 	store.position += Vector2(-EDGE, TOP)
-	var farm_work := _add_group(HBoxContainer.new(),
-		[&"seeds", &"building", &"tools", &"zombies", &"invasion"])
-	farm_work.set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM, PRESET_MODE_MINSIZE)
-	farm_work.position.y -= BOTTOM
+	_planks.name = "Menu"
+	_planks.pressed.connect(func() -> void: set_open(not is_open))
+	_add_goals_mark(_planks, Vector2(PLANKS_SIZE.x - 50, -12))
+	add_child(_planks)
+	_planks.size = PLANKS_SIZE
+	_planks.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_KEEP_SIZE)
+	_planks.position -= Vector2(EDGE, BOTTOM)
+	_seed_button.name = "SeedInUse"
+	_seed_button.pressed.connect(icon_pressed.emit.bind(&"seeds"))
+	_seed_bag.position = Vector2(16, 16)
+	_seed_button.add_child(_seed_bag)
+	HudStyle.outline(_seed_count, 12)
+	_seed_count.position = Vector2(14, SEED_SIZE.y - 60)
+	_seed_button.add_child(_seed_count)
+	add_child(_seed_button)
+	_seed_button.size = SEED_SIZE
+	_seed_button.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT, PRESET_MODE_KEEP_SIZE)
+	_seed_button.position += Vector2(EDGE, -BOTTOM)
+	_add_panel()
+
+
+func set_open(open: bool) -> void:
+	if open == is_open:
+		return
+	is_open = open
+	if _pop:
+		_pop.kill()
+	_pop = create_tween().set_parallel()
+	_panel.show()
+	_panel.pivot_offset = _panel.size - Vector2(PLANKS_SIZE.x / 2.0, 0)
+	if open:
+		_panel.scale = Vector2.ONE * 0.8
+		_panel.modulate.a = 0.0
+	_pop.tween_property(_panel, "scale", Vector2.ONE * (1.0 if open else 0.8), POP_SECONDS) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_pop.tween_property(_panel, "modulate:a", 1.0 if open else 0.0, POP_SECONDS)
+	# Taps go to what is behind it right away.
+	_panel.mouse_behavior_recursive = MOUSE_BEHAVIOR_INHERITED if open else MOUSE_BEHAVIOR_DISABLED
+	if not open:
+		_pop.chain().tween_callback(_panel.hide)
 
 
 ## Draws the crop whose seeds are chosen on the seed bag.
@@ -73,6 +133,12 @@ func show_seed(crop_id: StringName) -> void:
 		_seed.texture = head
 	else:
 		_seed.texture = stages[Plot.Stage.HARVESTED]
+	_seed_bag.texture = SeedPicker.packet(crop_id)
+
+
+## How many of the chosen seeds are left, or nothing for the free ones.
+func show_seed_count(text: String) -> void:
+	_seed_count.text = text
 
 
 ## Where the arrow of the tutorial points for this icon.
@@ -80,33 +146,80 @@ func spot(menu: StringName) -> Rect2:
 	return _buttons[menu].get_global_rect().grow(-24)
 
 
+func planks_spot() -> Rect2:
+	return _planks.get_global_rect().grow(-24)
+
+
 ## Shows how many goals have a reward to collect.
 func show_reached_goals(count: int) -> void:
-	_goals_mark.text = str(count)
-	_goals_mark.visible = count > 0
+	for mark in _goals_marks:
+		mark.text = str(count)
+		mark.visible = count > 0
 
 
-func _add_group(group: BoxContainer, menus: Array[StringName]) -> BoxContainer:
-	group.mouse_filter = MOUSE_FILTER_IGNORE
-	group.add_theme_constant_override("separation", GAP)
-	for menu in menus:
-		group.add_child(_make_icon(menu))
-	add_child(group)
-	return group
+func _add_panel() -> void:
+	var style := HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 10)
+	style.set_content_margin_all(28)
+	_panel.add_theme_stylebox_override("panel", style)
+	var parts := VBoxContainer.new()
+	parts.add_theme_constant_override("separation", 24)
+	_panel.add_child(parts)
+	var icons := GridContainer.new()
+	icons.columns = COLUMNS
+	icons.add_theme_constant_override("h_separation", GAP)
+	icons.add_theme_constant_override("v_separation", GAP)
+	for menu in IN_MENU:
+		icons.add_child(_make_icon(menu))
+	parts.add_child(icons)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", GAP)
+	for menu in SMALL:
+		row.add_child(_make_small(menu))
+	parts.add_child(row)
+	add_child(_panel)
+	_panel.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_MINSIZE)
+	_panel.position -= Vector2(EDGE, BOTTOM + PLANKS_SIZE.y + GAP)
+	_panel.hide()
 
 
-func _make_icon(menu: StringName) -> TextureButton:
+func _make_small(menu: StringName) -> Button:
+	var button := HudStyle.button(TITLES[menu], SMALL_SIZE, 34, HudStyle.CARD)
+	button.add_theme_font_size_override("font_size", HudStyle.fitting_size(TITLES[menu], 34, SMALL_SIZE.x - 120.0))
+	button.icon = SMALL[menu]
+	button.expand_icon = true
+	button.add_theme_constant_override("icon_max_width", 72)
+	button.pressed.connect(icon_pressed.emit.bind(menu))
+	return button
+
+
+func _add_goals_mark(button: Control, at: Vector2) -> void:
+	var mark := HudStyle.label("", 38)
+	mark.add_theme_stylebox_override("normal", HudStyle.box(HudStyle.GO, HudStyle.TEXT, 5))
+	mark.custom_minimum_size = Vector2(62, 62)
+	mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	mark.position = at
+	mark.hide()
+	button.add_child(mark)
+	_goals_marks.append(mark)
+
+
+func _make_picture_button(texture: Texture2D, room: Vector2) -> TextureButton:
 	var button := TextureButton.new()
-	_buttons[menu] = button
-	button.name = String(menu).capitalize()
-	button.texture_normal = PICTURES[menu]
+	button.texture_normal = texture
 	button.ignore_texture_size = true
 	button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	button.custom_minimum_size = BUTTON_SIZE
-	button.pivot_offset = BUTTON_SIZE / 2.0
+	button.custom_minimum_size = room
+	button.pivot_offset = room / 2.0
 	button.material = _light_edge()
 	button.button_down.connect(_squash.bind(button, PRESSED_SCALE))
 	button.button_up.connect(_squash.bind(button, 1.0))
+	return button
+
+
+func _make_icon(menu: StringName) -> TextureButton:
+	var button := _make_picture_button(PICTURES[menu], BUTTON_SIZE)
+	_buttons[menu] = button
+	button.name = String(menu).capitalize()
 	button.pressed.connect(icon_pressed.emit.bind(menu))
 	var ribbon := HudStyle.box(RIBBON, HudStyle.CARD, 3)
 	ribbon.set_corner_radius_all(16)
@@ -119,12 +232,7 @@ func _make_icon(menu: StringName) -> TextureButton:
 		_seed.size = BAG_FRONT.size
 		button.add_child(_seed)
 	if menu == &"goals":
-		_goals_mark.add_theme_stylebox_override("normal", HudStyle.box(HudStyle.GO, HudStyle.TEXT, 5))
-		_goals_mark.custom_minimum_size = Vector2(62, 62)
-		_goals_mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		_goals_mark.position = Vector2(BUTTON_SIZE.x - 66, 0)
-		_goals_mark.hide()
-		button.add_child(_goals_mark)
+		_add_goals_mark(button, Vector2(BUTTON_SIZE.x - 66, 0))
 	return button
 
 

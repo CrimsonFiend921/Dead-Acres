@@ -1,7 +1,7 @@
 extends "res://tests/base.gd"
 # The pencil: moving, rotating and deleting whatever stands on the farm.
 const HOUSE := Vector2i(4, 0)
-func pencil() -> void: await click(farm._corner.get_child(2).get_global_rect().get_center()); await wait(0.3)
+func pencil() -> void: await click(farm._corner.get_child(0).get_global_rect().get_center()); await wait(0.3)
 func _initialize() -> void:
 	await start({"farm_size": 7, "level": 8, "gold": 100, "barn": {"col": 0, "row": 0, "crops": {"carrot": 5}},
 		"plots": [{"col": 2, "row": 4, "state": "EMPTY", "crop": "", "planted_at": 0.0}, {"col": 4, "row": 4, "state": "READY", "crop": "corn", "planted_at": 0.0}],

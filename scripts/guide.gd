@@ -13,6 +13,7 @@ const REFRESH_SECONDS := 0.15
 ## Shown the first time, by menu, dialog or event. The last lessons take place in
 ## the invasion itself, see Invasion.
 const TIPS: Dictionary[StringName, String] = {
+	&"menu": "Everything for your farm is in here now. The bag at the bottom left is a short way to your seeds.",
 	&"seeds": "Pick what you plant next. Carrots are free and never run out. The Store sells other seeds.",
 	&"building": "Place plots, your barn and what you bought in the Store. The pencil at the top moves, rotates and deletes them later.",
 	&"tools": "Dig up a growing crop to get its seed back. From level 6 you can harvest everything at once.",

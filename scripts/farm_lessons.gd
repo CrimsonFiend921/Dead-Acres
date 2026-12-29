@@ -51,7 +51,14 @@ func _lead_to_building(id: StringName, place_text: String, card_text: String, ic
 		return {"text": card_text, "at": farm._building.spot(id), "in_menu": true}
 	if not farm._menu.current.is_empty():
 		return {"text": "%s Close this menu first." % icon_text, "at": farm._menu.close_spot(), "in_menu": true}
-	return {"text": icon_text, "at": farm._icons.spot(&"building")}
+	return _lead_to_icon(&"building", icon_text)
+
+
+## Points at the planks, and then at the icon in their menu.
+func _lead_to_icon(menu: StringName, text: String) -> Dictionary:
+	if farm._icons.is_open:
+		return {"text": text, "at": farm._icons.spot(menu), "in_menu": true}
+	return {"text": "%s It's behind these planks." % text, "at": farm._icons.planks_spot()}
 
 
 func _teach_harvest() -> Dictionary:
@@ -115,4 +122,4 @@ func _teach_invasion() -> Dictionary:
 	if farm._menu.current == &"invasion":
 		return {"text": "Your zombies fight by themselves, first in line first. Tap Invade when you're ready.",
 			"at": farm._raid.go_spot(), "in_menu": true}
-	return {"text": "Your army is ready! Tap Invasion to raid Old Pete's farm.", "at": farm._icons.spot(&"invasion")}
+	return _lead_to_icon(&"invasion", "Your army is ready! Tap Invasion to raid Old Pete's farm.")

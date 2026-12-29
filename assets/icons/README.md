@@ -11,6 +11,8 @@ draws the chosen crop on the front of the blank bag in `seeds.png`, at
 `tutorial_hand.png` (214 x 480) points at what to tap in the tutorial. Its
 fingertip is at `FINGERTIP` in `scripts/pointer.gd`.
 
+`menu.png` (368 x 331) is the button of three planks that opens the menu.
+
 `goals.png` is a stand-in made by Claude: a trophy over a banner that says Goals.
 
 `energy.svg` is a stand-in for the bolt on the energy bar. The bars themselves

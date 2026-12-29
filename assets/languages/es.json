@@ -81,7 +81,7 @@
 	"You got %d brains!": "¡Recibes %d cerebros!",
 	"You got a brain!": "¡Recibes un cerebro!",
 	"You got %d %s seeds!": "¡Recibes %d semillas: %s!",
-	"Goal reached! Tap Goals to collect.": "¡Meta cumplida! Toca Goals para cobrar.",
+	"Goal reached! Collect it from Goals, in the menu.": "¡Meta cumplida! Cóbrala en Metas, en el menú.",
 	"Settings can turn the tutorials on again.": "Puedes volver a activar la ayuda en Ajustes.",
 	"This is your barn. Drag it where you want it, then tap Place.": "Este es tu granero. Arrástralo adonde quieras y toca Colocar.",
 	"Your first barn is free. Tap Barn.": "Tu primer granero es gratis. Toca Granero.",
@@ -584,5 +584,9 @@
 	"That code doesn't work. Check the spelling.": "Ese código no funciona. Revisa cómo está escrito.",
 	"You already used that code.": "Ya usaste ese código.",
 	"It worked! Enjoy.": "¡Funcionó! Que lo disfrutes.",
-	"Tap Play first, then use it in the farm's Settings.": "Toca Jugar y úsalo en los Ajustes de la granja."
+	"Tap Play first, then use it in the farm's Settings.": "Toca Jugar y úsalo en los Ajustes de la granja.",
+	"Everything for your farm is in here now. The bag at the bottom left is a short way to your seeds.": "Aquí está ahora todo lo de tu granja. La bolsa de abajo a la izquierda es un atajo a tus semillas.",
+	"%s It's behind these planks.": "%s Está detrás de estas tablas.",
+	"Home": "Inicio",
+	"Move": "Mover"
 }

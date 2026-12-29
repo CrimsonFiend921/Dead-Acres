@@ -4,7 +4,7 @@ func _initialize() -> void:
 	for i in 4: zs.append(Zombie.new(&"shambo").to_save())
 	await start({"farm_size": 6, "level": 8, "gold": 100, "army": zs, "energy": 100, "barn_level": 1, "records": {"crops_harvested": 120, "gold_earned": 470, "zombies_grown": 4, "invasions_won": 1, "orders_filled": 2}})
 	ok(farm.goals.reached().size() == 3, "old farm: 3 reached %s" % [farm.goals.reached()]); await shot("s10_farm")
-	await tap("Goals"); await wait(0.4); ok(farm._goals_panel.visible, "opens"); await shot("s10_a")
+	farm._icons.set_open(true); await wait(0.3); await tap("Goals"); await wait(0.4); ok(farm._goals_panel.visible, "opens"); await shot("s10_a")
 	var before: int = farm.inventory.gold
 	await tap("Collect"); await wait(0.2)
 	ok(farm.inventory.gold == before + 40 and farm.goals.reached().size() == 4, "collected harvest, next step reached too: %d" % farm.inventory.gold)

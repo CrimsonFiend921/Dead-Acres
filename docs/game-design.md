@@ -26,11 +26,13 @@ original. Nothing from the original game is reused.
 - **Top of the farm screen:** level and XP progress, energy, and gold. Energy is
   the zombies' stamina: invasions use it up, and one point of 100 comes back
   every 90 seconds, also while the app is closed. Farming never costs energy.
-- **Farm screen:** eight icons around the edges, each opening a menu that
-  slides up from the bottom and stays hidden otherwise. Along the bottom, near
-  the thumbs: Seeds, Building, Tools, Zombies, and Invasion. Near the top: Closet (the
-  farmer's outfits), Zompedia, and Store. While the player places or removes
-  something, Cancel and a confirm button take the icons' place.
+- **Farm screen:** besides the bars at the top, only the Store, the pencil that edits the
+  farm, the weather while there is some, the seed in use (bottom left, opens the
+  seeds) and the three planks (bottom right). The planks open a menu with everything
+  else: Seeds, Building, Tools, Zombies, Invasion, Closet (the farmer's outfits),
+  Zompedia, Goals, High Score, Settings and Home. Most of them open a menu that slides
+  up from the bottom. While the player places or removes something, Cancel and a
+  confirm button take the buttons' place.
 - **Farm grid:** the farm is open grass on one isometric tile grid, and
   everything standing on it was placed by the player. The grid only shows while
   something is being placed or edited. Tapping empty grass
@@ -92,7 +94,7 @@ original. Nothing from the original game is reused.
   (save timestamps, compute on load). They run from half a minute to eight hours.
 - **Looking around:** one finger drags the view, two fingers move and zoom it.
   The backdrop is four times as wide as the farm, and the view shows the whole
-  farm, so buying land zooms out. The home button in the top left corner leads back to the intro screen.
+  farm, so buying land zooms out. Home in the plank menu leads back to the intro screen.
 - **Two currencies:** gold (earned) and brains (premium, earned from
   invasions and daily rewards).
   Every new level also gives a brain, and every fifth level gives three. A brain finishes a grave or wakes a
@@ -190,7 +192,7 @@ original. Nothing from the original game is reused.
 - **Settings:** volume for sounds and music, vibration, tutorials, keeping the
   screen on, larger text, a place for the Google Play ID (there is no sign-in yet), and starting
   a new farm, which takes three taps. Turning tutorials off and on explains
-  everything again. The gear is on the farm and on the intro screen.
+  everything again. It is in the plank menu and on the intro screen.
 - **Promo codes:** a field in Settings. Each code works once per farm and can give gold
   and brains. The list in `scripts/promo_codes.gd` is still empty, and anyone can read
   it, because this repository is public. Two codes for testing, for unlimited gold and

@@ -137,6 +137,7 @@ var _zombie_panel := ZombiePanel.new()
 var _ask_panel := AskPanel.new()
 var _results_panel := ResultsPanel.new()
 var _settings_panel := SettingsPanel.new()
+var _records_panel := RecordsPanel.new()
 var _goals_panel := GoalsPanel.new()
 var _levels_panel := LevelsPanel.new()
 ## Reached goals the player has already been told about.
@@ -211,9 +212,9 @@ func _ready() -> void:
 	_seeds.setup(CROPS)
 	_seeds.seed_selected.connect(func(id: StringName) -> void:
 		_menu.close()
-		_icons.show_seed(id)
+		_show_seed()
 		_hint.text = "%s seeds ready. Tap a plowed plot!" % CROPS[id])
-	_icons.show_seed(_seeds.selected)
+	_show_seed()
 	_seeds.store_wanted.connect(_open_store)
 	_store.setup(CROPS)
 	_store.buy_pressed.connect(_buy)
@@ -261,7 +262,7 @@ func _ready() -> void:
 			if dialog.visible:
 				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
 	_settings_panel.closed.connect(_apply_tutorials)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _daily_panel, _settings_panel, _goals_panel, _levels_panel, _farmer_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _farmer_panel]:
 		_hud.add_child(dialog)
 	_add_guide()
 	inventory.changed.connect(_show_inventory)
@@ -271,6 +272,7 @@ func _ready() -> void:
 	_icons.icon_pressed.connect(_toggle_menu)
 	_building.build_pressed.connect(_builder.start_placing)
 	_building.store_wanted.connect(_open_store)
+	_tools.move_pressed.connect(_toggle_edit)
 	_tools.dig_pressed.connect(_builder.start_digging)
 	_tools.harvest_pressed.connect(_harvest_all)
 	_tools.plant_pressed.connect(_plant_all)
@@ -281,8 +283,6 @@ func _ready() -> void:
 	_actions.cancelled.connect(_cancel)
 	_actions.rotated.connect(_builder.rotate)
 	_actions.deleted.connect(_builder.delete)
-	_add_corner_button(preload("res://assets/sprites/menus/icon_home.png"), _go_home)
-	_add_corner_button(preload("res://assets/sprites/menus/icon_settings.png"), _settings_panel.open)
 	_add_corner_button(preload("res://assets/standins/icon_edit.svg"), _toggle_edit)
 	_weather_button.pressed.connect(func() -> void:
 		_hint.text = "%s\nThe weather can change in %s." % [
@@ -361,6 +361,8 @@ func _go_back() -> void:
 		_invasion.retreat_now()
 	elif not dialogs.is_empty():
 		dialogs[-1].dismiss()
+	elif _icons.is_open:
+		_icons.set_open(false)
 	elif not _menu.current.is_empty():
 		_menu.close()
 	elif mode != Mode.WORK:
@@ -377,6 +379,7 @@ func _add_corner_button(picture: Texture2D, action: Callable) -> void:
 
 ## The pencil starts editing the farm, and ends it.
 func _toggle_edit() -> void:
+	_icons.set_open(false)
 	_menu.close()
 	if mode == Mode.EDIT:
 		if _moving:
@@ -397,18 +400,27 @@ func _go_home() -> void:
 	get_tree().change_scene_to_file(INTRO_SCENE)
 
 
-## Opens the menu behind an icon, or closes it if it is already open.
+## Opens what is behind an icon, or closes a bottom menu that is already open.
 func _toggle_menu(menu: StringName) -> void:
-	if menu == &"goals":
+	_icons.set_open(false)
+	if menu in [&"goals", &"high_score", &"settings", &"home"]:
 		_menu.close()
-		_goals_panel.open(goals)
+		match menu:
+			&"goals":
+				_goals_panel.open(goals)
+			&"high_score":
+				_records_panel.open(records, experience.level)
+			&"settings":
+				_settings_panel.open()
+			&"home":
+				_go_home()
 		return
 	if _menu.current == menu:
 		_menu.close()
 		return
 	_open_grave = null
 	_show_inventory()
-	_tools.refresh(plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()), _ripe_cells().size(), _bare_cells().size(),
+	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty(), plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()), _ripe_cells().size(), _bare_cells().size(),
 		_care.dry_cells().size(), experience.level)
 	_menu.open(menu)
 
@@ -419,6 +431,13 @@ func _open_store(id: StringName) -> void:
 	_menu.open(&"store")
 
 
+## Shows the seed in use on its button on the farm.
+func _show_seed() -> void:
+	var id := _seeds.selected
+	_icons.show_seed(id)
+	_icons.show_seed_count("" if id == Prices.FREE_SEED else str(inventory.amount(id)))
+
+
 ## Updates every place that shows gold or what the player owns.
 func _show_inventory() -> void:
 	_gold.show_amount(inventory.gold)
@@ -426,6 +445,7 @@ func _show_inventory() -> void:
 	_zombies.refresh(army, inventory.gold, experience.level)
 	_raid.refresh(army, energy, records)
 	_seeds.refresh(inventory, experience.level)
+	_show_seed()
 	_building.refresh(inventory, experience.level, _builder.find_spot(Vector2i.ONE) != Ground.NO_CELL, barn != null)
 	_store.refresh(inventory, experience.level, _land_price(), Unlocks.level_of_land(farm_size + 1))
 
@@ -746,7 +766,7 @@ func _show_goals() -> void:
 	_icons.show_reached_goals(reached.size())
 	for id in reached:
 		if id not in _told_goals and _invasion == null:
-			_hint.text = "Goal reached! Tap Goals to collect.\n%s" % goals.title(id)
+			_hint.text = "Goal reached! Collect it from Goals, in the menu.\n%s" % goals.title(id)
 	_told_goals = reached
 
 
@@ -806,12 +826,12 @@ func _busy_places() -> Array[Rect2]:
 ## Keeps the tutorial up to date with what is on the screen.
 func _process(delta: float) -> void:
 	var is_covered := _hud.get_children().any(func(child: Node) -> bool: return child is Dialog and child.visible)
-	_guide.watch(_menu.current, is_covered or _invasion != null)
+	_guide.watch(&"menu" if _icons.is_open else _menu.current, is_covered or _invasion != null)
 	if _is_tip_new:
 		_is_tip_new = false
 		_saver.save_soon()
 	# One instruction at a time.
-	_hint.waits = _guide.is_leading() or is_covered or not _menu.current.is_empty()
+	_hint.waits = _guide.is_leading() or is_covered or _icons.is_open or not _menu.current.is_empty()
 	_hint.stays = mode != Mode.WORK
 	_show_ripe_crops(delta)
 	_care.follow()
@@ -911,7 +931,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if mode in [Mode.PLACE, Mode.EDIT] and _marker.cells.has_point(cell):
 			_grab = cell - _marker.cells.position
 		_is_swiping = false
-		var is_working := mode == Mode.WORK and _menu.current.is_empty()
+		var is_working := mode == Mode.WORK and _menu.current.is_empty() and not _icons.is_open
 		_ground.highlighted = cell if is_working and _is_on_farm(cell) else Ground.NO_CELL
 		if is_working and plots.has(cell):
 			plots[cell].pressed = true
@@ -928,7 +948,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_celebrate_level()
 		if _is_dragging:
 			return
-		if not _menu.current.is_empty():
+		if _icons.is_open:
+			_icons.set_open(false)
+		elif not _menu.current.is_empty():
 			_menu.close()
 		else:
 			_tap(_press_cell)
@@ -1233,6 +1255,7 @@ func _stop() -> void:
 func _ask(confirm_text: String, color := HudStyle.GO, enabled := true, can_rotate := false,
 		is_done := false, can_delete := false) -> void:
 	_menu.close()
+	_icons.set_open(false)
 	_icons.hide()
 	_actions.show_choice(confirm_text, color, enabled, can_rotate,
 		"Done" if is_done or mode == Mode.PLACE and _placed_in_a_row > 0 else "Cancel", can_delete)
@@ -1423,7 +1446,7 @@ func _use_seed(crop_id: StringName) -> void:
 	inventory.use_seed(crop_id)
 	if not inventory.has_seed(crop_id):
 		_seeds.select(Prices.FREE_SEED)
-		_icons.show_seed(Prices.FREE_SEED)
+		_show_seed()
 		_hint.text = "Last %s seed planted. %s seeds are next." % [
 			CROPS[crop_id].to_lower(), CROPS[Prices.FREE_SEED]]
 
