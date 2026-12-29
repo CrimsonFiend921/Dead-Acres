@@ -10,15 +10,19 @@ const TITLES: Dictionary[StringName, String] = {
 	&"best_loot": "Biggest loot",
 	&"orders_filled": "Orders filled",
 	&"dishes_cooked": "Dishes cooked",
+	&"golden_crops": "Golden crops",
 }
 
 ## Only counted for the goals, not shown on that screen.
 const FOR_GOALS: Array[StringName] = [&"pumpkins_harvested", &"mutants_grown", &"bosses_beaten",
-	&"unhurt_wins", &"shambo_wins", &"moves_used", &"presents_opened", &"neighbors_scared"]
+	&"unhurt_wins", &"shambo_wins", &"moves_used", &"presents_opened", &"neighbors_scared",
+	&"crops_watered", &"challenge_days"]
 
 var _counts: Dictionary[StringName, int] = {}
 ## Invasions won on each neighbor's farm.
 var _wins: Dictionary[StringName, int] = {}
+## Harvests of each crop.
+var _crops: Dictionary[StringName, int] = {}
 
 
 func count(id: StringName) -> int:
@@ -34,6 +38,15 @@ func beat(id: StringName, result: int) -> void:
 	_counts[id] = maxi(count(id), result)
 
 
+func crop_count(crop_id: StringName) -> int:
+	return _crops.get(crop_id, 0)
+
+
+func add_crop(crop_id: StringName, amount := 1) -> void:
+	_crops[crop_id] = crop_count(crop_id) + amount
+	add(&"crops_harvested", amount)
+
+
 func wins_at(rival: StringName) -> int:
 	return _wins.get(rival, 0)
 
@@ -44,7 +57,7 @@ func add_win(rival: StringName) -> void:
 
 
 func to_save() -> Dictionary:
-	return {"records": _counts, "wins_at": _wins}
+	return {"records": _counts, "wins_at": _wins, "crop_counts": _crops}
 
 
 func restore(data: Dictionary) -> void:
@@ -58,3 +71,6 @@ func restore(data: Dictionary) -> void:
 	for id: String in wins:
 		if Rival.ALL.has(id):
 			_wins[StringName(id)] = maxi(0, int(wins[id]))
+	var crops: Dictionary = data.get("crop_counts", {})
+	for id: String in crops:
+		_crops[StringName(id)] = maxi(0, int(crops[id]))

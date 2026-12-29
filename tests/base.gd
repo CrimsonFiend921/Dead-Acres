@@ -7,6 +7,8 @@ var teaches := false
 var chooses := false
 ## Lets the farm win trophies. Their messages get in the way of the other tests.
 var wins_trophies := false
+## The same for the challenges of the day, which are picked at random.
+var has_challenges := false
 
 
 func save_as(d: Dictionary) -> void:
@@ -29,6 +31,10 @@ func start(d := {}) -> void:
 	await frames(3)
 	farm = current_scene
 	GameSettings.set_tutorials(teaches); farm._guide.is_done = not teaches; farm._guide.refresh()
+	farm.golden_chance = 0.0
+	if not has_challenges:
+		farm.challenges.tasks.clear()
+		farm.challenges.day = "9999-12-31"
 	if not wins_trophies:
 		farm.trophies.won.assign(farm.trophies.ALL.keys())
 		farm._new_trophies.clear()

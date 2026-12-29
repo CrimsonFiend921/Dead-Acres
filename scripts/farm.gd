@@ -66,6 +66,9 @@ const FIND_SEEDS := 0.3
 const FIND_COINS := Vector2i(10, 40)
 ## Between two crops when the player harvests everything at once.
 const HARVEST_WAVE := 0.07
+## The chance for a golden crop, and what it pays on top, compared with a plain one.
+const GOLDEN_CHANCE := 0.02
+const GOLDEN_PRICE := 10
 ## With a wheelbarrow, one crop in so many brings another.
 const WHEELBARROW_EVERY := 5
 ## Someone this close in front of a crop hides it.
@@ -88,6 +91,8 @@ var energy := Energy.new()
 var orders := Orders.new()
 var records := Records.new()
 var goals := Goals.new(records)
+var challenges := Challenges.new(records)
+var golden_chance := GOLDEN_CHANCE
 var trophies := Trophies.new()
 var army := Army.new()
 var outfit := Outfit.new()
@@ -148,6 +153,7 @@ var _trophies_panel := TrophiesPanel.new()
 var _new_trophies: Array[StringName] = []
 ## Reached goals the player has already been told about.
 var _told_goals: Array[StringName] = []
+var _told_challenges := 0
 var _daily_panel := DailyPanel.new()
 var _guide := Guide.new()
 var _hint := Message.new()
@@ -179,6 +185,7 @@ var _saver := FarmSaver.new(self)
 var _view := FarmView.new(self)
 var _builder := FarmBuilder.new(self)
 var _keeper := ZombieKeeper.new(self)
+var _challenge_keeper := ChallengeKeeper.new(self)
 var _care := CropCare.new(self)
 
 @onready var _ground: Ground = $Ground
@@ -262,6 +269,9 @@ func _ready() -> void:
 	_farmer_panel.closed.connect(_offer_present)
 	_daily_panel.claim_pressed.connect(_open_present)
 	_goals_panel.collect_pressed.connect(_collect_goal)
+	_goals_panel.challenge_pressed.connect(_challenge_keeper.collect)
+	_goals_panel.page_opened.connect(_explain_goals_page)
+	_goals_panel.bonus_pressed.connect(_challenge_keeper.collect_bonus)
 	_trophies_panel.place_pressed.connect(_place_trophy)
 	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _kitchen_panel: &"kitchen", _greenhouse_panel: &"greenhouse", _zombie_panel: &"zombie", _goals_panel: &"goals", _levels_panel: &"levels", _trophies_panel: &"trophies"}
 	for dialog: Dialog in _dialog_tips:
@@ -308,6 +318,7 @@ func _ready() -> void:
 	_show_energy()
 	_told_goals = goals.reached()
 	_win_trophies()
+	_told_challenges = challenges.waiting()
 	_show_goals()
 	Reminders.cancel()
 	_apply_tutorials()
@@ -318,6 +329,7 @@ func _ready() -> void:
 	_view.fit_view()
 	get_viewport().size_changed.connect(_view.fit_view)
 	_stop()
+	_challenge_keeper.renew()
 	if not BottomMenu.opening.is_empty():
 		_toggle_menu(BottomMenu.opening)
 		BottomMenu.opening = &""
@@ -415,7 +427,7 @@ func _toggle_menu(menu: StringName) -> void:
 		_menu.close()
 		match menu:
 			&"goals":
-				_goals_panel.open(goals)
+				_open_goals()
 			&"trophies":
 				_trophies_panel.open(self)
 			&"high_score":
@@ -520,6 +532,8 @@ func _follow_daylight() -> void:
 		structure.glow(Daylight.darkness())
 	if Daylight.is_night() and experience.level >= 2:
 		_guide.suggest(&"night")
+	if plots.values().any(func(plot: Plot) -> bool: return plot.shines()):
+		_guide.suggest(&"golden")
 	if experience.level >= Unlocks.level_of(CropCare.ZOMB_GRO):
 		_guide.suggest(CropCare.ZOMB_GRO)
 	if experience.level >= Unlocks.level_of(ZombieTypes.FARMHAND):
@@ -782,11 +796,28 @@ func _open_present() -> void:
 ## Marks the Goals icon, and says so once when a goal is reached.
 func _show_goals() -> void:
 	var reached := goals.reached()
-	_icons.show_reached_goals(reached.size())
+	_icons.show_reached_goals(reached.size() + challenges.waiting())
 	for id in reached:
 		if id not in _told_goals and _invasion == null:
 			_hint.text = "Goal reached! Collect it from Goals, in the menu.\n%s" % goals.title(id)
 	_told_goals = reached
+	if challenges.waiting() > _told_challenges and _invasion == null:
+		_hint.text = "Challenge done! Collect it from Goals, in the menu."
+	_told_challenges = challenges.waiting()
+
+
+func _open_goals() -> void:
+	_challenge_keeper.renew()
+	_goals_panel.open(goals, challenges, records, experience.level)
+
+
+## The pages beside the goals have a tip of their own, for the first time.
+func _explain_goals_page(shown: StringName) -> void:
+	if shown == GoalsPanel.GOALS:
+		return
+	var id: StringName = &"challenges" if shown == GoalsPanel.TODAY else &"mastery"
+	_goals_panel.set_tip(_guide.first_time(id))
+	_guide.mark_seen(id)
 
 
 func _collect_goal(id: StringName) -> void:
@@ -1275,7 +1306,7 @@ func _empty_greenhouse(greenhouse: Greenhouse) -> void:
 		greenhouse.take_out()
 	else:
 		greenhouse.wobble()
-	records.add(&"crops_harvested", count)
+	records.add_crop(crop_id, count)
 	var earned: int = Experience.CROPS[crop_id] * count
 	Sound.play("harvest")
 	Sound.buzz()
@@ -1378,6 +1409,7 @@ func _work(cell: Vector2i, by_player := true) -> bool:
 	var before := plot.state
 	var crop_id := plot.crop_id
 	var crop_name: String = CROPS.get(crop_id, "")
+	var is_golden := plot.shines()
 	if before == Plot.State.READY and not _store_crop(plot.crop_id):
 		plot.wobble()
 		if by_player:
@@ -1393,6 +1425,7 @@ func _work(cell: Vector2i, by_player := true) -> bool:
 		if Neighbors.find_helper(structures, cell, &"well") != Ground.NO_CELL:
 			plot.grow_seconds *= Neighbors.WELL_TIME
 		plot.grow_seconds *= 1.0 - Perks.total(Perks.GROWTH, experience.level)
+		plot.grow_seconds *= Mastery.time(_seeds.selected, records)
 	var bonus := _harvest_bonus(cell)
 	plot.tap(_seeds.selected)
 	if by_player and before not in [Plot.State.PLANTED, Plot.State.GROWING]:
@@ -1406,13 +1439,15 @@ func _work(cell: Vector2i, by_player := true) -> bool:
 			_match_neighbors(cell)
 			_use_seed(plot.crop_id)
 			crops_planted += 1
+			plot.is_golden = randf() < golden_chance
 		Plot.State.PLANTED, Plot.State.GROWING:
 			_hint.text = "%s ripe in %s. Dig it up with Tools." % [
 				crop_name, PlotSign.brief_time(plot.seconds_left())]
 			if by_player:
 				_care.open(cell)
 		Plot.State.READY:
-			records.add(&"crops_harvested")
+			var had_stars := Mastery.stars(crop_id, records)
+			records.add_crop(crop_id)
 			if crop_id == &"pumpkin":
 				records.add(&"pumpkins_harvested")
 			var brings_more := _has(&"wheelbarrow") and records.count(&"crops_harvested") % WHEELBARROW_EVERY == 0 and barn.store(crop_id)
@@ -1433,10 +1468,35 @@ func _work(cell: Vector2i, by_player := true) -> bool:
 					_hint.text += "\n+%d bonus gold" % coins
 				if brings_more:
 					_hint.text += "\nOne more from the wheelbarrow!"
+			if is_golden:
+				_celebrate_gold(crop_id, plot.position)
+				hint = _hint.text
+			if Mastery.stars(crop_id, records) > had_stars:
+				_celebrate_mastery(crop_id)
+				hint = _hint.text
 	if not by_player:
 		_hint.text = hint
 	_saver.save_soon()
 	return true
+
+
+func _celebrate_gold(crop_id: StringName, at: Vector2) -> void:
+	var gold := Prices.CROPS[crop_id] * GOLDEN_PRICE
+	records.add(&"golden_crops")
+	_earn_gold(gold, _view.screen_spot(at))
+	_hud.add_child(Confetti.new())
+	_float("+%d" % gold, at, true, 3)
+	_hint.text = "A golden crop: %s! You got %d gold for it." % [CROPS[crop_id], gold]
+
+
+## A crop earned another star.
+func _celebrate_mastery(crop_id: StringName) -> void:
+	var stars := Mastery.stars(crop_id, records)
+	Sound.play("level_up", 0.0)
+	_hud.add_child(Confetti.new())
+	_earn_gold(Mastery.STAR_GOLD * stars)
+	_hint.text = "%s mastery: %d of %d stars!\n%s" % [CROPS[crop_id], stars, Mastery.NEEDS.size(), Mastery.text(stars)]
+	_guide.suggest(&"mastery")
 
 
 ## From the back of the farm to the front.
@@ -1506,7 +1566,7 @@ func _match_neighbors(cell: Vector2i) -> void:
 
 ## The part of a crop's price the player gets on top when harvesting here.
 func _harvest_bonus(cell: Vector2i) -> float:
-	var bonus := Perks.total(Perks.GOLD, experience.level)
+	var bonus := Perks.total(Perks.GOLD, experience.level) + Mastery.bonus(plots[cell].crop_id, records)
 	if plots[cell].is_matched:
 		bonus += Neighbors.MATCH_BONUS
 	if Neighbors.find_helper(structures, cell, &"scarecrow") != Ground.NO_CELL:

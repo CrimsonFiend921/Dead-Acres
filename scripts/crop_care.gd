@@ -102,6 +102,7 @@ func water(cell: Vector2i) -> bool:
 		return false
 	farm.plots[cell].water(WATER_BOOST)
 	farm.plots[cell].sprinkle(CAN, WATER_DROPS)
+	farm.records.add(&"crops_watered")
 	_finish(cell, "water")
 	farm._guide.mark_seen(&"watering")
 	return true

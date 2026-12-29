@@ -38,6 +38,9 @@ const BADGE_TOUCH := 34.0
 ## Crops lean this far to each side in the wind, at the top of a plant 100 high.
 const SWAY := preload("res://assets/shaders/sway.gdshader")
 const DUST_COLOR := Color("b98a5e")
+## The light behind a golden crop.
+const GLOW := Rect2(-150, -170, 300, 260)
+const GLOW_COLOR := Color(1.0, 0.85, 0.3, 0.9)
 const HARVEST_EFFECT := preload("res://assets/sprites/effects/harvest_sparkle.png")
 
 var state := State.EMPTY
@@ -66,6 +69,11 @@ var is_watered := false:
 	set(value):
 		is_watered = value
 		queue_redraw()
+## A rare one, which shines once it is ripe and sells for much more.
+var is_golden := false:
+	set(value):
+		is_golden = value
+		_show_gold()
 ## The player gave this crop a bag of Zomb-Gro.
 var is_fed := false:
 	set(value):
@@ -88,6 +96,7 @@ var _crop := Node2D.new()
 
 ## One for all plots, so a whole field moves with the same wind.
 static var _wind: ShaderMaterial
+static var _golden_wind: ShaderMaterial
 static var _puff_texture: GradientTexture2D
 
 
@@ -96,10 +105,13 @@ func _ready() -> void:
 		_wind = ShaderMaterial.new()
 		_wind.shader = SWAY
 		_wind.set_shader_parameter("root", CROP_BASE)
+		_golden_wind = _wind.duplicate()
+		_golden_wind.set_shader_parameter("is_golden", true)
 	_crop.material = _wind
 	_crop.draw.connect(_draw_crop)
 	add_child(_crop)
 	add_child(_sign)
+	_show_gold()
 
 
 func _process(delta: float) -> void:
@@ -249,14 +261,27 @@ func set_state(new_state: State, new_crop: StringName = crop_id) -> void:
 		is_matched = false
 		is_watered = false
 		is_fed = false
+		is_golden = false
 	_stages = Sprites.crop_stages(crop_id) if crop_id else ([] as Array[Texture2D])
 	if state == State.READY:
 		_sign.show_ripe()
 	elif not is_growing():
 		_sign.hide()
+	_show_gold()
 	queue_redraw()
 	_crop.queue_redraw()
 	state_changed.emit(self)
+
+
+## Nobody can tell a golden crop before it is ripe.
+func shines() -> bool:
+	return is_golden and state == State.READY
+
+
+func _show_gold() -> void:
+	if _wind:
+		_crop.material = _golden_wind if shines() else _wind
+	queue_redraw()
 
 
 func wobble() -> void:
@@ -327,6 +352,8 @@ func _draw() -> void:
 		for grain in GRAINS:
 			draw_circle(grain, 6.5, HudStyle.TEXT)
 			draw_circle(grain, 4.5, GRAIN_COLOR)
+	if shines():
+		draw_texture_rect(puff(), GLOW, false, GLOW_COLOR)
 	if is_matched:
 		var edge := FarmMap.diamond(Vector2.ZERO)
 		edge.append(edge[0])

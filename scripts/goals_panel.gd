@@ -1,56 +1,167 @@
 class_name GoalsPanel
 extends Dialog
-## The Goals page: how far each goal is, and a button to collect its reward.
+## The Goals page: how far each goal is, and a button to collect its reward. A second
+## page has the challenges of the day.
 
 signal collect_pressed(id: StringName)
+signal challenge_pressed(index: int)
+signal bonus_pressed
 
 const ROW_SIZE := Vector2(900, 158)
 const BRAIN := preload("res://assets/sprites/ui/brain_icon.png")
+const STAR := preload("res://assets/sprites/ui/xp_star.png")
 const PER_PAGE := 6
+const GAP := 14
 const BAR_SIZE := Vector2(560, 40)
+const TAB_SIZE := Vector2(287, 88)
+const SIDE_WIDTH := 320.0
+const CROP_SIZE := Vector2(112, 112)
+## The pages under the tabs.
+const TODAY := &"today"
+const GOALS := &"goals"
+const MASTERY := &"mastery"
+const TITLES: Dictionary[StringName, String] = {TODAY: "Today", GOALS: "Goals", MASTERY: "Mastery"}
+
+## The first look at a page, for its tip.
+signal page_opened(shown: StringName)
+
+var shown := GOALS
 
 var _goals: Goals
+var _challenges: Challenges
+var _records: Records
+var _level := 1
+var _crops: Array[StringName] = []
 var _order: Array[StringName] = []
 var _page := 0
+var _tabs := HBoxContainer.new()
+var _tab_buttons: Dictionary[StringName, Button] = {}
 var _list := VBoxContainer.new()
 var _turn := HudStyle.button("", Vector2(0, 80), 34, HudStyle.CARD)
+var _until := HudStyle.label("", 34)
 
 
 func _init() -> void:
 	super("Goals")
-	_list.add_theme_constant_override("separation", 14)
+	_tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+	_tabs.add_theme_constant_override("separation", 20)
+	for id in TITLES:
+		_tab_buttons[id] = HudStyle.button(TITLES[id], TAB_SIZE, 36, HudStyle.CARD)
+		_tab_buttons[id].pressed.connect(_show_page.bind(id))
+		_tabs.add_child(_tab_buttons[id])
+	rows.add_child(_tabs)
+	_list.add_theme_constant_override("separation", GAP)
+	# Both pages are as tall, so that the tabs stay put.
+	_list.custom_minimum_size.y = (ROW_SIZE.y + GAP) * PER_PAGE - GAP
 	rows.add_child(_list)
+	_until.custom_minimum_size.y = 80
+	_until.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	rows.add_child(_until)
 	rows.add_child(_turn)
 	_turn.pressed.connect(func() -> void:
 		_page = (_page + 1) % _pages()
 		refresh())
 
 
-## The order stays the same while the page is open, so nothing jumps away.
-func open(goals: Goals) -> void:
+## The order stays the same while the page is open, so nothing jumps away. The
+## challenges come first, unless only a goal has something to collect.
+func open(goals: Goals, challenges: Challenges, records: Records, level: int) -> void:
 	_goals = goals
+	_challenges = challenges
+	_records = records
+	_level = level
 	_order = goals.sorted()
-	_page = 0
-	refresh()
+	_crops.assign(Farm.CROPS.keys().filter(func(id: StringName) -> bool:
+		return records.crop_count(id) > 0 or Unlocks.level_of(id) <= level and Seasons.sells(id)))
+	var has_today := not challenges.tasks.is_empty()
+	_tab_buttons[TODAY].visible = has_today
 	popup()
+	_show_page(TODAY if has_today and (challenges.waiting() > 0 or goals.reached().is_empty()) else GOALS)
+
+
+func _show_page(id: StringName) -> void:
+	shown = id
+	_page = 0
+	for tab in _tab_buttons:
+		HudStyle.style_button(_tab_buttons[tab], HudStyle.SELECTED if tab == id else HudStyle.CARD)
+	refresh()
+	page_opened.emit(id)
 
 
 func refresh() -> void:
 	for old in _list.get_children():
 		_list.remove_child(old)
 		old.queue_free()
+	_until.visible = shown == TODAY
+	_turn.visible = shown != TODAY and _pages() > 1
+	_turn.text = ("More goals (%d / %d)" if shown == GOALS else "More crops (%d / %d)") % [_page + 1, _pages()]
+	if shown == TODAY:
+		_list_challenges()
+		return
+	if shown == MASTERY:
+		for id in _crops.slice(_page * PER_PAGE, (_page + 1) * PER_PAGE):
+			_list.add_child(_make_crop_row(id))
+		return
 	for id in _order.slice(_page * PER_PAGE, (_page + 1) * PER_PAGE):
-		_list.add_child(_make_row(id))
-	_turn.text = "More goals (%d / %d)" % [_page + 1, _pages()]
+		var step := _goals.current(id)
+		_list.add_child(_make_row(_goals.title(id), _goals.count(id), step[0], {"gold": step[1], "brains": step[2]},
+			_goals.is_finished(id), _goals.is_reached(id), collect_pressed.emit.bind(id)))
+
+
+func _list_challenges() -> void:
+	for index in _challenges.tasks.size():
+		var task := _challenges.tasks[index]
+		_list.add_child(_make_row(_challenges.title(index), _challenges.count(index), task["needs"], task,
+			task["is_paid"], _challenges.is_done(index) and not task["is_paid"], challenge_pressed.emit.bind(index)))
+	_list.add_child(_make_row("Bonus: finish all three", _challenges.done(), _challenges.tasks.size(), _challenges.bonus(_level),
+		_challenges.is_bonus_paid, _challenges.is_bonus_waiting(), bonus_pressed.emit))
+	var now := Time.get_time_dict_from_system()
+	_until.text = "New challenges in %s" % PlotSign.brief_time(86400 - now["hour"] * 3600 - now["minute"] * 60 - now["second"])
 
 
 func _pages() -> int:
-	return ceili(float(_order.size()) / PER_PAGE)
+	return ceili(float(_order.size() if shown == GOALS else _crops.size()) / PER_PAGE)
 
 
-func _make_row(id: StringName) -> Control:
-	var is_finished := _goals.is_finished(id)
-	var is_reached := _goals.is_reached(id)
+## One crop with its stars, and how many harvests the next one takes.
+func _make_crop_row(id: StringName) -> Control:
+	var stars := Mastery.stars(id, _records)
+	var card := PanelContainer.new()
+	card.custom_minimum_size = ROW_SIZE
+	var style := HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 5)
+	style.set_content_margin_all(18)
+	card.add_theme_stylebox_override("panel", style)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	card.add_child(row)
+	row.add_child(HudStyle.picture(Sprites.crop_stages(id)[Plot.Stage.HARVESTED], CROP_SIZE))
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = SIZE_EXPAND_FILL
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_theme_constant_override("separation", 12)
+	row.add_child(words)
+	var title := HudStyle.label(Farm.CROPS[id], 34)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	words.add_child(title)
+	var is_full := stars == Mastery.NEEDS.size()
+	var needed := Mastery.needs(id, stars if is_full else stars + 1)
+	var bar := _make_bar(mini(_records.crop_count(id), needed), needed)
+	bar.custom_minimum_size.x = 380.0
+	words.add_child(bar)
+	var side := VBoxContainer.new()
+	side.custom_minimum_size.x = SIDE_WIDTH
+	side.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(side)
+	var earned := StarRow.new(46)
+	earned.most = Mastery.NEEDS.size()
+	earned.stars = stars
+	side.add_child(earned)
+	var gives := Mastery.text(stars)
+	side.add_child(HudStyle.label(gives if stars > 0 else "No star yet", HudStyle.fitting_size(gives, 28, SIDE_WIDTH)))
+	return card
+
+
+func _make_row(text: String, count: int, needed: int, pays: Dictionary, is_finished: bool, is_reached: bool, collected: Callable) -> Control:
 	var card := PanelContainer.new()
 	card.custom_minimum_size = ROW_SIZE
 	var style := HudStyle.box(HudStyle.SELECTED if is_reached else HudStyle.PANEL, HudStyle.BORDER, 5)
@@ -64,10 +175,10 @@ func _make_row(id: StringName) -> Control:
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.add_theme_constant_override("separation", 12)
 	row.add_child(words)
-	var title := HudStyle.label(_goals.title(id), 34 if _goals.title(id).length() < 32 else 30)
+	var title := HudStyle.label(text, 34 if text.length() < 32 else 30)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	words.add_child(title)
-	words.add_child(_make_bar(_goals.count(id), _goals.current(id)[0]))
+	words.add_child(_make_bar(count, needed))
 	if is_finished:
 		var done := HudStyle.label("Done!", 38)
 		done.custom_minimum_size.x = 250
@@ -78,22 +189,25 @@ func _make_row(id: StringName) -> Control:
 	side.custom_minimum_size.x = 250
 	side.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(side)
-	side.add_child(_make_reward(_goals.current(id)))
+	side.add_child(_make_reward(pays))
 	if is_reached:
 		var collect := HudStyle.button("Collect", Vector2(250, 76), 36)
-		collect.pressed.connect(collect_pressed.emit.bind(id))
+		collect.pressed.connect(collected)
 		side.add_child(collect)
 	return card
 
 
-func _make_reward(step: Array) -> Control:
+func _make_reward(pays: Dictionary) -> Control:
 	var reward := HBoxContainer.new()
 	reward.alignment = BoxContainer.ALIGNMENT_CENTER
-	reward.add_theme_constant_override("separation", 6)
-	for part: Array in [[step[1], HudStyle.COIN], [step[2], BRAIN]]:
-		if part[0] > 0:
-			reward.add_child(HudStyle.picture(part[1], Vector2(40, 40)))
-			reward.add_child(HudStyle.label("%d " % part[0], 34))
+	reward.add_theme_constant_override("separation", 4)
+	var parts := [["gold", HudStyle.COIN], ["brains", BRAIN], ["xp", STAR]].filter(
+		func(part: Array) -> bool: return pays.get(part[0], 0) > 0)
+	# Three of them only fit when they are smaller.
+	var size := 34 if parts.size() < 3 else 28
+	for part: Array in parts:
+		reward.add_child(HudStyle.picture(part[1], Vector2.ONE * (size + 6)))
+		reward.add_child(HudStyle.label("%d " % pays[part[0]], size))
 	return reward
 
 

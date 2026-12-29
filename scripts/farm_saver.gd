@@ -48,7 +48,7 @@ func save_now() -> void:
 			"state": Plot.State.find_key(plot.state),
 			"crop": plot.crop_id, "planted_at": plot.planted_at,
 			"grow_seconds": plot.grow_seconds, "matched": plot.is_matched,
-			"watered": plot.is_watered, "fed": plot.is_fed,
+			"watered": plot.is_watered, "fed": plot.is_fed, "golden": plot.is_golden,
 		})
 	var saved_structures: Array[Dictionary] = []
 	for cell in farm.structures:
@@ -72,6 +72,7 @@ func save_now() -> void:
 	data.merge(farm.orders.to_save())
 	data.merge(farm.records.to_save())
 	data.merge(farm.goals.to_save())
+	data.merge(farm.challenges.to_save())
 	data.merge(farm.trophies.to_save())
 	data.merge(farm.army.to_save())
 	data.merge(farm.outfit.to_save())
@@ -101,6 +102,7 @@ func load_save() -> void:
 	farm.orders.restore(data)
 	farm.records.restore(data)
 	farm.goals.restore(data)
+	farm.challenges.restore(data)
 	farm.trophies.restore(data)
 	farm._bonus_change = data.get("bonus_change", 0.0)
 	farm.barn_level = clampi(int(data.get("barn_level", 0)), 0, Barn.LEVELS.size() - 1)
@@ -154,4 +156,5 @@ func _restore_plot(plot: Plot, saved: Dictionary) -> void:
 			plot.is_matched = saved.get("matched", false)
 			plot.is_watered = saved.get("watered", false)
 			plot.is_fed = saved.get("fed", false)
+			plot.is_golden = saved.get("golden", false)
 	plot.set_state(state, crop_id)

@@ -209,6 +209,10 @@ original. Nothing from the original game is reused.
   it, because this repository is public. Two codes for testing, for unlimited gold and
   the highest level, exist only in the builds of pull requests: `android.yml` adds them
   there, and stops any other build that has them.
+- **Daily challenges:** from level 3, three small tasks for every day on the Today page of
+  Goals, picked from what the farm can do. Each pays gold and 1.5% of the XP to the
+  next level, and all three together pay as much again and a brain. New ones come at
+  midnight, and what wasn't collected is paid then (`scripts/challenges.gd`).
 - **Trophies:** twelve big milestones, each won once: four in bronze, four in silver and
   four in gold. A trophy is also a decoration that the player can put on the farm. The
   shelf is in the plank menu (`scripts/trophies.gd`).
@@ -379,6 +383,18 @@ Set in `scripts/goals.gd`. Each step is the number to reach, then what it pays.
 | Win with only Shambos | 1: 100 gold, 1 brain. 5: 300 gold, 2 brains |
 | Use special moves | 10: 80 gold. 50: 250 gold, 1 brain. 250: 800 gold, 3 brains |
 | Open daily presents | 3: 60 gold. 14: 250 gold, 2 brains. 60: 1000 gold, 5 brains |
+
+### Crop mastery and golden crops
+
+A crop earns up to five stars for its harvests: 25, 100, 300, 800 and 2000. Crops
+that take 5 minutes or less need twice as many, and those that take longer than 45
+minutes need 0.4 times as many. Each star pays 4% more gold and takes 3% off the
+growing time, and pays 100 gold for each star the crop has then. The Mastery page
+is in Goals. Set in `scripts/mastery.gd`.
+
+One crop in 50 turns out golden. It shows only once it is ripe, and pays ten times
+its price on top of the crop itself (`GOLDEN_CHANCE` and `GOLDEN_PRICE` in
+`scripts/farm.gd`).
 
 ### Invasion maps
 

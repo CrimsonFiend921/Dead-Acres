@@ -35,7 +35,7 @@ func _initialize() -> void:
 	await fits(farm._kitchen_panel, "kitchen")
 	farm._greenhouse_panel.open(farm.inventory)
 	await fits(farm._greenhouse_panel, "greenhouse")
-	farm._goals_panel.open(farm.goals); await fits(farm._goals_panel, "goals")
+	farm._goals_panel.open(farm.goals, farm.challenges, farm.records, farm.experience.level); await fits(farm._goals_panel, "goals")
 	farm._barn_panel.open(farm.barn, farm.inventory.gold, farm._kept_crops(), farm.experience.level); await fits(farm._barn_panel, "barn")
 	farm._zombie_panel.open(farm.army.zombies[0], farm.barn, 5); await fits(farm._zombie_panel, "zombie")
 	farm._order_panel.open(farm.orders, farm.barn); await fits(farm._order_panel, "orders")
