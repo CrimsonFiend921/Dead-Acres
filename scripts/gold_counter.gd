@@ -1,10 +1,15 @@
 class_name GoldCounter
 extends PanelContainer
 ## How much gold or how many brains the player has, at the top right of the farm
-## screen. The frame is drawn here until there is a blank counter to put behind
-## the number: set that as the "panel" style.
+## screen, on a wooden frame that grows with the number.
 
-@export var picture: Texture2D = HudStyle.COIN
+const FRAME := preload("res://assets/sprites/hud/counter.png")
+## The frame starts under the picture, which is taller than the frame.
+const FRAME_LEFT := 30.0
+const FRAME_INSET := 6.0
+const PICTURE_SIZE := Vector2(84, 84)
+
+@export var picture: Texture2D = preload("res://assets/sprites/hud/coin.png")
 
 var _amount := HudStyle.label("", 44)
 var _shown := -1
@@ -21,19 +26,20 @@ const COUNT_SECONDS := 0.6
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
-	var style := HudStyle.box(HudStyle.CARD, HudStyle.BORDER, 6)
-	style.set_corner_radius_all(40)
-	style.content_margin_left = 14
-	style.content_margin_right = 26
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
+	var style := StyleBoxEmpty.new()
+	style.content_margin_right = 28
 	add_theme_stylebox_override("panel", style)
 	var row := HBoxContainer.new()
 	row.mouse_filter = MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 10)
-	row.add_child(HudStyle.picture(picture, Vector2(60, 60)))
+	row.add_theme_constant_override("separation", 8)
+	row.add_child(HudStyle.picture(picture, PICTURE_SIZE))
+	HudStyle.outline(_amount, 12)
 	row.add_child(_amount)
 	add_child(row)
+
+
+func _draw() -> void:
+	WoodFrame.draw(self, FRAME, Rect2(FRAME_LEFT, FRAME_INSET, size.x - FRAME_LEFT, size.y - FRAME_INSET * 2.0))
 
 
 func show_amount(amount: int) -> void:

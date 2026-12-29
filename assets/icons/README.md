@@ -13,8 +13,9 @@ fingertip is at `FINGERTIP` in `scripts/pointer.gd`.
 
 `menu.png` (368 x 331) is the button of three planks that opens the menu.
 
-`goals.png` is a stand-in made by Claude: a trophy over a banner that says Goals.
+`energy.png` is the bolt on the energy bar and over charged zombies, and
+`camera.png` the button for a farm photo.
 
-`energy.svg` is a stand-in for the bolt on the energy bar. The bars themselves
-are drawn in `scripts/stat_bar.gd`, because the ones in the asset pack have
-their fill and numbers painted in.
+The frames, coin, brain, star, clock and round signs of the farm screen are in
+`../sprites/hud/`. The frames have no picture in them and are drawn at any length by
+`scripts/wood_frame.gd`.

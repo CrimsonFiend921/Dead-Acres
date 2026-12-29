@@ -81,7 +81,7 @@ func _init(character: String, sprite_size: float, stats: Dictionary) -> void:
 	_bubble.position = Vector2(56, -250)
 	_bubble.hide()
 	add_child(_bubble)
-	_bolt.texture = preload("res://assets/icons/energy.svg")
+	_bolt.texture = preload("res://assets/icons/energy.png")
 	_bolt.scale = Vector2.ONE * 84.0 / _bolt.texture.get_height()
 	_bolt.hide()
 	add_child(_bolt)

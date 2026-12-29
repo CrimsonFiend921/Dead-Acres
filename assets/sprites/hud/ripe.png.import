@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qq2tsscxtqeh"
-path="res://.godot/imported/energy.svg-d219248c4710c986fa7739fa16c08b21.ctex"
+uid="uid://dgrey1fx0ewya"
+path="res://.godot/imported/ripe.png-23c9fa676c789aa950646bda17572510.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/energy.svg"
-dest_files=["res://.godot/imported/energy.svg-d219248c4710c986fa7739fa16c08b21.ctex"]
+source_file="res://assets/sprites/hud/ripe.png"
+dest_files=["res://.godot/imported/ripe.png-23c9fa676c789aa950646bda17572510.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

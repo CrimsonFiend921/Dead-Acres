@@ -1,20 +1,23 @@
 class_name StatBar
 extends Control
-## A bar at the top of the farm screen: a picture, a text, and a fill. It is
-## drawn here because the bars in the asset pack have sample values painted in.
+## A bar at the top of the farm screen: a picture, a text, and a fill in a
+## wooden frame.
 
 signal tapped
 
 const HEIGHT := 78.0
 const TROUGH := Color("5a3826")
-const FRAME_WIDTH := 6
+## The wood around the fill, and how round the fill is inside it.
+const WOOD := Vector2(12, 11)
+const ROUND := 20
 ## The bar starts under the picture, which is taller than the bar.
 const BAR_LEFT := 46.0
-const BAR_INSET := 9.0
+const BAR_INSET := 5.0
 const PICTURE_SIZE := Vector2(84, 84)
 const FILL_SECONDS := 0.35
 const TEXT_SIZE := 34
 
+@export var frame: Texture2D
 @export var picture: Texture2D
 @export var color := Color.WHITE
 
@@ -74,16 +77,16 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var bar := Rect2(BAR_LEFT, BAR_INSET, size.x - BAR_LEFT, HEIGHT - BAR_INSET * 2.0)
-	draw_style_box(HudStyle.box(TROUGH, HudStyle.BORDER, FRAME_WIDTH), bar)
+	WoodFrame.draw(self, frame, bar)
 	if _filled <= 0.0:
 		return
-	var inside := bar.grow(-FRAME_WIDTH)
+	var inside := bar.grow_individual(-WOOD.x, -WOOD.y, -WOOD.x, -WOOD.y)
 	# The picture covers the left end, so the fill counts from its right edge.
 	var hidden := PICTURE_SIZE.x - inside.position.x + 2.0
 	inside.size.x = hidden + (inside.size.x - hidden) * _filled
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = color
-	fill.set_corner_radius_all(24)
+	fill.set_corner_radius_all(ROUND)
 	fill.border_color = color.lightened(0.35)
-	fill.border_width_top = 8
+	fill.border_width_top = 6
 	draw_style_box(fill, inside)

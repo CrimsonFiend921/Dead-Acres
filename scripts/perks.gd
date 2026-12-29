@@ -25,7 +25,7 @@ const TEXTS: Dictionary[StringName, String] = {
 const PICTURES: Dictionary[StringName, Texture2D] = {
 	GOLD: preload("res://assets/sprites/ui/gold_coin.png"),
 	ROOM: preload("res://assets/sprites/buildings/barn_monster.png"),
-	GROWTH: preload("res://assets/sprites/menus/timer_clock.png"),
+	GROWTH: preload("res://assets/sprites/hud/timer.png"),
 	STRENGTH: preload("res://assets/sprites/zombies/brutus_attack_1.png"),
 	CHEST: preload("res://assets/sprites/menus/gift_daily_reward.png"),
 }

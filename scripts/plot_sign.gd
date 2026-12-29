@@ -6,13 +6,12 @@ extends Node2D
 
 ## Beside the head of the crop, in the gap between it and the crops behind.
 const RIPE_CENTER := Vector2(70, -96)
-const RIPE_RADIUS := 21.0
-const RIPE_ICON_SCALE := 0.6 * Sprites.SHARP
+const RIPE_SIZE := 58.0
 ## The badge with a tip stands over things that have nothing behind them.
-const BADGE_CENTER := Vector2(0, -192)
-const BADGE_RADIUS := 27.0
+const BADGE_CENTER := Vector2(0, -210)
+const BADGE_SIZE := 116.0
 const BADGE_TIP := 16.0
-const ICON_SCALE := 0.78 * Sprites.SHARP
+const WOOD := Color("9a4f2e")
 const BOB_HEIGHT := 7.0
 const BOB_SECONDS := 1.4
 
@@ -21,11 +20,17 @@ const BAR_BORDER := 5.0
 const TIME_BASELINE := 30.0
 const TIME_SIZE := 46
 const TIME_OUTLINE := 14
+## The clock beside the bar. Its hand goes around once until the crop is ripe.
+const CLOCK := preload("res://assets/sprites/hud/timer.png")
+const CLOCK_SCALE := 0.36
+const CLOCK_CORNER := Vector2(-124, -26)
+const CLOCK_FACE := Vector2(91, 144)
+const CLOCK_HAND := 50.0
 
 const GROUP := &"plot_signs"
 
-## The picture on the badge.
-var icon: Texture2D = preload("res://assets/sprites/ui/check.png")
+## The badge, a round wooden sign.
+var icon: Texture2D = preload("res://assets/sprites/hud/ripe.png")
 
 var has_tip := false
 
@@ -92,24 +97,14 @@ func _draw() -> void:
 
 func _draw_badge() -> void:
 	if not has_tip:
-		draw_circle(RIPE_CENTER, RIPE_RADIUS + 5.0, HudStyle.TEXT, true, -1.0, true)
-		draw_circle(RIPE_CENTER, RIPE_RADIUS, HudStyle.CARD, true, -1.0, true)
-		var small := icon.get_size() * RIPE_ICON_SCALE
-		draw_texture_rect(icon, Rect2(RIPE_CENTER - small / 2.0, small), false)
+		draw_texture_rect(icon, Rect2(RIPE_CENTER - Vector2.ONE * RIPE_SIZE / 2.0, Vector2.ONE * RIPE_SIZE), false)
 		return
-	var tip := BADGE_CENTER + Vector2(0, BADGE_RADIUS + BADGE_TIP)
-	var side := Vector2(BADGE_RADIUS * 0.55, BADGE_RADIUS * 0.75)
-	for layer: Array in [[HudStyle.TEXT, 6.0], [HudStyle.CARD, 0.0]]:
-		var color: Color = layer[0]
+	var low := BADGE_CENTER + Vector2(0, BADGE_SIZE * 0.42)
+	for layer: Array in [[HudStyle.TEXT, 5.0], [WOOD, 0.0]]:
 		var grow: float = layer[1]
 		draw_colored_polygon(PackedVector2Array([
-			BADGE_CENTER + side + Vector2(grow, 0),
-			tip + Vector2(0, grow * 1.6),
-			BADGE_CENTER + side * Vector2(-1, 1) - Vector2(grow, 0),
-		]), color)
-		draw_circle(BADGE_CENTER, BADGE_RADIUS + grow, color, true, -1.0, true)
-	var size := icon.get_size() * ICON_SCALE
-	draw_texture_rect(icon, Rect2(BADGE_CENTER - size / 2.0, size), false)
+			low + Vector2(20 + grow, 0), low + Vector2(0, BADGE_TIP + 8 + grow * 1.6), low - Vector2(20 + grow, 0)]), layer[0])
+	draw_texture_rect(icon, Rect2(BADGE_CENTER - Vector2.ONE * BADGE_SIZE / 2.0, Vector2.ONE * BADGE_SIZE), false)
 
 
 func _draw_time() -> void:
@@ -121,3 +116,7 @@ func _draw_time() -> void:
 	var width := BAR.size.x + 80
 	draw_string_outline(font, corner, _time, HORIZONTAL_ALIGNMENT_CENTER, width, TIME_SIZE, TIME_OUTLINE, HudStyle.TEXT)
 	draw_string(font, corner, _time, HORIZONTAL_ALIGNMENT_CENTER, width, TIME_SIZE, HudStyle.CARD)
+	draw_texture_rect(CLOCK, Rect2(CLOCK_CORNER, CLOCK.get_size() * CLOCK_SCALE), false)
+	var face := CLOCK_CORNER + CLOCK_FACE * CLOCK_SCALE
+	draw_line(face, face + Vector2.UP.rotated(_progress * TAU) * CLOCK_HAND * CLOCK_SCALE, HudStyle.TEXT, 5.0, true)
+	draw_circle(face, 4.0, HudStyle.TEXT, true, -1.0, true)

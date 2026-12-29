@@ -307,7 +307,7 @@ func _ready() -> void:
 	_actions.cancelled.connect(_cancel)
 	_actions.rotated.connect(_builder.rotate)
 	_actions.deleted.connect(_builder.delete)
-	_add_corner_button(preload("res://assets/standins/icon_edit.svg"), _toggle_edit)
+	_add_corner_button(preload("res://assets/sprites/hud/edit.png"), _toggle_edit)
 	_weather_button.pressed.connect(func() -> void:
 		_hint.text = "%s\nThe weather can change in %s." % [
 			Weather.TEXTS[_sky.weather], PlotSign.brief_time(Weather.seconds_left())])

@@ -10,9 +10,11 @@
 [ext_resource type="Script" path="res://scripts/bottom_menu.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/gold_counter.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/stat_bar.gd" id="10"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/xp_star.png" id="11"]
-[ext_resource type="Texture2D" path="res://assets/icons/energy.svg" id="12"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/brain_icon.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hud/star.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/icons/energy.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hud/brain.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hud/bar_level.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hud/bar_energy.png" id="15"]
 
 [node name="Farm" type="Node2D"]
 script = ExtResource("1")
@@ -56,6 +58,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 4
 size_flags_stretch_ratio = 1.25
 script = ExtResource("10")
+frame = ExtResource("14")
 picture = ExtResource("11")
 color = Color(0.47, 0.74, 0.22, 1)
 
@@ -64,6 +67,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 script = ExtResource("10")
+frame = ExtResource("15")
 picture = ExtResource("12")
 color = Color(0.95, 0.66, 0.13, 1)
 

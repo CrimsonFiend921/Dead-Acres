@@ -1,9 +1,10 @@
 class_name StarRow
 extends Control
-## The rank of a zombie as small stars. A stand-in drawn by code.
+## The rank of a zombie as small stars.
 
 const FILL := Color("ffd23f")
-const POINTS := 5
+const EARNED := preload("res://assets/sprites/hud/rank_star.png")
+const EMPTY := preload("res://assets/sprites/hud/rank_star_empty.png")
 
 var stars := 0:
 	set(value):
@@ -29,10 +30,5 @@ func _draw() -> void:
 
 
 func _draw_star(center: Vector2, is_earned: bool) -> void:
-	var corners := PackedVector2Array()
-	for index in POINTS * 2:
-		var far := _star_size * (0.46 if index % 2 == 0 else 0.22)
-		corners.append(center + Vector2.UP.rotated(index * PI / POINTS) * far)
-	draw_colored_polygon(corners, FILL if is_earned else Color(HudStyle.TEXT, 0.18))
-	corners.append(corners[0])
-	draw_polyline(corners, HudStyle.TEXT if is_earned else Color(HudStyle.TEXT, 0.3), _star_size * 0.07, true)
+	var room := Vector2(1.0, EARNED.get_height() / float(EARNED.get_width())) * _star_size * 0.94
+	draw_texture_rect(EARNED if is_earned else EMPTY, Rect2(center - room / 2.0, room), false)

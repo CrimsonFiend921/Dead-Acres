@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://r6dvj8ejuq86"
-path="res://.godot/imported/camera.svg-3ad073f09ffb2cf482398aa865298856.ctex"
+uid="uid://bi7kl20etmr1"
+path="res://.godot/imported/counter.png-ead3840f32f8ba01f1d36c660531bc45.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/camera.svg"
-dest_files=["res://.godot/imported/camera.svg-3ad073f09ffb2cf482398aa865298856.ctex"]
+source_file="res://assets/sprites/hud/counter.png"
+dest_files=["res://.godot/imported/counter.png-ead3840f32f8ba01f1d36c660531bc45.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

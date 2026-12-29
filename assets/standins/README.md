@@ -6,7 +6,6 @@ larger with the same proportions. Then remove its line here.
 
 | File | Size | Shows |
 | --- | --- | --- |
-| `icon_edit.svg` | 180 x 180 | The pencil button that edits the farm, like `../sprites/menus/icon_settings.png` |
 | `hats/cap.svg`, `party.svg`, `pumpkin.svg`, `top_hat.svg`, `crown.svg` | 440 x 400 | A hat, with the brim where the head is in the file now |
 | `hats/straw.png` | 440 x 410 | The straw hat of the first farmer, placed like the other hats |
 | `clothes/shirt.svg`, `overalls.svg`, `fork.svg` | 320 x 320 | Closet cards, in white and grey. The game colors them |
