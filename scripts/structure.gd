@@ -7,25 +7,25 @@ extends Node2D
 ## center of the footprint. The fences are stretched to follow the grid, so
 ## that pieces on neighboring cells line up.
 const CATALOG: Dictionary[StringName, Dictionary] = {
-	&"farmhouse": {"title": "House", "art": "buildings/farmhouse.png", "span": Vector2i(2, 2), "scale": Vector2(3.0, 3.0), "base": 135.0},
-	&"silo": {"title": "Silo", "art": "buildings/silo.png", "scale": Vector2(2.3, 2.3), "base": 58.0},
-	&"well": {"title": "Well", "art": "buildings/well.png", "scale": Vector2(2.0, 2.0), "base": 55.0},
+	&"farmhouse": {"title": "House", "art": "buildings/farmhouse.png", "span": Vector2i(2, 2), "scale": Vector2(1.575, 1.575), "base": 135.0},
+	&"silo": {"title": "Silo", "art": "buildings/silo.png", "scale": Vector2(1.208, 1.208), "base": 58.0},
+	&"well": {"title": "Well", "art": "buildings/well.png", "scale": Vector2(1.05, 1.05), "base": 55.0},
 	&"kitchen": {"title": "Kitchen", "art": "buildings/kitchen.png", "scale": Vector2(0.5, 0.5), "base": 62.0},
-	&"grave": {"title": "Grave", "art": "terrain/grave_plot_fresh.png", "scale": Vector2(2.1, 2.1), "base": 78.0},
+	&"grave": {"title": "Grave", "art": "terrain/grave_plot_fresh.png", "scale": Vector2(1.103, 1.103), "base": 78.0},
 	&"order_board": {"title": "Order board", "art": "res://assets/standins/order_board.svg", "scale": Vector2(0.5, 0.5), "base": 40.0},
-	&"fence": {"title": "Fence", "art": "decorations/fence_straight.png", "scale": Vector2(1.84, 2.2), "base": 47.0},
-	&"corner": {"title": "Front corner", "art": "decorations/fence_corner.png", "scale": Vector2(1.5, 1.63), "base": 7.0},
+	&"fence": {"title": "Fence", "art": "decorations/fence_straight.png", "scale": Vector2(0.966, 1.155), "base": 47.0},
+	&"corner": {"title": "Front corner", "art": "decorations/fence_corner.png", "scale": Vector2(0.788, 0.856), "base": 7.0},
 	&"corner_back": {"title": "Back corner", "art": "res://assets/standins/fence_corner_back.png", "scale": Vector2(0.5, 0.5), "base": 45.0},
 	&"corner_side": {"title": "Side corner", "art": "res://assets/standins/fence_corner_side.png", "scale": Vector2(0.5, 0.5), "base": 45.0},
 	&"gate": {"title": "Gate", "art": "res://assets/standins/fence_gate.png", "scale": Vector2(0.5, 0.5), "base": 49.0},
-	&"flowers": {"title": "Flowers", "art": "decorations/flower_patches.png", "scale": Vector2(2.4, 2.4), "base": 68.0},
-	&"bush": {"title": "Bush", "art": "decorations/bush.png", "scale": Vector2(2.1, 2.1), "base": 48.0},
-	&"oak_tree": {"title": "Oak tree", "art": "decorations/oak_tree.png", "scale": Vector2(2.6, 2.6), "base": 42.0},
-	&"dead_tree": {"title": "Dead tree", "art": "decorations/dead_spooky_tree.png", "scale": Vector2(2.5, 2.5), "base": 50.0},
-	&"scarecrow": {"title": "Scarecrow", "art": "buildings/scarecrow.png", "scale": Vector2(1.9, 1.9), "base": 30.0},
-	&"hay_bale": {"title": "Hay bale", "art": "decorations/hay_bale.png", "scale": Vector2(2.1, 2.1), "base": 55.0},
-	&"sign": {"title": "Sign", "art": "decorations/wooden_sign.png", "scale": Vector2(1.9, 1.9), "base": 28.0},
-	&"rock": {"title": "Rock", "art": "decorations/rock.png", "scale": Vector2(2.0, 2.0), "base": 48.0},
+	&"flowers": {"title": "Flowers", "art": "decorations/flower_patches.png", "scale": Vector2(1.26, 1.26), "base": 68.0},
+	&"bush": {"title": "Bush", "art": "decorations/bush.png", "scale": Vector2(1.103, 1.103), "base": 48.0},
+	&"oak_tree": {"title": "Oak tree", "art": "decorations/oak_tree.png", "scale": Vector2(1.365, 1.365), "base": 42.0},
+	&"dead_tree": {"title": "Dead tree", "art": "decorations/dead_spooky_tree.png", "scale": Vector2(1.312, 1.312), "base": 50.0},
+	&"scarecrow": {"title": "Scarecrow", "art": "buildings/scarecrow.png", "scale": Vector2(0.997, 0.997), "base": 30.0},
+	&"hay_bale": {"title": "Hay bale", "art": "decorations/hay_bale.png", "scale": Vector2(1.103, 1.103), "base": 55.0},
+	&"sign": {"title": "Sign", "art": "decorations/wooden_sign.png", "scale": Vector2(0.997, 0.997), "base": 28.0},
+	&"rock": {"title": "Rock", "art": "decorations/rock.png", "scale": Vector2(1.05, 1.05), "base": 48.0},
 	&"heart_balloons": {"title": "Balloon bunch", "art": "res://assets/standins/holidays/heart_balloons.svg", "scale": Vector2(0.75, 0.75), "base": 36.0},
 	&"painted_eggs": {"title": "Egg nest", "art": "res://assets/standins/holidays/painted_eggs.svg", "scale": Vector2(0.62, 0.62), "base": 50.0},
 	&"campfire": {"title": "Campfire", "art": "res://assets/standins/holidays/campfire.svg", "scale": Vector2(0.62, 0.62), "base": 52.0},
@@ -128,7 +128,7 @@ func wobble() -> void:
 func _pop(texture_shown: Texture2D) -> void:
 	var sprite := Sprite2D.new()
 	sprite.texture = texture_shown
-	sprite.scale = Vector2.ONE * 2.6
+	sprite.scale = Vector2.ONE * 2.6 * Sprites.SHARP
 	sprite.position.y = -40.0
 	sprite.z_index = 1
 	add_child(sprite)

@@ -6,14 +6,14 @@ extends AnimatedSprite2D
 ## Asks the farm for something to do. The farm answers with send_to_work().
 signal wants_work(walker: FarmZombie)
 
-const SIZE := 1.35
+const SIZE := 1.35 * Sprites.SHARP
 const WALK_SPEED := 130.0  # World units per second.
 const WORK_SPEED := 260.0
 const REST := Vector2(2.0, 7.0)
 ## A helper looks for work this often, in seconds.
 const WORK_EVERY := 12.0
 const WORK_SECONDS := 0.7
-const BADGE_SCALE := 0.42
+const BADGE_SCALE := 0.42 / Sprites.SHARP
 
 var zombie: Zombie
 ## Where it may stroll: gives a random spot on the farm.
@@ -52,7 +52,7 @@ static func make_badge(of: Zombie) -> Sprite2D:
 	var badge := Sprite2D.new()
 	badge.texture = Sprites.crop_stages(of.mutation)[Plot.Stage.HARVESTED]
 	badge.scale = Vector2.ONE * BADGE_SCALE * Sprites.crop_scale(of.mutation)
-	badge.position.y = -ZombieTypes.picture(of.type).get_height() - 4.0
+	badge.position.y = -ZombieTypes.picture(of.type).get_height() - 8.0
 	return badge
 
 

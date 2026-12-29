@@ -37,6 +37,9 @@ original. Nothing from the original game is reused.
   previews a plot, which the player confirms or cancels. Plots have states
   (empty, plowed, planted, growing, ready) and stay in place after harvest.
   Anything placed can be removed again, after a confirmation.
+- **Art:** Jon's sheets from 2026-12-29 are drawn at almost twice the size the game was
+  laid out for, so `Sprites.SHARP` scales them down and they stay sharp on a phone.
+  Farmhands and their bosses are people. The farmer and the army are zombies.
 - **Swiping:** a drag that starts on a plot with work to do plows, plants or
   harvests every plot it crosses. The first plot decides the job, and plots in
   another state are left alone. Planting stops when the chosen seed runs out. A

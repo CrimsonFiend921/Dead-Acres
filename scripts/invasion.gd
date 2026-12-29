@@ -228,7 +228,7 @@ func _throw(by: Fighter, target: Fighter) -> void:
 	var thrown := Sprite2D.new()
 	var crop := &"corn" if by.zombie else by.thrown
 	thrown.texture = Sprites.crop_stages(crop)[Plot.Stage.HARVESTED]
-	thrown.scale = Vector2.ONE * 0.5
+	thrown.scale = Vector2.ONE * 0.5 * Sprites.crop_scale(crop)
 	thrown.position = by.position + Vector2(0, -110)
 	thrown.z_index = 1
 	_field.add_child(thrown)
@@ -267,11 +267,12 @@ func _land(by: Fighter, target: Fighter) -> void:
 func _flash(at: Vector2) -> void:
 	var star := Sprite2D.new()
 	star.texture = preload("res://assets/sprites/effects/hit_stars.png")
+	star.scale = Vector2.ONE * Sprites.SHARP
 	star.position = at
 	star.z_index = 1
 	_field.add_child(star)
 	var tween := star.create_tween()
-	tween.tween_property(star, "scale", Vector2.ONE * 1.5, 0.12)
+	tween.tween_property(star, "scale", Vector2.ONE * 1.5 * Sprites.SHARP, 0.12)
 	tween.tween_property(star, "modulate:a", 0.0, 0.15)
 	tween.tween_callback(star.queue_free)
 

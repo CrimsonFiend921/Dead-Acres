@@ -12,11 +12,11 @@ const HARVEST_ALL := &"harvest_all"
 const HARVEST_TITLE := "Harvest all"
 const PLANT_ALL := &"plant_all"
 const PLANT_TITLE := "Plant all"
-const PLANT_PICTURE := preload("res://assets/sprites/crops/carrot_sprout.png")
-const HARVEST_PICTURE := preload("res://assets/sprites/effects/harvest_sparkle.png")
+const PLANT_PICTURE := preload("res://assets/sprites/tools/seed_pack.png")
+const HARVEST_PICTURE := preload("res://assets/sprites/tools/harvest_basket.png")
 
 var _move := PictureCard.new("Move", preload("res://assets/sprites/ui/arrow.png"))
-var _dig := PictureCard.new("Dig up", preload("res://assets/sprites/effects/dirt_particles.png"))
+var _dig := PictureCard.new("Dig up", preload("res://assets/sprites/tools/shovel.png"))
 var _harvest := PictureCard.new(HARVEST_TITLE, HARVEST_PICTURE)
 var _plant := PictureCard.new(PLANT_TITLE, PLANT_PICTURE)
 var _remove := PictureCard.new("Remove", preload("res://assets/sprites/ui/close.png"))

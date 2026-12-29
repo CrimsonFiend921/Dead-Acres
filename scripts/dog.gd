@@ -3,7 +3,7 @@ extends AnimatedSprite2D
 ## The farm dog. It runs around, and now and then barks at a spot where
 ## something is buried, until the player digs there.
 
-const SIZE := 0.95
+const SIZE := 0.95 * Sprites.SHARP
 const RUN_SPEED := 340.0  # World units per second.
 const REST := Vector2(3.0, 9.0)
 const BARK_EVERY := 6.0
@@ -114,5 +114,5 @@ func _run(target: Vector2, then: Callable) -> void:
 
 func _hop() -> void:
 	var hop := create_tween()
-	hop.tween_property(self, "offset:y", -Sprites.FEET.y - 18.0, 0.1)
+	hop.tween_property(self, "offset:y", -Sprites.FEET.y - 34.0, 0.1)
 	hop.tween_property(self, "offset:y", -Sprites.FEET.y, 0.12)

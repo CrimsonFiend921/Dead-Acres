@@ -4,7 +4,7 @@ extends Node2D
 ## The node's position is the center of its footprint.
 
 const SPAN := Vector2i(2, 2)
-const SPRITE_SCALE := 3.0
+const SPRITE_SCALE := 3.0 * Sprites.SHARP
 ## Where the bottom of the sprite sits, below the center of the footprint.
 const BASE := 128.0
 ## `capacity` is how many crops the barn holds and `army` how many zombies live

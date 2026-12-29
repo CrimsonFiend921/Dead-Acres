@@ -4,7 +4,7 @@ extends Structure
 ## is ready to join the army.
 
 const ID := &"grave"
-const ZOMBIE_SCALE := 1.75
+const ZOMBIE_SCALE := 1.75 * Sprites.SHARP
 ## Where the bottom of the zombie's picture sits, below the tile center.
 const ZOMBIE_BASE := 62.0
 const ZOMBIE_LEFT := -34.0

@@ -109,5 +109,5 @@ func _spot(rng: RandomNumberGenerator, ground: float) -> Vector2:
 
 ## Draws a picture with its bottom center at `foot`.
 func _stand(art: Texture2D, foot: Vector2, scaled: float) -> void:
-	var drawn := art.get_size() * scaled
+	var drawn := art.get_size() * scaled * Sprites.SHARP
 	draw_texture_rect(art, Rect2(foot - Vector2(drawn.x / 2.0, drawn.y), drawn), false)

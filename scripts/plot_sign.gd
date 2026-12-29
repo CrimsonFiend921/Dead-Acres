@@ -7,12 +7,12 @@ extends Node2D
 ## Beside the head of the crop, in the gap between it and the crops behind.
 const RIPE_CENTER := Vector2(70, -96)
 const RIPE_RADIUS := 21.0
-const RIPE_ICON_SCALE := 0.6
+const RIPE_ICON_SCALE := 0.6 * Sprites.SHARP
 ## The badge with a tip stands over things that have nothing behind them.
 const BADGE_CENTER := Vector2(0, -192)
 const BADGE_RADIUS := 27.0
 const BADGE_TIP := 16.0
-const ICON_SCALE := 0.78
+const ICON_SCALE := 0.78 * Sprites.SHARP
 const BOB_HEIGHT := 7.0
 const BOB_SECONDS := 1.4
 

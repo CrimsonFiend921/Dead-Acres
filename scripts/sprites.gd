@@ -7,15 +7,18 @@ const ROOT := "res://assets/sprites/"
 
 ## Animation frames differ in size, so each is padded onto this canvas with
 ## the character's feet at FEET. That keeps poses from jumping around.
-const CANVAS := Vector2(420, 260)
-const FEET := Vector2(210, 250)
+const CANVAS := Vector2(800, 496)
+const FEET := Vector2(400, 476)
+## The pictures are drawn almost twice as large as the game was laid out for, so
+## they show at this part of their size and stay sharp.
+const SHARP := 0.525
 
 ## Crops that are not in the asset pack yet.
 const OTHER_CROPS := "res://assets/standins/crops/%s_%s.svg"
 const STAGES: Array[String] = ["seed_packet", "sprout", "mid", "mature", "harvested"]
 
-## These crops are drawn with twice the detail, so they show at half their size.
-const SHARP_CROPS: Array[StringName] = [&"strawberry", &"melon", &"grapes", &"frost_cabbage"]
+## These crops came later, at exactly twice their size.
+const SEASON_CROPS: Array[StringName] = [&"strawberry", &"melon", &"grapes", &"frost_cabbage"]
 
 static var _manifest: Dictionary
 static var _characters: Dictionary[String, SpriteFrames] = {}
@@ -46,7 +49,9 @@ static func crop_stages(crop_id: StringName) -> Array[Texture2D]:
 
 ## How much of its own size a crop shows at, next to the first ones.
 static func crop_scale(crop_id: StringName) -> float:
-	return 0.5 if crop_id in SHARP_CROPS else 1.0
+	if crop_id in SEASON_CROPS:
+		return 0.5
+	return SHARP if manifest()["crop_stages"].has(String(crop_id)) else 1.0
 
 
 ## Builds the SpriteFrames for a character from its manifest animations.
@@ -65,31 +70,16 @@ static func character(id: String) -> SpriteFrames:
 		frames.set_animation_speed(animation, info["fps"])
 		frames.set_animation_loop(animation, info["loop"])
 		for path: String in info["frames"]:
-			frames.add_frame(animation, _on_canvas(texture(path)))
+			frames.add_frame(animation, _on_canvas(texture(path), manifest()["feet"][path]))
 	frames.remove_animation(&"default")
 	_characters[id] = frames
 	return frames
 
 
-static func _on_canvas(source: Texture2D) -> AtlasTexture:
+## `feet` is the bottom center of the solid pixels, ignoring the shadow.
+static func _on_canvas(source: Texture2D, feet: Array) -> AtlasTexture:
 	var padded := AtlasTexture.new()
 	padded.atlas = source
 	padded.region = Rect2(Vector2.ZERO, source.get_size())
-	padded.margin = Rect2(FEET - _find_feet(source.get_image()), CANVAS - source.get_size())
+	padded.margin = Rect2(FEET - Vector2(feet[0], feet[1]), CANVAS - source.get_size())
 	return padded
-
-
-## Bottom center of the solid pixels, ignoring the soft shadow around them.
-static func _find_feet(image: Image) -> Vector2:
-	var left := image.get_width()
-	var right := 0
-	var bottom := 0
-	for y in range(image.get_height() - 1, -1, -1):
-		if bottom > 0 and y < bottom - 20:
-			break
-		for x in image.get_width():
-			if image.get_pixel(x, y).a > 0.6:
-				left = mini(left, x)
-				right = maxi(right, x)
-				bottom = maxi(bottom, y)
-	return Vector2((left + right) / 2.0, bottom)

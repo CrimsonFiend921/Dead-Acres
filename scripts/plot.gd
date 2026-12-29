@@ -11,10 +11,10 @@ enum State { EMPTY, PLOWED, PLANTED, GROWING, READY }
 enum Stage { SEED_PACKET, SPROUT, MID, MATURE, HARVESTED }
 
 const PRESSED_OFFSET := 8.0
-const TILE_SCALE := 1.95
+const TILE_SCALE := 1.95 * Sprites.SHARP
 const CROP_SCALE := 1.55
 const PACKET_SCALE := 1.2
-const EFFECT_SCALE := 2.6
+const EFFECT_SCALE := 2.6 * Sprites.SHARP
 ## Where the bottom of a crop sprite sits, below the tile center.
 const CROP_BASE := 48.0
 

@@ -10,8 +10,8 @@ const TILE := 112.0
 const WALK := 120.0
 const BAR := Rect2(-46, 14, 92, 14)
 ## Where a boss wears the hat, on the farmhand's picture.
-const BOSS_HAT := Vector2(0, -132)
-const BOSS_HAT_SCALE := 0.18
+const BOSS_HAT := Vector2(0, -132) / Sprites.SHARP
+const BOSS_HAT_SCALE := 0.18 / Sprites.SHARP
 const BOLT_Y := -270.0
 const FALL_SECONDS := 0.45
 
@@ -70,13 +70,14 @@ func _init(character: String, sprite_size: float, stats: Dictionary) -> void:
 	speed = stats["speed"]
 	pause = stats["pause"]
 	reach = stats["reach"]
-	_size = sprite_size
+	_size = sprite_size * Sprites.SHARP
 	_sprite.sprite_frames = Sprites.character(character)
 	_sprite.centered = false
 	_sprite.offset = -Sprites.FEET
 	_sprite.scale = Vector2.ONE * _size
 	add_child(_sprite)
 	_bubble.texture = preload("res://assets/sprites/menus/thought_bubble.png")
+	_bubble.scale = Vector2.ONE * Sprites.SHARP
 	_bubble.position = Vector2(56, -250)
 	_bubble.hide()
 	add_child(_bubble)

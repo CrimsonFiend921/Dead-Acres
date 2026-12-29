@@ -8,9 +8,9 @@ larger with the same proportions. Then remove its line here.
 | --- | --- | --- |
 | `fence_corner_back.png` | 400 x 280 | Fence corner at the back of the farm: rails run down to the left and right |
 | `fence_corner_side.png` | 400 x 349 | Fence corner at the left of the farm: rails run up and down to the right. The game mirrors it for the right side |
-| `barn_big.png` | 304 x 266 | Second barn, same shape as `buildings/barn.png`, blue with a wooden roof |
-| `barn_grand.png` | 304 x 266 | Third barn, same shape, purple with a golden roof |
-| `barn_monster.png` | 304 x 266 | Fourth barn, same shape, slime green with a purple roof |
+| `barn_big.png` | 287 x 258 | Second barn, same shape as `buildings/barn.png`, blue with a wooden roof |
+| `barn_grand.png` | 287 x 258 | Third barn, same shape, purple with a golden roof |
+| `barn_monster.png` | 287 x 258 | Fourth barn, same shape, slime green with a purple roof |
 | `order_board.svg` | 320 x 330 | Wooden notice board with paper notes, where neighbors ask for crops |
 | `crops/*.svg` (15) | packet 81 x 95, on the plot 104 x 98 to 116 x 112, harvested 100 x 100 | Chili, eggplant and garlic, five pictures each like the crops of the asset pack |
 | `dishes/*.svg` (3) | 200 x 200 | Hot chili, eggplant bake and garlic bread, each with a funny face |
@@ -23,7 +23,7 @@ larger with the same proportions. Then remove its line here.
 | `farmer/overalls_*.png` (8) | Same as each farmer picture | Only the overalls, in light grey |
 | `farmer/tool_idle_1.png`, `farmer/tool_planting.png` | Same as each farmer picture | Only the metal of the tool, in light grey |
 | `hats/cap.svg`, `party.svg`, `pumpkin.svg`, `top_hat.svg`, `crown.svg` | 440 x 400 | A hat, with the brim where the head is in the file now |
-| `hats/straw.png` | 94 x 59 | The farmer's own straw hat, for its card in the Closet |
+| `hats/straw.png` | 180 x 113 | The farmer's own straw hat, for its card in the Closet |
 | `clothes/shirt.svg`, `overalls.svg`, `hoe.svg` | 320 x 320 | Closet cards, in white and grey. The game colors them |
 
 Clothes drawn as full farmer pictures, one set for each outfit, would look
@@ -37,13 +37,11 @@ Drawn by code, so there is no file yet:
 | Farmhand who throws, `scripts/fighter.gd` | Like `../sprites/farmer/farmhand_*.png` | A farmhand with a basket of tomatoes: idle, 4 walk frames, 2 throwing frames. Now the same farmhand, tinted |
 | Mutated zombies, `scripts/farm_zombie.gd` | Like `../sprites/zombies/*.png` | Now each zombie is tinted and wears the crop on its head |
 
-Repaired pictures in the asset pack, which also need final art:
+The farmhand (`../sprites/farmer/farmhand_*.png`) is a person, but was drawn
+with green skin in most poses. His skin is recolored until the new sheet arrives.
 
-| File | Size | Shows |
-| --- | --- | --- |
-| `../sprites/crops/pumpkin_seed_packet.png` | 81 x 95 | Paper seed bag with a pumpkin on it |
-| `../sprites/crops/corn_seed_packet.png` | 81 x 95 | Paper seed bag with corn on it |
-| `../sprites/crops/sunflower_mature.png` | 78 x 126 | Grown sunflower with a zombie face, on its soil |
+The bigger barns, the clothes and the bare heads are made from the final pictures
+in `../sprites/`. When one of those changes, make these again.
 
 Bosses in invasions (Grandpa Plum, Baron Bristle) are the farmhand's pictures,
 larger, in another color and with a closet hat. Their yards are drawn by

@@ -9,22 +9,22 @@ const WALK_SPEED := 700.0  # World units per second.
 ## The Closet's clothes are layers over the farmer's own pictures: the shirt,
 ## overalls and tool as grey shapes to color, and a hat on a bare head.
 const LAYERS := "res://assets/standins/farmer/%s_%s.png"
-const HAT_SCALE := 0.25
+const HAT_SCALE := 0.25 / Sprites.SHARP
 ## Where the hats' pictures start, compared with the head they were drawn on.
-const HAT_CORNER := Vector2(-10, -40)
+const HAT_CORNER := Vector2(-19, -76)
 ## Turning point on that head.
-const HAT_CENTER := Vector2(48, 34)
+const HAT_CENTER := Vector2(92, 65)
 ## How far the head is from there in each picture, and how much it is turned.
 ## The celebrating farmer carries a brain on the head, so there is no hat.
 const HEADS: Dictionary[String, Vector3] = {
-	"idle_1": Vector3(27, 0, 0), "idle_2": Vector3(0, 0, 0),
-	"walk_1": Vector3(1, 0, 0), "walk_2": Vector3(15, 0, 0),
-	"walk_3": Vector3(2, 0, 0), "walk_4": Vector3(13, 0, 0),
-	"planting": Vector3(28, 5, 32),
+	"idle_1": Vector3(54, 0, 0), "idle_2": Vector3(0, 0, 0),
+	"walk_1": Vector3(1, 0, 0), "walk_2": Vector3(29, 0, 0),
+	"walk_3": Vector3(2, 0, 0), "walk_4": Vector3(25, 0, 0),
+	"planting": Vector3(54, 8, 32),
 }
 
 ## Size of one repeat of a pattern on the clothes.
-const FABRIC_CELL := 13.0
+const FABRIC_CELL := 25.0
 
 var _errand: Tween
 var _hat := Sprite2D.new()
