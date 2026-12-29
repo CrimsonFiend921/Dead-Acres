@@ -161,6 +161,8 @@ var _weather_button := HudStyle.icon_button(null, CORNER_BUTTON_SIZE)
 var _kitchen_panel := KitchenPanel.new()
 ## The kitchen the player tapped to cook something in.
 var _open_kitchen: Kitchen
+var _greenhouse_panel := GreenhousePanel.new()
+var _open_greenhouse: Greenhouse
 
 ## The parts of the farm that have a script of their own.
 var _lessons := FarmLessons.new(self)
@@ -225,6 +227,7 @@ func _ready() -> void:
 		_order_panel.refresh(barn)
 		_saver.save_soon())
 	_kitchen_panel.cook_pressed.connect(_cook)
+	_greenhouse_panel.grow_pressed.connect(_grow_inside)
 	_zombie_panel.setup(CROPS)
 	_zombie_panel.feed_pressed.connect(_keeper.feed)
 	_zombie_panel.job_pressed.connect(_keeper.switch_job)
@@ -246,13 +249,13 @@ func _ready() -> void:
 	_settings_panel.started_over.connect(_start_over)
 	_daily_panel.claim_pressed.connect(_open_present)
 	_goals_panel.collect_pressed.connect(_collect_goal)
-	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _kitchen_panel: &"kitchen", _zombie_panel: &"zombie", _goals_panel: &"goals", _levels_panel: &"levels"}
+	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _kitchen_panel: &"kitchen", _greenhouse_panel: &"greenhouse", _zombie_panel: &"zombie", _goals_panel: &"goals", _levels_panel: &"levels"}
 	for dialog: Dialog in _dialog_tips:
 		dialog.visibility_changed.connect(func() -> void:
 			if dialog.visible:
 				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
 	_settings_panel.closed.connect(_apply_tutorials)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _level_panel, _ask_panel, _results_panel, _daily_panel, _settings_panel, _goals_panel, _levels_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _daily_panel, _settings_panel, _goals_panel, _levels_panel]:
 		_hud.add_child(dialog)
 	_add_guide()
 	inventory.changed.connect(_show_inventory)
@@ -494,6 +497,8 @@ func _plan_reminders() -> Array[Dictionary]:
 	for structure: Structure in structures.values():
 		if structure is Grave and not structure.is_empty() and not structure.is_ready():
 			zombies = structure.seconds_left() if zombies == 0 else mini(zombies, structure.seconds_left())
+		elif structure is Greenhouse and not structure.is_empty() and not structure.is_ready():
+			crops = maxi(crops, structure.seconds_left())
 		elif structure is Kitchen and not structure.is_empty() and not structure.is_ready():
 			dishes = structure.seconds_left() if dishes == 0 else mini(dishes, structure.seconds_left())
 	var full := energy.seconds_until(Energy.FULL) if energy.amount < Energy.FULL and not army.zombies.is_empty() else 0
@@ -1036,6 +1041,9 @@ func _visit(structure: Structure) -> void:
 	if structure is Kitchen:
 		_visit_kitchen(structure)
 		return
+	if structure is Greenhouse:
+		_visit_greenhouse(structure)
+		return
 	_hint.text = "%s. %s" % [Structure.title(structure.id),
 		Structure.JOBS.get(structure.id, "Move or remove it with Tools.")]
 
@@ -1047,14 +1055,72 @@ func _visit_kitchen(kitchen: Kitchen) -> void:
 	elif kitchen.is_ready():
 		_serve(kitchen)
 	else:
-		_ask_panel.ask(Recipes.title(kitchen.dish), Recipes.picture(kitchen.dish),
-			"Ready in %s.\nA brain finishes it right away. You have %d." % [
-				PlotSign.brief_time(kitchen.seconds_left()), inventory.brains],
-			"Use 1 brain", func() -> void:
-				if is_instance_valid(kitchen) and not kitchen.is_ready() and inventory.spend_brains(1):
-					kitchen.finish_now()
-					_saver.save_soon(),
-			inventory.brains > 0)
+		_ask_to_finish(kitchen)
+
+
+func _visit_greenhouse(greenhouse: Greenhouse) -> void:
+	if greenhouse.is_empty():
+		_open_greenhouse = greenhouse
+		_greenhouse_panel.open(inventory)
+	elif greenhouse.is_ready():
+		_empty_greenhouse(greenhouse)
+	else:
+		_ask_to_finish(greenhouse)
+
+
+## Tells how long a building still needs, and offers to use a brain.
+func _ask_to_finish(workshop: Workshop) -> void:
+	_ask_panel.ask(workshop.product_title(), workshop.product_picture(),
+		"Ready in %s.\nA brain finishes it right away. You have %d." % [
+			PlotSign.brief_time(workshop.seconds_left()), inventory.brains],
+		"Use 1 brain", func() -> void:
+			if is_instance_valid(workshop) and not workshop.is_ready() and inventory.spend_brains(1):
+				workshop.finish_now()
+				_saver.save_soon(),
+		inventory.brains > 0)
+
+
+## Uses the player's own seeds first, or else buys a pack.
+func _grow_inside(crop_id: StringName) -> void:
+	if not is_instance_valid(_open_greenhouse) or not _open_greenhouse.is_empty() or not Greenhouse.can_grow(crop_id, inventory):
+		return
+	if inventory.amount(crop_id) < Greenhouse.BATCH:
+		inventory.spend(Prices.in_store(crop_id))
+	else:
+		inventory.add(crop_id, -Greenhouse.BATCH)
+	_open_greenhouse.grow(crop_id)
+	crops_planted += Greenhouse.BATCH
+	_greenhouse_panel.dismiss()
+	Sound.play("plant")
+	_send_farmer(_open_greenhouse.cells.position + Vector2i(0, 1), &"plant")
+	_hint.text = "%s planted! Ready in %s." % [CROPS[crop_id], PlotSign.brief_time(_open_greenhouse.seconds_left())]
+	_saver.save_soon()
+
+
+## Brings in as many crops as the barn has room for.
+func _empty_greenhouse(greenhouse: Greenhouse) -> void:
+	var crop_id := greenhouse.making
+	var count := 0
+	while greenhouse.amount > 0 and _store_crop(crop_id):
+		greenhouse.amount -= 1
+		count += 1
+	if count == 0:
+		greenhouse.wobble()
+		Sound.play("no")
+		return
+	if greenhouse.amount == 0:
+		greenhouse.take_out()
+	else:
+		greenhouse.wobble()
+	records.add(&"crops_harvested", count)
+	var earned: int = Experience.CROPS[crop_id] * count
+	Sound.play("harvest")
+	Sound.buzz()
+	_float("+%d XP" % earned, greenhouse.position)
+	_hint.text = "%d crops stored! +%d XP. Barn: %d / %d" % [count, earned, barn.stored(), barn.capacity()]
+	if _gain_xp(earned):
+		_hint.text = "You reached level %d!" % experience.level
+	_saver.save_soon()
 
 
 func _cook(recipe: StringName) -> void:

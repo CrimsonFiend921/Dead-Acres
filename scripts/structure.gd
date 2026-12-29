@@ -11,6 +11,7 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"silo": {"title": "Silo", "art": "buildings/silo.png", "scale": Vector2(1.208, 1.208), "base": 58.0},
 	&"well": {"title": "Well", "art": "buildings/well.png", "scale": Vector2(1.05, 1.05), "base": 55.0},
 	&"kitchen": {"title": "Kitchen", "art": "buildings/kitchen.png", "scale": Vector2(0.5, 0.5), "base": 62.0},
+	&"greenhouse": {"title": "Greenhouse", "art": "buildings/greenhouse.png", "span": Vector2i(2, 2), "scale": Vector2(1.1, 1.1), "base": 126.0},
 	&"grave": {"title": "Grave", "art": "terrain/grave_plot_fresh.png", "scale": Vector2(1.103, 1.103), "base": 78.0},
 	&"order_board": {"title": "Order board", "art": "res://assets/standins/order_board.svg", "scale": Vector2(0.5, 0.5), "base": 40.0},
 	&"fence": {"title": "Fence", "art": "decorations/fence_straight.png", "scale": Vector2(0.966, 1.155), "base": 47.0},
@@ -45,6 +46,7 @@ const LIGHTS: Dictionary[StringName, Array] = {
 	&"campfire": [Vector2(0, -20), 380.0],
 	&"jack_o_lantern": [Vector2(0, -14), 280.0],
 	&"kitchen": [Vector2(-44, -22), 180.0],
+	&"greenhouse": [Vector2(0, -40), 460.0],
 }
 const LIGHT_COLOR := Color(1.0, 0.8, 0.42, 0.6)
 
@@ -57,7 +59,7 @@ const JOBS: Dictionary[StringName, String] = {
 }
 
 ## Buildings that do something when they are tapped.
-const TAPPABLE: Array[StringName] = [&"grave", &"order_board", &"kitchen"]
+const TAPPABLE: Array[StringName] = [&"grave", &"order_board", &"kitchen", &"greenhouse"]
 
 var id: StringName
 var cells: Rect2i

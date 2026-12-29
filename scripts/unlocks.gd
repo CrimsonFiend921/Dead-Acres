@@ -35,6 +35,7 @@ const LEVELS: Dictionary[StringName, int] = {
 	&"farmhouse": 6,
 	&"harvest_all": 6,
 	&"pumpkin": 7,
+	&"greenhouse": 7,
 	&"water_all": 9,
 	&"lamp_post": 9,
 	&"fountain": 10,

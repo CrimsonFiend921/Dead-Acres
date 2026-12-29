@@ -10,7 +10,7 @@ signal store_wanted(id: StringName)
 const PLOT := &"plot"
 const BARN := &"barn"
 const TABS: Dictionary[String, Array] = {
-	"Farm": [PLOT, BARN, &"grave", &"silo", &"well", &"order_board", &"kitchen", &"windmill"],
+	"Farm": [PLOT, BARN, &"grave", &"silo", &"well", &"order_board", &"kitchen", &"greenhouse", &"windmill"],
 	"Fences": [&"fence", &"gate", &"corner", &"corner_back", &"corner_side"],
 	"Plants": [&"flowers", &"bush", &"oak_tree", &"dead_tree", &"topiary"],
 	"Decor": [&"farmhouse", &"scarecrow", &"hay_bale", &"sign", &"rock",

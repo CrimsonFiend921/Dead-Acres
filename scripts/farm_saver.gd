@@ -56,7 +56,7 @@ func save_now() -> void:
 			var saved := {
 				"id": structure.id, "col": cell.x, "row": cell.y, "flipped": structure.flipped,
 			}
-			if structure is Grave or structure is Kitchen:
+			if structure is Grave or structure is Workshop:
 				saved.merge(structure.to_save())
 			saved_structures.append(saved)
 	var data := {
@@ -120,8 +120,8 @@ func load_save() -> void:
 			farm._builder.add_structure(id, cells, saved["flipped"])
 			if id == Grave.ID:
 				(farm.structures[cells.position] as Grave).restore(saved)
-			elif id == Kitchen.ID:
-				(farm.structures[cells.position] as Kitchen).restore(saved)
+			elif farm.structures[cells.position] is Workshop:
+				farm.structures[cells.position].restore(saved)
 	# Last, because it looks at the barn and at what stands where.
 	farm.army.restore(data)
 	farm.outfit.restore(data)

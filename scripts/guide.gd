@@ -24,6 +24,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"barn": "Your harvest is kept here. Sell it for gold, or save some to feed your zombies and fill orders.",
 	&"orders": "Neighbors pay extra for these crops. Tap Send when your barn has enough.",
 	&"kitchen": "A kitchen turns crops from your barn into dishes that sell for much more. It cooks one at a time.",
+	&"greenhouse": "Seasons don't matter in a greenhouse. It grows 5 seasonal crops at once, any time of the year.",
 	&"zombie": "Feed it before an invasion, or let it help on the farm. Every invasion it wins brings it closer to a star.",
 	&"goals": "Reach these goals as you play, and collect gold and brains for them here.",
 	&"levels": "Here is what every level opens up, and what comes next. Harvests, orders, dishes and invasions give XP.",

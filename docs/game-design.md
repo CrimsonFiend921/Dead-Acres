@@ -110,6 +110,10 @@ original. Nothing from the original game is reused.
   player keeps. (`scripts/holidays.gd`)
 - **Hats for zombies:** any hat bought in the Closet, chosen on the zombie's own panel
   (`scripts/zombie_hat.gd`). It is only for looks.
+- **Greenhouse:** from level 7, for 800 gold. It covers 2 x 2 tiles and grows the crops
+  of all four seasons, whatever the date is: 5 of one kind at a time, in 30 minutes.
+  It uses the player's own seeds, or else buys a pack. A brain finishes it right away.
+  What a full barn has no room for waits inside (`scripts/greenhouse.gd`).
 - **Kitchen:** from level 5. It takes crops from the barn and cooks one dish at a
   time, from carrot juice in 2 minutes to garlic bread in four hours. A windmill
   on the farm makes every dish 25% faster. A tap on the finished
@@ -261,6 +265,8 @@ Starting values, set in `scripts/prices.gd`.
 | Fancy bush | 900 |
 | House | 400 |
 | Farm dog | 300 |
+| Greenhouse | 800 |
+| Kitchen | 250 |
 | Silo | 200 |
 | Lamp post | 150 |
 | Grave | 75 |
@@ -296,7 +302,7 @@ owns always work.
 | 4 | Corny, silo, Zomb-Gro, farm dog, dead tree |
 | 5 | Punkin, potato |
 | 6 | Shroomy, house |
-| 7 | Pumpkin |
+| 7 | Pumpkin, greenhouse |
 | 8 | Brutus |
 | 9 | Water all, lamp post |
 | 10 | Fountain |

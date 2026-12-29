@@ -168,6 +168,7 @@
 	"Remove the %s?": "¿Quitar esto: %s?",
 	"Remove the grave? You lose the %s in it.": "¿Quitar la tumba? Pierdes a %s.",
 	"Remove the kitchen? You lose the %s in it.": "¿Quitar la cocina? Pierdes el plato: %s.",
+	"Remove the greenhouse? You lose the %s in it.": "¿Quitar el invernadero? Pierdes: %s.",
 	"Remove": "Quitar",
 	"Plot removed.": "Parcela quitada.",
 	"%s removed. It's back in Building.": "Quitado: %s. Está otra vez en Building.",
@@ -554,5 +555,16 @@
 	"You have %d bags of Zomb-Gro! Tap a growing crop to use one.": "¡Tienes %d bolsas de Zomb-Gro! Toca una planta que crece para usar una.",
 	"This is how long it still needs. Tap the watering can to help it along!": "Esto es lo que le falta. ¡Toca la regadera para ayudarla!",
 	"Tap a growing crop, then the watering can over it. Each crop can be watered once, and ripens sooner.": "Toca una planta que crece y luego la regadera que aparece encima. Cada planta se riega una vez y madura antes.",
-	"The Store now sells bags of Zomb-Gro, in the Farm tab. One bag saves a growing crop half of its time.": "La tienda ya vende bolsas de Zomb-Gro, en la pestaña Granja. Una bolsa le ahorra a una planta la mitad de su tiempo."
+	"The Store now sells bags of Zomb-Gro, in the Farm tab. One bag saves a growing crop half of its time.": "La tienda ya vende bolsas de Zomb-Gro, en la pestaña Granja. Una bolsa le ahorra a una planta la mitad de su tiempo.",
+	"Greenhouse": "Invernadero",
+	"Every season grows in here. Pick what to plant.": "Aquí crecen todas las estaciones. Elige qué plantar.",
+	"Spring crop": "Cultivo de primavera",
+	"Summer crop": "Cultivo de verano",
+	"Autumn crop": "Cultivo de otoño",
+	"Winter crop": "Cultivo de invierno",
+	"Your seeds": "Tus semillas",
+	"Grow": "Cultivar",
+	"%s planted! Ready in %s.": "¡Plantado: %s! Listo en %s.",
+	"Seasons don't matter in a greenhouse. It grows 5 seasonal crops at once, any time of the year.": "En el invernadero no importa la estación. Hace crecer 5 cultivos de temporada a la vez, todo el año.",
+	"%s x%d": "%s x%d"
 }

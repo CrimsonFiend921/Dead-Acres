@@ -195,6 +195,8 @@ func add_structure(id: StringName, cells: Rect2i, is_flipped: bool) -> void:
 			structure = Grave.new(cells, is_flipped)
 		Kitchen.ID:
 			structure = Kitchen.new(cells, is_flipped)
+		Greenhouse.ID:
+			structure = Greenhouse.new(cells, is_flipped)
 		_:
 			structure = Structure.new(id, cells, is_flipped)
 	farm._plots.add_child(structure)
@@ -369,8 +371,9 @@ func choose_removal(cell: Vector2i) -> void:
 		farm._hint.text = "Remove the %s?" % Structure.title(farm.structures[cell].id).to_lower()
 		if farm.structures[cell] is Grave and not farm.structures[cell].is_empty():
 			farm._hint.text = "Remove the grave? You lose the %s in it." % ZombieTypes.title(farm.structures[cell].type)
-		elif farm.structures[cell] is Kitchen and not farm.structures[cell].is_empty():
-			farm._hint.text = "Remove the kitchen? You lose the %s in it." % Recipes.title(farm.structures[cell].dish).to_lower()
+		elif farm.structures[cell] is Workshop and not farm.structures[cell].is_empty():
+			farm._hint.text = "Remove the %s? You lose the %s in it." % [
+				Structure.title(farm.structures[cell].id).to_lower(), farm.structures[cell].product_title().to_lower()]
 	else:
 		farm._marker.clear()
 		start_removing()
