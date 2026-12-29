@@ -36,8 +36,16 @@ const SHIELD_SECONDS := 5.0
 const SLEEP_SECONDS := 3.0
 const KNOCK_BACK := 80.0
 const THROW_SPEED := 900.0
-## Where the fight takes place, as parts of the screen.
+## The ground they fight on, which has the size of a phone held upright. With the
+## phone on its side it is in the middle of the screen, so a fight goes the same
+## way however the phone is held.
+const GROUND := Vector2(1080, 1920)
 const LANES := Vector2(0.52, 0.8)
+const SIDE_LANE := 0.47
+const SIDE_SCALE := 0.8
+## How far beside the ground they wait for their turn.
+const BESIDE := 90.0
+const HURRY := 620.0
 const END_PAUSE := 1.6
 ## How fast a battle goes after a tap on the speed button.
 const FAST := 2
@@ -74,6 +82,8 @@ var _next_hand := 0
 var _hand_gap := NEXT_HAND_SECONDS
 var _yard := RivalYard.new()
 var _field := Node2D.new()
+var _top := VBoxContainer.new()
+var _buttons := HBoxContainer.new()
 var _counts := HudStyle.label("", 44)
 var _hint := Message.new()
 var _is_night := Daylight.is_night()
@@ -96,19 +106,16 @@ func _ready() -> void:
 	var light := Daylight.color()
 	_yard.modulate = light.lerp(NIGHT_COLOR, Daylight.darkness())
 	_field.modulate = light
-	var top := VBoxContainer.new()
-	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	top.offset_top = 70
-	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title := HudStyle.label(_headline(), 60)
 	for text: Label in [title, _counts]:
 		HudStyle.outline(text, 18)
-	top.add_child(title)
-	top.add_child(_counts)
-	add_child(top)
+	_top.add_child(title)
+	_top.add_child(_counts)
+	add_child(_top)
 	add_child(_hint)
 	add_child(_pointer)
-	_hint.sit_above(150)
 	_hint.stays = true
 	_hint.text = "Tap zombies that dream of brains or have a bolt!"
 	var retreat := HudStyle.button("Retreat", Vector2(280, 96), 38, HudStyle.CARD)
@@ -118,17 +125,34 @@ func _ready() -> void:
 		is_fast = not is_fast
 		_show_speed(speed))
 	_show_speed(speed)
-	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 24)
-	buttons.add_child(retreat)
-	buttons.add_child(speed)
-	add_child(buttons)
-	buttons.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
-	buttons.position.y -= 40
+	_buttons.add_theme_constant_override("separation", 24)
+	_buttons.add_child(retreat)
+	_buttons.add_child(speed)
+	add_child(_buttons)
+	_yard.resized.connect(_fit_screen)
+	_fit_screen()
 	Sound.play_music("invasion")
 	for index in HANDS_AT_START:
 		_send_hand()
 	_show_counts()
+
+
+## Also while the phone turns: only the ground moves, everyone on it stays put.
+func _fit_screen() -> void:
+	var is_wide := Shape.is_wide(self)
+	var screen := get_viewport().get_visible_rect().size
+	var lane := SIDE_LANE if is_wide else LANES.x
+	_field.scale = Vector2.ONE * (SIDE_SCALE if is_wide else 1.0)
+	_field.position = Vector2(screen.x / 2.0, screen.y * lane) - Vector2(GROUND.x / 2.0, GROUND.y * LANES.x) * _field.scale
+	if not is_wide:
+		for fighter in zombies + hands:
+			fighter.position.x = clampf(fighter.position.x, -BESIDE, GROUND.x + BESIDE)
+	_top.offset_top = 24 if is_wide else 70
+	_buttons.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT if is_wide else Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
+	_buttons.position += Vector2(32 + Shape.insets(self).x, -32) if is_wide else Vector2(0, -40)
+	_hint.sit_above(40 if is_wide else 150)
+	if _pupil:
+		_pointer.point_at(_field.transform * (_pupil.position + Vector2(0, -300)))
 
 
 func _process(delta: float) -> void:
@@ -159,13 +183,13 @@ func step(delta: float) -> void:
 		_hand_in = _hand_gap
 		_send_hand()
 	for fighter in zombies:
-		if not fighter.is_down:
+		if not fighter.is_down and not _hurries(fighter, delta):
 			if not fighter.is_dreaming() and not fighter.is_focused and fighter.anger <= 0.0 \
 					and _is_in_view(fighter) and randf() < DREAM_CHANCE * delta * Natures.effect(fighter.zombie.nature, "dreams"):
 				fighter.start_dreaming()
 			fighter.act(delta, hands)
 	for fighter in hands:
-		if not fighter.is_down:
+		if not fighter.is_down and not _hurries(fighter, delta):
 			fighter.act(delta, zombies)
 	_teach()
 	if _next_hand == _guards() and _standing(hands) == 0:
@@ -184,19 +208,30 @@ func _teach() -> void:
 			learned.append(lesson)
 			lessons.erase(lesson)
 			_hint.text = LESSONS[lesson] % fighter.zombie.title()
-			_pointer.point_at(fighter.position + Vector2(0, -300))
+			_pointer.point_at(_field.transform * (fighter.position + Vector2(0, -300)))
 			return
 
 
 ## Zombies walk in from outside the screen, where nobody can tap them.
 func _is_in_view(fighter: Fighter) -> bool:
-	return fighter.position.x > VIEW_EDGE and fighter.position.x < _yard.get_viewport_rect().size.x - VIEW_EDGE
+	return fighter.position.x > VIEW_EDGE and fighter.position.x < GROUND.x - VIEW_EDGE
+
+
+## On a wide screen the way to the fight is longer, so they run the first part.
+func _hurries(fighter: Fighter, delta: float) -> bool:
+	if fighter.position.x < -BESIDE:
+		fighter.run(minf(HURRY * delta, -BESIDE - fighter.position.x))
+	elif fighter.position.x > GROUND.x + BESIDE:
+		fighter.run(maxf(-HURRY * delta, GROUND.x + BESIDE - fighter.position.x))
+	else:
+		return false
+	return true
 
 
 func _send_zombie() -> void:
 	var fighter := Fighter.from_zombie(line[_next_zombie], _is_night)
 	_next_zombie += 1
-	_add(fighter, zombies, -90.0)
+	_add(fighter, zombies, minf(0.0, _on_ground(Vector2.ZERO).x) - BESIDE)
 	Sound.groan()
 
 
@@ -206,7 +241,12 @@ func _send_hand() -> void:
 		_hint.text = "Here comes %s!" % fighter.title
 		Sound.play("bark")
 	_next_hand += 1
-	_add(fighter, hands, _yard.get_viewport_rect().size.x + 90.0)
+	_add(fighter, hands, maxf(GROUND.x, _on_ground(get_viewport().get_visible_rect().size).x) + BESIDE)
+
+
+## A place on the screen, on the ground they fight on.
+func _on_ground(at: Vector2) -> Vector2:
+	return _field.transform.affine_inverse() * at
 
 
 ## What the other kinds of battles do in their own way: the title, how many guards
@@ -233,10 +273,9 @@ func _clear() -> void:
 
 
 func _add(fighter: Fighter, side: Array[Fighter], x: float) -> void:
-	var tall := _yard.get_viewport_rect().size.y
 	# Neighbors in the line walk in different lanes, so they don't cover each other.
 	var lane := fposmod(side.size() * 0.38 + 0.2, 1.0)
-	fighter.position = Vector2(x, tall * lerpf(LANES.x, LANES.y, lane))
+	fighter.position = Vector2(x, GROUND.y * lerpf(LANES.x, LANES.y, lane))
 	fighter.hit.connect(_hit.bind(fighter))
 	side.append(fighter)
 	_field.add_child(fighter)
@@ -314,7 +353,7 @@ func _flash(at: Vector2) -> void:
 
 
 func _push(target: Fighter) -> void:
-	var edge := _yard.get_viewport_rect().size.x - 60.0
+	var edge := GROUND.x - 60.0
 	var pushed := minf(target.position.x + KNOCK_BACK, maxf(edge, target.position.x))
 	create_tween().tween_property(target, "position:x", pushed, 0.15)
 
@@ -391,9 +430,10 @@ func _tap(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
 		return
+	var finger := _on_ground(click.position)
 	if _pupil:
-		if minf((_pupil.position + Vector2(0, -90)).distance_to(click.position),
-				(_pupil.position + Vector2(30, -250)).distance_to(click.position)) > TAP_REACH:
+		if minf((_pupil.position + Vector2(0, -90)).distance_to(finger),
+				(_pupil.position + Vector2(30, -250)).distance_to(finger)) > TAP_REACH:
 			return
 		var pupil := _pupil
 		_pupil = null
@@ -409,8 +449,8 @@ func _tap(event: InputEvent) -> void:
 	var nearest_at := TAP_REACH
 	for fighter in zombies:
 		# The body and the thought bubble both count.
-		var away := minf((fighter.position + Vector2(0, -90)).distance_to(click.position),
-			(fighter.position + Vector2(56, -240)).distance_to(click.position))
+		var away := minf((fighter.position + Vector2(0, -90)).distance_to(finger),
+			(fighter.position + Vector2(56, -240)).distance_to(finger))
 		if fighter.is_dreaming() and not fighter.is_down and away < nearest_at:
 			nearest = fighter
 			nearest_at = away

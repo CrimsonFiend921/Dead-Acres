@@ -494,3 +494,11 @@ three moons.
 
 After 20 minutes or more away, a screen tells what happened (`scripts/homecoming.gd`).
 The helpers do every job they find once: harvest, plow, plant and water.
+
+### Turning the phone
+
+The game turns with the phone (`scripts/shape.gd`). Upright it is laid out for a screen of
+1080 x 1920, on its side for 2000 x 1200. On its side the menus slide in from the right,
+long windows scroll, and the first screen has its own wide picture. A battle is fought on
+a ground of the same size either way, so it goes the same however the phone is held, and
+turning in the middle of anything loses nothing.

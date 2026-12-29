@@ -46,16 +46,16 @@ func _draw() -> void:
 	var ground := size.y * HORIZON
 	draw_polygon([Vector2.ZERO, Vector2(size.x, 0), Vector2(size.x, ground), Vector2(0, ground)],
 		[sky[0], sky[0], sky[1], sky[1]])
-	draw_ellipse(Vector2(size.x * 0.2, ground + 60), 620, 250, look["hills"][0])
-	draw_ellipse(Vector2(size.x * 0.9, ground + 70), 560, 210, look["hills"][1])
+	draw_ellipse(Vector2(size.x * 0.2, ground + 60), maxf(620, size.x * 0.42), 250, look["hills"][0])
+	draw_ellipse(Vector2(size.x * 0.9, ground + 70), maxf(560, size.x * 0.4), 210, look["hills"][1])
 	draw_rect(Rect2(0, ground, size.x, size.y - ground), look["grass"])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
-	for i in 16:
+	for i in int(size.x / 67.5):
 		draw_ellipse(_spot(rng, ground), rng.randf_range(80, 220), rng.randf_range(24, 60), look["patch"])
 	draw_ellipse(Vector2(size.x * 0.76, ground + 150), 190, 56, look["path"])
 	var blades := PackedVector2Array()
-	for i in 90:
+	for i in int(size.x / 12.0):
 		var spot := _spot(rng, ground)
 		for tip: Vector2 in [Vector2(-12, -16), Vector2(12, -16), Vector2(0, -24)]:
 			blades.append_array([spot, spot + tip])
@@ -91,20 +91,20 @@ func _furnish_farm(ground: float) -> void:
 	_stand(HAY, Vector2(size.x * 0.48, ground + 150), 1.7)
 	var front := size.y - 250.0
 	_stand(SCARECROW, Vector2(size.x - 110, front + 30), 2.0)
-	for i in 5:
+	for i in _across(180):
 		_stand(PUMPKIN if i % 2 == 0 else CORN, Vector2(90 + i * 180, front + 110 + i % 2 * 40), 1.5)
 
 
 func _furnish_orchard(ground: float) -> void:
-	for i in 5:
+	for i in _across(130) * 3 / 5:
 		_stand(TREE, Vector2(60 + i * 130, ground + 30 + i % 2 * 46), 2.5 + i % 2 * 0.5)
 	_stand(HOUSE, Vector2(size.x * 0.78, ground + 130), 3.4)
 	_stand(WELL, Vector2(size.x * 0.5, ground + 150), 1.9)
-	for i in 3:
+	for i in _across(150) * 3 / 7:
 		_stand(BUSH, Vector2(80 + i * 150, ground + 120), 1.6)
 	var front := size.y - 250.0
 	_stand(TREE, Vector2(size.x - 70, front + 150), 3.2)
-	for i in 5:
+	for i in _across(180):
 		_stand(BUSH if i % 2 == 0 else PUMPKIN, Vector2(90 + i * 180, front + 110 + i % 2 * 40), 1.6)
 
 
@@ -118,8 +118,13 @@ func _furnish_ranch(ground: float) -> void:
 	_stand(HAY, Vector2(size.x * 0.5, ground + 160), 1.9)
 	var front := size.y - 250.0
 	_stand(DEAD_TREE, Vector2(size.x - 90, front + 60), 2.6)
-	for i in 5:
+	for i in _across(180):
 		_stand(HAY if i % 2 == 0 else ROCK, Vector2(90 + i * 180, front + 110 + i % 2 * 40), 1.6)
+
+
+## How many things fit side by side at this distance, up to the one in the corner.
+func _across(apart: float) -> int:
+	return maxi(5, int((size.x - 180.0) / apart))
 
 
 func _spot(rng: RandomNumberGenerator, ground: float) -> Vector2:

@@ -66,6 +66,9 @@ var seen: Array[StringName] = []
 ## to say right now.
 var next_step := Callable()
 var pointer := Pointer.new()
+## How far down it is, and how far from the middle to the left.
+var top := 0.0
+var aside := 0.0
 
 var _text := HudStyle.paragraph("", 34, TEXT_WIDTH)
 var _got_it := HudStyle.button("Got it", Vector2(220, 72), 32)
@@ -162,11 +165,21 @@ func is_leading() -> bool:
 	return visible and _tip.is_empty()
 
 
+## Goes to its place at the top, as large as it needs to be.
+func sit() -> void:
+	set_anchors_preset(PRESET_CENTER_TOP)
+	grow_horizontal = GROW_DIRECTION_BOTH
+	offset_left = -aside
+	offset_right = -aside
+	offset_top = top
+	offset_bottom = top
+
+
 func _say(text: String, at: Variant = Vector2.INF) -> void:
 	visible = not text.is_empty()
 	_got_it.visible = not _tip.is_empty()
 	_off.visible = _tip.is_empty()
 	if _text.text != text:
 		_text.text = text
-		reset_size()
+		sit()
 	pointer.point_at(at if visible else Vector2.INF)

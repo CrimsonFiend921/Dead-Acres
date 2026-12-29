@@ -25,7 +25,7 @@ This project is built with Claude Code on the web
 ([claude.ai/code](https://claude.ai/code)) plus GitHub Actions. There is
 nothing to install on your laptop: no Godot, no Android Studio, no JDK.
 
-- Engine: Godot 4.7, GDScript, Compatibility renderer, portrait.
+- Engine: Godot 4.7, GDScript, Compatibility renderer, upright and on its side.
 - CI: `.github/workflows/android.yml` runs a headless Godot export inside
   the `barichello/godot-ci:4.7.2` image, runs the startup smoke test
   (`scripts/smoke_test.sh`), and publishes the APK to the `latest` release.

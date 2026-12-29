@@ -192,6 +192,13 @@ func act(delta: float, enemies: Array[Fighter]) -> void:
 		_play(&"idle")
 
 
+## Gets nearer to the fight, before it takes part in it.
+func run(way: float) -> void:
+	_face(way)
+	_play(&"walk")
+	position.x += way
+
+
 ## Loses track of the fight and thinks of brains.
 func start_dreaming() -> void:
 	dream = DREAM_SECONDS

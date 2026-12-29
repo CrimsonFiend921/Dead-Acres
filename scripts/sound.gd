@@ -118,4 +118,7 @@ func _find_music(id: String) -> AudioStream:
 ## Every button in the game clicks.
 func _listen_to(node: Node) -> void:
 	if node is BaseButton:
-		(node as BaseButton).pressed.connect(play.bind("tap"))
+		# It comes by again when it moves to another place on the screen.
+		var tap := play.bind("tap")
+		if not (node as BaseButton).pressed.is_connected(tap):
+			(node as BaseButton).pressed.connect(tap)

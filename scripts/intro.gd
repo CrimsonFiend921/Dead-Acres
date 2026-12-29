@@ -16,6 +16,14 @@ const TITLES: Dictionary[String, Array] = {
 	"Play": ["Play", Rect2(0.2, 0.33, 0.58, 0.38), 104, Color("f4ab22")],
 	"HighScore": ["High Score", Rect2(0.24, 0.2, 0.7, 0.6), 36, Color("5b3a25")],
 }
+## With the phone on its side: where the farm starts in the wide backdrop, as a part
+## of its width. The logo and the buttons are left of it.
+const WIDE := "res://assets/intro/backdrop_wide.png"
+const UPRIGHT := "res://assets/intro/backdrop.png"
+const WIDE_FARM := 0.557
+## How much of the wide sky may be cut off.
+const WIDE_SKY := 0.1
+const BUTTONS_HEIGHT := 455.0
 const LOGO_WIDTHS := Vector2(800, 1000)
 
 var _play_tween: Tween
@@ -35,6 +43,7 @@ var _records_panel := RecordsPanel.new()
 
 
 func _ready() -> void:
+	Shape.follow(get_window())
 	_version.text = "VERSION %s" % ProjectSettings.get_setting("application/config/version")
 	add_child(_settings_panel)
 	add_child(_records_panel)
@@ -75,15 +84,34 @@ func _ready() -> void:
 
 ## Taller phones show more sky and get a bigger logo.
 func _fit_to_screen() -> void:
+	var is_wide := Shape.is_wide(self)
+	var picture := WIDE if is_wide else UPRIGHT
+	if _backdrop.texture.resource_path != picture:
+		_backdrop.texture = load(picture)
 	var art := _backdrop.texture.get_size()
 	_backdrop.size = art * maxf(size.x / art.x, size.y / art.y)
 	_backdrop.position = Vector2((size.x - _backdrop.size.x) / 2.0, size.y - _backdrop.size.y)
+	_buttons.anchor_right = 1.0
+	_buttons.offset_left = 0.0
+	if is_wide:
+		_backdrop.position = Vector2(size.x - _backdrop.size.x,
+			-minf(_backdrop.size.y - size.y, _backdrop.size.y * WIDE_SKY))
+		var left := Shape.insets(self).x
+		var farm := maxf(_backdrop.position.x + _backdrop.size.x * WIDE_FARM, 1010.0 + left)
+		_buttons.offset_left = left
+		_buttons.anchor_right = farm / size.x
+		_place_logo(Rect2(left, 20, farm - left, size.y - BUTTONS_HEIGHT - 40))
+		return
 	var top := _notch_height()
 	var sky := size.y - _backdrop.size.x * FARM_HEIGHT - top
+	_place_logo(Rect2(0, top, size.x, sky))
+
+
+func _place_logo(room: Rect2) -> void:
 	var shape := _logo.texture.get_size()
-	var width := clampf(sky * shape.x / shape.y, LOGO_WIDTHS.x, LOGO_WIDTHS.y)
+	var width := clampf(room.size.y * shape.x / shape.y, LOGO_WIDTHS.x, LOGO_WIDTHS.y)
 	_logo.size = Vector2(width, width * shape.y / shape.x)
-	_logo.position = Vector2((size.x - width) / 2.0, top + maxf(sky - _logo.size.y, 0.0) / 2.0)
+	_logo.position = room.position + Vector2((room.size.x - width) / 2.0, maxf(room.size.y - _logo.size.y, 0.0) / 2.0)
 	_logo.pivot_offset = _logo.size / 2.0
 
 

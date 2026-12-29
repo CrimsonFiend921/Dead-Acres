@@ -8,6 +8,9 @@ the bottom center. To replace one, keep that size and the file name. The game
 draws the chosen crop on the front of the blank bag in `seeds.png`, at
 `BAG_FRONT` in `scripts/menu_icons.gd`.
 
+Six of them were drawn much darker. Their insides have been brightened by a script,
+and the outlines kept.
+
 `tutorial_hand.png` (214 x 480) points at what to tap in the tutorial. Its
 fingertip is at `FINGERTIP` in `scripts/pointer.gd`.
 

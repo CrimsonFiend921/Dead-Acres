@@ -60,6 +60,12 @@ const WHEEL_ZOOM := 1.1
 const GUARD_BONUS := 0.1
 const HINT_BOTTOM := 268.0
 const GUIDE_TOP := 268.0
+## The same on a phone on its side.
+const SIDE_HINT_BOTTOM := 190.0
+const SIDE_GUIDE_TOP := 172.0
+## Where the bars and buttons at the top are, from the sides of the screen.
+const TOP_EDGE := Vector2(24, 28)
+const ACTIONS_BOTTOM := Vector2(112, 32)
 ## What the dog finds: mostly coins, sometimes seeds, rarely a brain.
 const FIND_BRAIN := 0.06
 const FIND_SEEDS := 0.3
@@ -225,6 +231,7 @@ var _care := CropCare.new(self)
 
 func _ready() -> void:
 	get_tree().quit_on_go_back = false
+	Shape.follow(get_window())
 	_hud.add_child(_hint)
 	_hud.move_child(_hint, _actions.get_index())
 	_hint.sit_above(HINT_BOTTOM)
@@ -340,7 +347,9 @@ func _ready() -> void:
 	Sound.play_music("farm")
 	_show_farm()
 	_view.fit_view()
-	get_viewport().size_changed.connect(_view.fit_view)
+	get_viewport().size_changed.connect(_fit_screen)
+	_menu.moved.connect(_fit_hud)
+	_fit_screen()
 	_stop()
 	_challenge_keeper.renew()
 	if not BottomMenu.opening.is_empty():
@@ -723,6 +732,38 @@ func _kept_crops() -> Dictionary[StringName, int]:
 	return {}
 
 
+## The player turned the phone. Nothing starts over: whatever is open stays open.
+func _fit_screen() -> void:
+	_view.fit_screen()
+	_menu.fit_screen()
+	_icons.fit_screen()
+	_fit_hud()
+
+
+## The bars at the top stay clear of the camera hole, and of a menu on the right.
+func _fit_hud() -> void:
+	var is_wide := Shape.is_wide(self)
+	var insets := Shape.insets(self)
+	var right := maxf(insets.y, _menu.covered())
+	var bar: Control = _gold.get_parent()
+	bar.offset_left = TOP_EDGE.x + insets.x
+	bar.offset_right = -TOP_EDGE.y - right
+	bar.offset_top = 28.0 if is_wide else 64.0
+	bar.offset_bottom = bar.offset_top + 84.0
+	_brains.offset_left = -TOP_EDGE.y - right
+	_brains.offset_right = -TOP_EDGE.y - right
+	_brains.offset_top = bar.offset_top + 102.0
+	_brains.offset_bottom = _brains.offset_top + 76.0
+	_corner.position = Vector2(TOP_EDGE.y + insets.x, bar.offset_top + 98.0)
+	var lift := ACTIONS_BOTTOM.y if is_wide else ACTIONS_BOTTOM.x
+	_actions.offset_bottom = -lift
+	_actions.offset_top = -lift - ActionBar.BUTTON_SIZE.y
+	_hint.sit_above(SIDE_HINT_BOTTOM if is_wide else HINT_BOTTOM)
+	_guide.top = SIDE_GUIDE_TOP if is_wide else GUIDE_TOP
+	_guide.aside = _menu.covered() / 2.0
+	_guide.sit()
+
+
 ## Shows a few words rising from a spot on the farm.
 func _float(text: String, at: Vector2, has_coin := false, line := 0) -> void:
 	add_child(FloatingText.new(text, at - Vector2(0, FLOAT_HEIGHT), has_coin, line))
@@ -1003,9 +1044,8 @@ func _add_guide() -> void:
 	_hud.add_child(_guide)
 	# Under the dialogs.
 	_hud.move_child(_guide, _menu.get_index() + 1)
-	_guide.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_guide.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_guide.position.y = GUIDE_TOP
+	_guide.top = GUIDE_TOP
+	_guide.sit()
 	_guide.pointer.keep_clear = _busy_places
 	_hud.add_child(_guide.pointer)
 	_hud.move_child(_guide.pointer, _guide.get_index() + 1)

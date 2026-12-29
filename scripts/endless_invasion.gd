@@ -113,7 +113,7 @@ func _clear() -> void:
 	for fighter in zombies:
 		if not fighter.is_down:
 			fighter.rest(REST)
-			fighter.waits_at = _yard.size.x * WAITING_PLACE
+			fighter.waits_at = GROUND.x * WAITING_PLACE
 	@warning_ignore("integer_division")
 	_show_yard(Rival.ALL.keys()[(wave - 1) / BOSS_EVERY % Rival.ALL.size()])
 	_hint.text = "Wave %d is coming!" % wave

@@ -57,6 +57,15 @@ func start(d := {}) -> void:
 	if farm._daily_panel.visible: farm._daily_panel.dismiss(); await wait(0.3)
 
 
+## Turns the phone on its side, or upright again.
+func turn(sideways: bool) -> void:
+	Shape.forced = 2 if sideways else 1
+	if DisplayServer.get_name() != "headless":
+		root.size = Vector2i(2400, 1080) if sideways else Vector2i(1080, 2400)
+	root.size_changed.emit()
+	await frames(4)
+
+
 # Rendering is off except around screenshots; needs --fixed-fps 60 so waits keep their game time.
 func _init() -> void:
 	RenderingServer.render_loop_enabled = false

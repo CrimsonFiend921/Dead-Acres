@@ -10,7 +10,7 @@ publishes it to the `latest` GitHub Release. Nothing is installed locally.
 ## Stack decisions
 
 - **Engine:** Godot 4.7.x, GDScript (not Mono/C#).
-- **Target:** Android, portrait, touch controls, Compatibility renderer.
+- **Target:** Android, upright and on its side, touch controls, Compatibility renderer.
 - **Package:** `com.crimsonfiend.deadacres`, version code increments per
   release, version name semver.
 - **CI:** GitHub Actions using the `barichello/godot-ci:4.7.2` Docker image.

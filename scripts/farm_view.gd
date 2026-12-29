@@ -11,11 +11,18 @@ const USUAL_SHAPE := 16.0 / 9.0
 const CLOSEST := 1.16
 ## How much further out than that the player can zoom.
 const ZOOM_OUT := 0.8
+## On a phone on its side the farm fits the height: this much is taken by the bars
+## at the top, and the buildings in the back stand this much higher than their tiles.
+const BARS := 200.0
+const ROOFS := 260.0
 const ZOOM_SECONDS := 1.2
 ## Shifts the view so the farm is centered between the top and bottom icons.
 const VIEW_OFFSET := Vector2(0, 40)
 
 var farm: Farm
+
+## The zoom that fitted the last time, to keep the view when the phone turns.
+var _fitted := 0.0
 
 
 func _init(of: Farm) -> void:
@@ -33,8 +40,25 @@ func fit_view() -> void:
 	farm._camera.position = _farm_center()
 
 
+## Keeps what the player looks at in the middle when the screen changes its shape.
+func fit_screen() -> void:
+	if farm._camera_tween:
+		farm._camera_tween.kill()
+	var closer := farm._camera.zoom.x / _fitted if _fitted > 0.0 else 1.0
+	farm._ground.backdrop_size = farm.farm_size
+	farm._camera.zoom = Vector2.ONE * clampf(_fitting_zoom() * closer, _fitting_zoom() * ZOOM_OUT, MAX_ZOOM)
+	keep_in_view()
+
+
 func _fitting_zoom() -> float:
+	_fitted = _find_fitting_zoom()
+	return _fitted
+
+
+func _find_fitting_zoom() -> float:
 	var screen := farm.get_viewport_rect().size
+	if screen.x > screen.y:
+		return minf(MAX_ZOOM, minf((screen.y - BARS) / (FarmMap.TILE.y * farm.farm_size + ROOFS), screen.x / (FarmMap.TILE.x * farm.farm_size * VIEW_MARGIN)))
 	# Tall screens come closer, which leaves less empty grass above and below.
 	var closer := clampf(screen.y / screen.x / USUAL_SHAPE, 1.0, CLOSEST)
 	return screen.x / (FarmMap.TILE.x * farm.farm_size * VIEW_MARGIN) * closer

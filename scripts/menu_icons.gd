@@ -21,12 +21,15 @@ const SMALL: Dictionary[StringName, Texture2D] = {
 }
 const SMALL_COLUMNS := 2
 const SMALL_SIZE := Vector2(408, 104)
+const SMALL_MARGIN := 26.0
 const PLANKS := preload("res://assets/icons/menu.png")
 const PLANKS_SIZE := Vector2(184, 164)
 const SEED_SIZE := Vector2(148, 164)
 const POP_SECONDS := 0.15
 const TOP := 268.0
+const SIDE_TOP := 226.0
 const BOTTOM := 40.0
+const SIDE_BOTTOM := 24.0
 const GAP := 16
 const PRESSED_SCALE := 0.9
 ## Where the titles are painted, as a part of the picture.
@@ -75,6 +78,7 @@ var _goals_marks: Array[Label] = []
 var is_open := false
 
 var _panel := PanelContainer.new()
+var _store: TextureButton
 var _planks := _make_picture_button(PLANKS, PLANKS_SIZE)
 var _seed_button := HudStyle.button("", SEED_SIZE, 34, HudStyle.CARD)
 var _seed_bag := HudStyle.picture(null, SEED_SIZE - Vector2(32, 32))
@@ -84,17 +88,12 @@ var _pop: Tween
 
 func _ready() -> void:
 	var store := _make_icon(&"store")
+	_store = store
 	add_child(store)
-	store.size = BUTTON_SIZE
-	store.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_KEEP_SIZE)
-	store.position += Vector2(-EDGE, TOP)
 	_planks.name = "Menu"
 	_planks.pressed.connect(func() -> void: set_open(not is_open))
 	_add_goals_mark(_planks, Vector2(PLANKS_SIZE.x - 50, -12))
 	add_child(_planks)
-	_planks.size = PLANKS_SIZE
-	_planks.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_KEEP_SIZE)
-	_planks.position -= Vector2(EDGE, BOTTOM)
 	_seed_button.name = "SeedInUse"
 	_seed_button.pressed.connect(icon_pressed.emit.bind(&"seeds"))
 	_seed_bag.position = Vector2(16, 16)
@@ -103,10 +102,26 @@ func _ready() -> void:
 	_seed_count.position = Vector2(14, SEED_SIZE.y - 60)
 	_seed_button.add_child(_seed_count)
 	add_child(_seed_button)
+	_add_panel()
+	fit_screen()
+
+
+## Puts everything in its corner, away from the camera hole.
+func fit_screen() -> void:
+	var is_wide := Shape.is_wide(self)
+	var insets := Shape.insets(self)
+	var bottom := SIDE_BOTTOM if is_wide else BOTTOM
+	_store.size = BUTTON_SIZE
+	_store.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_KEEP_SIZE)
+	_store.position += Vector2(-EDGE - insets.y, SIDE_TOP if is_wide else TOP)
+	_planks.size = PLANKS_SIZE
+	_planks.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_KEEP_SIZE)
+	_planks.position -= Vector2(EDGE + insets.y, bottom)
 	_seed_button.size = SEED_SIZE
 	_seed_button.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT, PRESET_MODE_KEEP_SIZE)
-	_seed_button.position += Vector2(EDGE, -BOTTOM)
-	_add_panel()
+	_seed_button.position += Vector2(EDGE + insets.x, -bottom)
+	_panel.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_MINSIZE)
+	_panel.position -= Vector2(EDGE + insets.y, bottom + PLANKS_SIZE.y + GAP)
 
 
 func set_open(open: bool) -> void:
@@ -186,14 +201,18 @@ func _add_panel() -> void:
 		row.add_child(_make_small(menu))
 	parts.add_child(row)
 	add_child(_panel)
-	_panel.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_MINSIZE)
-	_panel.position -= Vector2(EDGE, BOTTOM + PLANKS_SIZE.y + GAP)
 	_panel.hide()
 
 
 func _make_small(menu: StringName) -> Button:
 	var button := HudStyle.button(TITLES[menu], SMALL_SIZE, 34, HudStyle.CARD)
-	button.add_theme_font_size_override("font_size", HudStyle.fitting_size(TITLES[menu], 34, SMALL_SIZE.x - 120.0))
+	button.add_theme_font_size_override("font_size", HudStyle.fitting_size(TITLES[menu], 34, SMALL_SIZE.x - 88.0 - 2.0 * SMALL_MARGIN))
+	for look in ["normal", "hover", "pressed"]:
+		var room: StyleBox = button.get_theme_stylebox(look)
+		room.content_margin_left = SMALL_MARGIN
+		room.content_margin_right = SMALL_MARGIN
+		room.content_margin_top = 12
+		room.content_margin_bottom = 12
 	button.icon = SMALL[menu]
 	button.expand_icon = true
 	button.add_theme_constant_override("icon_max_width", 72)
