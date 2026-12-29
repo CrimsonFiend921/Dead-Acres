@@ -51,6 +51,8 @@ var dream := 0.0
 var anger := 0.0
 ## From 0 to 1: at 1 a tap lets the zombie use its special move.
 var charge := 0.0
+## How fast it charges, next to a zombie without a team.
+var charge_rate := 1.0
 ## Seconds left of the pumpkin shield, and of sleeping in a spore cloud.
 var shield := 0.0
 var sleep := 0.0
@@ -105,6 +107,16 @@ static func from_zombie(of: Zombie, at_night: bool) -> Fighter:
 	fighter._sprite.self_modulate = of.tint()
 	FarmZombie.dress(fighter._sprite, of)
 	return fighter
+
+
+## What its teams give to everyone in the line.
+func join(teams: Array[StringName]) -> void:
+	most_health *= Teams.effect(teams, "health")
+	health = most_health
+	damage *= Teams.effect(teams, "damage")
+	pause *= Teams.effect(teams, "pause")
+	armor *= Teams.effect(teams, "armor")
+	charge_rate = Teams.effect(teams, "charge")
 
 
 ## Someone who guards the farm, a man or a woman in the clothes of that farm.
@@ -180,7 +192,7 @@ func act(delta: float, enemies: Array[Fighter]) -> void:
 		_play(&"idle")
 		return
 	if zombie:
-		charge = minf(1.0, charge + delta / CHARGE_SECONDS * Natures.effect(zombie.nature, "charge"))
+		charge = minf(1.0, charge + delta / CHARGE_SECONDS * Natures.effect(zombie.nature, "charge") * charge_rate)
 	var way := target.position - position
 	_face(way.x)
 	if way.length() > reach * TILE:

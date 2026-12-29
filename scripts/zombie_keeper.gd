@@ -196,6 +196,19 @@ func invade(line: Array[Zombie], rival := Rival.FIRST) -> void:
 		else Invasion.new(line, rival, farm.records.wins_at(rival)))
 
 
+func show_teams() -> void:
+	farm._teams_panel.open(farm.army, farm._raid.line())
+	farm._teams_panel.set_tip(farm._guide.first_time(&"teams"))
+	farm._guide.mark_seen(&"teams")
+
+
+func send_team(id: StringName) -> void:
+	var team := Teams.pick(id, farm.army.zombies)
+	if not team.is_empty():
+		farm._raid.put_first(team)
+	farm._teams_panel.dismiss()
+
+
 ## The zombies that would defend the farm: those in the line for the next invasion.
 func defenders() -> Array[Zombie]:
 	farm._raid.refresh(farm.army, farm.energy, farm.records)

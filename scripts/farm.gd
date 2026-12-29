@@ -161,6 +161,7 @@ var _in_the_way: Array[Node2D] = []
 var _zombie_panel := ZombiePanel.new()
 var _ask_panel := AskPanel.new()
 var _results_panel := ResultsPanel.new()
+var _teams_panel := TeamsPanel.new()
 var _settings_panel := SettingsPanel.new()
 var _records_panel := RecordsPanel.new()
 var _goals_panel := GoalsPanel.new()
@@ -293,6 +294,8 @@ func _ready() -> void:
 	_zompedia.mutation_pressed.connect(_keeper.describe_mutation)
 	army.changed.connect(_show_army)
 	_raid.invade_pressed.connect(_keeper.invade)
+	_raid.teams_pressed.connect(_keeper.show_teams)
+	_teams_panel.team_pressed.connect(_keeper.send_team)
 	_closet.pressed.connect(_dress)
 	outfit.changed.connect(_show_outfit)
 	_settings_panel.started_over.connect(_start_over)
@@ -314,7 +317,7 @@ func _ready() -> void:
 			if dialog.visible:
 				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
 	_settings_panel.closed.connect(_apply_tutorials)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
 		_hud.add_child(dialog)
 	_add_guide()
 	inventory.changed.connect(_show_inventory)

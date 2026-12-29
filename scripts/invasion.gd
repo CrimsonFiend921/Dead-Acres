@@ -65,6 +65,8 @@ const LESSONS: Dictionary[StringName, String] = {
 }
 
 var line: Array[Zombie] = []
+## The teams that are complete in it.
+var teams: Array[StringName] = []
 ## Lessons still to teach, and those the player has done here.
 var lessons: Array[StringName] = []
 var learned: Array[StringName] = []
@@ -99,6 +101,7 @@ var _is_night := Daylight.is_night()
 func _init(marching: Array[Zombie], on_farm: StringName, won_before: int) -> void:
 	layer = 5
 	line = marching
+	teams = Teams.in_line(line)
 	rival = on_farm
 	wins = won_before
 	_yard.rival = rival
@@ -125,6 +128,8 @@ func _ready() -> void:
 	add_child(_pointer)
 	_hint.stays = true
 	_hint.text = "Tap zombies that dream of brains or have a bolt!"
+	if not teams.is_empty():
+		_hint.text = "%s! %s." % [Teams.ALL[teams[-1]]["title"], Teams.ALL[teams[-1]]["text"]]
 	var retreat := HudStyle.button("Retreat", Vector2(280, 96), 38, HudStyle.CARD)
 	retreat.pressed.connect(retreat_now)
 	var speed := HudStyle.button("", Vector2(180, 96), 38, HudStyle.CARD)
@@ -237,6 +242,7 @@ func _hurries(fighter: Fighter, delta: float) -> bool:
 
 func _send_zombie() -> void:
 	var fighter := Fighter.from_zombie(line[_next_zombie], _is_night)
+	fighter.join(teams)
 	_next_zombie += 1
 	_add(fighter, zombies, minf(0.0, _on_ground(Vector2.ZERO).x) - BESIDE)
 	Sound.groan()

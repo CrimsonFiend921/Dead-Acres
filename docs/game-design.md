@@ -350,6 +350,22 @@ Brain berry seeds are never sold. From level 28 on, 1 or 2 harvests in 100 hide 
 A berry takes 6 hours, sells for 220 gold, gives 70 XP and holds a brain. The dog,
 the order board and the daily challenges leave it alone.
 
+### Zombie teams
+
+Set in `scripts/teams.gd`. Everyone in the line gains from every complete team, in
+invasions, the endless invasion and raids. The Teams button is in the Invasion menu.
+
+| Team | Members | Gives everyone |
+| ---- | ------- | -------------- |
+| Triplets | Three of one kind | Hits 10% faster |
+| Salad Bowl | Tommy, Corny, Punkin | 15% more health |
+| Night Shift | Shambo, Punkin, Shroomy | Special moves 30% sooner |
+| Field Crew | Shambo, Corny, Brutus | 15% more damage |
+| Wrecking Crew | Tommy, Brutus, Farmhand | 20% more damage |
+| Root Cellar | Shroomy, Sprig, Rooty | 15% less harm |
+| Sunrise Club | Sprig, Cobb, Beamer | 25% more health |
+| Big Parade | Seven different kinds | 15% more damage |
+
 ### Shop
 
 Starting values, set in `scripts/prices.gd`.

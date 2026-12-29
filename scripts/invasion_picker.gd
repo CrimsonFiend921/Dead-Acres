@@ -3,6 +3,7 @@ extends VBoxContainer
 ## The Invasion menu: which neighbor to visit, who goes, and in which order.
 
 signal invade_pressed(line: Array[Zombie], rival: StringName)
+signal teams_pressed
 
 ## Fewer zombies than this never leave the farm.
 const FEWEST := 3
@@ -20,7 +21,8 @@ var _about := HudStyle.label("", 34)
 var _tip := HudStyle.label("", 30)
 var _line := LineUp.new()
 var _slots := GridContainer.new()
-var _go := HudStyle.button("", Vector2(700, 104), 42)
+var _go := HudStyle.button("", Vector2(640, 104), 42)
+var _teams := HudStyle.button("Teams", Vector2(300, 104), 36, HudStyle.CARD)
 ## The player arranged the line. Until then, new zombies join it by themselves.
 var _is_arranged := false
 
@@ -47,8 +49,13 @@ func _init() -> void:
 	_slots.add_theme_constant_override("v_separation", 8)
 	_slots.custom_minimum_size.y = SLOT_SIZE.y * 2 + 8
 	add_child(_slots)
-	_go.size_flags_horizontal = SIZE_SHRINK_CENTER
-	add_child(_go)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 20)
+	buttons.add_child(_teams)
+	buttons.add_child(_go)
+	add_child(buttons)
+	_teams.pressed.connect(teams_pressed.emit)
 	_line.changed.connect(func() -> void:
 		_is_arranged = true
 		_show())
@@ -74,6 +81,15 @@ func refresh(army: Army, energy: Energy, records: Records) -> void:
 
 func line() -> Array[Zombie]:
 	return _line.zombies.duplicate()
+
+
+## Puts these zombies first, and as many of the others behind them as fit.
+func put_first(team: Array[Zombie]) -> void:
+	_is_arranged = true
+	var others := _line.zombies.filter(func(zombie: Zombie) -> bool: return zombie not in team)
+	_line.zombies.assign(team + others.slice(0, LineUp.MOST - team.size()))
+	_line.queue_redraw()
+	_show()
 
 
 ## The button that starts the invasion.
@@ -103,12 +119,18 @@ func _show() -> void:
 	var cost := count * Energy.PER_ZOMBIE
 	_go.text = "Invade for %d energy" % cost if count > 0 else "Invade"
 	_go.disabled = count < FEWEST or _energy.amount < cost
+	var teams := Teams.in_line(_line.zombies)
+	_teams.text = "Teams" if teams.is_empty() else "Teams: %d" % teams.size()
+	HudStyle.style_button(_teams, HudStyle.CARD if teams.is_empty() else HudStyle.SELECTED)
 	if _army.zombies.size() < FEWEST:
 		_tip.text = "You need at least %d zombies. Grow them in graves." % FEWEST
 	elif count < FEWEST:
 		_tip.text = "Tap at least %d zombies to send them." % FEWEST
 	elif _energy.amount < cost:
 		_tip.text = "Tired zombies! Enough energy in %s." % PlotSign.brief_time(_energy.seconds_until(cost))
+	elif not teams.is_empty():
+		_tip.text = Teams.ALL[teams[0]]["text"] if teams.size() == 1 \
+				else "%d teams are stronger together!" % teams.size()
 	else:
 		_tip.text = "Drag to change who goes first. Tap to add or leave."
 	while _slots.get_child_count() < _army.zombies.size():
