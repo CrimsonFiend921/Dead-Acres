@@ -15,12 +15,12 @@ const NAMES: Dictionary[String, String] = {"Effects": "Sounds", "Music": "Music"
 
 var _levels: Dictionary[String, Label] = {}
 var _restart := HudStyle.button("", Vector2(760, 92), 34, HudStyle.STOP)
-var _vibration := HudStyle.button("", Vector2(760, 92), 38)
-var _tutorials := HudStyle.button("", Vector2(760, 92), 38)
-var _reminders := HudStyle.button("", Vector2(760, 92), 38)
-var _screen := HudStyle.button("", Vector2(760, 92), 38)
-var _text := HudStyle.button("", Vector2(760, 92), 38)
-var _language := HudStyle.button("Language: English", Vector2(760, 92), 38, HudStyle.PANEL)
+var _vibration := _make_switch()
+var _tutorials := _make_switch()
+var _reminders := _make_switch()
+var _screen := _make_switch()
+var _text := _make_switch()
+var _language := _make_switch("Language: English")
 var _farmer := FarmerChoice.new(Vector2(370, 128))
 var _code := LineEdit.new()
 var _code_answer := HudStyle.label("", 28)
@@ -61,12 +61,13 @@ func _init() -> void:
 		GameSettings.set_language(choices[(choices.find(GameSettings.language()) + 1) % choices.size()])
 		_is_reopening = true
 		get_tree().reload_current_scene())
-	rows.add_child(_language)
-	rows.add_child(_vibration)
-	rows.add_child(_tutorials)
-	rows.add_child(_reminders)
-	rows.add_child(_screen)
-	rows.add_child(_text)
+	var switches := GridContainer.new()
+	switches.columns = 2
+	switches.add_theme_constant_override("h_separation", 20)
+	switches.add_theme_constant_override("v_separation", 16)
+	for button: Button in [_language, _text, _vibration, _tutorials, _reminders, _screen]:
+		switches.add_child(button)
+	rows.add_child(switches)
 	rows.add_child(_make_google_play())
 	rows.add_child(_restart)
 	rows.add_child(HudStyle.label("Version %s" % ProjectSettings.get_setting("application/config/version"), 28))
@@ -144,6 +145,13 @@ func _make_google_play() -> Control:
 	words.add_child(HudStyle.label("Not signed in. Sign-in comes in a later version.", 28))
 	card.add_child(words)
 	return card
+
+
+## One of two in a row. A long name takes two lines.
+static func _make_switch(text := "") -> Button:
+	var button := HudStyle.button(text, Vector2(370, 118), 32, HudStyle.PANEL)
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return button
 
 
 func _make_volume(bus: String) -> Control:

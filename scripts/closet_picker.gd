@@ -18,6 +18,7 @@ var _cards: Dictionary[StringName, PictureCard] = {}
 
 func _init() -> void:
 	super()
+	peeks = true
 	for kind in Outfit.KINDS:
 		var cards: Array[PictureCard] = []
 		var group := ButtonGroup.new()

@@ -580,7 +580,7 @@ func _buy(id: StringName) -> void:
 		_bring_dog()
 		_menu.say("Good boy! Watch where it barks.")
 	elif id == CropCare.ZOMB_GRO:
-		_menu.say("You have %d bags of Zomb-Gro! Tap a growing crop to use one." % inventory.amount(id))
+		_menu.say("%d bags of Zomb-Gro! Tap a growing crop." % inventory.amount(id))
 	elif CROPS.has(id):
 		_menu.say("You have %d %s seeds!" % [inventory.amount(id), CROPS[id].to_lower()])
 	else:
@@ -837,9 +837,10 @@ func _process(delta: float) -> void:
 	_care.follow()
 
 
-## Whoever stands in front of a ripe crop turns see-through.
+## Whoever stands in front of a ripe crop, or of the time a crop still needs,
+## turns see-through.
 func _show_ripe_crops(delta: float) -> void:
-	var ripe := plots.values().filter(func(plot: Plot) -> bool: return plot.state == Plot.State.READY)
+	var ripe := plots.values().filter(func(plot: Plot) -> bool: return plot.state == Plot.State.READY or plot.is_peeking())
 	var figures: Array[Node2D] = [_farmer]
 	figures.append_array(_walkers.values())
 	if dog:

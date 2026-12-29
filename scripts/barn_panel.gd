@@ -10,10 +10,18 @@ const ICON_SIZE := Vector2(92, 92)
 const NAME_WIDTH := 220.0
 ## Crops up to this level show from the start, as something to look forward to.
 const ALWAYS_SHOWN := 10
+const PER_PAGE := 8
+const UPGRADE_WIDTH := 780.0
 const SELL_SIZE := Vector2(170, 84)
 
 var _count := HudStyle.label("", 40)
 var _rows: Dictionary[StringName, Dictionary] = {}
+var _list := VBoxContainer.new()
+var _turn := HudStyle.button("", Vector2(0, 80), 34, HudStyle.CARD)
+var _page := 0
+## The crops to show, with what is in the barn first. It stays the same while
+## the panel is open, so that no row jumps away under the finger.
+var _order: Array[StringName] = []
 var _sell_everything := HudStyle.button("", Vector2(0, 104), 42)
 var _upgrade := HudStyle.button("", Vector2(0, 92), 34, HudStyle.SELECTED)
 
@@ -22,8 +30,16 @@ var _upgrade := HudStyle.button("", Vector2(0, 92), 34, HudStyle.SELECTED)
 func setup(crops: Dictionary[StringName, String]) -> void:
 	rows.add_theme_constant_override("separation", 16)
 	rows.add_child(_count)
+	_list.add_theme_constant_override("separation", 16)
+	rows.add_child(_list)
 	for id in crops:
-		rows.add_child(_make_row(id, crops[id]))
+		_list.add_child(_make_row(id, crops[id]))
+	_turn.pressed.connect(func() -> void:
+		# A page with fewer crops is as tall as the others.
+		_list.custom_minimum_size.y = _list.size.y
+		_page = (_page + 1) % _pages()
+		_show_page())
+	rows.add_child(_turn)
 	_sell_everything.pressed.connect(sold_everything.emit)
 	rows.add_child(_sell_everything)
 	_upgrade.pressed.connect(upgrade_pressed.emit)
@@ -31,6 +47,9 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 
 
 func open(barn: Barn, gold: int, kept: Dictionary[StringName, int], level: int) -> void:
+	_page = 0
+	_list.custom_minimum_size.y = 0.0
+	_order.clear()
 	refresh(barn, gold, kept, level)
 	popup()
 
@@ -42,11 +61,13 @@ func refresh(barn: Barn, gold: int, kept: Dictionary[StringName, int], level: in
 	for id in _rows:
 		var amount: int = barn.crops.get(id, 0)
 		var row := _rows[id]
-		row["row"].visible = amount > 0 or Seasons.sells(id) and Unlocks.level_of(id) <= maxi(level, ALWAYS_SHOWN)
 		row["amount"].text = "x%d" % amount
 		row["about"].modulate.a = 1.0 if amount > 0 else 0.4
 		row["one"].disabled = amount == 0
 		row["all"].disabled = amount == 0
+	if _order.is_empty():
+		_sort(barn, level)
+	_show_page()
 	var worth := barn.worth(kept)
 	var keeps_some := worth < barn.worth()
 	_sell_everything.disabled = worth == 0
@@ -63,6 +84,29 @@ func refresh(barn: Barn, gold: int, kept: Dictionary[StringName, int], level: in
 		if Unlocks.level_of_barn(barn.level + 1) > level:
 			_upgrade.text = "%s: from level %d" % [next["title"], Unlocks.level_of_barn(barn.level + 1)]
 			_upgrade.disabled = true
+		_upgrade.add_theme_font_size_override("font_size", HudStyle.fitting_size(_upgrade.text, 34, UPGRADE_WIDTH))
+
+
+func _sort(barn: Barn, level: int) -> void:
+	for is_held: bool in [true, false]:
+		for id in _rows:
+			var is_known := Seasons.sells(id) and Unlocks.level_of(id) <= maxi(level, ALWAYS_SHOWN)
+			if (barn.crops.get(id, 0) > 0) == is_held and (is_held or is_known):
+				_order.append(id)
+	for at in _order.size():
+		_list.move_child(_rows[_order[at]]["row"], at)
+
+
+func _pages() -> int:
+	return maxi(ceili(float(_order.size()) / PER_PAGE), 1)
+
+
+func _show_page() -> void:
+	for id in _rows:
+		var at := _order.find(id)
+		_rows[id]["row"].visible = at >= 0 and floori(float(at) / PER_PAGE) == _page
+	_turn.visible = _pages() > 1
+	_turn.text = "More crops (%d / %d)" % [_page + 1, _pages()]
 
 
 func _make_row(id: StringName, crop_name: String) -> Control:

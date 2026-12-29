@@ -14,7 +14,7 @@ var _count: Tween
 var _counted := 0:
 	set(value):
 		_counted = value
-		_amount.text = str(value)
+		_amount.text = HudStyle.number(value)
 
 const COUNT_SECONDS := 0.6
 

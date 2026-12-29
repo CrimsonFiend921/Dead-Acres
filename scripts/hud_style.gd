@@ -43,6 +43,17 @@ static func fitting_size(text: String, normal: int, width: float) -> int:
 	return wanted if needed <= width else floori(wanted * width / needed)
 
 
+## Large amounts get a mark between the thousands, as in 16,500.
+static func number(amount: int) -> String:
+	if amount < 10000:
+		return str(amount)
+	var mark := "." if TranslationServer.get_locale().begins_with("es") else ","
+	var digits := str(amount)
+	for at in range(digits.length() - 3, 0, -3):
+		digits = digits.insert(at, mark)
+	return digits
+
+
 static func label(text: String, font_size: int) -> Label:
 	var result := Label.new()
 	result.text = text

@@ -81,7 +81,7 @@ func set_note(note: String) -> void:
 ## Shows a price under the name, after an optional word or two.
 func set_price(price: int, before := "") -> void:
 	set_note(before)
-	_price.text = str(price)
+	_price.text = HudStyle.number(price)
 	_coin.show()
 	_price.show()
 

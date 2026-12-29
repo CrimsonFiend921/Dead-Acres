@@ -11,6 +11,11 @@ const GAP := 18
 const MOST_ROWS := 3
 const ROW_HEIGHT := PictureCard.CARD_SIZE.y + GAP
 const PAGE_HEIGHT := ROW_HEIGHT * MOST_ROWS - GAP
+## How far the next row looks out from under the third one, to show that there is more.
+const PEEK := 62.0
+
+## Whether the pages are a bit taller for that. Set it before adding any.
+var peeks := false
 
 var _tabs := HBoxContainer.new()
 var _group := ButtonGroup.new()
@@ -60,7 +65,7 @@ func add_page(tab: String, page: Control) -> void:
 	_buttons[tab] = button
 	_tabs.add_child(button)
 	_pages[tab] = page
-	page.custom_minimum_size.y = PAGE_HEIGHT
+	page.custom_minimum_size.y = PAGE_HEIGHT + (PEEK if peeks else 0.0)
 	add_child(page)
 	if _pages.size() == 1:
 		show_tab(tab)

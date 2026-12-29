@@ -5,8 +5,11 @@ extends Panel
 
 const HEIGHT := 788.0
 ## Menus that need more room than the others.
-const TALL: Dictionary[StringName, float] = {&"invasion": 950.0}
+const TALL: Dictionary[StringName, float] = {&"invasion": 950.0, &"closet": 850.0}
 const SLIDE_SECONDS := 0.2
+const TITLE_SIZE := 52
+## Between the Close button and as much room on the other side.
+const TITLE_WIDTH := 830.0
 
 ## The menu to open as soon as the farm appears, or empty.
 static var opening: StringName = &""
@@ -23,7 +26,7 @@ var closet := ClosetPicker.new()
 var current: StringName = &""
 
 var _close := Button.new()
-var _title := HudStyle.label("", 52)
+var _title := HudStyle.label("", TITLE_SIZE)
 var _pages: Dictionary[StringName, Control] = {}
 var _slide: Tween
 var _height := HEIGHT
@@ -59,7 +62,7 @@ func open(menu: StringName) -> void:
 	if menu == &"seeds":
 		_height += seeds.extra_height()
 	_set_raised(raised)
-	_title.text = MenuIcons.TITLES[menu]
+	say(MenuIcons.TITLES[menu])
 	for id in _pages:
 		_pages[id].visible = id == menu
 	show()
@@ -68,6 +71,7 @@ func open(menu: StringName) -> void:
 
 ## Shows a message in place of the title until another menu opens.
 func say(message: String) -> void:
+	_title.add_theme_font_size_override("font_size", HudStyle.fitting_size(message, TITLE_SIZE, TITLE_WIDTH))
 	_title.text = message
 
 

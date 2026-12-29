@@ -18,11 +18,13 @@ var _turn := HudStyle.button("", Vector2(0, 80), 34, HudStyle.CARD)
 
 func _init() -> void:
 	super("Kitchen")
-	rows.add_child(HudStyle.label("Dishes sell for much more than their crops.", 34))
+	rows.add_child(HudStyle.paragraph("Dishes sell for much more than their crops.", 34, ROW_SIZE.x))
 	_list.add_theme_constant_override("separation", 12)
 	rows.add_child(_list)
 	rows.add_child(_turn)
 	_turn.pressed.connect(func() -> void:
+		# A page with fewer dishes is as tall as the others.
+		_list.custom_minimum_size.y = _list.size.y
 		_page = (_page + 1) % _pages()
 		refresh())
 
