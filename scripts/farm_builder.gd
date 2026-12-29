@@ -198,6 +198,7 @@ func add_structure(id: StringName, cells: Rect2i, is_flipped: bool) -> void:
 		_:
 			structure = Structure.new(id, cells, is_flipped)
 	farm._plots.add_child(structure)
+	structure.glow(Daylight.darkness())
 	_cover(structure)
 
 

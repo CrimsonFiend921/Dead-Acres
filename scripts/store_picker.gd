@@ -13,6 +13,9 @@ const PETS_TAB := "Decor"
 ## How many seed packs one tap can buy.
 const PACKS: Array[int] = [1, 5, 10]
 
+## Two rows of seeds and the edge of the next one.
+const SEEDS_HEIGHT := CardTabs.PAGE_HEIGHT - 116.0
+
 ## Chosen with the button under the seeds.
 var packs := PACKS[0]
 
@@ -32,10 +35,17 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 		packs_changed.emit())
 	var rows := CardTabs.rows_of_cards()
 	for card in seeds:
+		card.mouse_filter = MOUSE_FILTER_PASS
 		rows.add_child(card)
+	# The button under the seeds stays in sight.
+	var list := ScrollContainer.new()
+	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	list.scroll_deadzone = 20
+	list.custom_minimum_size.y = SEEDS_HEIGHT
+	list.add_child(rows)
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", 28)
-	page.add_child(rows)
+	page.add_child(list)
 	_packs.size_flags_horizontal = SIZE_SHRINK_CENTER
 	page.add_child(_packs)
 	add_page(SEEDS, page)
@@ -67,7 +77,7 @@ func show_item(id: StringName) -> void:
 
 ## Shows how many the player owns, and greys out what costs too much.
 ## `land_price` is what the next farm size costs, or 0 if there is none.
-func refresh(inventory: Inventory, level: int, land_price: int) -> void:
+func refresh(inventory: Inventory, level: int, land_price: int, land_level: int) -> void:
 	for id in _cards:
 		var card := _cards[id]
 		if Prices.PETS.has(id) and inventory.amount(id) > 0:
@@ -88,6 +98,8 @@ func refresh(inventory: Inventory, level: int, land_price: int) -> void:
 	else:
 		_land.set_note("Biggest size")
 	_land.set_enabled(land_price > 0 and inventory.gold >= land_price)
+	if land_price > 0 and land_level > level:
+		_land.set_locked(land_level)
 
 
 func _make_card(id: StringName, title: String, texture: Texture2D) -> PictureCard:

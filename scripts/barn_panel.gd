@@ -8,6 +8,8 @@ signal upgrade_pressed
 
 const ICON_SIZE := Vector2(92, 92)
 const NAME_WIDTH := 220.0
+## Crops up to this level show from the start, as something to look forward to.
+const ALWAYS_SHOWN := 10
 const SELL_SIZE := Vector2(170, 84)
 
 var _count := HudStyle.label("", 40)
@@ -28,19 +30,19 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 	rows.add_child(_upgrade)
 
 
-func open(barn: Barn, gold: int, kept: Dictionary[StringName, int]) -> void:
-	refresh(barn, gold, kept)
+func open(barn: Barn, gold: int, kept: Dictionary[StringName, int], level: int) -> void:
+	refresh(barn, gold, kept, level)
 	popup()
 
 
 ## `kept` holds the crops that Sell everything leaves for the order board.
-func refresh(barn: Barn, gold: int, kept: Dictionary[StringName, int]) -> void:
+func refresh(barn: Barn, gold: int, kept: Dictionary[StringName, int], level: int) -> void:
 	set_title(barn.title())
 	_count.text = "%d / %d crops stored" % [barn.stored(), barn.capacity()]
 	for id in _rows:
 		var amount: int = barn.crops.get(id, 0)
 		var row := _rows[id]
-		row["row"].visible = amount > 0 or Seasons.sells(id)
+		row["row"].visible = amount > 0 or Seasons.sells(id) and Unlocks.level_of(id) <= maxi(level, ALWAYS_SHOWN)
 		row["amount"].text = "x%d" % amount
 		row["about"].modulate.a = 1.0 if amount > 0 else 0.4
 		row["one"].disabled = amount == 0
@@ -58,6 +60,9 @@ func refresh(barn: Barn, gold: int, kept: Dictionary[StringName, int]) -> void:
 		_upgrade.text = "%s (%d crops, %d zombies): %d gold" % [
 			next["title"], next["capacity"], next["army"], next["price"]]
 		_upgrade.disabled = gold < next["price"]
+		if Unlocks.level_of_barn(barn.level + 1) > level:
+			_upgrade.text = "%s: from level %d" % [next["title"], Unlocks.level_of_barn(barn.level + 1)]
+			_upgrade.disabled = true
 
 
 func _make_row(id: StringName, crop_name: String) -> Control:

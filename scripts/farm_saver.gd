@@ -24,7 +24,7 @@ func save_soon() -> void:
 		farm._guide.suggest(&"brains")
 	if farm.plots.size() >= 6:
 		farm._guide.suggest(&"looking")
-	if farm.farm_size < Farm.max_size and farm._builder.find_spot(Vector2i.ONE) == Ground.NO_CELL:
+	if farm.farm_size < Farm.max_size and Unlocks.level_of_land(farm.farm_size + 1) <= farm.experience.level and farm._builder.find_spot(Vector2i.ONE) == Ground.NO_CELL:
 		farm._guide.suggest(&"land")
 	farm._guide.refresh()
 	if farm.dog and farm.dog.spot != Ground.NO_CELL and not farm._builder.is_free(Rect2i(farm.dog.spot, Vector2i.ONE)):

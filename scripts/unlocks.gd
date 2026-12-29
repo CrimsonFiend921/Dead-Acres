@@ -2,6 +2,8 @@ class_name Unlocks
 extends RefCounted
 ## The level at which each crop, zombie, building, decoration and tool can first be bought
 ## or used.
+## "land_9" is the land that makes the farm 9 x 9, and "barn_3" the barn at that
+## place in Barn.LEVELS.
 ## Anything not listed is there from the start. What a player already owns can
 ## always be used.
 
@@ -32,11 +34,32 @@ const LEVELS: Dictionary[StringName, int] = {
 	&"farmhouse": 6,
 	&"harvest_all": 6,
 	&"pumpkin": 7,
+	&"lamp_post": 9,
+	&"fountain": 10,
+	&"chili": 11,
+	&"land_9": 12,
+	&"eggplant": 13,
+	&"barn_3": 14,
+	&"plant_all": 15,
+	&"land_10": 16,
+	&"garlic": 17,
+	&"windmill": 18,
+	&"topiary": 19,
+	&"golden_shambo": 20,
 }
 
 
 static func level_of(id: StringName) -> int:
 	return LEVELS.get(id, 1)
+
+
+## The level for buying the land that makes the farm this big.
+static func level_of_land(size: int) -> int:
+	return level_of("land_%d" % size)
+
+
+static func level_of_barn(barn_level: int) -> int:
+	return level_of("barn_%d" % barn_level)
 
 
 ## Everything that opens up at exactly this level.

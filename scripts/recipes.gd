@@ -12,6 +12,9 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"potato_pie": {"title": "Potato pie", "wants": {&"potato": 3}, "seconds": 45 * 60.0, "gold": 190, "xp": 36},
 	&"stew": {"title": "Graveyard stew", "wants": {&"corn": 2, &"tomato": 2, &"potato": 2}, "seconds": 60 * 60.0, "gold": 245, "xp": 46},
 	&"pumpkin_pie": {"title": "Pumpkin pie", "wants": {&"pumpkin": 3}, "seconds": 90 * 60.0, "gold": 360, "xp": 60},
+	&"hot_chili": {"title": "Hot chili", "wants": {&"chili": 3, &"tomato": 2}, "seconds": 2 * 60 * 60.0, "gold": 540, "xp": 95},
+	&"eggplant_bake": {"title": "Eggplant bake", "wants": {&"eggplant": 3, &"potato": 2}, "seconds": 3 * 60 * 60.0, "gold": 780, "xp": 135},
+	&"garlic_bread": {"title": "Garlic bread", "wants": {&"garlic": 3, &"sunflower": 4}, "seconds": 4 * 60 * 60.0, "gold": 1000, "xp": 175},
 }
 
 
@@ -20,7 +23,8 @@ static func title(id: StringName) -> String:
 
 
 static func picture(id: StringName) -> Texture2D:
-	return load("res://assets/sprites/dishes/%s.png" % id)
+	var path := "res://assets/sprites/dishes/%s.png" % id
+	return load(path if ResourceLoader.exists(path) else "res://assets/standins/dishes/%s.svg" % id)
 
 
 ## The level at which the player can grow everything in it.

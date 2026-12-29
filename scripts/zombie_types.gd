@@ -52,6 +52,9 @@ const MUTATIONS: Dictionary[StringName, Dictionary] = {
 	&"melon": {"title": "Splashy", "text": "30% more health", "health": 1.3, "tint": Color("b8f0a0")},
 	&"grapes": {"title": "Fizzy", "text": "15% faster and stronger", "speed": 1.15, "damage": 1.15, "tint": Color("d8b0ff")},
 	&"frost_cabbage": {"title": "Frosty", "text": "20% stronger, 10% more health", "damage": 1.2, "health": 1.1, "tint": Color("b0e4ff")},
+	&"chili": {"title": "Fiery", "text": "30% stronger", "damage": 1.3, "tint": Color("ff9a80")},
+	&"eggplant": {"title": "Velvety", "text": "45% more health", "health": 1.45, "tint": Color("c9a0e8")},
+	&"garlic": {"title": "Stinky", "text": "25% more health, 20% stronger", "health": 1.25, "damage": 1.2, "tint": Color("f0ead0")},
 }
 ## How likely a crop beside the grave changes a zombie.
 const MUTATION_CHANCE := 0.5
@@ -68,6 +71,9 @@ const MEALS: Dictionary[StringName, Dictionary] = {
 	&"melon": {"text": "+40% health", "health": 1.4},
 	&"grapes": {"text": "+40% damage", "damage": 1.4},
 	&"frost_cabbage": {"text": "-35% harm", "armor": 0.65},
+	&"chili": {"text": "+55% damage", "damage": 1.55},
+	&"eggplant": {"text": "+55% health", "health": 1.55},
+	&"garlic": {"text": "-45% harm", "armor": 0.55},
 }
 
 

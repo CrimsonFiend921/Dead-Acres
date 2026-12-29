@@ -26,6 +26,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"kitchen": "A kitchen turns crops from your barn into dishes that sell for much more. It cooks one at a time.",
 	&"zombie": "Feed it before an invasion, or let it help on the farm. Every invasion it wins brings it closer to a star.",
 	&"goals": "Reach these goals as you play, and collect gold and brains for them here.",
+	&"levels": "Here is what every level opens up, and what comes next. Harvests, orders, dishes and invasions give XP.",
 	&"brains": "You have a brain! Brains are rare. One wakes a knocked out zombie, or finishes a grave right away.",
 	&"weather": "The weather changes every few hours. Tap the cloud at the top to see what it does for your farm.",
 	&"night": "It gets dark on your farm when it gets dark outside. Graves work faster until the morning.",

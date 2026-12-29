@@ -3,6 +3,8 @@ extends Structure
 ## A kitchen on the farm. It cooks one dish at a time from crops in the barn.
 
 const ID := &"kitchen"
+## A windmill grinds the flour, so every dish takes this much of its normal time.
+const MILL_TIME := 0.75
 const DISH_SIZE := Vector2(110, 110)
 const DISH_CENTER := Vector2(0, -205)
 
@@ -48,10 +50,10 @@ func seconds_left() -> int:
 	return maxi(0, ceili(ready_at - Time.get_unix_time_from_system()))
 
 
-func cook(recipe: StringName) -> void:
+func cook(recipe: StringName, part_of_time := 1.0) -> void:
 	dish = recipe
 	started_at = Time.get_unix_time_from_system()
-	ready_at = started_at + Recipes.ALL[recipe]["seconds"]
+	ready_at = started_at + Recipes.ALL[recipe]["seconds"] * part_of_time
 	_was_ready = false
 	wobble()
 

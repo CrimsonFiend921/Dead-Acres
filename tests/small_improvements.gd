@@ -8,7 +8,7 @@ func _initialize() -> void:
 		"orders":[{"from":"Old Pete","wants":{"carrot":6,"corn":4},"gold":50,"xp":5,"opens_at":0},{"from":"Aunt Bramble","wants":{"carrot":2},"gold":5,"xp":1,"opens_at":0},{"from":"Cousin Gus","wants":{"tomato":2},"gold":5,"xp":1,"opens_at":0}]})
 	farm._celebrated_level = 8
 	await click(at(Vector2i(3,3))); await wait(0.25); await shot("t7_float"); ok(farm.find_children("*","FloatingText",false,false).size() == 2, "floats"); 
-	farm._barn_panel.open(farm.barn, farm.inventory.gold, farm._kept_crops()); await wait(0.3); await shot("t7_barn")
+	farm._barn_panel.open(farm.barn, farm.inventory.gold, farm._kept_crops(), farm.experience.level); await wait(0.3); await shot("t7_barn")
 	await tap("Sell all but orders for 44 gold"); ok(farm.barn.crops[&"carrot"] == 8 and farm.barn.crops[&"corn"] == 4, "kept %s" % farm.barn.crops); farm._barn_panel.dismiss()
 	root.gui_release_focus(); var g: int = farm.inventory.gold
 	farm._toggle_menu(&"store"); await wait(0.4); await tap("Buy 1 at a time. Tap to change"); await shot("t7_store"); await tap("Sunflower"); ok(farm.inventory.amount(&"sunflower") == 25 and farm.inventory.gold == g - 50, "25 seeds"); farm._menu.close(); await wait(0.3)

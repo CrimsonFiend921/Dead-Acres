@@ -1,34 +1,92 @@
 class_name LevelPanel
 extends Dialog
-## Celebrates a new level and shows what it unlocked.
+## Celebrates a new level and shows what it unlocked, and what comes next.
 
 const PICTURE_SIZE := Vector2(130, 130)
 const COLUMNS := 3
+const BRAIN := preload("res://assets/sprites/ui/brain_icon.png")
 
+var _rank := HudStyle.label("", 44)
 var _news := HudStyle.label("", 38)
 var _grid := GridContainer.new()
+var _brains := HBoxContainer.new()
+var _brain_text := HudStyle.label("", 38)
+var _next := HudStyle.paragraph("", 32, 700.0)
 
 
 func _init() -> void:
 	super("", "Hooray!")
 	rows.add_child(HudStyle.picture(preload("res://assets/sprites/menus/effect_levelup_starburst.png"), Vector2(420, 260)))
+	rows.add_child(_rank)
+	_brains.alignment = BoxContainer.ALIGNMENT_CENTER
+	_brains.add_child(HudStyle.picture(BRAIN, Vector2(56, 56)))
+	_brains.add_child(_brain_text)
+	rows.add_child(_brains)
 	rows.add_child(_news)
 	_grid.columns = COLUMNS
 	_grid.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_grid.add_theme_constant_override("h_separation", 30)
 	_grid.add_theme_constant_override("v_separation", 20)
 	rows.add_child(_grid)
+	rows.add_child(_next)
 
 
-## `unlocked` maps the name of each new thing to its picture.
-func open(level: int, unlocked: Dictionary[String, Texture2D]) -> void:
+static func name_of(id: StringName) -> String:
+	if Farm.CROPS.has(id):
+		return Farm.CROPS[id]
+	if ZombieTypes.ALL.has(id):
+		return ZombieTypes.title(id)
+	match id:
+		Prices.DOG:
+			return "Farm dog"
+		ToolPicker.HARVEST_ALL:
+			return ToolPicker.HARVEST_TITLE
+		ToolPicker.PLANT_ALL:
+			return ToolPicker.PLANT_TITLE
+		&"land_9", &"land_10":
+			return "More land"
+		&"barn_3":
+			return Barn.LEVELS[3]["title"]
+	return Structure.title(id)
+
+
+static func picture_of(id: StringName) -> Texture2D:
+	if Farm.CROPS.has(id):
+		return SeedPicker.packet(id)
+	if ZombieTypes.ALL.has(id):
+		return ZombieTypes.picture(id)
+	match id:
+		Prices.DOG:
+			return preload("res://assets/sprites/farmer/dog_bark.png")
+		ToolPicker.HARVEST_ALL:
+			return ToolPicker.HARVEST_PICTURE
+		ToolPicker.PLANT_ALL:
+			return ToolPicker.PLANT_PICTURE
+		&"land_9", &"land_10":
+			return preload("res://assets/sprites/terrain/grass_tile.png")
+		&"barn_3":
+			return Barn.texture(3)
+	return Structure.texture(id)
+
+
+func open(level: int, unlocked: Array[StringName]) -> void:
 	set_title("Level %d!" % level)
-	_news.text = "New in the Store:" if not unlocked.is_empty() else "Your farm is the talk of the valley."
+	_rank.visible = Experience.RANKS.has(level)
+	_rank.text = Experience.rank(level)
+	_brain_text.text = "+%d" % Experience.brains(level)
+	_news.text = "New in your game:" if not unlocked.is_empty() else "Your farm is the talk of the valley."
 	for old in _grid.get_children():
+		_grid.remove_child(old)
 		old.queue_free()
-	for title in unlocked:
+	for id in unlocked:
 		var thing := VBoxContainer.new()
-		thing.add_child(HudStyle.picture(unlocked[title], PICTURE_SIZE))
-		thing.add_child(HudStyle.label(title, 32))
+		thing.add_child(HudStyle.picture(picture_of(id), PICTURE_SIZE))
+		thing.add_child(HudStyle.label(name_of(id), 32))
 		_grid.add_child(thing)
+	var next := Unlocks.at_level(level + 1)
+	_next.visible = not next.is_empty()
+	if not next.is_empty():
+		_next.text = "Next, at level %d: %s" % [level + 1, name_of(next[0])]
+		if next.size() > 1:
+			_next.text = "Next, at level %d: %s and more" % [level + 1, name_of(next[0])]
 	popup()

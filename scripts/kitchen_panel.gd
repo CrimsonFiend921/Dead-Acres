@@ -5,10 +5,15 @@ extends Dialog
 signal cook_pressed(recipe: StringName)
 
 const ROW_SIZE := Vector2(900, 146)
+const PER_PAGE := 6
 const DISH_SIZE := Vector2(104, 104)
 const CROP_SIZE := Vector2(52, 52)
 
 var _list := VBoxContainer.new()
+var _page := 0
+var _barn: Barn
+var _level := 1
+var _turn := HudStyle.button("", Vector2(0, 80), 34, HudStyle.CARD)
 
 
 func _init() -> void:
@@ -16,15 +21,31 @@ func _init() -> void:
 	rows.add_child(HudStyle.label("Dishes sell for much more than their crops.", 34))
 	_list.add_theme_constant_override("separation", 12)
 	rows.add_child(_list)
+	rows.add_child(_turn)
+	_turn.pressed.connect(func() -> void:
+		_page = (_page + 1) % _pages()
+		refresh())
 
 
 func open(barn: Barn, level: int) -> void:
+	_barn = barn
+	_level = level
+	_page = 0
+	refresh()
+	popup()
+
+
+func refresh() -> void:
 	for old in _list.get_children():
 		_list.remove_child(old)
 		old.queue_free()
-	for id in Recipes.ALL:
-		_list.add_child(_make_row(id, barn, level))
-	popup()
+	for id: StringName in Recipes.ALL.keys().slice(_page * PER_PAGE, (_page + 1) * PER_PAGE):
+		_list.add_child(_make_row(id, _barn, _level))
+	_turn.text = "More dishes (%d / %d)" % [_page + 1, _pages()]
+
+
+func _pages() -> int:
+	return ceili(float(Recipes.ALL.size()) / PER_PAGE)
 
 
 func _make_row(id: StringName, barn: Barn, level: int) -> Control:

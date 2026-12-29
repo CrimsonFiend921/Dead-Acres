@@ -51,9 +51,9 @@ original. Nothing from the original game is reused.
   up to 100 harvested crops, and tapping it sells them for gold: one at a time,
   all of one kind, or everything. With an order board on the farm, selling
   everything keeps what the open orders ask for. Ripe crops wait on their plot until there is a
-  barn with room. Gold upgrades it to the Big barn (200 crops, 400 gold) and the
-  Grand barn (400 crops, 1500 gold). Upgrades also raise the army cap from 8 to
-  12 and 16, and survive removing the barn.
+  barn with room. Gold upgrades it to the Big barn (200 crops, 400 gold), the
+  Grand barn (400 crops, 1500 gold) and, from level 14, the Monster barn (800
+  crops, 5000 gold). Upgrades also raise the army cap from 8 to 12, 16 and 20, and survive removing the barn.
 - **Placement bonuses:** what stands beside a plot matters, and only what the
   player placed counts. Two plots with the same crop side by side each pay 10%
   extra gold when harvested, and get a golden outline. Tiles that would help
@@ -73,17 +73,18 @@ original. Nothing from the original game is reused.
   Building, so nothing bought is lost. Houses take 2 x 2 tiles and the rest one.
   Everything but plots and the barn can be flipped.
 - **Farm expansion:** the farm starts at 5 x 5 tiles. Buying land in the Store
-  adds one column and one row at a time, up to 8 x 8.
+  adds one column and one row at a time, up to 10 x 10. The last
+  two steps need level 12 and level 16.
 - **Never stuck:** carrot seeds, plots and the barn are free, and removing things
   is free, so a player with no gold can always grow and sell carrots.
 - **Real-time growth timers** that keep ticking while the app is closed
-  (save timestamps, compute on load). They run from half a minute to two hours.
+  (save timestamps, compute on load). They run from half a minute to eight hours.
 - **Looking around:** one finger drags the view, two fingers move and zoom it.
   The backdrop is four times as wide as the farm, and the view shows the whole
   farm, so buying land zooms out. The home button in the top left corner leads back to the intro screen.
 - **Two currencies:** gold (earned) and brains (premium, earned from
   invasions and daily rewards).
-  Every new level also gives a brain. A brain finishes a grave or wakes a
+  Every new level also gives a brain, and every fifth level gives three. A brain finishes a grave or wakes a
   knocked out zombie at once.
 - **Weather:** changes every two hours at most and follows from the time alone
   (`scripts/weather.gd`). Rain, and snow in winter, waters every growing crop once
@@ -107,7 +108,8 @@ original. Nothing from the original game is reused.
 - **Hats for zombies:** any hat bought in the Closet, chosen on the zombie's own panel
   (`scripts/zombie_hat.gd`). It is only for looks.
 - **Kitchen:** from level 5. It takes crops from the barn and cooks one dish at a
-  time, from carrot juice in 2 minutes to pumpkin pie in 90. A tap on the finished
+  time, from carrot juice in 2 minutes to garlic bread in four hours. A windmill
+  on the farm makes every dish 25% faster. A tap on the finished
   dish sells it for about twice what its crops are worth, with the XP for harvesting them again. A brain
   finishes it right away. Recipes are in `scripts/recipes.gd`.
 - **Graves:** bought and placed like other buildings. Tapping an empty one opens
@@ -175,6 +177,11 @@ original. Nothing from the original game is reused.
   everything again. The gear is on the farm and on the intro screen.
 - **Harvest all:** from level 6, a card in Tools that harvests every ripe crop, one
   after the other, until the barn is full.
+- **Plant all:** from level 15, a card in Tools that plows and plants every empty
+  plot with the chosen seed, as far as the seeds go.
+- **Levels page:** a tap on the level bar shows what each of the 20 levels opens and
+  what comes next. The player's rank grows from Greenhorn to Legend of Dead Acres.
+- **Lights:** lamp posts, campfires, jack-o'-lanterns and kitchens glow in the dark.
 - **Wind and dust:** crops sway together, and plowing raises dust.
 - **Luck in battle:** every hit does up to 30% more or less harm.
 - **High Score:** the player's own records, opened from the intro screen.
@@ -183,8 +190,8 @@ original. Nothing from the original game is reused.
 
 ## Scope for version 1 (keep it shippable)
 
-- Farm grid, 6 crops, 6 zombie types, shop, three invasion maps, levels 1 to
-  10, local save only.
+- Farm grid, 9 crops and 4 seasonal ones, 6 zombie types, shop, three invasion maps, levels 1 to
+  20, local save only.
 - Cut for later: multiplayer, friends, leaderboards, in-app purchases,
   cloud save.
 
@@ -203,6 +210,9 @@ or a farm saved before there was gold, starts with 50 gold.
 | Tomato | 25 | 15 min | 18 | 7 |
 | Potato | 40 | 45 min | 32 | 12 |
 | Pumpkin | 75 | 2 h | 60 | 20 |
+| Chili | 100 | 3 h | 80 | 27 |
+| Eggplant | 140 | 5 h | 112 | 38 |
+| Garlic | 200 | 8 h | 165 | 55 |
 
 ### Zombies
 
@@ -225,6 +235,9 @@ Set in `scripts/zombie_types.gd`.
 | Tomato | Juicy: 20% more health | Hits faster |
 | Potato | Spuddy: 35% more health, 10% slower | 30% more health |
 | Pumpkin | Glowing: 15% more health and stronger | 25% less harm |
+| Chili | Fiery: 30% stronger | 55% stronger |
+| Eggplant | Velvety: 45% more health | 55% more health |
+| Garlic | Stinky: 25% more health, 20% stronger | 45% less harm |
 
 ### Store
 
@@ -232,10 +245,15 @@ Starting values, set in `scripts/prices.gd`.
 
 | Item | Gold |
 | ---- | ---: |
-| Land: 6 x 6, 7 x 7, 8 x 8 | 100, 300, 800 |
+| Land: 6 x 6 to 10 x 10 | 100, 300, 800, 2500, 6000 |
+| Gold Shambo | 12000 |
+| Windmill | 3500 |
+| Fountain | 1200 |
+| Fancy bush | 900 |
 | House | 400 |
 | Farm dog | 300 |
 | Silo | 200 |
+| Lamp post | 150 |
 | Grave | 75 |
 | Well | 100 |
 | Order board, scarecrow | 50 |
@@ -254,6 +272,10 @@ Harvesting and orders earn XP. Set in `scripts/experience.gd`.
 | -------------- | -: | -: | -: | -: | -: | -: | -: | -: | -: |
 | XP needed | 10 | 25 | 60 | 130 | 230 | 380 | 600 | 900 | 1300 |
 
+| To reach level | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 |
+| -------------- | -: | -: | -: | -: | -: | -: | -: | -: | -: | -: |
+| XP needed | 1800 | 2500 | 3400 | 4500 | 6000 | 8000 | 10500 | 13500 | 17000 | 21000 |
+
 What each level unlocks, set in `scripts/unlocks.gd`. Things a player already
 owns always work.
 
@@ -266,6 +288,18 @@ owns always work.
 | 6 | Shroomy, house |
 | 7 | Pumpkin |
 | 8 | Brutus |
+| 9 | Lamp post |
+| 10 | Fountain |
+| 11 | Chili, hot chili |
+| 12 | Land for 9 x 9 |
+| 13 | Eggplant, eggplant bake |
+| 14 | Monster barn |
+| 15 | Plant all |
+| 16 | Land for 10 x 10 |
+| 17 | Garlic, garlic bread |
+| 18 | Windmill |
+| 19 | Fancy bush |
+| 20 | Gold Shambo |
 
 ### Goals
 

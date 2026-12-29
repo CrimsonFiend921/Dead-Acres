@@ -20,6 +20,9 @@ const CROPS: Dictionary[StringName, String] = {
 	&"melon": "Melon",
 	&"grapes": "Grapes",
 	&"frost_cabbage": "Cabbage",
+	&"chili": "Chili",
+	&"eggplant": "Eggplant",
+	&"garlic": "Garlic",
 }
 ## Quick crops for playing now, slow ones for coming back later.
 const GROW_SECONDS: Dictionary[StringName, float] = {
@@ -33,6 +36,9 @@ const GROW_SECONDS: Dictionary[StringName, float] = {
 	&"melon": 20 * 60.0,
 	&"grapes": 20 * 60.0,
 	&"frost_cabbage": 20 * 60.0,
+	&"chili": 3 * 60 * 60.0,
+	&"eggplant": 5 * 60 * 60.0,
+	&"garlic": 8 * 60 * 60.0,
 }
 ## From this level the game tells about seasons and holidays.
 const SEASON_LEVEL := 3
@@ -131,6 +137,7 @@ var _ask_panel := AskPanel.new()
 var _results_panel := ResultsPanel.new()
 var _settings_panel := SettingsPanel.new()
 var _goals_panel := GoalsPanel.new()
+var _levels_panel := LevelsPanel.new()
 ## Reached goals the player has already been told about.
 var _told_goals: Array[StringName] = []
 var _daily_panel := DailyPanel.new()
@@ -236,13 +243,13 @@ func _ready() -> void:
 	_settings_panel.started_over.connect(_start_over)
 	_daily_panel.claim_pressed.connect(_open_present)
 	_goals_panel.collect_pressed.connect(_collect_goal)
-	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _kitchen_panel: &"kitchen", _zombie_panel: &"zombie", _goals_panel: &"goals"}
+	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _kitchen_panel: &"kitchen", _zombie_panel: &"zombie", _goals_panel: &"goals", _levels_panel: &"levels"}
 	for dialog: Dialog in _dialog_tips:
 		dialog.visibility_changed.connect(func() -> void:
 			if dialog.visible:
 				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
 	_settings_panel.closed.connect(_apply_tutorials)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _level_panel, _ask_panel, _results_panel, _daily_panel, _settings_panel, _goals_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _level_panel, _ask_panel, _results_panel, _daily_panel, _settings_panel, _goals_panel, _levels_panel]:
 		_hud.add_child(dialog)
 	_add_guide()
 	inventory.changed.connect(_show_inventory)
@@ -256,6 +263,9 @@ func _ready() -> void:
 	_tools.dig_pressed.connect(_builder.start_digging)
 	_tools.remove_pressed.connect(_builder.start_removing)
 	_tools.harvest_pressed.connect(_harvest_all)
+	_tools.plant_pressed.connect(_plant_all)
+	_level.mouse_filter = Control.MOUSE_FILTER_STOP
+	_level.tapped.connect(func() -> void: _levels_panel.open(experience))
 	_actions.confirmed.connect(_confirm)
 	_actions.cancelled.connect(_cancel)
 	_actions.flipped.connect(_builder.flip)
@@ -356,7 +366,7 @@ func _toggle_menu(menu: StringName) -> void:
 	_open_grave = null
 	_show_inventory()
 	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty(),
-		plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()), _ripe_cells().size(), experience.level)
+		plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()), _ripe_cells().size(), _bare_cells().size(), experience.level)
 	_menu.open(menu)
 
 
@@ -374,7 +384,7 @@ func _show_inventory() -> void:
 	_raid.refresh(army, energy, records)
 	_seeds.refresh(inventory, experience.level)
 	_building.refresh(inventory, experience.level, _builder.find_spot(Vector2i.ONE) != Ground.NO_CELL, barn != null)
-	_store.refresh(inventory, experience.level, _land_price())
+	_store.refresh(inventory, experience.level, _land_price(), Unlocks.level_of_land(farm_size + 1))
 
 
 ## Updates the menus and who strolls around the farm.
@@ -433,6 +443,8 @@ func _follow_daylight() -> void:
 	_ground.light = Daylight.land_color()
 	if not is_equal_approx(_ground.darkness, Daylight.darkness()):
 		_ground.darkness = Daylight.darkness()
+	for structure: Structure in structures.values():
+		structure.glow(Daylight.darkness())
 	if Daylight.is_night() and experience.level >= 2:
 		_guide.suggest(&"night")
 	energy.refill()
@@ -507,7 +519,7 @@ func _buy(id: StringName) -> void:
 
 func _sell(crop_id: StringName, amount: int) -> void:
 	_earn_gold(barn.take(crop_id, amount) * Prices.CROPS[crop_id])
-	_barn_panel.refresh(barn, inventory.gold, _kept_crops())
+	_barn_panel.refresh(barn, inventory.gold, _kept_crops(), experience.level)
 	_saver.save_soon()
 
 
@@ -517,7 +529,7 @@ func _sell_everything() -> void:
 	for id: StringName in barn.crops:
 		barn.crops[id] = mini(barn.crops[id], kept.get(id, 0))
 	_earn_gold(worth)
-	_barn_panel.refresh(barn, inventory.gold, kept)
+	_barn_panel.refresh(barn, inventory.gold, kept, experience.level)
 	_hint.text = "Sold for %d gold!" % worth
 	_float("+%d" % worth, barn.position, true)
 	_saver.save_soon()
@@ -549,13 +561,13 @@ func _earn_gold(amount: int, from := Vector2.INF) -> void:
 
 
 func _upgrade_barn() -> void:
-	if not barn.can_upgrade() or not inventory.spend(Barn.LEVELS[barn.level + 1]["price"]):
+	if not barn.can_upgrade() or Unlocks.level_of_barn(barn.level + 1) > experience.level or not inventory.spend(Barn.LEVELS[barn.level + 1]["price"]):
 		return
 	barn.level += 1
 	barn_level = barn.level
 	_show_army()
 	Sound.play("level_up")
-	_barn_panel.refresh(barn, inventory.gold, _kept_crops())
+	_barn_panel.refresh(barn, inventory.gold, _kept_crops(), experience.level)
 	_hint.text = "Your %s is ready!" % barn.title().to_lower()
 	_saver.save_soon()
 
@@ -580,8 +592,11 @@ func _gain_xp(amount: int) -> bool:
 	var before := experience.level
 	if not experience.earn(amount):
 		return false
-	# A brain for every level. It also updates what is unlocked.
-	inventory.add_brains(experience.level - before)
+	# Brains for every level. It also updates what is unlocked.
+	var brains := 0
+	for level in range(before + 1, experience.level + 1):
+		brains += Experience.brains(level)
+	inventory.add_brains(brains)
 	_celebrate_level.call_deferred()
 	return true
 
@@ -590,19 +605,9 @@ func _gain_xp(amount: int) -> bool:
 func _celebrate_level() -> void:
 	if _is_pressing or _invasion or _celebrated_level == experience.level:
 		return
-	var unlocked: Dictionary[String, Texture2D] = {}
+	var unlocked: Array[StringName] = []
 	for level in range(_celebrated_level + 1, experience.level + 1):
-		for id in Unlocks.at_level(level):
-			if CROPS.has(id):
-				unlocked[CROPS[id]] = SeedPicker.packet(id)
-			elif id == Prices.DOG:
-				unlocked["Farm dog"] = preload("res://assets/sprites/farmer/dog_bark.png")
-			elif id == ToolPicker.HARVEST_ALL:
-				unlocked[ToolPicker.HARVEST_TITLE] = ToolPicker.HARVEST_PICTURE
-			elif ZombieTypes.ALL.has(id):
-				unlocked[ZombieTypes.title(id)] = ZombieTypes.picture(id)
-			else:
-				unlocked[Structure.title(id)] = Structure.texture(id)
+		unlocked.append_array(Unlocks.at_level(level))
 	_celebrated_level = experience.level
 	Sound.play("level_up", 0.0)
 	_order_panel.hide()
@@ -997,7 +1002,7 @@ func _tap(cell: Vector2i) -> void:
 		Mode.WORK when plots.has(cell):
 			_work(cell)
 		Mode.WORK when barn_cells.has_point(cell):
-			_barn_panel.open(barn, inventory.gold, _kept_crops())
+			_barn_panel.open(barn, inventory.gold, _kept_crops(), experience.level)
 		Mode.WORK when structures.has(cell):
 			_visit(structures[cell])
 		Mode.WORK when dog and dog.spot == cell:
@@ -1048,12 +1053,16 @@ func _cook(recipe: StringName) -> void:
 	var wants: Dictionary = Recipes.ALL[recipe]["wants"]
 	for crop: StringName in wants:
 		barn.take(crop, wants[crop])
-	_open_kitchen.cook(recipe)
+	_open_kitchen.cook(recipe, Kitchen.MILL_TIME if _has(&"windmill") else 1.0)
 	_kitchen_panel.dismiss()
 	Sound.play("place")
 	_send_farmer(_open_kitchen.cells.position, &"plant")
 	_hint.text = "%s is ready in %s." % [Recipes.title(recipe), PlotSign.brief_time(_open_kitchen.seconds_left())]
 	_saver.save_soon()
+
+
+func _has(id: StringName) -> bool:
+	return structures.values().any(func(structure: Structure) -> bool: return structure.id == id)
 
 
 ## Sells the finished dish.
@@ -1210,6 +1219,36 @@ func _harvest_all() -> void:
 		_hint.text = "%d crops harvested! Barn: %d / %d" % [count, barn.stored() if barn else 0, barn.capacity() if barn else 0]
 
 
+## Plots without a crop, from the back of the farm to the front.
+func _bare_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	cells.assign(plots.keys().filter(
+		func(cell: Vector2i) -> bool: return plots[cell].state in [Plot.State.EMPTY, Plot.State.PLOWED]))
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x + a.y < b.x + b.y)
+	return cells
+
+
+## Plows and plants every bare plot with the chosen seed, until the seeds run out.
+func _plant_all() -> void:
+	_menu.close()
+	var count := 0
+	var seed_id := _seeds.selected
+	for cell in _bare_cells():
+		# The player can start something else meanwhile, or use the last seed.
+		if mode != Mode.WORK or _invasion or _seeds.selected != seed_id:
+			break
+		if not plots.has(cell):
+			continue
+		if plots[cell].state == Plot.State.EMPTY:
+			_work(cell)
+		if plots[cell].state == Plot.State.PLOWED:
+			_work(cell)
+			count += 1
+		await get_tree().create_timer(HARVEST_WAVE).timeout
+	if count > 1:
+		_hint.text = "%d plots planted: %s!" % [count, CROPS[seed_id]]
+
+
 ## Remembers the bonus on every plot in a pair, so the order of harvesting
 ## doesn't matter.
 func _match_neighbors(cell: Vector2i) -> void:
@@ -1266,7 +1305,7 @@ func _send_farmer(cell: Vector2i, pose: StringName) -> void:
 
 
 func _expand() -> void:
-	if farm_size == max_size or not inventory.spend(_land_price()):
+	if farm_size == max_size or Unlocks.level_of_land(farm_size + 1) > experience.level or not inventory.spend(_land_price()):
 		return
 	farm_size += 1
 	_show_farm()

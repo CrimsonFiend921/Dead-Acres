@@ -284,6 +284,34 @@
     }
   },
   "crop_stages": {
+    "strawberry": [
+      "crops/strawberry_seed_packet.png",
+      "crops/strawberry_sprout.png",
+      "crops/strawberry_mid.png",
+      "crops/strawberry_mature.png",
+      "crops/strawberry_harvested.png"
+    ],
+    "melon": [
+      "crops/melon_seed_packet.png",
+      "crops/melon_sprout.png",
+      "crops/melon_mid.png",
+      "crops/melon_mature.png",
+      "crops/melon_harvested.png"
+    ],
+    "grapes": [
+      "crops/grapes_seed_packet.png",
+      "crops/grapes_sprout.png",
+      "crops/grapes_mid.png",
+      "crops/grapes_mature.png",
+      "crops/grapes_harvested.png"
+    ],
+    "frost_cabbage": [
+      "crops/frost_cabbage_seed_packet.png",
+      "crops/frost_cabbage_sprout.png",
+      "crops/frost_cabbage_mid.png",
+      "crops/frost_cabbage_mature.png",
+      "crops/frost_cabbage_harvested.png"
+    ],
     "carrot": [
       "crops/carrot_seed_packet.png",
       "crops/carrot_sprout.png",

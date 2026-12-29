@@ -10,8 +10,11 @@ larger with the same proportions. Then remove its line here.
 | `fence_corner_side.png` | 400 x 349 | Fence corner at the left of the farm: rails run up and down to the right. The game mirrors it for the right side |
 | `barn_big.png` | 304 x 266 | Second barn, same shape as `buildings/barn.png`, blue with a wooden roof |
 | `barn_grand.png` | 304 x 266 | Third barn, same shape, purple with a golden roof |
+| `barn_monster.png` | 304 x 266 | Fourth barn, same shape, slime green with a purple roof |
 | `order_board.svg` | 320 x 330 | Wooden notice board with paper notes, where neighbors ask for crops |
-| `crops/*.svg` (20) | packet 81 x 95, on the plot 104 x 98 to 116 x 112, harvested 100 x 100 | Strawberry, melon, grapes and frost cabbage, five pictures each like the crops of the asset pack |
+| `crops/*.svg` (15) | packet 81 x 95, on the plot 104 x 98 to 116 x 112, harvested 100 x 100 | Chili, eggplant and garlic, five pictures each like the crops of the asset pack |
+| `dishes/*.svg` (3) | 200 x 200 | Hot chili, eggplant bake and garlic bread, each with a funny face |
+| `rewards/*` (5) | 150 x 330 to 300 x 420 | Lamp post, skull fountain, windmill, fancy bush, and Shambo in gold on a stone block |
 | `hats/{chef,cowboy,flowers,hearts,bunny,sunny,witch,cozy}.svg` | 440 x 400 | Hats, placed like the other hats |
 | `holidays/*.svg` (5) | about 230 x 200 to 330 | Balloon bunch, egg nest, campfire, jack-o'-lantern, lit tree |
 | `fence_gate.png` | 330 x 418 | Closed gate that follows the grid, up to the right |

@@ -17,6 +17,9 @@ const SEED_PACKS: Dictionary[StringName, int] = {
 	&"tomato": 25,
 	&"potato": 40,
 	&"pumpkin": 75,
+	&"chili": 100,
+	&"eggplant": 140,
+	&"garlic": 200,
 	&"strawberry": 30,
 	&"melon": 30,
 	&"grapes": 30,
@@ -31,6 +34,9 @@ const CROPS: Dictionary[StringName, int] = {
 	&"tomato": 18,
 	&"potato": 32,
 	&"pumpkin": 60,
+	&"chili": 80,
+	&"eggplant": 112,
+	&"garlic": 165,
 	&"strawberry": 24,
 	&"melon": 24,
 	&"grapes": 24,
@@ -62,6 +68,11 @@ const STRUCTURES: Dictionary[StringName, int] = {
 	&"campfire": 60,
 	&"jack_o_lantern": 60,
 	&"lit_tree": 100,
+	&"lamp_post": 150,
+	&"fountain": 1200,
+	&"windmill": 3500,
+	&"topiary": 900,
+	&"golden_shambo": 12000,
 }
 
 const DOG := &"dog"
@@ -69,7 +80,7 @@ const DOG := &"dog"
 const PETS: Dictionary[StringName, int] = {DOG: 300}
 
 ## Each step makes the farm one column and one row bigger.
-const LAND: Array[int] = [100, 300, 800]
+const LAND: Array[int] = [100, 300, 800, 2500, 6000]
 
 
 ## What one purchase in the Store costs.

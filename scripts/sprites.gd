@@ -14,6 +14,9 @@ const FEET := Vector2(210, 250)
 const OTHER_CROPS := "res://assets/standins/crops/%s_%s.svg"
 const STAGES: Array[String] = ["seed_packet", "sprout", "mid", "mature", "harvested"]
 
+## These crops are drawn with twice the detail, so they show at half their size.
+const SHARP_CROPS: Array[StringName] = [&"strawberry", &"melon", &"grapes", &"frost_cabbage"]
+
 static var _manifest: Dictionary
 static var _characters: Dictionary[String, SpriteFrames] = {}
 
@@ -39,6 +42,11 @@ static func crop_stages(crop_id: StringName) -> Array[Texture2D]:
 	for path: String in manifest()["crop_stages"][String(crop_id)]:
 		stages.append(texture(path))
 	return stages
+
+
+## How much of its own size a crop shows at, next to the first ones.
+static func crop_scale(crop_id: StringName) -> float:
+	return 0.5 if crop_id in SHARP_CROPS else 1.0
 
 
 ## Builds the SpriteFrames for a character from its manifest animations.

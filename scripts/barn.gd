@@ -16,6 +16,8 @@ const LEVELS: Array[Dictionary] = [
 		"art": preload("res://assets/standins/barn_big.png")},
 	{"title": "Grand barn", "capacity": 400, "army": 16, "price": 1500,
 		"art": preload("res://assets/standins/barn_grand.png")},
+	{"title": "Monster barn", "capacity": 800, "army": 20, "price": 5000,
+		"art": preload("res://assets/standins/barn_monster.png")},
 ]
 ## Each silo on the farm adds room for this many crops.
 const SILO_CAPACITY := 50

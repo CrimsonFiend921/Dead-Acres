@@ -17,9 +17,26 @@ const CROPS: Dictionary[StringName, int] = {
 	&"melon": 9,
 	&"grapes": 9,
 	&"frost_cabbage": 9,
+	&"chili": 27,
+	&"eggplant": 38,
+	&"garlic": 55,
 }
 ## XP needed to go from level 1 to 2, from 2 to 3, and so on.
-const TO_NEXT: Array[int] = [10, 25, 60, 130, 230, 380, 600, 900, 1300]
+const TO_NEXT: Array[int] = [10, 25, 60, 130, 230, 380, 600, 900, 1300,
+	1800, 2500, 3400, 4500, 6000, 8000, 10500, 13500, 17000, 21000]
+## What the player is called, from this level on.
+const RANKS: Dictionary[int, String] = {
+	1: "Greenhorn",
+	4: "Crop Keeper",
+	7: "Grave Digger",
+	10: "Zombie Wrangler",
+	13: "Brain Farmer",
+	16: "Night Rancher",
+	20: "Legend of Dead Acres",
+}
+## Every new level gives a brain, and every fifth one gives more.
+const BIG_STEP := 5
+const BIG_BRAINS := 3
 
 static var max_level := TO_NEXT.size() + 1
 
@@ -35,6 +52,18 @@ func earn(amount: int) -> bool:
 	_level_up()
 	changed.emit()
 	return level > before
+
+
+static func rank(at_level: int) -> String:
+	var title := ""
+	for from in RANKS:
+		if at_level >= from:
+			title = RANKS[from]
+	return title
+
+
+static func brains(for_level: int) -> int:
+	return BIG_BRAINS if for_level % BIG_STEP == 0 else 1
 
 
 ## How far the player is toward the next level, from 0 to 1.

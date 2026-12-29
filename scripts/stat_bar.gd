@@ -3,6 +3,8 @@ extends Control
 ## A bar at the top of the farm screen: a picture, a text, and a fill. It is
 ## drawn here because the bars in the asset pack have sample values painted in.
 
+signal tapped
+
 const HEIGHT := 78.0
 const TROUGH := Color("5a3826")
 const FRAME_WIDTH := 6
@@ -61,6 +63,13 @@ func show_value(text: String, filled: float) -> void:
 	else:
 		_filled = filled
 		_is_shown = true
+
+
+## A bar that something listens to can be tapped.
+func _gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click and click.button_index == MOUSE_BUTTON_LEFT and not click.pressed:
+		tapped.emit()
 
 
 func _draw() -> void:

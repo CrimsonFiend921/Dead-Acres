@@ -132,7 +132,7 @@ func is_crop_at(point: Vector2) -> bool:
 	if crop_id.is_empty():
 		return false
 	var stage := Stage.MATURE if state == State.READY else Stage.MID
-	var drawn := _stages[stage].get_size() * CROP_SCALE
+	var drawn := _stages[stage].get_size() * CROP_SCALE * Sprites.crop_scale(crop_id)
 	return Rect2(Vector2(-drawn.x / 2.0, CROP_BASE - drawn.y), drawn).has_point(point)
 
 
@@ -150,7 +150,7 @@ func tap(seed_id: StringName) -> bool:
 			set_state(State.PLANTED, seed_id)
 		State.READY:
 			_pop(HARVEST_EFFECT, EFFECT_SCALE, 0.0)
-			_pop(_stages[Stage.HARVESTED], CROP_SCALE, 130.0)
+			_pop(_stages[Stage.HARVESTED], CROP_SCALE * Sprites.crop_scale(crop_id), 130.0)
 			set_state(State.EMPTY)
 		_:
 			_peek = PEEK_SECONDS
@@ -277,5 +277,5 @@ func _draw_crop() -> void:
 
 func _draw_stage(stage: Stage, stage_scale: float) -> void:
 	var sprite := _stages[stage]
-	var drawn := sprite.get_size() * stage_scale
+	var drawn := sprite.get_size() * stage_scale * Sprites.crop_scale(crop_id)
 	_crop.draw_texture_rect(sprite, Rect2(Vector2(-drawn.x / 2.0, CROP_BASE - drawn.y), drawn), false)
