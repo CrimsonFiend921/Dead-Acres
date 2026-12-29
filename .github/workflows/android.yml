@@ -27,10 +27,10 @@ permissions:
   contents: write   # needed for softprops/action-gh-release
 
 env:
-  GODOT_VERSION: "4.6.2"
+  GODOT_VERSION: "4.7.2"
   EXPORT_PRESET: "Android"
   EXPORT_PATH: "build/game.apk"
-  # Godot 4.6's _check_apksigner() runs `apksigner --version` and only
+  # Godot 4.7's _check_apksigner() runs `apksigner --version` and only
   # captures exit code, not stderr. If apksigner can't find Java it
   # exits non-zero and Godot reports an empty configuration error.
   # The image ships OpenJDK 17 but doesn't export JAVA_HOME.
@@ -41,7 +41,7 @@ jobs:
     name: Build + smoke test
     runs-on: ubuntu-24.04
     container:
-      image: barichello/godot-ci:4.6.2
+      image: barichello/godot-ci:4.7.2
 
     steps:
       - name: Checkout
@@ -60,7 +60,7 @@ jobs:
           #    bundled SDK + debug keystore. We do NOT copy the image's
           #    /root/.config/godot — godot-ci builds it via shell `echo >>`
           #    which (a) lacks the [gd_resource] header and (b) is named
-          #    editor_settings-4.6.tres while Godot 4 reads -4.tres. Cleaner
+          #    editor_settings-4.7.tres while Godot 4 reads -4.tres. Cleaner
           #    to write it ourselves.
           mkdir -p ~/.config/godot
           cat > ~/.config/godot/editor_settings-4.tres <<'EOF'
@@ -125,16 +125,16 @@ jobs:
           /usr/lib/android-sdk/build-tools/33.0.2/aapt version 2>&1 || \
             echo "aapt failed with exit $?"
 
-      - name: Install Android platform 34 + build-tools 34
-        # Godot 4.6 defaults its Android target SDK to 34. The
-        # godot-ci:4.6.2 image only ships android-33 + build-tools 33.0.2
+      - name: Install Android platform 36 + build-tools 36
+        # Godot 4.7 is made for Android 16 (SDK 36). The
+        # godot-ci:4.7.2 image may ship older platforms
         # ("Could not find version of build tools that matches Target SDK,
         # using 33.0.2"). Validation has a silent path that checks for the
-        # target SDK's platform directory; install 34 to satisfy it.
+        # target SDK's platform directory; install 36 to satisfy it.
         run: |
           SDKMANAGER=/usr/lib/android-sdk/cmdline-tools/cmdline-tools/bin/sdkmanager
           yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
-          "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0"
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.1.0"
           echo "After install:"
           ls -la /usr/lib/android-sdk/build-tools/ /usr/lib/android-sdk/platforms/
 
@@ -166,7 +166,7 @@ jobs:
           timeout 30 godot --headless --path . -e || true
 
       - name: Export Android debug APK
-        # Don't trust the exit code -- Godot 4.6 is known to crash on
+        # Don't trust the exit code -- Godot 4 is known to crash on
         # clean shutdown after a successful export (#118354, #83449).
         # Same reason scripts/smoke_test.sh scrapes stderr instead of
         # checking exit code. Assert by APK presence + grep for the

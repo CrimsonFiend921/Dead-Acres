@@ -2,18 +2,18 @@
 
 ## Project
 
-**Dead Acres** is a zombie farming game for Android, built in Godot 4.6
+**Dead Acres** is a zombie farming game for Android, built in Godot 4.7
 (GDScript) and shipped through the cloud: Claude Code on the web edits this
 repo, GitHub Actions builds a debug APK on every push to `main` and
 publishes it to the `latest` GitHub Release. Nothing is installed locally.
 
 ## Stack decisions
 
-- **Engine:** Godot 4.6.x, GDScript (not Mono/C#).
+- **Engine:** Godot 4.7.x, GDScript (not Mono/C#).
 - **Target:** Android, portrait, touch controls, Compatibility renderer.
 - **Package:** `com.crimsonfiend.deadacres`, version code increments per
   release, version name semver.
-- **CI:** GitHub Actions using the `barichello/godot-ci:4.6.2` Docker image.
+- **CI:** GitHub Actions using the `barichello/godot-ci:4.7.2` Docker image.
   Debug-signed APK output to GitHub Releases.
 - **Signing:** Debug keystore for the APK. `play-store.yml` builds the Play
   Store bundle by hand, signed with the owner's key from the repository's

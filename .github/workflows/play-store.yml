@@ -18,10 +18,10 @@ permissions:
   contents: read
 
 env:
-  GODOT_VERSION: "4.6.2"
+  GODOT_VERSION: "4.7.2"
   # Google Play asks for this Android version since August 31, 2026.
   TARGET_SDK: "36"
-  BUILD_TOOLS: "36.0.0"
+  BUILD_TOOLS: "36.1.0"
   BUNDLE: "build/dead-acres.aab"
   JAVA_HOME: "/usr/lib/jvm/java-17-openjdk-amd64"
   GRADLE_USER_HOME: "/root/.gradle"
@@ -31,7 +31,7 @@ jobs:
     name: Build app bundle
     runs-on: ubuntu-24.04
     container:
-      image: barichello/godot-ci:4.6.2
+      image: barichello/godot-ci:4.7.2
 
     steps:
       - name: Checkout
@@ -87,8 +87,8 @@ jobs:
           "${sdkmanager}" "platforms;android-${TARGET_SDK}" "build-tools;${BUILD_TOOLS}"
 
       - name: Set up the Android project
-        # Godot 4.6 is made for Android 15 (35) and hears the back button in
-        # the old way, which Android 16 only allows with this manifest setting.
+        # The game hears the back button in the old way, which Android 16
+        # only allows with this manifest setting.
         shell: bash
         run: |
           mkdir -p android/build
@@ -98,7 +98,7 @@ jobs:
           sed -i -E "s/(compileSdk +: )[0-9]+/\1${TARGET_SDK}/; s/(buildTools +: )'[0-9.]+'/\1'${BUILD_TOOLS}'/" android/build/config.gradle
           grep -q "compileSdk *: ${TARGET_SDK}" android/build/config.gradle
           manifest="$(find android/build -name AndroidManifest.xml -not -path '*/debug/*' -not -path '*/instrumented/*' -exec grep -l '<application' {} + | head -1)"
-          sed -i 's/<application/<application android:enableOnBackInvokedCallback="false"/' "${manifest}"
+          sed -i -E 's/ android:enableOnBackInvokedCallback="[a-z]+"//; s/<application/<application android:enableOnBackInvokedCallback="false"/' "${manifest}"
           grep -q enableOnBackInvokedCallback "${manifest}"
 
       - name: Choose the bundle format
