@@ -10,6 +10,7 @@ account and key. Rules checked on December 28, 2026:
 
 - The package name `com.crimsonfiend.deadacres` can never change afterwards.
 - Replace the stand-in art first, see `assets/standins/README.md`.
+- The promo codes for testing are never in this bundle, see `docs/game-design.md`.
 
 ## 2. Make the upload key (once)
 

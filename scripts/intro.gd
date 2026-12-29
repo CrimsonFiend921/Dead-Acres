@@ -63,6 +63,8 @@ func _ready() -> void:
 		var data := SaveFile.read()
 		data["farmer"] = person
 		SaveFile.write(data))
+	_settings_panel.code_entered.connect(func(_typed: String) -> void:
+		_settings_panel.answer_code("Tap Play first, then use it in the farm's Settings."))
 	_high_score.pressed.connect(_show_records)
 	Sound.play_music("farm")
 	Sound.play_ambience("")

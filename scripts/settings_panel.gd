@@ -5,6 +5,7 @@ extends Dialog
 ## The farm was deleted, so whatever shows it has to load again.
 signal started_over
 signal farmer_chosen(person: StringName)
+signal code_entered(code: String)
 
 ## The text size changed, and this panel should open again after a reload.
 static var _is_reopening := false
@@ -21,6 +22,8 @@ var _screen := HudStyle.button("", Vector2(760, 92), 38)
 var _text := HudStyle.button("", Vector2(760, 92), 38)
 var _language := HudStyle.button("Language: English", Vector2(760, 92), 38, HudStyle.PANEL)
 var _farmer := FarmerChoice.new(Vector2(370, 128))
+var _code := LineEdit.new()
+var _code_answer := HudStyle.label("", 28)
 var _taps := 0
 
 
@@ -31,6 +34,8 @@ func _init() -> void:
 	rows.add_child(_farmer)
 	for bus in NAMES:
 		rows.add_child(_make_volume(bus))
+	# High up, so the phone's keyboard doesn't cover it.
+	rows.add_child(_make_promo_code())
 	_vibration.pressed.connect(func() -> void:
 		GameSettings.set_vibrates(not GameSettings.vibrates())
 		Sound.buzz()
@@ -84,8 +89,48 @@ func show_farmer(person: StringName) -> void:
 func open() -> void:
 	_taps = 0
 	_restart.text = "Start a new farm"
+	_code.text = ""
+	answer_code("Got a promo code? Type it here.")
 	_show()
 	popup()
+
+
+## Says under the promo code what came of it.
+func answer_code(text: String) -> void:
+	_code_answer.text = text
+
+
+func _make_promo_code() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	_code.placeholder_text = "Promo code"
+	_code.max_length = 24
+	_code.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_code.custom_minimum_size = Vector2(560, 92)
+	_code.add_theme_font_size_override("font_size", HudStyle.text_size(38))
+	for color: String in ["font_color", "caret_color"]:
+		_code.add_theme_color_override(color, HudStyle.TEXT)
+	_code.add_theme_color_override("font_placeholder_color", HudStyle.FADED_TEXT)
+	for state: String in ["normal", "focus"]:
+		_code.add_theme_stylebox_override(state, HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 4))
+	_code.text_submitted.connect(func(_text: String) -> void: _enter_code())
+	row.add_child(_code)
+	var use := HudStyle.button("Use", Vector2(184, 92), 38)
+	use.pressed.connect(_enter_code)
+	row.add_child(use)
+	var parts := VBoxContainer.new()
+	parts.add_child(row)
+	parts.add_child(_code_answer)
+	return parts
+
+
+func _enter_code() -> void:
+	_code.release_focus()
+	var code := PromoCodes.clean(_code.text)
+	if code.is_empty():
+		answer_code("Type a code first.")
+	else:
+		code_entered.emit(code)
 
 
 ## The place for the player's Google Play ID. There is no sign-in yet.

@@ -191,6 +191,11 @@ original. Nothing from the original game is reused.
   screen on, larger text, a place for the Google Play ID (there is no sign-in yet), and starting
   a new farm, which takes three taps. Turning tutorials off and on explains
   everything again. The gear is on the farm and on the intro screen.
+- **Promo codes:** a field in Settings. Each code works once per farm and can give gold
+  and brains. The list in `scripts/promo_codes.gd` is still empty, and anyone can read
+  it, because this repository is public. Two codes for testing, for unlimited gold and
+  the highest level, exist only in the builds of pull requests: `android.yml` adds them
+  there, and stops any other build that has them.
 - **Harvest all:** from level 6, a card in Tools that harvests every ripe crop, one
   after the other, until the barn is full.
 - **Plant all:** from level 15, a card in Tools that plows and plants every empty

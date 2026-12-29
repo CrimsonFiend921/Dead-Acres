@@ -24,6 +24,10 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Promo codes for testing, made by android.yml for pull requests only
+test_codes.json
+test_codes.json.*
+
 # Smoke test artifacts
 smoke.err
 smoke.out

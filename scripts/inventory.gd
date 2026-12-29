@@ -5,9 +5,14 @@ extends RefCounted
 
 signal changed
 
+## What the counter shows for unlimited gold.
+const UNLIMITED := 9999999
+
 var gold := Prices.STARTING_GOLD
 ## The rare second currency. It hurries zombies along.
 var brains := 0
+## From a test code: buying things costs nothing.
+var has_unlimited_gold := false
 
 var _amounts: Dictionary[StringName, int] = {}
 
@@ -34,6 +39,8 @@ func buy(id: StringName, packs := 1) -> bool:
 
 
 func spend(price: int) -> bool:
+	if has_unlimited_gold:
+		return true
 	if gold < price:
 		return false
 	gold -= price
@@ -42,7 +49,14 @@ func spend(price: int) -> bool:
 
 
 func earn(earned: int) -> void:
-	gold += earned
+	if not has_unlimited_gold:
+		gold += earned
+	changed.emit()
+
+
+func make_gold_unlimited() -> void:
+	has_unlimited_gold = true
+	gold = UNLIMITED
 	changed.emit()
 
 
@@ -76,13 +90,14 @@ func use_seed(crop_id: StringName) -> void:
 
 
 func to_save() -> Dictionary:
-	return {"gold": gold, "brains": brains, "owned": _amounts}
+	return {"gold": gold, "brains": brains, "owned": _amounts, "unlimited_gold": has_unlimited_gold}
 
 
 ## Saves from before there was gold keep the starting amount.
 func restore(data: Dictionary) -> void:
 	gold = maxi(0, int(data.get("gold", Prices.STARTING_GOLD)))
 	brains = maxi(0, int(data.get("brains", 0)))
+	has_unlimited_gold = data.get("unlimited_gold", false)
 	var owned: Dictionary = data.get("owned", {})
 	for id: String in owned:
 		if Prices.SEED_PACKS.has(id) or Prices.STRUCTURES.has(id) or Prices.PETS.has(id) or Prices.SUPPLIES.has(id):

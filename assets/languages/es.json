@@ -576,5 +576,13 @@
 	"stabs everyone in front": "pincha a todos los que tiene delante",
 	"Does it all: plows, plants and harvests.": "Hace de todo: ara, planta y cosecha.",
 	"Nobody has seen this one yet. Its seed is sold from level %d.": "Nadie lo ha visto todavía. Su semilla se vende desde el nivel %d.",
-	"The Zombies menu now sells a rare seed. It grows a farmhand who plows, plants and harvests for you. Each seed costs more than the last.": "El menú de zombis ahora vende una semilla rara. De ella crece un peón zombi que ara, planta y cosecha por ti. Cada semilla cuesta más que la anterior."
+	"The Zombies menu now sells a rare seed. It grows a farmhand who plows, plants and harvests for you. Each seed costs more than the last.": "El menú de zombis ahora vende una semilla rara. De ella crece un peón zombi que ara, planta y cosecha por ti. Cada semilla cuesta más que la anterior.",
+	"Promo code": "Código promocional",
+	"Use": "Usar",
+	"Got a promo code? Type it here.": "¿Tienes un código promocional? Escríbelo aquí.",
+	"Type a code first.": "Primero escribe un código.",
+	"That code doesn't work. Check the spelling.": "Ese código no funciona. Revisa cómo está escrito.",
+	"You already used that code.": "Ya usaste ese código.",
+	"It worked! Enjoy.": "¡Funcionó! Que lo disfrutes.",
+	"Tap Play first, then use it in the farm's Settings.": "Toca Jugar y úsalo en los Ajustes de la granja."
 }

@@ -81,6 +81,7 @@ var farm_size := START_SIZE
 var crops_planted := 0
 var inventory := Inventory.new()
 var experience := Experience.new()
+var promo_codes := PromoCodes.new()
 var energy := Energy.new()
 var orders := Orders.new()
 var records := Records.new()
@@ -249,6 +250,7 @@ func _ready() -> void:
 	outfit.changed.connect(_show_outfit)
 	_settings_panel.started_over.connect(_start_over)
 	_settings_panel.farmer_chosen.connect(_choose_farmer)
+	_settings_panel.code_entered.connect(_use_code)
 	_farmer_panel.chosen.connect(_choose_farmer)
 	_farmer_panel.closed.connect(_offer_present)
 	_daily_panel.claim_pressed.connect(_open_present)
@@ -648,6 +650,29 @@ func _gain_xp(amount: int) -> bool:
 	inventory.add_brains(brains)
 	_celebrate_level.call_deferred()
 	return true
+
+
+func _use_code(code: String) -> void:
+	var reward := PromoCodes.reward(code)
+	if reward.is_empty():
+		_settings_panel.answer_code("That code doesn't work. Check the spelling.")
+		return
+	if code in promo_codes.used:
+		_settings_panel.answer_code("You already used that code.")
+		return
+	promo_codes.used.append(code)
+	inventory.earn(int(reward.get("gold", 0)))
+	inventory.add_brains(int(reward.get("brains", 0)))
+	if reward.has("unlimited_gold"):
+		inventory.make_gold_unlimited()
+	Sound.play("coin")
+	_settings_panel.answer_code("It worked! Enjoy.")
+	if reward.has("max_level") and experience.level < Experience.max_level:
+		# Everything from 19 levels wouldn't fit on the screen.
+		_celebrated_level = Experience.max_level - 1
+		_gain_xp(experience.missing())
+		_settings_panel.dismiss()
+	_saver.save_soon()
 
 
 ## Shows what is new, once the player's finger is off the farm.

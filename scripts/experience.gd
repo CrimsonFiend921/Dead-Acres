@@ -66,6 +66,14 @@ static func brains(for_level: int) -> int:
 	return BIG_BRAINS if for_level % BIG_STEP == 0 else 1
 
 
+## The points it takes from here to the highest level.
+func missing() -> int:
+	var total := -points
+	for at_level in range(level, max_level):
+		total += TO_NEXT[at_level - 1]
+	return maxi(0, total)
+
+
 ## How far the player is toward the next level, from 0 to 1.
 func progress() -> float:
 	return 1.0 if level == max_level else float(points) / TO_NEXT[level - 1]

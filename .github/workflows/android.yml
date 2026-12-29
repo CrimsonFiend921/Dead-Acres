@@ -47,6 +47,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Add the promo codes for testing
+        # Only builds of pull requests get these. What is merged to main and
+        # published never has them, see scripts/promo_codes.gd.
+        if: github.event_name == 'pull_request'
+        run: |
+          echo '{"TESTGOLD": {"unlimited_gold": true}, "TESTXP": {"max_level": true}}' > test_codes.json
+
       - name: Wire up Godot config from image
         run: |
           # 1. Move pre-installed export templates into $HOME where godot looks.
@@ -183,6 +190,17 @@ jobs:
           fi
           test -s "${EXPORT_PATH}" || { echo "APK missing or empty at ${EXPORT_PATH}"; exit 1; }
           ls -la "${EXPORT_PATH}"
+
+      - name: Check that only test builds have the test codes
+        shell: bash
+        run: |
+          files="$(unzip -l "${EXPORT_PATH}")"
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+            grep test_codes <<<"${files}"
+          elif grep test_codes <<<"${files}"; then
+            echo "The test codes must not be in this build."
+            exit 1
+          fi
 
       - name: Locate aapt
         id: aapt
