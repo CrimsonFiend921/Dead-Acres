@@ -50,6 +50,16 @@ static func take_explain_again() -> bool:
 	return true
 
 
+## Off until the player wants them.
+static func has_reminders() -> bool:
+	return _load().get_value("play", "reminders", false)
+
+
+static func set_reminders(enabled: bool) -> void:
+	_load().set_value("play", "reminders", enabled)
+	_file.save(PATH)
+
+
 static func has_large_text() -> bool:
 	return _load().get_value("play", "large_text", false)
 

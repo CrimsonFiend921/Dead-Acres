@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A small zombie face for the phone's status bar. Only its shape shows. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M12,2C6.5,2 3,6 3,11C3,14.5 4.8,16.6 7,17.8L7,21C7,21.6 7.4,22 8,22L16,22C16.6,22 17,21.6 17,21L17,17.8C19.2,16.6 21,14.5 21,11C21,6 17.5,2 12,2ZM8.5,9A2.3,2.3 0,1 1,8.5 13.6A2.3,2.3 0,1 1,8.5 9ZM15.5,9A2.3,2.3 0,1 1,15.5 13.6A2.3,2.3 0,1 1,15.5 9ZM9,16.5L15,16.5L15,18L9,18Z" />
+</vector>

@@ -15,6 +15,7 @@ var _levels: Dictionary[String, Label] = {}
 var _restart := HudStyle.button("", Vector2(760, 92), 34, HudStyle.STOP)
 var _vibration := HudStyle.button("", Vector2(760, 92), 38)
 var _tutorials := HudStyle.button("", Vector2(760, 92), 38)
+var _reminders := HudStyle.button("", Vector2(760, 92), 38)
 var _screen := HudStyle.button("", Vector2(760, 92), 38)
 var _text := HudStyle.button("", Vector2(760, 92), 38)
 var _taps := 0
@@ -31,6 +32,11 @@ func _init() -> void:
 	_tutorials.pressed.connect(func() -> void:
 		GameSettings.set_tutorials(not GameSettings.tutorials())
 		_show())
+	_reminders.pressed.connect(func() -> void:
+		GameSettings.set_reminders(not GameSettings.has_reminders())
+		if GameSettings.has_reminders():
+			Reminders.ask_permission()
+		_show())
 	_screen.pressed.connect(func() -> void:
 		GameSettings.set_keeps_screen_on(not GameSettings.keeps_screen_on())
 		_show())
@@ -40,6 +46,7 @@ func _init() -> void:
 		get_tree().reload_current_scene())
 	rows.add_child(_vibration)
 	rows.add_child(_tutorials)
+	rows.add_child(_reminders)
 	rows.add_child(_screen)
 	rows.add_child(_text)
 	rows.add_child(_make_google_play())
@@ -102,6 +109,7 @@ func _show() -> void:
 		_levels[bus].text = "Off" if volume == 0 else "%d%%" % volume
 	_show_switch(_vibration, "Vibration", GameSettings.vibrates())
 	_show_switch(_tutorials, "Tutorials", GameSettings.tutorials())
+	_show_switch(_reminders, "Reminders on my phone", GameSettings.has_reminders())
 	_show_switch(_screen, "Keep the screen on", GameSettings.keeps_screen_on())
 	_show_switch(_text, "Larger text", GameSettings.has_large_text())
 

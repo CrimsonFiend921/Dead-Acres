@@ -291,6 +291,7 @@ func _ready() -> void:
 	_show_energy()
 	_told_goals = goals.reached()
 	_show_goals()
+	Reminders.cancel()
 	_apply_tutorials()
 	GameSettings.apply_screen()
 	_guide.refresh()
@@ -304,6 +305,8 @@ func _ready() -> void:
 		BottomMenu.opening = &""
 	if experience.level >= SEASON_LEVEL:
 		_guide.suggest(&"season")
+		if not GameSettings.has_reminders():
+			_guide.suggest(&"reminders")
 		var holiday := Holidays.now()
 		if not holiday.is_empty():
 			var about := Holidays.ALL[holiday]
@@ -322,6 +325,10 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_EXIT_TREE:
 			_fingers.clear()
 			_save_now()
+			if what == NOTIFICATION_APPLICATION_PAUSED and GameSettings.has_reminders():
+				Reminders.schedule(_plan_reminders())
+		NOTIFICATION_APPLICATION_RESUMED:
+			Reminders.cancel()
 
 
 ## The phone's back button backs out of what is open before it quits.
@@ -439,6 +446,25 @@ func _follow_weather(at_once := false) -> void:
 		if plot.is_growing() and not plot.is_watered:
 			plot.water(Weather.RAIN_BOOST)
 			_save_soon()
+
+
+## What the phone tells about while the game is closed: when all crops are ripe,
+## the first zombie can rise, the first dish is done, and the energy is full.
+func _plan_reminders() -> Array[Dictionary]:
+	var crops := 0
+	for plot: Plot in plots.values():
+		if plot.is_growing():
+			crops = maxi(crops, plot.seconds_left())
+	var zombies := 0
+	var dishes := 0
+	for structure: Structure in structures.values():
+		if structure is Grave and not structure.is_empty() and not structure.is_ready():
+			zombies = structure.seconds_left() if zombies == 0 else mini(zombies, structure.seconds_left())
+		elif structure is Kitchen and not structure.is_empty() and not structure.is_ready():
+			dishes = structure.seconds_left() if dishes == 0 else mini(dishes, structure.seconds_left())
+	var full := energy.seconds_until(Energy.FULL) if energy.amount < Energy.FULL and not army.zombies.is_empty() else 0
+	var now := Time.get_time_dict_from_system()
+	return Reminders.plan(crops, zombies, dishes, full, now["hour"] * 3600 + now["minute"] * 60 + now["second"])
 
 
 func _show_level() -> void:
