@@ -159,6 +159,8 @@ var _told_goals: Array[StringName] = []
 var _told_challenges := 0
 var _daily_panel := DailyPanel.new()
 var _homecoming := Homecoming.new(self)
+## Nothing else pops up while the farm looks what went on.
+var _is_looking_around := false
 var _homecoming_panel := HomecomingPanel.new()
 var _guide := Guide.new()
 var _hint := Message.new()
@@ -280,7 +282,7 @@ func _ready() -> void:
 	_goals_panel.page_opened.connect(_explain_goals_page)
 	_goals_panel.bonus_pressed.connect(_challenge_keeper.collect_bonus)
 	_trophies_panel.place_pressed.connect(_place_trophy)
-	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _kitchen_panel: &"kitchen", _greenhouse_panel: &"greenhouse", _zombie_panel: &"zombie", _goals_panel: &"goals", _levels_panel: &"levels", _trophies_panel: &"trophies"}
+	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _kitchen_panel: &"kitchen", _greenhouse_panel: &"greenhouse", _zombie_panel: &"zombie", _goals_panel: &"goals", _levels_panel: &"levels", _trophies_panel: &"trophies", _homecoming_panel: &"homecoming"}
 	for dialog: Dialog in _dialog_tips:
 		dialog.visibility_changed.connect(func() -> void:
 			if dialog.visible:
@@ -360,9 +362,11 @@ func _ready() -> void:
 func _welcome_back() -> void:
 	var away := Time.get_unix_time_from_system() - left_at
 	if left_at > 0.0 and away >= Homecoming.LEAST_SECONDS and _invasion == null and mode == Mode.WORK:
+		_is_looking_around = true
 		# The plots find out what ripened.
 		await get_tree().process_frame
 		await get_tree().process_frame
+		_is_looking_around = false
 		var lines := _homecoming.look_around(away)
 		left_at = 0.0
 		if not lines.is_empty():
@@ -398,7 +402,7 @@ func _notification(what: int) -> void:
 				Reminders.schedule(_plan_reminders())
 		NOTIFICATION_APPLICATION_RESUMED:
 			Reminders.cancel()
-			if is_node_ready() and not _hud.get_children().any(func(child: Node) -> bool: return child is Dialog and child.visible):
+			if is_node_ready() and _invasion == null and mode == Mode.WORK and not _hud.get_children().any(func(child: Node) -> bool: return child is Dialog and child.visible):
 				_welcome_back()
 
 
@@ -583,6 +587,10 @@ func _follow_daylight() -> void:
 		_guide.suggest(&"night")
 	if plots.values().any(func(plot: Plot) -> bool: return plot.shines()):
 		_guide.suggest(&"golden")
+	if EndlessInvasion.is_open(records):
+		_guide.suggest(&"endless")
+	if experience.level == Experience.MAX_LEVEL:
+		_guide.suggest(&"new_farm")
 	if experience.level >= Unlocks.level_of(CropCare.ZOMB_GRO):
 		_guide.suggest(CropCare.ZOMB_GRO)
 	if experience.level >= Unlocks.level_of(ZombieTypes.FARMHAND):
@@ -892,7 +900,7 @@ func _win_trophies() -> void:
 
 
 func _is_busy() -> bool:
-	return _is_pressing or _invasion != null or mode != Mode.WORK or not _menu.current.is_empty() \
+	return _is_looking_around or _is_pressing or _invasion != null or mode != Mode.WORK or not _menu.current.is_empty() \
 		or _icons.is_open or _celebrated_level != experience.level
 
 

@@ -26,5 +26,5 @@ func _make_row(title: String, count: int) -> Control:
 	name_label.size_flags_horizontal = SIZE_EXPAND_FILL
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	row.add_child(name_label)
-	row.add_child(HudStyle.label(str(count), 46))
+	row.add_child(HudStyle.label(HudStyle.number(count), 46))
 	return row

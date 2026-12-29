@@ -68,6 +68,6 @@ func _let_helpers_work() -> Array[Dictionary]:
 				farm._keeper._help(job, cell)
 				done += 1
 		if done > 0:
-			_tell(lines, ZombieTypes.portrait(worker.type), NEWS[job] % [worker.title(), done])
+			_tell(lines, ZombieTypes.portrait(worker.type), (NEWS[job] if done > 1 else NEWS[job].trim_suffix("s")) % [worker.title(), done])
 	Sound.is_muted = false
 	return lines

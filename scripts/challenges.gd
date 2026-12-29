@@ -59,7 +59,7 @@ func renew(level: int, kinds: Array[StringName], crops: Array[StringName]) -> vo
 func title(index: int) -> String:
 	var task := tasks[index]
 	var text: String = KINDS[task["kind"]]["text"]
-	return text % [Farm.CROPS[task["crop"]], task["needs"]] if task["kind"] == &"crop" else text % task["needs"]
+	return text % [Farm.CROPS[task["crop"]], task["needs"]] if task["kind"] == &"crop" else text.replace("%d", "%s") % HudStyle.number(task["needs"])
 
 
 func count(index: int) -> int:

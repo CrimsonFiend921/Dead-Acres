@@ -61,7 +61,7 @@ func current(id: StringName) -> Array:
 
 func title(id: StringName) -> String:
 	var needed: int = current(id)[0]
-	var text: String = ALL[id]["text"] % needed
+	var text: String = ALL[id]["text"].replace("%d", "%s") % HudStyle.number(needed)
 	if needed == 1:
 		for plural: Array in [["1 mutated zombies", "a mutated zombie"], ["1 invasions", "an invasion"],
 				["1 bosses", "a boss"], ["1 times", "once"]]:

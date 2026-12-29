@@ -151,7 +151,7 @@ func load_save() -> void:
 	if farm.inventory.amount(Prices.DOG) > 0:
 		farm._bring_dog()
 		farm.dog.restore(data)
-	farm._hint.text = "Welcome back to your farm!"
+	farm._hint.text = "Welcome back to your farm!" if farm.barn or NewFarm.moons(farm.records) == 0 else "A new farm under a harvest moon! Place your barn first."
 
 
 func _restore_plot(plot: Plot, saved: Dictionary) -> void:

@@ -16,7 +16,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"full_house": {"title": "Full House", "text": "Have 8 zombies at once", "metal": BRONZE, "counts": &"army", "needs": 8},
 	&"master_chef": {"title": "Master Chef", "text": "Cook 50 dishes", "metal": SILVER, "counts": &"dishes_cooked", "needs": 50},
 	&"zombie_expert": {"title": "Zombie Expert", "text": "Grow every kind of zombie", "metal": SILVER, "counts": &"kinds", "needs": 7},
-	&"money_bags": {"title": "Money Bags", "text": "Earn 10000 gold", "metal": SILVER, "counts": &"gold_earned", "needs": 10000},
+	&"money_bags": {"title": "Money Bags", "text": "Earn 10,000 gold", "metal": SILVER, "counts": &"gold_earned", "needs": 10000},
 	&"boss_beater": {"title": "Boss Beater", "text": "Beat 10 bosses", "metal": SILVER, "counts": &"bosses_beaten", "needs": 10},
 	&"harvest_hero": {"title": "Harvest Hero", "text": "Harvest 2500 crops", "metal": GOLD, "counts": &"crops_harvested", "needs": 2500},
 	&"star_trainer": {"title": "Star Trainer", "text": "Get a zombie to five stars", "metal": GOLD, "counts": &"stars", "needs": 5},

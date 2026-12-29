@@ -224,7 +224,7 @@ func _make_bar(count: int, needed: int) -> Control:
 		style.set_corner_radius_all(20)
 	bar.add_theme_stylebox_override("background", trough)
 	bar.add_theme_stylebox_override("fill", fill)
-	var text := HudStyle.label("%d / %d" % [count, needed], 26)
+	var text := HudStyle.label("%s / %s" % [HudStyle.number(count), HudStyle.number(needed)], 26)
 	HudStyle.outline(text, 10)
 	text.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

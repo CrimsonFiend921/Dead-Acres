@@ -20,7 +20,7 @@ const TEXTS: Dictionary[StringName, String] = {
 	ROOM: "Room for 25 more crops",
 	GROWTH: "Crops grow 1% faster",
 	STRENGTH: "Zombies 1% stronger",
-	CHEST: "A chest, and more training for zombies",
+	CHEST: "A chest, and one more training",
 }
 const PICTURES: Dictionary[StringName, Texture2D] = {
 	GOLD: preload("res://assets/sprites/ui/gold_coin.png"),
