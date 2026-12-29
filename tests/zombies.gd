@@ -33,7 +33,7 @@ func _initialize() -> void:
 	ok(farm.army.zombies.size() == 7, "7")
 	farm._toggle_menu(&"zombies"); farm._zombies.show_tab("Army"); await wait(0.4); await shot("s3_army")
 	farm._zombie_panel.open(farm.army.zombies[0], farm.barn, 1); await wait(0.4); await shot("s3_panel")
-	await tap("Potato"); ok(farm.army.zombies[0].meal == &"", "no potato to feed")
+	ok(find_button("Potato") == null, "no potato to feed")
 	await tap("Carrot"); ok(farm.army.zombies[0].meal == &"carrot" and farm.barn.crops[&"carrot"] == 39, "fed")
 	farm._zombie_panel.dismiss(); farm._menu.close(); await wait(0.2)
 	farm._toggle_menu(&"zompedia"); await wait(0.4); await shot("s3_zompedia"); farm._describe_mutation(&"potato"); await wait(0.3); await shot("s3_unknown"); farm._ask_panel.dismiss(); farm._menu.close()

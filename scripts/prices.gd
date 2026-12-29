@@ -17,6 +17,10 @@ const SEED_PACKS: Dictionary[StringName, int] = {
 	&"tomato": 25,
 	&"potato": 40,
 	&"pumpkin": 75,
+	&"strawberry": 30,
+	&"melon": 30,
+	&"grapes": 30,
+	&"frost_cabbage": 30,
 }
 
 ## What one stored crop sells for.
@@ -27,6 +31,10 @@ const CROPS: Dictionary[StringName, int] = {
 	&"tomato": 18,
 	&"potato": 32,
 	&"pumpkin": 60,
+	&"strawberry": 24,
+	&"melon": 24,
+	&"grapes": 24,
+	&"frost_cabbage": 24,
 }
 
 const STRUCTURES: Dictionary[StringName, int] = {
@@ -49,6 +57,11 @@ const STRUCTURES: Dictionary[StringName, int] = {
 	&"hay_bale": 20,
 	&"sign": 15,
 	&"rock": 10,
+	&"heart_balloons": 60,
+	&"painted_eggs": 60,
+	&"campfire": 60,
+	&"jack_o_lantern": 60,
+	&"lit_tree": 100,
 }
 
 const DOG := &"dog"

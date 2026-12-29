@@ -26,6 +26,11 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"hay_bale": {"title": "Hay bale", "art": "decorations/hay_bale.png", "scale": Vector2(2.1, 2.1), "base": 55.0},
 	&"sign": {"title": "Sign", "art": "decorations/wooden_sign.png", "scale": Vector2(1.9, 1.9), "base": 28.0},
 	&"rock": {"title": "Rock", "art": "decorations/rock.png", "scale": Vector2(2.0, 2.0), "base": 48.0},
+	&"heart_balloons": {"title": "Balloon bunch", "art": "res://assets/standins/holidays/heart_balloons.svg", "scale": Vector2(0.75, 0.75), "base": 36.0},
+	&"painted_eggs": {"title": "Egg nest", "art": "res://assets/standins/holidays/painted_eggs.svg", "scale": Vector2(0.62, 0.62), "base": 50.0},
+	&"campfire": {"title": "Campfire", "art": "res://assets/standins/holidays/campfire.svg", "scale": Vector2(0.62, 0.62), "base": 52.0},
+	&"jack_o_lantern": {"title": "Lantern", "art": "res://assets/standins/holidays/jack_o_lantern.svg", "scale": Vector2(0.58, 0.58), "base": 46.0},
+	&"lit_tree": {"title": "Lit tree", "art": "res://assets/standins/holidays/lit_tree.svg", "scale": Vector2(0.82, 0.82), "base": 44.0},
 }
 
 ## What the buildings with a job do.

@@ -32,8 +32,19 @@ func _init(of: Zombie, spots: Callable) -> void:
 	offset = -Sprites.FEET
 	scale = Vector2.ONE * SIZE
 	self_modulate = zombie.tint()
-	if not zombie.mutation.is_empty():
-		add_child(make_badge(zombie))
+	dress(self, zombie)
+
+
+## Adds what a zombie wears: its hat, or the crop that changed it.
+static func dress(sprite: AnimatedSprite2D, of: Zombie) -> void:
+	sprite.play(&"idle")
+	sprite.add_child(ZombieHat.new(of, sprite))
+	if of.mutation.is_empty():
+		return
+	var badge := make_badge(of)
+	badge.visible = of.hat.is_empty()
+	of.hat_changed.connect(func() -> void: badge.visible = of.hat.is_empty())
+	sprite.add_child(badge)
 
 
 ## The crop that changed a zombie, worn on its head.

@@ -10,6 +10,10 @@ const ROOT := "res://assets/sprites/"
 const CANVAS := Vector2(420, 260)
 const FEET := Vector2(210, 250)
 
+## Crops that are not in the asset pack yet.
+const OTHER_CROPS := "res://assets/standins/crops/%s_%s.svg"
+const STAGES: Array[String] = ["seed_packet", "sprout", "mid", "mature", "harvested"]
+
 static var _manifest: Dictionary
 static var _characters: Dictionary[String, SpriteFrames] = {}
 
@@ -28,6 +32,10 @@ static func texture(path: String) -> Texture2D:
 ## Sprites for one crop, in order: seed packet, sprout, mid, mature, harvested.
 static func crop_stages(crop_id: StringName) -> Array[Texture2D]:
 	var stages: Array[Texture2D] = []
+	if not manifest()["crop_stages"].has(String(crop_id)):
+		for stage in STAGES:
+			stages.append(load(OTHER_CROPS % [crop_id, stage]))
+		return stages
 	for path: String in manifest()["crop_stages"][String(crop_id)]:
 		stages.append(texture(path))
 	return stages

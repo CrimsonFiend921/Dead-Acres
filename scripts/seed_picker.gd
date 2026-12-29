@@ -37,6 +37,7 @@ func select(crop_id: StringName) -> void:
 func refresh(inventory: Inventory, level: int) -> void:
 	_inventory = inventory
 	for id in _cards:
+		_cards[id].visible = Seasons.sells(id) or inventory.has_seed(id)
 		if id == Prices.FREE_SEED:
 			_cards[id].set_note("Free")
 		elif inventory.has_seed(id):
@@ -47,6 +48,12 @@ func refresh(inventory: Inventory, level: int) -> void:
 		else:
 			_cards[id].set_price(Prices.in_store(id), "%d for" % Prices.pack_size(id))
 		_cards[id].set_enabled(true)
+
+
+## Room for the rows beyond the first two.
+func extra_height() -> float:
+	var shown := get_children().filter(func(card: Control) -> bool: return card.visible).size()
+	return maxi(0, ceili(float(shown) / columns) - 2) * CardTabs.ROW_HEIGHT
 
 
 static func packet(crop_id: StringName) -> Texture2D:

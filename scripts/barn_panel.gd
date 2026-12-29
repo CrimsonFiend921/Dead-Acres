@@ -40,6 +40,7 @@ func refresh(barn: Barn, gold: int, kept: Dictionary[StringName, int]) -> void:
 	for id in _rows:
 		var amount: int = barn.crops.get(id, 0)
 		var row := _rows[id]
+		row["row"].visible = amount > 0 or Seasons.sells(id)
 		row["amount"].text = "x%d" % amount
 		row["about"].modulate.a = 1.0 if amount > 0 else 0.4
 		row["one"].disabled = amount == 0
@@ -87,5 +88,5 @@ func _make_row(id: StringName, crop_name: String) -> Control:
 	var all := HudStyle.button("Sell all", SELL_SIZE, 36)
 	all.pressed.connect(func() -> void: sold.emit(id, Barn.ALL))
 	row.add_child(all)
-	_rows[id] = {"about": about, "amount": amount, "one": one, "all": all}
+	_rows[id] = {"row": row, "about": about, "amount": amount, "one": one, "all": all}
 	return row

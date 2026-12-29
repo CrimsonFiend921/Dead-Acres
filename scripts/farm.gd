@@ -14,6 +14,10 @@ const CROPS: Dictionary[StringName, String] = {
 	&"tomato": "Tomato",
 	&"potato": "Potato",
 	&"sunflower": "Sunflower",
+	&"strawberry": "Strawberry",
+	&"melon": "Melon",
+	&"grapes": "Grapes",
+	&"frost_cabbage": "Cabbage",
 }
 ## Quick crops for playing now, slow ones for coming back later.
 const GROW_SECONDS: Dictionary[StringName, float] = {
@@ -23,9 +27,16 @@ const GROW_SECONDS: Dictionary[StringName, float] = {
 	&"tomato": 15 * 60.0,
 	&"potato": 45 * 60.0,
 	&"pumpkin": 2 * 60 * 60.0,
+	&"strawberry": 20 * 60.0,
+	&"melon": 20 * 60.0,
+	&"grapes": 20 * 60.0,
+	&"frost_cabbage": 20 * 60.0,
 }
 ## No crop took longer than this in saves that don't say how long theirs take.
 const OLD_GROW_SECONDS := 75.0
+
+## From this level the game tells about seasons and holidays.
+const SEASON_LEVEL := 3
 
 const START_SIZE := 5
 ## Every expansion the player buys adds one column and one row.
@@ -222,6 +233,7 @@ func _ready() -> void:
 	_zombie_panel.job_pressed.connect(_switch_job)
 	_zombie_panel.wake_pressed.connect(_wake)
 	_zombie_panel.release_pressed.connect(_release)
+	_zombie_panel.hat_pressed.connect(_change_hat)
 	_zombie_panel.name_given.connect(func() -> void:
 		army.changed.emit()
 		_save_soon())
@@ -290,6 +302,13 @@ func _ready() -> void:
 	if not BottomMenu.opening.is_empty():
 		_toggle_menu(BottomMenu.opening)
 		BottomMenu.opening = &""
+	if experience.level >= SEASON_LEVEL:
+		_guide.suggest(&"season")
+		var holiday := Holidays.now()
+		if not holiday.is_empty():
+			var about := Holidays.ALL[holiday]
+			_hint.text = "It's %s!\nThe Store has a %s, and the Closet has a new hat." % [
+				about["title"], Structure.title(about["decoration"]).to_lower()]
 	# New players build their barn first.
 	if barn and daily.is_waiting():
 		_daily_panel.open(daily)
@@ -560,6 +579,19 @@ func _dress(id: StringName) -> void:
 		Sound.play("coin")
 	_menu.say("Looking good!")
 	outfit.wear(id)
+	_save_soon()
+
+
+## Puts the next hat from the Closet on a zombie, and after the last one none.
+func _change_hat(zombie: Zombie) -> void:
+	var hats: Array[StringName] = [&""]
+	hats.append_array(outfit.hats())
+	if hats.size() == 1:
+		_zombie_panel.say_about_hats("Buy a hat in the Closet first")
+		return
+	zombie.hat = hats[(hats.find(zombie.hat) + 1) % hats.size()]
+	Sound.play("plant")
+	_zombie_panel.refresh(barn, inventory.brains)
 	_save_soon()
 
 

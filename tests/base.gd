@@ -31,6 +31,8 @@ func _init() -> void:
 	# The same luck every time.
 	seed(7)
 	Weather.forced = Weather.CLEAR
+	Seasons.forced = &"summer"
+	Holidays.forced = Holidays.NONE
 
 
 func frames(n := 1) -> void:

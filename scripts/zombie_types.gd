@@ -48,6 +48,10 @@ const MUTATIONS: Dictionary[StringName, Dictionary] = {
 	&"tomato": {"title": "Juicy", "text": "20% more health", "health": 1.2, "tint": Color("ffa8b4")},
 	&"potato": {"title": "Spuddy", "text": "35% more health, a little slower", "health": 1.35, "speed": 0.9, "tint": Color("d9b98c")},
 	&"pumpkin": {"title": "Glowing", "text": "15% more health and stronger", "health": 1.15, "damage": 1.15, "tint": Color("ffb35c")},
+	&"strawberry": {"title": "Sweet", "text": "20% faster, 10% more health", "speed": 1.2, "health": 1.1, "tint": Color("ffb0c0")},
+	&"melon": {"title": "Splashy", "text": "30% more health", "health": 1.3, "tint": Color("b8f0a0")},
+	&"grapes": {"title": "Fizzy", "text": "15% faster and stronger", "speed": 1.15, "damage": 1.15, "tint": Color("d8b0ff")},
+	&"frost_cabbage": {"title": "Frosty", "text": "20% stronger, 10% more health", "damage": 1.2, "health": 1.1, "tint": Color("b0e4ff")},
 }
 ## How likely a crop beside the grave changes a zombie.
 const MUTATION_CHANCE := 0.5
@@ -60,6 +64,10 @@ const MEALS: Dictionary[StringName, Dictionary] = {
 	&"pumpkin": {"text": "-25% harm", "armor": 0.75},
 	&"tomato": {"text": "Hits faster", "pause": 0.75},
 	&"sunflower": {"text": "Stays focused", "focus": true},
+	&"strawberry": {"text": "+45% speed", "speed": 1.45},
+	&"melon": {"text": "+40% health", "health": 1.4},
+	&"grapes": {"text": "+40% damage", "damage": 1.4},
+	&"frost_cabbage": {"text": "-35% harm", "armor": 0.65},
 }
 
 

@@ -5,6 +5,7 @@ extends "res://tests/base.gd"
 func _initialize() -> void:
 	var counts := {}
 	Weather.forced = &""
+	Seasons.forced = &""
 	for slot in 2000:
 		var weather := Weather.at(slot * Weather.SLOT_SECONDS + 5.0)
 		counts[weather] = counts.get(weather, 0) + 1

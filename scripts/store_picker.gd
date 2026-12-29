@@ -25,7 +25,7 @@ var _land := PictureCard.new("More land", preload("res://assets/sprites/terrain/
 func setup(crops: Dictionary[StringName, String]) -> void:
 	var seeds: Array[PictureCard] = []
 	for id in crops:
-		if Prices.SEED_PACKS.has(id):
+		if Prices.SEED_PACKS.has(id) and Seasons.sells(id):
 			seeds.append(_make_card(id, crops[id], SeedPicker.packet(id)))
 	_packs.pressed.connect(func() -> void:
 		packs = PACKS[(PACKS.find(packs) + 1) % PACKS.size()]
@@ -38,7 +38,7 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 			_land.pressed.connect(land_pressed.emit)
 			cards.append(_land)
 		for id: StringName in BuildPicker.TABS[tab]:
-			if Prices.STRUCTURES.has(id):
+			if Prices.STRUCTURES.has(id) and Holidays.sells(id):
 				cards.append(_make_card(id, Structure.title(id), Structure.texture(id)))
 		if tab == PETS_TAB:
 			cards.append(_make_card(Prices.DOG, "Farm dog", preload("res://assets/sprites/farmer/dog_bark.png")))

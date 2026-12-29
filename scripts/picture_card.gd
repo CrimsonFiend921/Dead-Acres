@@ -63,6 +63,10 @@ func tint_picture(color: Color) -> void:
 	_picture.modulate = color
 
 
+func paint_picture(painted: Material) -> void:
+	_picture.material = painted
+
+
 ## Writes a few words under the name.
 func set_note(note: String) -> void:
 	_note_text.text = note

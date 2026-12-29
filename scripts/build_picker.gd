@@ -13,7 +13,8 @@ const TABS: Dictionary[String, Array] = {
 	"Farm": [PLOT, BARN, &"grave", &"silo", &"well", &"order_board", &"kitchen"],
 	"Fences": [&"fence", &"gate", &"corner", &"corner_back", &"corner_side"],
 	"Plants": [&"flowers", &"bush", &"oak_tree", &"dead_tree"],
-	"Decor": [&"farmhouse", &"scarecrow", &"hay_bale", &"sign", &"rock"],
+	"Decor": [&"farmhouse", &"scarecrow", &"hay_bale", &"sign", &"rock",
+		&"heart_balloons", &"painted_eggs", &"campfire", &"jack_o_lantern", &"lit_tree"],
 }
 
 var _cards: Dictionary[StringName, PictureCard] = {}
@@ -43,6 +44,7 @@ func refresh(inventory: Inventory, level: int, has_room: bool, has_barn: bool) -
 	_inventory = inventory
 	for id in _cards:
 		var card := _cards[id]
+		card.visible = Holidays.sells(id) or inventory.amount(id) > 0
 		if id == PLOT or id == BARN:
 			card.set_note("Free")
 			card.set_enabled(has_room)

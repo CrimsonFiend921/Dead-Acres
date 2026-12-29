@@ -18,6 +18,10 @@ const LEVELS: Dictionary[StringName, int] = {
 	&"order_board": 2,
 	&"hay_bale": 2,
 	&"tomato": 3,
+	&"strawberry": 3,
+	&"melon": 3,
+	&"grapes": 3,
+	&"frost_cabbage": 3,
 	&"scarecrow": 3,
 	&"oak_tree": 3,
 	&"silo": 4,
@@ -37,4 +41,4 @@ static func level_of(id: StringName) -> int:
 
 ## Everything that opens up at exactly this level.
 static func at_level(level: int) -> Array[StringName]:
-	return LEVELS.keys().filter(func(id: StringName) -> bool: return LEVELS[id] == level)
+	return LEVELS.keys().filter(func(id: StringName) -> bool: return LEVELS[id] == level and Seasons.sells(id))

@@ -100,8 +100,7 @@ static func from_zombie(of: Zombie, at_night: bool) -> Fighter:
 		fighter.is_focused = ZombieTypes.MEALS[of.meal].has("focus")
 	fighter.is_focused = fighter.is_focused or of.type == &"shambo"
 	fighter._sprite.self_modulate = of.tint()
-	if not of.mutation.is_empty():
-		fighter._sprite.add_child(FarmZombie.make_badge(of))
+	FarmZombie.dress(fighter._sprite, of)
 	return fighter
 
 

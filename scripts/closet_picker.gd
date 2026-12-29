@@ -26,6 +26,7 @@ func _init() -> void:
 			var card := PictureCard.new(about["title"], about.get("art", PICTURES[kind]))
 			if about.has("color"):
 				card.tint_picture(about["color"])
+				card.paint_picture(Outfit.fabric(id, PICTURES[kind].get_width() / 7.0))
 			card.toggle_mode = true
 			card.button_group = group
 			card.pressed.connect(pressed.emit.bind(id))
@@ -38,6 +39,7 @@ func refresh(outfit: Outfit) -> void:
 	for id in _cards:
 		var card := _cards[id]
 		var about := Outfit.CLOTHES[id]
+		card.visible = outfit.owns(id) or Holidays.sells(id)
 		card.set_pressed_no_signal(outfit.is_worn(id))
 		if outfit.is_worn(id):
 			card.set_note("Wearing")

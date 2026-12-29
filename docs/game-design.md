@@ -88,6 +88,15 @@ original. Nothing from the original game is reused.
 - **Weather:** changes every two hours at most and follows from the time alone
   (`scripts/weather.gd`). Rain, and snow in winter, waters every growing crop once
   (10% sooner). Fog lets zombies rise 15% sooner. A sign at the top says so.
+- **Seasons:** each has a crop that the Store sells only then: strawberry (spring),
+  melon (summer), grapes (autumn), frost cabbage (winter). All open at level 3, take 20
+  minutes, cost 30 gold for 5, sell for 24 and give 9 XP. (`scripts/seasons.gd`)
+- **Holidays:** Zombie Hearts Week (Feb 7 to 16), the Great Egg Hunt (Mar 20 to Apr 25),
+  the Midsummer Moon (Jun 15 to Jul 10), Fright Night (Oct 15 to Nov 3) and the
+  Frosty Feast (Dec 10 to Jan 6). Each sells one hat and one decoration, which the
+  player keeps. (`scripts/holidays.gd`)
+- **Hats for zombies:** any hat bought in the Closet, chosen on the zombie's own panel
+  (`scripts/zombie_hat.gd`). It is only for looks.
 - **Kitchen:** from level 5. It takes crops from the barn and cooks one dish at a
   time, from carrot juice in 2 minutes to pumpkin pie in 90. A tap on the finished
   dish sells it for about twice what its crops are worth, with some XP. A brain

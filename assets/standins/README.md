@@ -14,6 +14,9 @@ larger with the same proportions. Then remove its line here.
 | `kitchen.svg` | 330 x 350 | Outdoor kitchen: a stone oven with a chimney, a fire and a cauldron of green soup |
 | `dishes/*.svg` (7) | 200 x 200 | Carrot juice, sunflower bread, popcorn, tomato soup, potato pie, graveyard stew, pumpkin pie, each with a funny face |
 | `weather/*.svg` (3) | 160 x 160 | Round signs with a small cloud with eyes: rain, snow and fog |
+| `crops/*.svg` (20) | packet 81 x 95, on the plot 104 x 98 to 116 x 112, harvested 100 x 100 | Strawberry, melon, grapes and frost cabbage, five pictures each like the crops of the asset pack |
+| `hats/{chef,cowboy,flowers,hearts,bunny,sunny,witch,cozy}.svg` | 440 x 400 | Hats, placed like the other hats |
+| `holidays/*.svg` (5) | about 230 x 200 to 330 | Balloon bunch, egg nest, campfire, jack-o'-lantern, lit tree |
 | `fence_gate.png` | 330 x 418 | Closed gate that follows the grid, up to the right |
 | `farmer/nohat_*.png` (7) | Same as each `../sprites/farmer/farmer_*.png` | The farmer without a hat, for wearing the Closet's hats: idle 1 and 2, walk 1 to 4, planting |
 | `farmer/shirt_*.png` (8) | Same as each farmer picture | Only the shirt, in light grey, on the same spot. The game colors it |

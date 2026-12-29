@@ -6,6 +6,7 @@ extends Dialog
 signal feed_pressed(zombie: Zombie, crop_id: StringName)
 signal job_pressed(zombie: Zombie)
 signal wake_pressed(zombie: Zombie)
+signal hat_pressed(zombie: Zombie)
 signal release_pressed(zombie: Zombie)
 signal name_given
 
@@ -20,9 +21,12 @@ var _stars := StarRow.new(46)
 var _stats := HudStyle.label("", 36)
 var _about := HudStyle.paragraph("", 34, TEXT_WIDTH)
 var _job := HudStyle.button("", Vector2(TEXT_WIDTH, 96), 34)
+var _hat := HudStyle.button("", Vector2(TEXT_WIDTH, 96), 34, HudStyle.PANEL)
 var _wake := HudStyle.button("", Vector2(TEXT_WIDTH, 96), 36, HudStyle.SELECTED)
 var _feed_title := HudStyle.paragraph("", 32, TEXT_WIDTH)
 var _meals := GridContainer.new()
+## More than two rows of meals scroll.
+var _meal_list := ScrollContainer.new()
 var _meal_cards: Dictionary[StringName, PictureCard] = {}
 var _release := HudStyle.button("", Vector2(TEXT_WIDTH, 80), 32, HudStyle.STOP)
 var _is_sure := false
@@ -50,14 +54,19 @@ func _init() -> void:
 	rows.add_child(_about)
 	rows.add_child(_wake)
 	rows.add_child(_job)
+	rows.add_child(_hat)
 	rows.add_child(_feed_title)
 	_meals.columns = 3
-	_meals.add_theme_constant_override("h_separation", 16)
+	_meals.add_theme_constant_override("h_separation", 6)
 	_meals.add_theme_constant_override("v_separation", 14)
-	_meals.size_flags_horizontal = SIZE_SHRINK_CENTER
-	rows.add_child(_meals)
+	_meals.size_flags_horizontal = SIZE_SHRINK_CENTER | SIZE_EXPAND
+	_meal_list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_meal_list.scroll_deadzone = 20
+	_meal_list.add_child(_meals)
+	rows.add_child(_meal_list)
 	rows.add_child(_release)
 	_job.pressed.connect(func() -> void: job_pressed.emit(_zombie))
+	_hat.pressed.connect(func() -> void: hat_pressed.emit(_zombie))
 	_wake.pressed.connect(func() -> void: wake_pressed.emit(_zombie))
 	_release.pressed.connect(_ask_release)
 
@@ -66,6 +75,7 @@ func _init() -> void:
 func setup(crops: Dictionary[StringName, String]) -> void:
 	for id in crops:
 		var card := PictureCard.new(crops[id], Sprites.crop_stages(id)[Plot.Stage.HARVESTED])
+		card.mouse_filter = MOUSE_FILTER_PASS
 		card.pressed.connect(func() -> void: feed_pressed.emit(_zombie, id))
 		_meal_cards[id] = card
 		_meals.add_child(card)
@@ -102,17 +112,27 @@ func refresh(barn: Barn, brains: int) -> void:
 	_job.visible = not is_out
 	_job.text = ("Helping: %s" if _zombie.is_helping else "Off duty. %s") % about["job"]
 	HudStyle.style_button(_job, HudStyle.GO if _zombie.is_helping else HudStyle.PANEL)
+	_hat.text = "Hat: %s. Tap to change" % (Outfit.CLOTHES[_zombie.hat]["title"].to_lower() if not _zombie.hat.is_empty() else "none")
 	if _zombie.meal.is_empty():
 		_feed_title.text = "Feed it a crop from the barn, for the next invasion:"
 	else:
 		_feed_title.text = "Fed for the next invasion: %s." % ZombieTypes.MEALS[_zombie.meal]["text"]
-	_meals.visible = _zombie.meal.is_empty()
+	var shown := 0
 	for id in _meal_cards:
 		var held: int = barn.crops.get(id, 0) if barn else 0
 		_meal_cards[id].set_note(ZombieTypes.MEALS[id]["text"])
 		_meal_cards[id].set_badge(held)
-		_meal_cards[id].set_enabled(held > 0)
+		_meal_cards[id].visible = held > 0
+		shown += int(held > 0)
+	if shown == 0 and _zombie.meal.is_empty():
+		_feed_title.text = "Harvest something and you can feed it here before an invasion."
+	_meal_list.visible = shown > 0 and _zombie.meal.is_empty()
+	_meal_list.custom_minimum_size.y = mini(ceili(shown / 3.0), 2) * (PictureCard.CARD_SIZE.y + 14)
 	_release.text = "Really? It won't come back" if _is_sure else "Let it go"
+
+
+func say_about_hats(text: String) -> void:
+	_hat.text = text
 
 
 func _rename() -> void:

@@ -60,6 +60,8 @@ func open(menu: StringName) -> void:
 	var tabs := _pages[menu].get_child(0) as CardTabs
 	if tabs:
 		_height += tabs.extra_height
+	if menu == &"seeds":
+		_height += seeds.extra_height()
 	_set_raised(raised)
 	_title.text = MenuIcons.TITLES[menu]
 	for id in _pages:

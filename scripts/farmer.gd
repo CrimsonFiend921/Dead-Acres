@@ -23,6 +23,9 @@ const HEADS: Dictionary[String, Vector3] = {
 	"planting": Vector3(28, 5, 32),
 }
 
+## Size of one repeat of a pattern on the clothes.
+const FABRIC_CELL := 13.0
+
 var _errand: Tween
 var _hat := Sprite2D.new()
 var _layers: Dictionary[StringName, Sprite2D] = {}
@@ -74,6 +77,7 @@ func _dress() -> void:
 			var id := _outfit.worn[part]
 			layer.visible = not Outfit.is_free(id) and ResourceLoader.exists(path)
 			layer.modulate = Outfit.CLOTHES[id]["color"]
+			layer.material = Outfit.fabric(id, FABRIC_CELL)
 		if layer.visible:
 			layer.texture = load(path)
 			layer.position = corner

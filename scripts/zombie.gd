@@ -2,6 +2,8 @@ class_name Zombie
 extends RefCounted
 ## One zombie of the player's army.
 
+signal hat_changed
+
 ## The longest name the player can give.
 const NAME_LENGTH := 12
 
@@ -19,6 +21,11 @@ var name := ""
 var mutation: StringName = &""
 ## The crop it ate for the next invasion, or empty.
 var meal: StringName = &""
+## A hat from the Closet, or empty.
+var hat: StringName = &"":
+	set(value):
+		hat = value
+		hat_changed.emit()
 ## Does its job on the farm between invasions.
 var is_helping := false
 ## Knocked out in an invasion until this Unix time.
@@ -73,7 +80,7 @@ func stat(id: String) -> float:
 
 func to_save() -> Dictionary:
 	return {"type": type, "mutation": mutation, "meal": meal, "helping": is_helping,
-		"back_at": back_at, "name": name, "wins": wins}
+		"back_at": back_at, "name": name, "wins": wins, "hat": hat}
 
 
 ## Returns null for a zombie this version doesn't know.
@@ -84,6 +91,8 @@ static func from_save(saved: Dictionary) -> Zombie:
 	zombie.meal = known(saved["meal"])
 	zombie.is_helping = saved["helping"]
 	zombie.name = str(saved.get("name", "")).left(NAME_LENGTH)
+	var hat_id: String = saved.get("hat", "")
+	zombie.hat = StringName(hat_id) if Outfit.CLOTHES.has(hat_id) else &""
 	zombie.wins = maxi(0, int(saved.get("wins", 0)))
 	# A clock that was set back must not keep a zombie away for days.
 	var longest: float = ZombieTypes.ALL[zombie.type]["seconds"]
