@@ -15,6 +15,8 @@ const RANK_BONUS := 0.08
 const TRAINING := &"training"
 const TRAINING_TITLE := "Training"
 const MOST_TRAINING := 10
+## The chests of the late levels each allow one more, up to this many at the last level.
+const MOST_EVER := 26
 ## Health and damage that every training adds.
 const TRAINING_BONUS := 0.05
 ## The first training costs this, and each one after it this many times the last.
@@ -23,16 +25,20 @@ const TRAINING_GROWTH := 1.4
 
 ## What every zombie of the farm gains from the player's level, see Perks.
 static var farm_strength := 0.0
+## How often a zombie can be trained at the player's level.
+static var training_limit := MOST_TRAINING
 
 var type: StringName
 ## Invasions won with this zombie in the line, also when it was knocked out.
 var wins := 0
-## Trainings paid for, up to MOST_TRAINING.
+## Trainings paid for, up to the limit.
 var training := 0
 ## Given by the player, or empty.
 var name := ""
 ## The crop that changed it in the grave, or empty.
 var mutation: StringName = &""
+## Its personality, from Natures, or empty.
+var nature: StringName = &""
 ## The crop it ate for the next invasion, or empty.
 var meal: StringName = &""
 ## A hat from the Closet, or empty.
@@ -82,7 +88,7 @@ func rank() -> int:
 
 ## What the next training costs, or 0 once it can't get any stronger.
 func training_price() -> int:
-	return roundi(TRAINING_PRICE * pow(TRAINING_GROWTH, training) / 10.0) * 10 if training < MOST_TRAINING else 0
+	return roundi(TRAINING_PRICE * pow(TRAINING_GROWTH, training) / 10.0) * 10 if training < training_limit else 0
 
 
 ## "health", "damage", "speed" or "pause", with the mutation, meal, stars and training.
@@ -93,13 +99,14 @@ func stat(id: String) -> float:
 	if not mutation.is_empty():
 		value *= ZombieTypes.MUTATIONS[mutation].get(id, 1.0)
 	if not meal.is_empty():
-		value *= ZombieTypes.MEALS[meal].get(id, 1.0)
-	return value
+		var help: float = ZombieTypes.MEALS[meal].get(id, 1.0)
+		value *= 1.0 + (help - 1.0) * Natures.effect(nature, "appetite")
+	return value * Natures.effect(nature, id)
 
 
 func to_save() -> Dictionary:
 	return {"type": type, "mutation": mutation, "meal": meal, "helping": is_helping,
-		"back_at": back_at, "name": name, "wins": wins, "hat": hat, "training": training}
+		"back_at": back_at, "name": name, "wins": wins, "hat": hat, "training": training, "nature": nature}
 
 
 ## Returns null for a zombie this version doesn't know.
@@ -113,7 +120,10 @@ static func from_save(saved: Dictionary) -> Zombie:
 	var hat_id: String = saved.get("hat", "")
 	zombie.hat = StringName(hat_id) if Outfit.CLOTHES.has(hat_id) else &""
 	zombie.wins = maxi(0, int(saved.get("wins", 0)))
-	zombie.training = clampi(int(saved.get("training", 0)), 0, MOST_TRAINING)
+	zombie.training = clampi(int(saved.get("training", 0)), 0, MOST_EVER)
+	# Zombies from before there were personalities get one now.
+	var known_nature: String = saved.get("nature", Natures.pick())
+	zombie.nature = StringName(known_nature) if Natures.ALL.has(known_nature) else &""
 	# A clock that was set back must not keep a zombie away for days.
 	var longest: float = ZombieTypes.ALL[zombie.type]["seconds"]
 	zombie.back_at = minf(saved["back_at"], Time.get_unix_time_from_system() + longest)

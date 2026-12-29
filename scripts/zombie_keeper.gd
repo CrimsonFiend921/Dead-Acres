@@ -90,7 +90,7 @@ func _raise(grave: Grave) -> void:
 	if not zombie.mutation.is_empty():
 		farm.records.add(&"mutants_grown")
 	var xp: int = ZombieTypes.ALL[zombie.type]["xp"]
-	farm._hint.text = "%s joined your army! +%d XP" % [zombie.title(), xp]
+	farm._hint.text = "%s joined your army! +%d XP\n%s" % [zombie.title(), xp, Natures.text(zombie.nature)]
 	if is_first:
 		farm._ask_panel.tell("New zombie: %s!" % ZombieTypes.title(zombie.type),
 			ZombieTypes.picture(zombie.type), "%s\nFind it in Zombies and in the Zompedia." % ZombieTypes.ALL[zombie.type]["ability"])
@@ -101,9 +101,10 @@ func _raise(grave: Grave) -> void:
 func show_zombie(zombie: Zombie) -> void:
 	_offer_training()
 	farm._zombie_panel.open(zombie, farm.barn, farm.inventory.brains)
-	if farm._zombie_panel.can_train and not farm._zombie_panel.has_tip():
-		farm._zombie_panel.set_tip(farm._guide.first_time(Zombie.TRAINING))
-		farm._guide.mark_seen(Zombie.TRAINING)
+	for tip: StringName in [&"natures", Zombie.TRAINING]:
+		if (tip != Zombie.TRAINING or farm._zombie_panel.can_train) and not farm._zombie_panel.has_tip():
+			farm._zombie_panel.set_tip(farm._guide.first_time(tip))
+			farm._guide.mark_seen(tip)
 
 
 func refresh_panel() -> void:
@@ -185,56 +186,107 @@ func describe_mutation(crop_id: StringName) -> void:
 
 
 func invade(line: Array[Zombie], rival := Rival.FIRST) -> void:
-	if farm._invasion or not Rival.is_open(rival, farm.records) or line.size() < InvasionPicker.FEWEST or not farm.energy.spend(line.size() * Energy.PER_ZOMBIE):
+	var is_endless := rival == EndlessInvasion.ID
+	var is_open := EndlessInvasion.is_open(farm.records) if is_endless else Rival.is_open(rival, farm.records)
+	if farm._invasion or not is_open or line.size() < InvasionPicker.FEWEST or not farm.energy.spend(line.size() * Energy.PER_ZOMBIE):
 		return
+	_fight(EndlessInvasion.new(line, farm.records.count(&"best_wave")) if is_endless
+		else Invasion.new(line, rival, farm.records.wins_at(rival)))
+
+
+## The zombies that would defend the farm: those in the line for the next invasion.
+func defenders() -> Array[Zombie]:
+	farm._raid.refresh(farm.army, farm.energy, farm.records)
+	return farm._raid.line()
+
+
+## Defending the farm costs no energy.
+func defend(from: StringName) -> void:
+	var line := defenders()
+	if farm._invasion or line.size() < InvasionPicker.FEWEST:
+		return
+	_fight(Raid.new(line, from, farm.records.wins_at(from), _has_fence(), farm.barn_level))
+
+
+func _has_fence() -> bool:
+	return farm.structures.values().any(func(structure: Structure) -> bool: return structure is SentryFence)
+
+
+func _fight(battle: Invasion) -> void:
 	farm._menu.close()
-	for zombie in line:
+	for zombie in battle.line:
 		zombie.is_away = true
-	farm._invasion = Invasion.new(line, rival, farm.records.wins_at(rival))
+	farm._invasion = battle
 	if GameSettings.tutorials():
 		for lesson: StringName in Invasion.LESSONS:
 			if lesson not in farm._guide.seen:
-				farm._invasion.lessons.append(lesson)
-	farm._invasion.finished.connect(_come_home)
+				battle.lessons.append(lesson)
+	battle.finished.connect(_come_home)
 	farm._sky.hide()
 	Sound.play_ambience("")
-	farm.add_child(farm._invasion)
+	farm.add_child(battle)
 	farm._hud.hide()
 	farm._saver.save_soon()
 
 
-## Beaten zombies go back into the ground for a while, without needing a grave.
 func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
-	var line := farm._invasion.line
-	var fighters := farm._invasion.zombies
-	farm.records.add(&"moves_used", farm._invasion.moves_used)
-	var rival := farm._invasion.rival
-	for lesson in farm._invasion.learned:
+	var battle := farm._invasion
+	farm.records.add(&"moves_used", battle.moves_used)
+	for lesson in battle.learned:
 		farm._guide.mark_seen(lesson)
-	farm._invasion.queue_free()
+	battle.queue_free()
 	farm._invasion = null
 	Sound.play_music("farm")
 	farm._sky.show()
 	if farm._sky.weather == Weather.RAIN:
 		Sound.play_ambience("rain")
 	farm._hud.show()
-	var now := Time.get_unix_time_from_system()
-	for zombie in line:
+	for zombie in battle.line:
 		zombie.is_away = false
 		zombie.meal = &""
+	if battle is EndlessInvasion:
+		_end_endless(battle, down)
+	elif battle is Raid:
+		_end_raid(battle, is_won)
+	else:
+		_end_invasion(battle, is_won, down, beaten)
+	farm.army.changed.emit()
+	farm._saver.save_soon()
+
+
+## Beaten zombies go back into the ground for a while, without needing a grave.
+## Returns what to say about them.
+func _bury(down: Array[Zombie]) -> String:
+	var now := Time.get_unix_time_from_system()
 	for zombie in down:
-		zombie.back_at = now + ZombieTypes.ALL[zombie.type]["seconds"] * REGROW_TIME
-	var wins := farm.records.wins_at(rival)
+		zombie.back_at = now + ZombieTypes.ALL[zombie.type]["seconds"] * REGROW_TIME * Natures.effect(zombie.nature, "rest")
+	return "" if down.is_empty() else "\nThe ones who were knocked out will be back soon."
+
+
+## A win counts for every zombie that went. Returns those with a new star.
+func _promote(line: Array[Zombie]) -> Array[Zombie]:
+	var promoted: Array[Zombie] = []
+	for zombie in line:
+		var rank := zombie.rank()
+		zombie.wins += 1
+		if zombie.rank() > rank:
+			promoted.append(zombie)
+	return promoted
+
+
+func _end_invasion(battle: Invasion, is_won: bool, down: Array[Zombie], beaten: int) -> void:
+	var line := battle.line
+	var rival := battle.rival
+	var wins := battle.wins
 	var closed := Rival.ALL.keys().filter(func(id: StringName) -> bool: return not Rival.is_open(id, farm.records))
+	var had_endless := EndlessInvasion.is_open(farm.records)
 	var gold := Rival.gold(rival, wins) if is_won else beaten * Rival.CONSOLATION
 	var news := ""
 	var promoted: Array[Zombie] = []
 	if is_won:
+		promoted = _promote(line)
 		for zombie in line:
-			var rank := zombie.rank()
-			zombie.wins += 1
-			if zombie.rank() > rank:
-				promoted.append(zombie)
+			gold += roundi(Rival.gold(rival, wins) * Natures.effect(zombie.nature, "gold", 0.0))
 		news = "You brought home %d gold and %s!" % [gold, Rival.brains_text(rival, wins)]
 		farm.inventory.add_brains(Rival.brains(rival, wins))
 		farm.records.add_win(rival)
@@ -247,20 +299,58 @@ func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 		for id: StringName in closed:
 			if Rival.is_open(id, farm.records):
 				news += "\nYou can now invade %s!" % Rival.title(id)
+		if not had_endless and EndlessInvasion.is_open(farm.records):
+			news += "\nThe endless invasion is open! Find it in the Invasion menu."
 		farm.records.beat(&"best_loot", gold)
 	elif gold > 0:
 		news = "The guards held out, but you grabbed %d gold on the way." % gold
 	else:
 		news = "The guards held out this time."
 	farm._earn_gold(gold)
-	if not down.is_empty():
-		news += "\nThe ones who were knocked out will be back soon."
-	farm.army.changed.emit()
-	farm._results_panel.open("Victory!" if is_won else "Not this time", news, line, fighters, promoted)
+	news += _bury(down)
+	farm._results_panel.open("Victory!" if is_won else "Not this time", news, line, battle.zombies, promoted)
 	if is_won:
 		farm._hud.add_child(Confetti.new())
 		farm._gain_xp(Rival.xp(rival, wins))
-	farm._saver.save_soon()
+
+
+func _end_endless(battle: EndlessInvasion, down: Array[Zombie]) -> void:
+	var waves := battle.beaten_waves()
+	var gold := EndlessInvasion.gold(waves)
+	var brains := EndlessInvasion.brains(waves)
+	var is_record := waves > battle.best
+	farm.records.beat(&"best_wave", waves)
+	farm.inventory.add_brains(brains)
+	farm._earn_gold(gold)
+	# As good as a win once a boss was beaten.
+	var promoted: Array[Zombie] = _promote(battle.line) if brains > 0 else ([] as Array[Zombie])
+	var news := "Waves beaten: %d" % waves
+	if waves > 0:
+		news += "\nYou brought home %d gold!" % gold if brains == 0 else \
+			"\nYou brought home %d gold and %s!" % [gold, "a brain" if brains == 1 else "%d brains" % brains]
+	news += _bury(down)
+	farm._results_panel.open("A new record!" if is_record else "Endless invasion", news, battle.line, battle.zombies, promoted)
+	if is_record:
+		farm._hud.add_child(Confetti.new())
+	if waves > 0:
+		farm._gain_xp(EndlessInvasion.xp(waves))
+
+
+## So close to home, the ones who were knocked out are up again at once.
+func _end_raid(battle: Raid, is_won: bool) -> void:
+	var promoted: Array[Zombie] = []
+	var news := "They ran around your farm, got bored and went home. Nothing is missing."
+	if is_won:
+		var gold := Raid.gold(battle.rival, battle.wins)
+		promoted = _promote(battle.line)
+		farm.records.add(&"raids_beaten")
+		farm.inventory.add_brains(1)
+		farm._earn_gold(gold)
+		news = "They ran home and dropped %d gold and a brain!" % gold
+		farm._hud.add_child(Confetti.new())
+	farm._results_panel.open("You defended your farm!" if is_won else "Not this time", news, battle.line, battle.zombies, promoted)
+	if is_won:
+		farm._gain_xp(Raid.xp(battle.rival, battle.wins))
 
 
 ## Finds something for a helper to do. Helpers wait while the player is busy.

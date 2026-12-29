@@ -33,7 +33,7 @@ var _train := HudStyle.button("", Vector2(TEXT_WIDTH, 124), 34, HudStyle.SELECTE
 var _wake := HudStyle.button("", Vector2(TEXT_WIDTH, 96), 36, HudStyle.SELECTED)
 var _feed_title := HudStyle.paragraph("", 32, TEXT_WIDTH)
 var _meals := GridContainer.new()
-## More than two rows of meals scroll.
+## More than two rows of meals scroll, or one if there is a lot to read.
 var _meal_list := ScrollContainer.new()
 var _meal_cards: Dictionary[StringName, PictureCard] = {}
 var _release := HudStyle.button("", Vector2(TEXT_WIDTH, 80), 32, HudStyle.STOP)
@@ -113,10 +113,12 @@ func refresh(barn: Barn, brains: int) -> void:
 		roundi(_zombie.stat("health")), roundi(_zombie.stat("damage")), roundi(_zombie.stat("speed") * 10)]
 	_stats.add_theme_font_size_override("font_size", HudStyle.fitting_size(_stats.text, 34, BESIDE))
 	var about := ZombieTypes.ALL[_zombie.type]
-	_about.text = about["ability"] if _zombie.name.is_empty() else "%s. %s" % [_zombie.kind(), about["ability"]]
+	_about.text = about["ability"] if _zombie.name.is_empty() else "%s\n%s" % [_zombie.kind(), about["ability"]]
 	if not _zombie.mutation.is_empty():
 		var mutation := ZombieTypes.MUTATIONS[_zombie.mutation]
 		_about.text += "\n%s: %s." % [mutation["title"], mutation["text"]]
+	if not _zombie.nature.is_empty():
+		_about.text += "\n" + Natures.text(_zombie.nature)
 	_about.text += "\nTap in battle for %s: %s." % [about["move"], about["move_text"]]
 	_stars.stars = _zombie.rank()
 	if _zombie.rank() < Zombie.RANKS.size():
@@ -129,7 +131,7 @@ func refresh(barn: Barn, brains: int) -> void:
 		_train.text = "Fully trained"
 	else:
 		_train.text = "Train for %s gold\n+%d%% health and damage (%d of %d)" % [HudStyle.number(price),
-			roundi(Zombie.TRAINING_BONUS * 100.0), _zombie.training, Zombie.MOST_TRAINING]
+			roundi(Zombie.TRAINING_BONUS * 100.0), _zombie.training, Zombie.training_limit]
 	var is_out := _zombie.is_out()
 	_wake.visible = is_out
 	_wake.text = "Knocked out for %s. Wake now for 1 brain" % PlotSign.brief_time(_zombie.seconds_out())
@@ -152,7 +154,7 @@ func refresh(barn: Barn, brains: int) -> void:
 	if shown == 0 and _zombie.meal.is_empty():
 		_feed_title.text = "Harvest something and you can feed it here before an invasion."
 	_meal_list.visible = shown > 0 and _zombie.meal.is_empty()
-	_meal_list.custom_minimum_size.y = mini(ceili(shown / 3.0), 2) * (PictureCard.CARD_SIZE.y + 14)
+	_meal_list.custom_minimum_size.y = mini(ceili(shown / 3.0), 1 if is_out or not _zombie.mutation.is_empty() else 2) * (PictureCard.CARD_SIZE.y + 14)
 	_release.text = "Really? It won't come back" if _is_sure else "Let it go"
 
 

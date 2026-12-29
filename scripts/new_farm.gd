@@ -1,0 +1,62 @@
+class_name NewFarm
+extends RefCounted
+## Starting over under a harvest moon, once the last level is reached. The farm
+## begins again from nothing, but every moon makes the next one easier, for good.
+
+## What each moon gives, up to the third one.
+const GOLD_BONUS := 0.2
+const XP_BONUS := 0.2
+const MOST_MOONS := 3
+## Counted in Records, like everything else that stays.
+const MOONS := &"harvest_moons"
+const PICTURE := preload("res://assets/sprites/effects/moon_stars.png")
+
+
+static func moons(records: Records) -> int:
+	return mini(records.count(MOONS), MOST_MOONS)
+
+
+## Extra gold for every harvest.
+static func gold_bonus(records: Records) -> float:
+	return GOLD_BONUS * moons(records)
+
+
+## The part of the usual XP that every level takes.
+static func level_part(records: Records) -> float:
+	return 1.0 - XP_BONUS * moons(records)
+
+
+static func text(of_moons: int) -> String:
+	return "%d%% more gold for every harvest, and levels that take %d%% less XP" % [
+		roundi(GOLD_BONUS * 100.0) * of_moons, roundi(XP_BONUS * 100.0) * of_moons]
+
+
+## The zombie that comes along: the one with the most wins and training.
+static func best_zombie(army: Army) -> Zombie:
+	var best: Zombie = null
+	for zombie in army.zombies:
+		if best == null or zombie.rank() * 2 + zombie.training > best.rank() * 2 + best.training:
+			best = zombie
+	return best
+
+
+## The save of the new farm: what stays, with one more moon.
+static func save_of(farm: Farm) -> Dictionary:
+	farm.records.add(MOONS)
+	var data := {"guide_done": true, "tips_seen": farm._guide.seen, "grown": farm.army.grown, "mutated": farm.army.mutated}
+	for kept: Dictionary in [farm.records.to_save(), farm.goals.to_save(), farm.trophies.to_save(), farm.outfit.to_save(),
+			farm.daily.to_save(), farm.promo_codes.to_save(), farm.challenges.to_save()]:
+		data.merge(kept)
+	# The neighbors have to be beaten again, one after the other.
+	data["wins_at"] = {}
+	var trophies: Dictionary[StringName, int] = {}
+	for id in farm.trophies.won:
+		var metal: StringName = Trophies.ALL[id]["metal"]
+		trophies[metal] = trophies.get(metal, 0) + 1
+	data["gold"] = Prices.STARTING_GOLD
+	data["owned"] = trophies
+	var best := best_zombie(farm.army)
+	if best:
+		best.back_at = 0.0
+		data["army"] = [best.to_save()]
+	return data

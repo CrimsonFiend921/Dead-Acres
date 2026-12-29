@@ -14,13 +14,13 @@ const CHEST := &"chest"
 ## They take turns, so that every fifth level is a chest: 21 is GOLD.
 const TURNS: Array[StringName] = [GOLD, ROOM, GROWTH, STRENGTH, CHEST]
 ## What one of each adds: parts of a price, crops, parts of a time, and parts of a stat.
-const STEPS: Dictionary[StringName, float] = {GOLD: 0.02, ROOM: 25.0, GROWTH: 0.01, STRENGTH: 0.01}
+const STEPS: Dictionary[StringName, float] = {GOLD: 0.02, ROOM: 25.0, GROWTH: 0.01, STRENGTH: 0.01, CHEST: 1.0}
 const TEXTS: Dictionary[StringName, String] = {
 	GOLD: "2% more gold for harvests",
 	ROOM: "Room for 25 more crops",
 	GROWTH: "Crops grow 1% faster",
 	STRENGTH: "Zombies 1% stronger",
-	CHEST: "A chest of gold and brains",
+	CHEST: "A chest, and more training for zombies",
 }
 const PICTURES: Dictionary[StringName, Texture2D] = {
 	GOLD: preload("res://assets/sprites/ui/gold_coin.png"),

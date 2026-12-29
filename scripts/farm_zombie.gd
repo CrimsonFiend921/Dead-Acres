@@ -67,7 +67,7 @@ func _process(delta: float) -> void:
 		return
 	_work_in -= delta
 	if _work_in <= 0.0:
-		_work_in = WORK_EVERY
+		_work_in = WORK_EVERY / Natures.effect(zombie.nature, "work")
 		wants_work.emit(self)
 
 

@@ -36,6 +36,12 @@ func save_soon() -> void:
 	farm.get_tree().create_timer(SAVE_DELAY).timeout.connect(save_now)
 
 
+## Also writes down when the player left, even if nothing changed.
+func save_on_leaving() -> void:
+	_is_save_due = true
+	save_now()
+
+
 func save_now() -> void:
 	if not _is_save_due or farm._is_erased:
 		return
@@ -61,6 +67,7 @@ func save_now() -> void:
 				saved.merge(structure.to_save())
 			saved_structures.append(saved)
 	var data := {
+		"saved_at": Time.get_unix_time_from_system(),
 		"farm_size": farm.farm_size, "crops_planted": farm.crops_planted,
 		"plots": saved_plots, "structures": saved_structures,
 		"guide_done": farm._guide.is_done, "tips_seen": farm._guide.seen, "barn_level": farm.barn_level, "bonus_change": farm._bonus_change,
@@ -74,6 +81,7 @@ func save_now() -> void:
 	data.merge(farm.goals.to_save())
 	data.merge(farm.challenges.to_save())
 	data.merge(farm.trophies.to_save())
+	data.merge(farm.raids.to_save())
 	data.merge(farm.army.to_save())
 	data.merge(farm.outfit.to_save())
 	data.merge(farm.daily.to_save())
@@ -94,16 +102,19 @@ func load_save() -> void:
 	if data.is_empty():
 		return
 	farm.farm_size = clampi(int(data.get("farm_size", 0)), Farm.START_SIZE, Farm.max_size)
+	farm.left_at = data.get("saved_at", 0.0)
 	farm.crops_planted = int(data.get("crops_planted", 0))
+	farm.records.restore(data)
 	farm.inventory.restore(data)
+	Experience.part = NewFarm.level_part(farm.records)
 	farm.experience.restore(data)
 	farm.energy.restore(data)
 	farm.promo_codes.restore(data)
 	farm.orders.restore(data)
-	farm.records.restore(data)
 	farm.goals.restore(data)
 	farm.challenges.restore(data)
 	farm.trophies.restore(data)
+	farm.raids.restore(data)
 	farm._bonus_change = data.get("bonus_change", 0.0)
 	farm.barn_level = clampi(int(data.get("barn_level", 0)), 0, Barn.LEVELS.size() - 1)
 	if data.has("barn"):

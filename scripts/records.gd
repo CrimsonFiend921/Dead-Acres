@@ -8,9 +8,12 @@ const TITLES: Dictionary[StringName, String] = {
 	&"zombies_grown": "Zombies grown",
 	&"invasions_won": "Invasions won",
 	&"best_loot": "Biggest loot",
+	&"best_wave": "Best endless wave",
+	&"raids_beaten": "Raids fought off",
 	&"orders_filled": "Orders filled",
 	&"dishes_cooked": "Dishes cooked",
 	&"golden_crops": "Golden crops",
+	&"harvest_moons": "Harvest moons",
 }
 
 ## Only counted for the goals, not shown on that screen.

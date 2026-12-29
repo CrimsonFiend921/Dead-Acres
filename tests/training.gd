@@ -7,7 +7,7 @@ func _initialize() -> void:
 		zombie.wins = 7
 		army.append(zombie.to_save())
 	army[2].erase("training")
-	await start({"farm_size": 7, "level": 10, "gold": 1000, "army": army, "tips_seen": ["zombie"], "present_day": "2099-01-01",
+	await start({"farm_size": 7, "level": 10, "gold": 1000, "army": army, "tips_seen": ["natures", "zombie"], "present_day": "2099-01-01",
 		"barn": {"col": 0, "row": 0, "level": 2, "crops": {"carrot": 9, "corn": 9, "tomato": 9, "potato": 9, "pumpkin": 9, "chili": 9, "garlic": 9}}})
 	GameSettings.set_tutorials(true)
 	var panel: Dialog = farm._zombie_panel
@@ -18,7 +18,7 @@ func _initialize() -> void:
 	panel.dismiss()
 	await wait(0.3)
 	farm.experience.level = 11
-	farm._guide.seen.assign([&"zombie"])
+	farm._guide.seen.assign([&"zombie", &"natures"])
 	var health := zombie.stat("health")
 	farm._keeper.show_zombie(zombie)
 	await wait(0.5)

@@ -2,7 +2,7 @@ extends "res://tests/base.gd"
 ## Levels 21 to 100, and the small bonus that each of them gives.
 func _initialize() -> void:
 	var zombie := Zombie.new(&"brutus")
-	await start({"farm_size": 8, "level": 20, "xp": 21400, "gold": 0, "brains": 0, "present_day": "2099-01-01", "army": [zombie.to_save()],
+	await start({"farm_size": 8, "level": 20, "xp": 21050, "gold": 0, "brains": 0, "present_day": "2099-01-01", "army": [zombie.to_save()],
 		"barn": {"col": 0, "row": 0, "crops": {}}, "plots": [{"col": 3, "row": 3, "state": "PLOWED", "crop": "", "planted_at": 0}]})
 	var health: float = farm.army.zombies[0].stat("health")
 	ok(farm.barn.capacity() == 100, "no bonus at level 20")
@@ -12,7 +12,7 @@ func _initialize() -> void:
 	await shot("ll_21")
 	farm._level_panel.dismiss()
 	await wait(0.3)
-	farm._gain_xp(22000 + 22500 + 23000 + 23500)
+	farm._gain_xp(21300 + 21450 + 21600 + 21750)
 	await wait(0.8)
 	ok(farm.experience.level == 25 and farm.barn.capacity() == 125 and farm.army.zombies[0].stat("health") > health, "level 25 has room for 25 more, and stronger zombies")
 	ok(farm.inventory.gold == 525 + (22 + 23 + 24) * 25 + 25 * 250, "level 25 is a chest: %d gold" % farm.inventory.gold)

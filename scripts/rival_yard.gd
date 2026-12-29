@@ -5,6 +5,8 @@ extends Control
 
 ## Where the ground starts, as a part of the screen's height.
 const HORIZON := 0.36
+## The part of the painted meadow that a raid shows.
+const HOME_ZOOM := 0.7
 const LOOKS: Dictionary[StringName, Dictionary] = {
 	&"pete": {"sky": [Color("8fd3f2"), Color("e3f5e1")], "hills": [Color("8fbf5e"), Color("7fb34c")],
 		"grass": Color("93c44c"), "patch": Color("8abb45"), "tuft": Color("5f9133"), "path": Color("c79a62")},
@@ -31,9 +33,14 @@ const CORN := preload("res://assets/sprites/crops/corn_mature.png")
 
 ## Whose farm this is, from Rival.ALL.
 var rival := Rival.FIRST
+## The barn on the player's own farm.
+var barn_level := 0
 
 
 func _draw() -> void:
+	if rival == Raid.HOME:
+		_draw_home()
+		return
 	var look := LOOKS[rival]
 	var sky: Array = look["sky"]
 	var ground := size.y * HORIZON
@@ -60,6 +67,18 @@ func _draw() -> void:
 			_furnish_ranch(ground)
 		_:
 			_furnish_farm(ground)
+
+
+## The player's own meadow, with the barn behind the zombies.
+func _draw_home() -> void:
+	var meadow: Texture2D = load(Ground.DAY)
+	var middle := meadow.get_size() / 2.0
+	var part := size * minf(meadow.get_width() / size.x, meadow.get_height() / size.y) * HOME_ZOOM
+	draw_texture_rect_region(meadow, Rect2(Vector2.ZERO, size), Rect2(middle - part / 2.0, part))
+	var barn := Barn.texture(barn_level)
+	_stand(barn, Vector2(size.x * 0.36, size.y * HORIZON + 130), 480.0 / barn.get_width() / Sprites.SHARP)
+	for x in range(int(size.x * 0.62), int(size.x) + 100, 200):
+		_stand(FENCE, Vector2(x + 60, size.y * HORIZON + 100), 1.9)
 
 
 # The middle of every yard is kept clear for the fight.

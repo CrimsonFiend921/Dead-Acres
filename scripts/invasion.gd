@@ -71,6 +71,7 @@ var _enter_in := 0.6
 var _next_zombie := 0
 var _hand_in := NEXT_HAND_SECONDS
 var _next_hand := 0
+var _hand_gap := NEXT_HAND_SECONDS
 var _yard := RivalYard.new()
 var _field := Node2D.new()
 var _counts := HudStyle.label("", 44)
@@ -99,7 +100,7 @@ func _ready() -> void:
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	top.offset_top = 70
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var title := HudStyle.label(Rival.title(rival), 60)
+	var title := HudStyle.label(_headline(), 60)
 	for text: Label in [title, _counts]:
 		HudStyle.outline(text, 18)
 	top.add_child(title)
@@ -154,21 +155,21 @@ func step(delta: float) -> void:
 		_enter_in = ENTER_SECONDS
 		_send_zombie()
 	_hand_in -= delta
-	if _hand_in <= 0.0 and _next_hand < Rival.hands(rival, wins):
-		_hand_in = NEXT_HAND_SECONDS
+	if _hand_in <= 0.0 and _next_hand < _guards():
+		_hand_in = _hand_gap
 		_send_hand()
 	for fighter in zombies:
 		if not fighter.is_down:
 			if not fighter.is_dreaming() and not fighter.is_focused and fighter.anger <= 0.0 \
-					and _is_in_view(fighter) and randf() < DREAM_CHANCE * delta:
+					and _is_in_view(fighter) and randf() < DREAM_CHANCE * delta * Natures.effect(fighter.zombie.nature, "dreams"):
 				fighter.start_dreaming()
 			fighter.act(delta, hands)
 	for fighter in hands:
 		if not fighter.is_down:
 			fighter.act(delta, zombies)
 	_teach()
-	if _next_hand == Rival.hands(rival, wins) and _standing(hands) == 0:
-		_end(true)
+	if _next_hand == _guards() and _standing(hands) == 0:
+		_clear()
 	elif _next_zombie == line.size() and _standing(zombies) == 0:
 		_end(false)
 
@@ -200,15 +201,35 @@ func _send_zombie() -> void:
 
 
 func _send_hand() -> void:
-	var fighter := Fighter.boss(Rival.stats(rival, _next_hand, wins), Rival.ALL[rival]["boss"]) \
-			if Rival.is_boss(rival, _next_hand, wins) else Fighter.farmhand(
-			Rival.stats(rival, _next_hand, wins), Rival.is_thrower(rival, _next_hand),
-			Rival.ALL[rival]["worn"], Outfit.PEOPLE[_next_hand % 2])
+	var fighter := _make_guard(_next_hand)
 	if fighter.splash > 0.0:
 		_hint.text = "Here comes %s!" % fighter.title
 		Sound.play("bark")
 	_next_hand += 1
 	_add(fighter, hands, _yard.get_viewport_rect().size.x + 90.0)
+
+
+## What the other kinds of battles do in their own way: the title, how many guards
+## come, what each of them is like, and what happens once all of them are beaten.
+func _headline() -> String:
+	return Rival.title(rival)
+
+
+func _guards() -> int:
+	return Rival.hands(rival, wins)
+
+
+func _make_guard(index: int) -> Fighter:
+	return _dressed_guard(Rival.stats(rival, index, wins), index, Rival.is_boss(rival, index, wins))
+
+
+func _dressed_guard(stats: Dictionary, index: int, is_boss: bool) -> Fighter:
+	return Fighter.boss(stats, Rival.ALL[rival]["boss"]) if is_boss else Fighter.farmhand(
+		stats, Rival.is_thrower(rival, index), Rival.ALL[rival]["worn"], Outfit.PEOPLE[index % 2])
+
+
+func _clear() -> void:
+	_end(true)
 
 
 func _add(fighter: Fighter, side: Array[Fighter], x: float) -> void:
@@ -415,7 +436,7 @@ func _standing(side: Array[Fighter]) -> int:
 func _show_counts() -> void:
 	_counts.text = "Zombies %d     Guards %d" % [
 		_standing(zombies) + line.size() - _next_zombie,
-		_standing(hands) + Rival.hands(rival, wins) - _next_hand]
+		_standing(hands) + _guards() - _next_hand]
 
 
 func _end(is_won: bool) -> void:

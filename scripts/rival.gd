@@ -71,7 +71,6 @@ static func is_thrower(id: StringName, index: int) -> bool:
 ## The stats of the one who comes out at `index`.
 static func stats(id: StringName, index: int, wins: int) -> Dictionary:
 	var result: Dictionary
-	var grown := mini(wins, MOST_WINS)
 	if is_boss(id, index, wins):
 		result = HAND.duplicate()
 		var boss: Dictionary = ALL[id]["boss"]
@@ -81,9 +80,15 @@ static func stats(id: StringName, index: int, wins: int) -> Dictionary:
 			result[stat] = boss[stat]
 	else:
 		result = (THROWER if is_thrower(id, index) else HAND).duplicate()
-	result["health"] *= ALL[id]["power"] * (1.0 + HEALTH_STEP * grown)
-	result["damage"] *= ALL[id]["power"] * (1.0 + DAMAGE_STEP * grown)
+	result["health"] *= strength(id, wins).x
+	result["damage"] *= strength(id, wins).y
 	return result
+
+
+## How many times the first guard's health and damage they have.
+static func strength(id: StringName, wins: int) -> Vector2:
+	var grown := mini(wins, MOST_WINS)
+	return Vector2(1.0 + HEALTH_STEP * grown, 1.0 + DAMAGE_STEP * grown) * float(ALL[id]["power"])
 
 
 static func gold(id: StringName, wins: int) -> int:

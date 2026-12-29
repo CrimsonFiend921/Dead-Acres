@@ -7,7 +7,7 @@ extends Node2D
 ## The farm saves itself after every change. Larger jobs have scripts of their
 ## own: FarmBuilder, FarmLessons, FarmSaver, FarmView and ZombieKeeper.
 
-enum Mode { WORK, PLACE, EDIT, DIG }
+enum Mode { WORK, PLACE, EDIT, DIG, PHOTO }
 
 const CROPS: Dictionary[StringName, String] = {
 	&"carrot": "Carrot",
@@ -92,6 +92,9 @@ var orders := Orders.new()
 var records := Records.new()
 var goals := Goals.new(records)
 var challenges := Challenges.new(records)
+var raids := Raids.new()
+## When the farm was last saved, or 0 for a new one.
+var left_at := 0.0
 var golden_chance := GOLDEN_CHANCE
 var trophies := Trophies.new()
 var army := Army.new()
@@ -155,6 +158,8 @@ var _new_trophies: Array[StringName] = []
 var _told_goals: Array[StringName] = []
 var _told_challenges := 0
 var _daily_panel := DailyPanel.new()
+var _homecoming := Homecoming.new(self)
+var _homecoming_panel := HomecomingPanel.new()
 var _guide := Guide.new()
 var _hint := Message.new()
 ## The player saw a tip that isn't saved yet.
@@ -163,6 +168,7 @@ var _is_tip_new := false
 var _dialog_tips: Dictionary[Dialog, StringName] = {}
 ## The battle that covers the farm, or null.
 var _invasion: Invasion
+var _photo_mode: PhotoMode
 ## Parts of a coin from harvest bonuses, until they make a whole one.
 var _bonus_change := 0.0
 ## The last level the player has seen the news about.
@@ -267,6 +273,7 @@ func _ready() -> void:
 	_settings_panel.code_entered.connect(_use_code)
 	_farmer_panel.chosen.connect(_choose_farmer)
 	_farmer_panel.closed.connect(_offer_present)
+	_homecoming_panel.closed.connect(_offer_present)
 	_daily_panel.claim_pressed.connect(_open_present)
 	_goals_panel.collect_pressed.connect(_collect_goal)
 	_goals_panel.challenge_pressed.connect(_challenge_keeper.collect)
@@ -279,7 +286,7 @@ func _ready() -> void:
 			if dialog.visible:
 				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
 	_settings_panel.closed.connect(_apply_tutorials)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
 		_hud.add_child(dialog)
 	_add_guide()
 	inventory.changed.connect(_show_inventory)
@@ -307,6 +314,7 @@ func _ready() -> void:
 	_corner.add_child(_weather_button)
 	_hud.layer = 2
 	add_child(_sky)
+	Experience.part = 1.0
 	_saver.load_save()
 	_farmer.position = _farmer_home()
 	_follow_weather(true)
@@ -345,7 +353,22 @@ func _ready() -> void:
 	if outfit.person.is_empty():
 		_farmer_panel.popup()
 	else:
-		_offer_present()
+		_welcome_back()
+
+
+## Tells what went on while the player was away, before the present of the day.
+func _welcome_back() -> void:
+	var away := Time.get_unix_time_from_system() - left_at
+	if left_at > 0.0 and away >= Homecoming.LEAST_SECONDS and _invasion == null and mode == Mode.WORK:
+		# The plots find out what ripened.
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var lines := _homecoming.look_around(away)
+		left_at = 0.0
+		if not lines.is_empty():
+			_homecoming_panel.open(away, lines)
+			return
+	_offer_present()
 
 
 func _offer_present() -> void:
@@ -367,11 +390,16 @@ func _notification(what: int) -> void:
 		# Android can end a paused app without warning.
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_EXIT_TREE:
 			_fingers.clear()
+			if what == NOTIFICATION_APPLICATION_PAUSED:
+				left_at = Time.get_unix_time_from_system()
+				_saver.save_on_leaving()
 			_saver.save_now()
 			if what == NOTIFICATION_APPLICATION_PAUSED and GameSettings.has_reminders():
 				Reminders.schedule(_plan_reminders())
 		NOTIFICATION_APPLICATION_RESUMED:
 			Reminders.cancel()
+			if is_node_ready() and not _hud.get_children().any(func(child: Node) -> bool: return child is Dialog and child.visible):
+				_welcome_back()
 
 
 ## The phone's back button backs out of what is open before it quits.
@@ -379,6 +407,8 @@ func _go_back() -> void:
 	var dialogs := _hud.get_children().filter(func(child: Node) -> bool: return child is Dialog and child.visible)
 	if _invasion:
 		_invasion.retreat_now()
+	elif _photo_mode:
+		_photo_mode.back()
 	elif not dialogs.is_empty():
 		dialogs[-1].dismiss()
 	elif _icons.is_open:
@@ -423,7 +453,7 @@ func _go_home() -> void:
 ## Opens what is behind an icon, or closes a bottom menu that is already open.
 func _toggle_menu(menu: StringName) -> void:
 	_icons.set_open(false)
-	if menu in [&"goals", &"trophies", &"high_score", &"settings", &"home"]:
+	if menu in [&"goals", &"trophies", &"high_score", &"photo", &"new_farm", &"settings", &"home"]:
 		_menu.close()
 		match menu:
 			&"goals":
@@ -432,6 +462,10 @@ func _toggle_menu(menu: StringName) -> void:
 				_trophies_panel.open(self)
 			&"high_score":
 				_records_panel.open(records, experience.level)
+			&"new_farm":
+				_tell_about_new_farm()
+			&"photo":
+				_start_photo()
 			&"settings":
 				_settings_panel.open()
 			&"home":
@@ -445,6 +479,21 @@ func _toggle_menu(menu: StringName) -> void:
 	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty(), plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()), _ripe_cells().size(), _bare_cells().size(),
 		_care.dry_cells().size(), experience.level)
 	_menu.open(menu)
+
+
+## Leaves only the farm on the screen.
+func _start_photo() -> void:
+	mode = Mode.PHOTO
+	get_tree().set_group(PlotSign.GROUP, "modulate", Color.TRANSPARENT)
+	_hud.hide()
+	_photo_mode = PhotoMode.new(experience.level)
+	_photo_mode.closed.connect(func() -> void:
+		_photo_mode.queue_free()
+		_photo_mode = null
+		get_tree().set_group(PlotSign.GROUP, "modulate", Color.WHITE)
+		_hud.show()
+		_stop())
+	add_child(_photo_mode)
 
 
 ## Opens the Store where it sells `id`.
@@ -594,6 +643,7 @@ func _show_level() -> void:
 
 ## The bonuses from the levels after 20.
 func _apply_perks() -> void:
+	Zombie.training_limit = Zombie.MOST_TRAINING + int(Perks.total(Perks.CHEST, experience.level))
 	Zombie.farm_strength = Perks.total(Perks.STRENGTH, experience.level)
 	if barn:
 		barn.extra_room = roundi(Perks.total(Perks.ROOM, experience.level))
@@ -841,10 +891,29 @@ func _win_trophies() -> void:
 	_new_trophies.append_array(new)
 
 
+func _is_busy() -> bool:
+	return _is_pressing or _invasion != null or mode != Mode.WORK or not _menu.current.is_empty() \
+		or _icons.is_open or _celebrated_level != experience.level
+
+
+## A neighbor is at the gate. The player can let the zombies fight, or leave it.
+func _announce_raid() -> void:
+	if not raids.is_due(experience.level, records) or _is_busy() or _keeper.defenders().size() < InvasionPicker.FEWEST:
+		return
+	raids.plan_next()
+	_saver.save_soon()
+	var from := raids.pick_neighbor(records)
+	var text := "%s wants the gold back and sent %d guards! Your zombies can chase them off. It costs no energy, and you can lose nothing." % [
+		Rival.ALL[from]["short"], Raid.raiders(from, records.wins_at(from), _keeper._has_fence())]
+	if _keeper._has_fence():
+		text += "\nYour sentry fence kept some of them out."
+	_ask_panel.ask("A raid on your farm!", preload("res://assets/sprites/buildings/sentry_fence.png"), text, "Defend the farm", _keeper.defend.bind(from))
+	Sound.play("bark")
+
+
 ## Tells about new trophies when nothing else is going on.
 func _celebrate_trophies() -> void:
-	if _new_trophies.is_empty() or _is_pressing or _invasion or mode != Mode.WORK or not _menu.current.is_empty() \
-			or _icons.is_open or _celebrated_level != experience.level:
+	if _new_trophies.is_empty() or _is_busy():
 		return
 	var id := _new_trophies[-1]
 	if _new_trophies.size() == 1:
@@ -864,6 +933,32 @@ func _place_trophy(metal: StringName) -> void:
 		_builder.start_placing(metal)
 	else:
 		_hint.text = "This trophy stands on your farm already."
+
+
+## What a new farm would be like, and from the last level on the way to it.
+func _tell_about_new_farm() -> void:
+	var moons := NewFarm.moons(records)
+	var text := "" if moons == 0 else "Harvest moons so far: %d\nThey give you %s.\n" % [records.count(NewFarm.MOONS), NewFarm.text(moons)]
+	if moons < NewFarm.MOST_MOONS:
+		text += "The next moon makes it %s, for good.\n" % NewFarm.text(moons + 1)
+	if experience.level < Experience.MAX_LEVEL:
+		_ask_panel.tell("New farm", NewFarm.PICTURE,
+			text + "At level %d you can begin again under a harvest moon. You are at level %d." % [Experience.MAX_LEVEL, experience.level])
+		return
+	_ask_panel.ask("New farm", NewFarm.PICTURE,
+		text + "You begin again at level 1, with an empty farm. Your trophies, clothes, records and crop mastery stay, and your best zombie comes along.",
+		"Begin a new farm", func() -> void:
+			# The first question is still closing.
+			await get_tree().create_timer(0.2).timeout
+			_ask_panel.ask("Are you sure?", NewFarm.PICTURE, "Your buildings, land, gold, brains and the other zombies stay behind. This can't be undone.",
+				"Yes, leave this farm", _begin_new_farm, true, HudStyle.STOP))
+
+
+func _begin_new_farm() -> void:
+	var data := NewFarm.save_of(self)
+	_is_erased = true
+	SaveFile.write(data)
+	get_tree().reload_current_scene()
 
 
 ## The save is gone already. Leaving must not write it again.
@@ -917,6 +1012,7 @@ func _process(delta: float) -> void:
 	_hint.waits = _guide.is_leading() or is_covered or _icons.is_open or not _menu.current.is_empty()
 	_hint.stays = mode != Mode.WORK
 	if not is_covered:
+		_announce_raid()
 		_celebrate_trophies()
 	_show_ripe_crops(delta)
 	_care.follow()
@@ -1566,7 +1662,7 @@ func _match_neighbors(cell: Vector2i) -> void:
 
 ## The part of a crop's price the player gets on top when harvesting here.
 func _harvest_bonus(cell: Vector2i) -> float:
-	var bonus := Perks.total(Perks.GOLD, experience.level) + Mastery.bonus(plots[cell].crop_id, records)
+	var bonus := Perks.total(Perks.GOLD, experience.level) + Mastery.bonus(plots[cell].crop_id, records) + NewFarm.gold_bonus(records)
 	if plots[cell].is_matched:
 		bonus += Neighbors.MATCH_BONUS
 	if Neighbors.find_helper(structures, cell, &"scarecrow") != Ground.NO_CELL:

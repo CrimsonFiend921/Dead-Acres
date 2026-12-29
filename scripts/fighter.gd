@@ -41,6 +41,9 @@ var thrown := &"tomato"
 var title := ""
 var splash := 0.0
 
+## Without an enemy it walks back to here.
+var waits_at := INF
+
 var is_down := false
 ## Health it has taken from the other side.
 var dealt := 0.0
@@ -165,11 +168,17 @@ func act(delta: float, enemies: Array[Fighter]) -> void:
 			_bubble.hide()
 		return
 	var target := _nearest(enemies)
+	if target == null and position.x > waits_at:
+		_face(-1.0)
+		_play(&"walk")
+		position.x -= WALK * delta * 1.5
+		return
 	if target == null:
+		_face(1.0)
 		_play(&"idle")
 		return
 	if zombie:
-		charge = minf(1.0, charge + delta / CHARGE_SECONDS)
+		charge = minf(1.0, charge + delta / CHARGE_SECONDS * Natures.effect(zombie.nature, "charge"))
 	var way := target.position - position
 	_face(way.x)
 	if way.length() > reach * TILE:
@@ -193,7 +202,7 @@ func start_dreaming() -> void:
 ## The player's tap brings it back, angrier than before.
 func wake() -> void:
 	dream = 0.0
-	anger = ANGER_SECONDS
+	anger = ANGER_SECONDS * Natures.effect(zombie.nature, "anger")
 	_bubble.hide()
 
 
@@ -221,6 +230,12 @@ func take_damage(amount: float) -> float:
 	_hurt.tween_property(self, "modulate:a", 0.0, 0.5).set_delay(0.4)
 	_hurt.tween_callback(hide)
 	return lost
+
+
+## Gets a part of its health back.
+func rest(part: float) -> void:
+	health = minf(most_health, health + most_health * part)
+	queue_redraw()
 
 
 func celebrate() -> void:

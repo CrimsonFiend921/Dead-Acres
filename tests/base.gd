@@ -9,6 +9,10 @@ var chooses := false
 var wins_trophies := false
 ## The same for the challenges of the day, which are picked at random.
 var has_challenges := false
+## A raid by the neighbors, which comes with a question.
+var has_raids := false
+## Leaves the screen that welcomes the player back open.
+var shows_news := false
 
 
 func save_as(d: Dictionary) -> void:
@@ -29,9 +33,12 @@ func start(d := {}) -> void:
 	Phrases.use(language if not language.is_empty() else "en")
 	change_scene_to_file("res://scenes/farm.tscn")
 	await frames(3)
+	if shows_news: await wait(0.4)
 	farm = current_scene
 	GameSettings.set_tutorials(teaches); farm._guide.is_done = not teaches; farm._guide.refresh()
 	farm.golden_chance = 0.0
+	if not has_raids:
+		farm.raids.next_at = 1e11
 	if not has_challenges:
 		farm.challenges.tasks.clear()
 		farm.challenges.day = "9999-12-31"
@@ -40,6 +47,7 @@ func start(d := {}) -> void:
 		farm._new_trophies.clear()
 	await wait(0.4)
 	if farm._farmer_panel.visible and not chooses: farm._farmer_panel.chosen.emit(&"man"); farm._farmer_panel.dismiss(); await wait(0.3)
+	if farm._homecoming_panel.visible and not shows_news: farm._homecoming_panel.dismiss(); await wait(0.3)
 	if farm._daily_panel.visible: farm._daily_panel.dismiss(); await wait(0.3)
 
 

@@ -6,6 +6,7 @@ signal invade_pressed(line: Array[Zombie], rival: StringName)
 
 ## Fewer zombies than this never leave the farm.
 const FEWEST := 3
+const FARM_SIZE := Vector2(244, 92)
 const SLOT_SIZE := Vector2(116, 120)
 
 ## The farm the player chose.
@@ -29,8 +30,8 @@ func _init() -> void:
 	var farms := HBoxContainer.new()
 	farms.alignment = BoxContainer.ALIGNMENT_CENTER
 	farms.add_theme_constant_override("separation", 14)
-	for id in Rival.ALL:
-		var farm := HudStyle.button("", Vector2(320, 92), 30, HudStyle.CARD)
+	for id: StringName in Rival.ALL.keys() + [EndlessInvasion.ID]:
+		var farm := HudStyle.button("", FARM_SIZE, 30, HudStyle.CARD)
 		farm.pressed.connect(func() -> void:
 			rival = id
 			_show())
@@ -71,6 +72,10 @@ func refresh(army: Army, energy: Energy, records: Records) -> void:
 	_show()
 
 
+func line() -> Array[Zombie]:
+	return _line.zombies.duplicate()
+
+
 ## The button that starts the invasion.
 func go_spot() -> Rect2:
 	return _go.get_global_rect() if not _go.disabled else Pointer.NOWHERE
@@ -78,20 +83,22 @@ func go_spot() -> Rect2:
 
 func _show() -> void:
 	for id in _farms:
-		var missing := Rival.wins_missing(id, _records)
-		_farms[id].text = Rival.ALL[id]["short"] if missing == 0 else "Win %d more at\n%s" % [
-			missing, Rival.ALL[Rival.before(id)]["short"]]
+		var is_endless := id == EndlessInvasion.ID
+		var missing := EndlessInvasion.wins_missing(_records) if is_endless else Rival.wins_missing(id, _records)
+		var before: StringName = Rival.ALL.keys()[-1] if is_endless else Rival.before(id)
+		_farms[id].text = ("Endless" if is_endless else Rival.ALL[id]["short"]) if missing == 0 else "Win %d more at\n%s" % [
+			missing, Rival.ALL[before]["short"]]
 		# A farm further on says what it takes once the one before is open.
-		if missing > 0 and not Rival.is_open(Rival.before(id), _records):
+		if missing > 0 and not Rival.is_open(before, _records):
 			_farms[id].text = "???"
 		_farms[id].disabled = missing > 0
+		_farms[id].add_theme_font_size_override("font_size", 30 if missing == 0 else 25)
 		HudStyle.style_button(_farms[id], HudStyle.SELECTED if id == rival else HudStyle.CARD)
-	var wins := _records.wins_at(rival)
-	var guards := Rival.hands(rival, wins)
-	_about.text = "%s. Win %d gold and %s!" % [
-		"%s and %d guards" % [Rival.ALL[rival]["short"], guards - 1] if Rival.ALL[rival].has("boss")
-			else "%d guards" % guards,
-		Rival.gold(rival, wins), Rival.brains_text(rival, wins)]
+	if rival == EndlessInvasion.ID:
+		var best := _records.count(&"best_wave")
+		_about.text = "Wave after wave of guards. Your best: %d" % best if best > 0 else "Wave after wave of guards. How far can you get?"
+	else:
+		_about.text = _describe()
 	var count := _line.zombies.size()
 	var cost := count * Energy.PER_ZOMBIE
 	_go.text = "Invade for %d energy" % cost if count > 0 else "Invade"
@@ -115,6 +122,16 @@ func _show() -> void:
 			slot.show_zombie(_army.zombies[index])
 			slot.disabled = slot.zombie.is_out()
 			slot.modulate.a = 0.35 if slot.zombie in _line.zombies else 1.0
+
+
+## Who guards the chosen farm, and what a win brings.
+func _describe() -> String:
+	var wins := _records.wins_at(rival)
+	var guards := Rival.hands(rival, wins)
+	return "%s. Win %d gold and %s!" % [
+		"%s and %d guards" % [Rival.ALL[rival]["short"], guards - 1] if Rival.ALL[rival].has("boss")
+			else "%d guards" % guards,
+		Rival.gold(rival, wins), Rival.brains_text(rival, wins)]
 
 
 func _switch(zombie: Zombie) -> void:

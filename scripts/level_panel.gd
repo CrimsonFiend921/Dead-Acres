@@ -4,6 +4,7 @@ extends Dialog
 
 const PICTURE_SIZE := Vector2(130, 130)
 const COLUMNS := 3
+const MOST_SHOWN := 9
 const BRAIN := preload("res://assets/sprites/ui/brain_icon.png")
 
 var _rank := HudStyle.label("", 44)
@@ -100,7 +101,10 @@ func open(level: int, unlocked: Array[StringName]) -> void:
 	for old in _grid.get_children():
 		_grid.remove_child(old)
 		old.queue_free()
-	for id in unlocked:
+	# Many levels at once bring more than fits.
+	if unlocked.size() > MOST_SHOWN:
+		_news.text = "New in your game: %d things, such as" % unlocked.size()
+	for id in unlocked.slice(-MOST_SHOWN):
 		var thing := VBoxContainer.new()
 		thing.add_child(HudStyle.picture(picture_of(id), PICTURE_SIZE))
 		thing.add_child(HudStyle.label(name_of(id), 32))

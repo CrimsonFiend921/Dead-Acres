@@ -22,6 +22,8 @@ const TIME_BASELINE := 30.0
 const TIME_SIZE := 46
 const TIME_OUTLINE := 14
 
+const GROUP := &"plot_signs"
+
 ## The picture on the badge.
 var icon: Texture2D = preload("res://assets/sprites/ui/check.png")
 
@@ -33,6 +35,8 @@ var _is_ripe := false
 
 
 func _init() -> void:
+	add_to_group(GROUP)
+	add_to_group(GROUP)
 	z_index = 2
 	# Signs stay bright at night.
 	var bright := CanvasItemMaterial.new()

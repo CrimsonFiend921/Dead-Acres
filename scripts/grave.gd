@@ -72,6 +72,7 @@ func finish_now() -> void:
 ## Empties the grave and returns the zombie that was in it.
 func raise() -> Zombie:
 	var zombie := Zombie.new(type, mutation)
+	zombie.nature = Natures.pick()
 	type = &""
 	mutation = &""
 	_pose = ""

@@ -162,7 +162,8 @@ original. Nothing from the original game is reused.
   harvested from a plot brings one more, if the barn has room.
 - **Training:** from level 11 a zombie can be trained with gold, up to 10 times. Each
   training adds 5% health and damage for good. The first costs 400 gold and every next
-  one 1.4 times as much, about 27,000 gold for all ten. Most players will reach
+  one 1.4 times as much, about 27,000 gold for all ten. From level 25 on, every fifth
+  level allows one more, up to 26 at level 100. Most players will reach
   level 10 with gold left over, and this is where it goes. The last growth steps
   of Bristle's farm are meant for trained zombies with stars.
 - **Special moves:** after 9 seconds of fighting a bolt floats over a zombie, and
@@ -358,11 +359,12 @@ owns always work.
 | 19 | Fancy bush |
 | 20 | Gold Shambo |
 
-The last level is 100. From level 20 on, every level needs 500 XP more than the one
-before, up to 61,000. Each of them pays 25 gold for each of its number and a brain, and
+The last level is 100. From level 20 on, every level needs 150 XP more than the one
+before, up to 33,000. Each of them pays 25 gold for each of its number and a brain, and
 adds a small bonus for good, in turns (`scripts/perks.gd`): 2% more gold for harvests,
 room for 25 more crops, crops that grow 1% faster, and zombies 1% stronger. Every fifth
-level is a chest instead: 250 gold for each of its number, and 3 brains. At level 100
+level is a chest instead: 250 gold for each of its number, 3 brains and one more
+training for every zombie. At level 100
 that is 32% more gold, 400 more crops, 16% faster and 16% stronger.
 
 ### Goals
@@ -421,3 +423,52 @@ Old Pete's farm in numbers:
 | 20 | 10 | 460 | 5 | 115 |
 
 A lost invasion pays 4 gold for every farmhand beaten.
+
+### Endless invasion
+
+Opens after a win at Baron Bristle's (`scripts/endless_invasion.gd`). The first wave
+has 3 guards, twice as strong as Old Pete's first ones. Each wave adds 12% health and
+9% damage, and every second wave a guard, up to 8. Grandpa Plum and Baron Bristle take
+turns leading every fifth wave. Zombies get a quarter of their health back between
+waves. A beaten wave pays 20 gold plus 10 for its number, and XP 4 times its number.
+The bosses pay 1, 2, 3 brains and so on. The best wave is in High Score.
+
+### Raids
+
+From level 9, and after a win somewhere, a neighbor raids the farm every 18 to 30
+hours, while the player is there (`scripts/raids.gd`, `scripts/raid.gd`). They are 15%
+weaker than at home and come without the farmer. A sentry fence keeps two of them out.
+Defending costs no energy and nobody has to rest after it. A win pays half the gold and
+XP of an invasion there and one brain. Nothing is ever lost.
+
+### Personalities
+
+Every zombie rises with one of nine, for good (`scripts/natures.gd`): Brave, Lazy,
+Quick, Hungry, Grumpy, Dreamy, Busy, Lucky and Tough. Older zombies get one when the
+farm is opened.
+
+### From level 1 to 100
+
+A simulated player reaches level 20 after about 2 weeks and level 100 after about 7
+months of two visits of 10 minutes a day, or 6 months of four. From level 20 on every
+level needs 150 XP more than the one before. Late farms earn 30,000 to 60,000 gold a
+day, and the extra trainings are what it goes to: all 26 for eight zombies cost
+several times what a farm earns on the way to level 100. Nobody has played it yet.
+
+### Farm photo
+
+A button behind the planks hides everything but the farm. The picture goes to the
+phone's gallery, in Pictures/Dead Acres, and can be shared from there (Android 10 or
+later, `scripts/photo_mode.gd`, `scripts/photos.gd`, `addons/reminders`).
+
+### New farm
+
+At level 100 the player can begin again (`scripts/new_farm.gd`). Trophies, clothes,
+records, goals and crop mastery stay, and the best zombie comes along. Every time gives a
+harvest moon: 20% more gold for every harvest and levels that take 20% less XP, up to
+three moons.
+
+### Welcome back
+
+After 20 minutes or more away, a screen tells what happened (`scripts/homecoming.gd`).
+The helpers do every job they find once: harvest, plow, plant and water.

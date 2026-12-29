@@ -14,6 +14,8 @@ const SILENT := -60.0
 
 var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
+## For work that happens all at once.
+var is_muted := false
 var _music := AudioStreamPlayer.new()
 var _ambience := AudioStreamPlayer.new()
 var _playing := ""
@@ -56,6 +58,8 @@ func apply_volumes() -> void:
 
 ## A little higher or lower each time, so repeats don't sound stale.
 func play(id: String, spread := 0.06) -> void:
+	if is_muted:
+		return
 	var voice := _voices[_next]
 	_next = (_next + 1) % VOICES
 	voice.stream = load(SOUNDS % id)

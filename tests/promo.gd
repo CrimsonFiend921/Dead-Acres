@@ -19,7 +19,7 @@ func _initialize() -> void:
 	ok(farm.inventory.buy(&"corn", 5) and farm.inventory.gold == 9999999, "stays after buying")
 	await enter("testxp"); await wait(0.8); await shot("p_level")
 	ok(farm.experience.level == 100 and farm.experience.points == 0, "the highest level")
-	ok(farm._level_panel.visible and not farm._settings_panel.visible, "and it is celebrated"); farm._level_panel.dismiss(); await wait(1.0); await shot("p_farm")
+	ok(farm._level_panel.visible and not farm._settings_panel.visible, "and it is celebrated"); ok(farm._level_panel._panel.size.y < 1900, "in a window that fits"); farm._level_panel.dismiss(); await wait(1.0); await shot("p_farm")
 	farm._saver.save_soon(); farm._saver.save_now()
 	await start(SaveFile.read()); ok(farm.inventory.spend(500) and farm.inventory.gold == 9999999 and farm.experience.level == 100, "saved")
 	farm._settings_panel.open(); await wait(0.4); await enter("TESTXP"); ok(answer().begins_with("You already"), "remembered as used")

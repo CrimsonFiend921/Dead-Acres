@@ -1,6 +1,6 @@
 @tool
 extends EditorPlugin
-## Adds the Android library for notifications to every Android build.
+## Adds the Android library for notifications and farm photos to every Android build.
 
 var _export := LibraryExport.new()
 

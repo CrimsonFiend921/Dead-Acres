@@ -25,7 +25,7 @@ const CROPS: Dictionary[StringName, int] = {
 const TO_NEXT: Array[int] = [10, 25, 60, 130, 230, 380, 600, 900, 1300,
 	1800, 2500, 3400, 4500, 6000, 8000, 10500, 13500, 17000, 21000]
 ## After those, every level needs this much more than the one before.
-const LATE_STEP := 500
+const LATE_STEP := 150
 const MAX_LEVEL := 100
 ## What the player is called, from this level on.
 const RANKS: Dictionary[int, String] = {
@@ -49,6 +49,9 @@ const RANKS: Dictionary[int, String] = {
 const BIG_STEP := 5
 const BIG_BRAINS := 3
 
+## The part of the usual XP a level takes, see NewFarm.
+static var part := 1.0
+
 var level := 1
 ## Points earned since the last level.
 var points := 0
@@ -65,9 +68,8 @@ func earn(amount: int) -> bool:
 
 ## The XP that brings a player from this level to the one after it.
 static func to_next(from: int) -> int:
-	if from <= TO_NEXT.size():
-		return TO_NEXT[from - 1]
-	return TO_NEXT[-1] + (from - TO_NEXT.size()) * LATE_STEP
+	var points := TO_NEXT[from - 1] if from <= TO_NEXT.size() else TO_NEXT[-1] + (from - TO_NEXT.size()) * LATE_STEP
+	return points if part == 1.0 else roundi(points * part / 10.0) * 10
 
 
 static func rank(at_level: int) -> String:

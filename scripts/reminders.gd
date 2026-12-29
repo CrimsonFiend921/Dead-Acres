@@ -50,7 +50,7 @@ static func schedule(list: Array[Dictionary]) -> void:
 	if java == null:
 		return
 	for number in mini(list.size(), MOST):
-		java.schedule(_context(), number, list[number]["in"], 
+		java.schedule(context(), number, list[number]["in"], 
 			TranslationServer.translate(list[number]["title"]), TranslationServer.translate(list[number]["text"]))
 
 
@@ -58,7 +58,7 @@ static func schedule(list: Array[Dictionary]) -> void:
 static func cancel() -> void:
 	var java := _java()
 	if java:
-		java.cancelAll(_context(), MOST)
+		java.cancelAll(context(), MOST)
 
 
 static func _java() -> Object:
@@ -67,5 +67,5 @@ static func _java() -> Object:
 	return JavaClassWrapper.wrap(JAVA_CLASS)
 
 
-static func _context() -> Object:
+static func context() -> Object:
 	return Engine.get_singleton("AndroidRuntime").getApplicationContext()
