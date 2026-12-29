@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpfip3b0so4gt"
-path="res://.godot/imported/pumpkin_pie.svg-7c768a7772b0635f0578431820c0b9e1.ctex"
+uid="uid://1qr5ji4rhjfk"
+path="res://.godot/imported/kitchen.png-f3af47586a0051783af985b5789b1aa9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/standins/dishes/pumpkin_pie.svg"
-dest_files=["res://.godot/imported/pumpkin_pie.svg-7c768a7772b0635f0578431820c0b9e1.ctex"]
+source_file="res://assets/sprites/buildings/kitchen.png"
+dest_files=["res://.godot/imported/kitchen.png-f3af47586a0051783af985b5789b1aa9.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

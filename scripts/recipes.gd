@@ -20,7 +20,7 @@ static func title(id: StringName) -> String:
 
 
 static func picture(id: StringName) -> Texture2D:
-	return load("res://assets/standins/dishes/%s.svg" % id)
+	return load("res://assets/sprites/dishes/%s.png" % id)
 
 
 ## The level at which the player can grow everything in it.

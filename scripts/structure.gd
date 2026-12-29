@@ -10,7 +10,7 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"farmhouse": {"title": "House", "art": "buildings/farmhouse.png", "span": Vector2i(2, 2), "scale": Vector2(3.0, 3.0), "base": 135.0},
 	&"silo": {"title": "Silo", "art": "buildings/silo.png", "scale": Vector2(2.3, 2.3), "base": 58.0},
 	&"well": {"title": "Well", "art": "buildings/well.png", "scale": Vector2(2.0, 2.0), "base": 55.0},
-	&"kitchen": {"title": "Kitchen", "art": "res://assets/standins/kitchen.svg", "scale": Vector2(0.62, 0.62), "base": 52.0},
+	&"kitchen": {"title": "Kitchen", "art": "buildings/kitchen.png", "scale": Vector2(0.5, 0.5), "base": 62.0},
 	&"grave": {"title": "Grave", "art": "terrain/grave_plot_fresh.png", "scale": Vector2(2.1, 2.1), "base": 78.0},
 	&"order_board": {"title": "Order board", "art": "res://assets/standins/order_board.svg", "scale": Vector2(0.5, 0.5), "base": 40.0},
 	&"fence": {"title": "Fence", "art": "decorations/fence_straight.png", "scale": Vector2(1.84, 2.2), "base": 47.0},

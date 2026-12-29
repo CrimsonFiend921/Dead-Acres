@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dnw3budyw6f8f"
-path="res://.godot/imported/popcorn.svg-c2e06b7262efba9ddd6daed16f31ae3d.ctex"
+uid="uid://hrbpmrxqo1px"
+path="res://.godot/imported/popcorn.png-0dce8ebcf026616a24bdb5da60639632.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/standins/dishes/popcorn.svg"
-dest_files=["res://.godot/imported/popcorn.svg-c2e06b7262efba9ddd6daed16f31ae3d.ctex"]
+source_file="res://assets/sprites/dishes/popcorn.png"
+dest_files=["res://.godot/imported/popcorn.png-0dce8ebcf026616a24bdb5da60639632.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cgtcjy8lhcoqp"
-path="res://.godot/imported/bread.svg-cb1f193aba74f985145a9427a1b00440.ctex"
+uid="uid://dbe2v2i5sv5kx"
+path="res://.godot/imported/bread.png-ebe2b3e0d06e9d58f6b551855f5acc5b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/standins/dishes/bread.svg"
-dest_files=["res://.godot/imported/bread.svg-cb1f193aba74f985145a9427a1b00440.ctex"]
+source_file="res://assets/sprites/dishes/bread.png"
+dest_files=["res://.godot/imported/bread.png-ebe2b3e0d06e9d58f6b551855f5acc5b.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d5c5y7ahp3vv"
-path="res://.godot/imported/juice.svg-e2357d95a01d5bc97ca24a2093cd23d2.ctex"
+uid="uid://dn2dxekrj4dof"
+path="res://.godot/imported/snow.png-b9d5bfb53789967175e8ad6133f90ccb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/standins/dishes/juice.svg"
-dest_files=["res://.godot/imported/juice.svg-e2357d95a01d5bc97ca24a2093cd23d2.ctex"]
+source_file="res://assets/sprites/weather/snow.png"
+dest_files=["res://.godot/imported/snow.png-b9d5bfb53789967175e8ad6133f90ccb.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

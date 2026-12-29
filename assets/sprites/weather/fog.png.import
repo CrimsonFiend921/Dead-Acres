@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://xas1oypxa230"
-path="res://.godot/imported/stew.svg-32836a2041a7e2898fe684d2b8a532c3.ctex"
+uid="uid://dluexergsxur5"
+path="res://.godot/imported/fog.png-10031de5589e729ede9a2e6172aee6bf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/standins/dishes/stew.svg"
-dest_files=["res://.godot/imported/stew.svg-32836a2041a7e2898fe684d2b8a532c3.ctex"]
+source_file="res://assets/sprites/weather/fog.png"
+dest_files=["res://.godot/imported/fog.png-10031de5589e729ede9a2e6172aee6bf.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b32hx43f4e64x"
-path="res://.godot/imported/rain.svg-3036f36a8fc824f2f9a9d42f8e989c42.ctex"
+uid="uid://cnbbwov57wi8f"
+path="res://.godot/imported/soup.png-fed63d24facb328ad60296ada7233ab9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/standins/weather/rain.svg"
-dest_files=["res://.godot/imported/rain.svg-3036f36a8fc824f2f9a9d42f8e989c42.ctex"]
+source_file="res://assets/sprites/dishes/soup.png"
+dest_files=["res://.godot/imported/soup.png-fed63d24facb328ad60296ada7233ab9.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

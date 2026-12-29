@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddf8qphgii1cu"
-path="res://.godot/imported/fog.svg-aa8e10a890d6a69c9e69a97f0c7168fd.ctex"
+uid="uid://by086jqpj4qf"
+path="res://.godot/imported/pumpkin_pie.png-43d64fa3922c4fb096ba34f797e5fea3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/standins/weather/fog.svg"
-dest_files=["res://.godot/imported/fog.svg-aa8e10a890d6a69c9e69a97f0c7168fd.ctex"]
+source_file="res://assets/sprites/dishes/pumpkin_pie.png"
+dest_files=["res://.godot/imported/pumpkin_pie.png-43d64fa3922c4fb096ba34f797e5fea3.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
