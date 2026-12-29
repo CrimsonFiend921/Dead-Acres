@@ -6,6 +6,7 @@ extends Dialog
 signal collect_pressed(id: StringName)
 signal challenge_pressed(index: int)
 signal bonus_pressed
+signal step_pressed
 
 const ROW_SIZE := Vector2(900, 158)
 const BRAIN := preload("res://assets/sprites/ui/brain_icon.png")
@@ -13,14 +14,19 @@ const STAR := preload("res://assets/sprites/ui/xp_star.png")
 const PER_PAGE := 6
 const GAP := 14
 const BAR_SIZE := Vector2(560, 40)
-const TAB_SIZE := Vector2(287, 88)
+## All tabs together fill one row.
+const TABS_WIDTH := 900.0
+const TAB_GAP := 20
+const TAB_HEIGHT := 88.0
+const PRIZE_SIZE := Vector2(300, 300)
 const SIDE_WIDTH := 320.0
 const CROP_SIZE := Vector2(112, 112)
 ## The pages under the tabs.
 const TODAY := &"today"
+const EVENT := &"event"
 const GOALS := &"goals"
 const MASTERY := &"mastery"
-const TITLES: Dictionary[StringName, String] = {TODAY: "Today", GOALS: "Goals", MASTERY: "Mastery"}
+const TITLES: Dictionary[StringName, String] = {TODAY: "Today", EVENT: "Event", GOALS: "Goals", MASTERY: "Mastery"}
 
 ## The first look at a page, for its tip.
 signal page_opened(shown: StringName)
@@ -29,6 +35,8 @@ var shown := GOALS
 
 var _goals: Goals
 var _challenges: Challenges
+var _event: WeeklyEvents
+var _has_prize := false
 var _records: Records
 var _level := 1
 var _crops: Array[StringName] = []
@@ -44,9 +52,9 @@ var _until := HudStyle.label("", 34)
 func _init() -> void:
 	super("Goals")
 	_tabs.alignment = BoxContainer.ALIGNMENT_CENTER
-	_tabs.add_theme_constant_override("separation", 20)
+	_tabs.add_theme_constant_override("separation", TAB_GAP)
 	for id in TITLES:
-		_tab_buttons[id] = HudStyle.button(TITLES[id], TAB_SIZE, 36, HudStyle.CARD)
+		_tab_buttons[id] = HudStyle.button(TITLES[id], Vector2(0, TAB_HEIGHT), 36, HudStyle.CARD)
 		_tab_buttons[id].pressed.connect(_show_page.bind(id))
 		_tabs.add_child(_tab_buttons[id])
 	rows.add_child(_tabs)
@@ -65,9 +73,12 @@ func _init() -> void:
 
 ## The order stays the same while the page is open, so nothing jumps away. The
 ## challenges come first, unless only a goal has something to collect.
-func open(goals: Goals, challenges: Challenges, records: Records, level: int) -> void:
+func open(goals: Goals, challenges: Challenges, event: WeeklyEvents, has_prize: bool, records: Records, level: int) -> void:
 	_goals = goals
 	_challenges = challenges
+	_event = event
+	# Winning it while the page is open must not turn it into brains.
+	_has_prize = has_prize
 	_records = records
 	_level = level
 	_order = goals.sorted(level)
@@ -75,7 +86,14 @@ func open(goals: Goals, challenges: Challenges, records: Records, level: int) ->
 		return records.crop_count(id) > 0 or Unlocks.level_of(id) <= level and Seasons.sells(id)))
 	var has_today := not challenges.tasks.is_empty()
 	_tab_buttons[TODAY].visible = has_today
+	_tab_buttons[EVENT].visible = event.is_running()
+	var tabs := _tab_buttons.values().filter(func(tab: Button) -> bool: return tab.visible)
+	for tab: Button in tabs:
+		tab.custom_minimum_size.x = floorf((TABS_WIDTH - TAB_GAP * (tabs.size() - 1)) / tabs.size())
 	popup()
+	if event.is_running() and event.waiting() > 0:
+		_show_page(EVENT)
+		return
 	_show_page(TODAY if has_today and (challenges.waiting() > 0 or goals.reached().is_empty()) else GOALS)
 
 
@@ -92,11 +110,14 @@ func refresh() -> void:
 	for old in _list.get_children():
 		_list.remove_child(old)
 		old.queue_free()
-	_until.visible = shown == TODAY
-	_turn.visible = shown != TODAY and _pages() > 1
+	_until.visible = shown in [TODAY, EVENT]
+	_turn.visible = shown not in [TODAY, EVENT] and _pages() > 1
 	_turn.text = ("More goals (%d / %d)" if shown == GOALS else "More crops (%d / %d)") % [_page + 1, _pages()]
 	if shown == TODAY:
 		_list_challenges()
+		return
+	if shown == EVENT:
+		_list_steps()
 		return
 	if shown == MASTERY:
 		for id in _crops.slice(_page * PER_PAGE, (_page + 1) * PER_PAGE):
@@ -117,6 +138,35 @@ func _list_challenges() -> void:
 		_challenges.is_bonus_paid, _challenges.is_bonus_waiting(), bonus_pressed.emit))
 	var now := Time.get_time_dict_from_system()
 	_until.text = "New challenges in %s" % PlotSign.brief_time(86400 - now["hour"] * 3600 - now["minute"] * 60 - now["second"])
+
+
+## The event with its prize on top, and its three steps below.
+func _list_steps() -> void:
+	var about := WeeklyEvents.ALL[_event.id]
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(ROW_SIZE.x, 0)
+	var style := HudStyle.box(HudStyle.CARD, HudStyle.BORDER, 5)
+	style.set_content_margin_all(20)
+	card.add_theme_stylebox_override("panel", style)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	card.add_child(row)
+	row.add_child(HudStyle.picture(Structure.texture(about["prize"]), PRIZE_SIZE))
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = SIZE_EXPAND_FILL
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_theme_constant_override("separation", 14)
+	row.add_child(words)
+	for line: Array in [[about["title"], 50], [about["perk"], 34], ["Prize: %s" % Structure.title(about["prize"]), 34]]:
+		var label := HudStyle.label(line[0], line[1])
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		words.add_child(label)
+	_list.add_child(card)
+	for step in WeeklyEvents.STEPS.size():
+		var is_paid := step < _event.paid
+		_list.add_child(_make_row(_event.title(step), mini(_event.count(), _event.needs(step)), _event.needs(step),
+			_event.reward(step, _has_prize), is_paid, _event.is_reached(step) and step == _event.paid, step_pressed.emit))
+	_until.text = "This event ends in %s" % WeeklyEvents.time_left()
 
 
 func _pages() -> int:
@@ -201,6 +251,9 @@ func _make_reward(pays: Dictionary) -> Control:
 	var reward := HBoxContainer.new()
 	reward.alignment = BoxContainer.ALIGNMENT_CENTER
 	reward.add_theme_constant_override("separation", 4)
+	if pays.has("prize"):
+		reward.add_child(HudStyle.picture(Structure.texture(pays["prize"]), Vector2(64, 64)))
+		return reward
 	var parts := [["gold", HudStyle.COIN], ["brains", BRAIN], ["xp", STAR]].filter(
 		func(part: Array) -> bool: return pays.get(part[0], 0) > 0)
 	# Three of them only fit when they are smaller.

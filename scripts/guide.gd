@@ -35,6 +35,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"training": "New: train your zombies with gold. Every training makes a zombie tougher and stronger, for good.",
 	&"goals": "Reach these goals as you play, and collect gold and brains for them here.",
 	&"challenges": "Three small challenges are waiting here every day. Finish all of them for a bonus. New ones come at midnight.",
+	&"event": "Every week has an event, from Monday to Sunday. It makes one thing better, and its last reward is a decoration that nobody sells.",
 	&"mastery": "The more you harvest a crop, the more stars it gets. Every star makes it pay more and grow faster. See them all in Goals.",
 	&"golden": "Look, a golden crop! They are rare, and you get ten times the gold for one. Harvest it!",
 	&"homecoming": "Zombies with a job on the farm keep busy while you are away. Tap a zombie to give it one.",

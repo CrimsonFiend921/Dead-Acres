@@ -191,7 +191,7 @@ func place_structure(cells: Rect2i) -> void:
 		farm._hint.text = "%s placed!" % Structure.title(farm.placing)
 		if farm.placing == BuildPicker.SHOP:
 			farm._hint.text = "Your shop is open! Tap it to buy seeds and buildings."
-		if left == 0 and farm.placing not in Trophies.METALS and farm.placing not in ONE_IS_ENOUGH and farm.placing != BuildPicker.SHOP:
+		if left == 0 and farm.placing not in Structure.WON and farm.placing not in ONE_IS_ENOUGH and farm.placing != BuildPicker.SHOP:
 			farm._hint.text += " Buy more in the shop."
 		return
 	farm._placed_in_a_row += 1

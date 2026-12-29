@@ -55,6 +55,8 @@ func bury(type: StringName) -> void:
 		seconds *= TENDED_TIME
 	if Weather.now() == Weather.FOG:
 		seconds *= Weather.FOG_TIME
+	if farm.event.is_on(WeeklyEvents.MOON):
+		seconds *= WeeklyEvents.GRAVE_TIME
 	Sound.play("plow")
 	grave.bury(type, _find_mutation(grave.cells.position), seconds)
 	farm._open_grave = null
@@ -287,6 +289,8 @@ func _end_invasion(battle: Invasion, is_won: bool, down: Array[Zombie], beaten: 
 		promoted = _promote(line)
 		for zombie in line:
 			gold += roundi(Rival.gold(rival, wins) * Natures.effect(zombie.nature, "gold", 0.0))
+		if farm.event.is_on(WeeklyEvents.BATTLE):
+			gold = ceili(gold * WeeklyEvents.MORE_GOLD)
 		news = "You brought home %d gold and %s!" % [gold, Rival.brains_text(rival, wins)]
 		farm.inventory.add_brains(Rival.brains(rival, wins))
 		farm.records.add_win(rival)

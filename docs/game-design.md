@@ -293,6 +293,22 @@ or a farm saved before there was gold, starts with 50 gold.
 | Eggplant | 140 | 5 h | 112 | 38 |
 | Garlic | 200 | 8 h | 165 | 55 |
 
+### Weekly events
+
+Set in `scripts/weekly_events.gd`. From level 4 on, every week from Monday to Sunday
+has one of six themes, in turns. Its task has three steps: gold (60 for each level),
+2 brains, and a decoration that is never sold. Someone who already has it gets 5 brains.
+Rewards that wait when the week ends are paid out.
+
+| Event | Task at level 10 | Better all week | Prize |
+| ----- | ---------------- | --------------- | ----- |
+| Harvest Fair | Harvest 120 crops | Harvests: 25% more XP | Prize pumpkin |
+| Market Week | Earn 4,000 gold | Crops sell for 20% more | Lucky coin |
+| Rain Dance | Water 50 crops | Watering saves twice the time | Frog pond |
+| Moon Nights | Grow 5 zombies | Graves 25% sooner | Moon lamp |
+| Battle Week | Win 5 invasions | Wins: 25% more gold | Victory flag |
+| Parcel Rush | Fill 8 orders | Orders: 25% more gold | Parcel pile |
+
 ### Zombies
 
 Set in `scripts/zombie_types.gd`.

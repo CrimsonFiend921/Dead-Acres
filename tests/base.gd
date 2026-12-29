@@ -9,6 +9,8 @@ var chooses := false
 var wins_trophies := false
 ## The same for the challenges of the day, which are picked at random.
 var has_challenges := false
+## The event of the week, which changes what things pay. Set WeeklyEvents.forced for one of them.
+var has_events := false
 ## A raid by the neighbors, which comes with a question.
 var has_raids := false
 ## Leaves the screen that welcomes the player back open.
@@ -31,6 +33,7 @@ func start(d := {}) -> void:
 	if DisplayServer.get_name() == "headless":
 		root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	save_as(d)
+	if not has_events: load("res://scripts/weekly_events.gd").forced = &"none"
 	await frames()
 	# LANGUAGE_TO_TEST=es plays in Spanish and lists what has no translation.
 	var language := OS.get_environment("LANGUAGE_TO_TEST")

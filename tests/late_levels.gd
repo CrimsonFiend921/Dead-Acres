@@ -64,6 +64,6 @@ func _initialize() -> void:
 	ok(farm.barn.capacity() == 175 and Zombie.training_limit == 12, "level 32 keeps its three rooms and two trainings: %d" % farm.barn.capacity())
 	await start({})
 	ok(Unlocks.level_of(&"pumpkin") == 12 and Unlocks.early_level == 0, "a new farm follows the new levels")
-	farm._goals_panel.open(farm.goals, farm.challenges, farm.records, 1)
+	farm._goals_panel.open(farm.goals, farm.challenges, farm.event, false, farm.records, 1)
 	ok(farm._goals_panel._order.size() == 3, "no goals for what is still locked: %s" % str(farm._goals_panel._order))
 	quit()

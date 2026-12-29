@@ -43,12 +43,19 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"trophy_bronze": {"title": "Bronze trophy", "art": "decorations/trophy_bronze.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
 	&"trophy_silver": {"title": "Silver trophy", "art": "decorations/trophy_silver.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
 	&"trophy_gold": {"title": "Gold trophy", "art": "decorations/trophy_gold.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
+	&"prize_pumpkin": {"title": "Prize pumpkin", "art": "decorations/prize_pumpkin.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
+	&"lucky_coin": {"title": "Lucky coin", "art": "decorations/lucky_coin.png", "scale": Vector2(0.52, 0.52), "base": 56.0},
+	&"frog_pond": {"title": "Frog pond", "art": "decorations/frog_pond.png", "scale": Vector2(0.52, 0.52), "base": 52.0},
+	&"moon_lamp": {"title": "Moon lamp", "art": "decorations/moon_lamp.png", "scale": Vector2(0.55, 0.55), "base": 40.0},
+	&"victory_flag": {"title": "Victory flag", "art": "decorations/victory_flag.png", "scale": Vector2(0.55, 0.55), "base": 40.0},
+	&"parcel_pile": {"title": "Parcel pile", "art": "decorations/parcel_pile.png", "scale": Vector2(0.5, 0.5), "base": 48.0},
 }
 
 ## What shines in the dark: the middle of the light, from the center of the
 ## footprint, and how far it reaches.
 const LIGHTS: Dictionary[StringName, Array] = {
 	&"lamp_post": [Vector2(44, -128), 420.0],
+	&"moon_lamp": [Vector2(-4, -110), 420.0],
 	&"campfire": [Vector2(0, -20), 380.0],
 	&"jack_o_lantern": [Vector2(0, -14), 280.0],
 	&"sentry_fence": [Vector2(0, -60), 560.0],
@@ -63,6 +70,10 @@ const GATE_SQUEEZE := 0.7
 const GATE_SECONDS := 0.15
 
 const LIGHT_COLOR := Color(1.0, 0.8, 0.42, 0.6)
+
+## Won, never bought.
+const WON: Array[StringName] = [&"trophy_bronze", &"trophy_silver", &"trophy_gold",
+	&"prize_pumpkin", &"lucky_coin", &"frog_pond", &"moon_lamp", &"victory_flag", &"parcel_pile"]
 
 ## What the buildings with a job do. The numbers are checked in tests/buying.gd.
 const JOBS: Dictionary[StringName, String] = {

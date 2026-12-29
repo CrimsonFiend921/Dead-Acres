@@ -100,7 +100,7 @@ func offers_water(plot: Plot) -> bool:
 func water(cell: Vector2i) -> bool:
 	if not farm.plots.has(cell) or not farm.plots[cell].is_growing() or farm.plots[cell].is_watered:
 		return false
-	farm.plots[cell].water(WATER_BOOST)
+	farm.plots[cell].water(WATER_BOOST * (WeeklyEvents.WATER_TIMES if farm.event.is_on(WeeklyEvents.RAIN) else 1.0))
 	farm.plots[cell].sprinkle(CAN, WATER_DROPS)
 	farm.records.add(&"crops_watered")
 	_finish(cell, "water")

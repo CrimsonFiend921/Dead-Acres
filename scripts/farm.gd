@@ -104,6 +104,7 @@ var orders := Orders.new()
 var records := Records.new()
 var goals := Goals.new(records)
 var challenges := Challenges.new(records)
+var event := WeeklyEvents.new(records)
 var raids := Raids.new()
 ## When the farm was last saved, or 0 for a new one.
 var left_at := 0.0
@@ -170,6 +171,7 @@ var _new_trophies: Array[StringName] = []
 ## Reached goals the player has already been told about.
 var _told_goals: Array[StringName] = []
 var _told_challenges := 0
+var _told_steps := 0
 var _daily_panel := DailyPanel.new()
 var _homecoming := Homecoming.new(self)
 ## Nothing else pops up while the farm looks what went on.
@@ -210,6 +212,7 @@ var _builder := FarmBuilder.new(self)
 var _keeper := ZombieKeeper.new(self)
 var _chores := Chores.new(self)
 var _challenge_keeper := ChallengeKeeper.new(self)
+var _event_keeper := EventKeeper.new(self)
 var _care := CropCare.new(self)
 
 @onready var _ground: Ground = $Ground
@@ -303,6 +306,7 @@ func _ready() -> void:
 	_goals_panel.challenge_pressed.connect(_challenge_keeper.collect)
 	_goals_panel.page_opened.connect(_explain_goals_page)
 	_goals_panel.bonus_pressed.connect(_challenge_keeper.collect_bonus)
+	_goals_panel.step_pressed.connect(_event_keeper.collect)
 	_trophies_panel.place_pressed.connect(_place_trophy)
 	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _kitchen_panel: &"kitchen", _greenhouse_panel: &"greenhouse", _zombie_panel: &"zombie", _goals_panel: &"goals", _levels_panel: &"levels", _trophies_panel: &"trophies", _homecoming_panel: &"homecoming"}
 	for dialog: Dialog in _dialog_tips:
@@ -353,6 +357,7 @@ func _ready() -> void:
 	_told_goals = goals.reached()
 	_win_trophies()
 	_told_challenges = challenges.waiting()
+	_told_steps = event.waiting()
 	_show_goals()
 	Reminders.cancel()
 	_apply_tutorials()
@@ -366,6 +371,7 @@ func _ready() -> void:
 	_fit_screen()
 	_stop()
 	_challenge_keeper.renew()
+	_event_keeper.renew()
 	if _guide.is_done and not _has(BuildPicker.SHOP) and barn:
 		_guide.suggest(&"shop_building")
 	if not BottomMenu.opening.is_empty():
@@ -744,6 +750,8 @@ func _boost(id: StringName) -> void:
 func _follow_boosters() -> void:
 	_farmer.pace = Boosters.HANDS_TIMES if boosters.is_on(Boosters.HANDS) else 1.0
 	var boost := Boosters.PRICE_TIMES if boosters.is_on(Boosters.PRICES) else 1.0
+	if event.is_on(WeeklyEvents.MARKET):
+		boost *= WeeklyEvents.BETTER_PRICES
 	if boost == Prices.boost:
 		return
 	Prices.boost = boost
@@ -865,10 +873,13 @@ func _fill_order(index: int) -> void:
 		return
 	for id: StringName in order["wants"]:
 		barn.take(id, order["wants"][id])
-	_earn_gold(order["gold"])
+	var pay: int = order["gold"]
+	if event.is_on(WeeklyEvents.PARCELS):
+		pay = ceili(pay * WeeklyEvents.MORE_GOLD)
+	_earn_gold(pay)
 	records.add(&"orders_filled")
 	var xp := _boosted_xp(order["xp"])
-	_hint.text = "%s says thanks! +%d gold, +%d XP" % [order["from"], order["gold"], xp]
+	_hint.text = "%s says thanks! +%d gold, +%d XP" % [order["from"], pay, xp]
 	orders.finish(index, experience.level)
 	_order_panel.refresh(barn)
 	_gain_xp(xp)
@@ -976,7 +987,7 @@ func _open_present() -> void:
 ## Marks the Goals icon, and says so once when a goal is reached.
 func _show_goals() -> void:
 	var reached := goals.reached()
-	_icons.show_reached_goals(reached.size() + challenges.waiting())
+	_icons.show_reached_goals(reached.size() + challenges.waiting() + event.waiting())
 	for id in reached:
 		if id not in _told_goals and _invasion == null:
 			_hint.text = "Goal reached! Collect it from Goals, in the menu.\n%s" % goals.title(id)
@@ -984,18 +995,22 @@ func _show_goals() -> void:
 	if challenges.waiting() > _told_challenges and _invasion == null:
 		_hint.text = "Challenge done! Collect it from Goals, in the menu."
 	_told_challenges = challenges.waiting()
+	if event.waiting() > _told_steps and _invasion == null:
+		_hint.text = "Event reward! Collect it from Goals, in the menu."
+	_told_steps = event.waiting()
 
 
 func _open_goals() -> void:
 	_challenge_keeper.renew()
-	_goals_panel.open(goals, challenges, records, experience.level)
+	_event_keeper.renew()
+	_goals_panel.open(goals, challenges, event, not event.id.is_empty() and _event_keeper.has_prize(), records, experience.level)
 
 
 ## The pages beside the goals have a tip of their own, for the first time.
 func _explain_goals_page(shown: StringName) -> void:
 	if shown == GoalsPanel.GOALS:
 		return
-	var id: StringName = &"challenges" if shown == GoalsPanel.TODAY else &"mastery"
+	var id: StringName = {GoalsPanel.TODAY: &"challenges", GoalsPanel.EVENT: &"event"}.get(shown, &"mastery")
 	_goals_panel.set_tip(_guide.first_time(id))
 	_guide.mark_seen(id)
 
@@ -1694,6 +1709,8 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 			var earned := _boosted_xp(Experience.CROPS[crop_id])
 			if army.has_helper(&"beamer"):
 				earned = ceili(earned * BEAMER_XP)
+			if event.is_on(WeeklyEvents.FAIR):
+				earned = ceili(earned * WeeklyEvents.MORE_XP)
 			_float("+%d XP" % earned, plot.position)
 			if coins > 0:
 				_float("+%d" % coins, plot.position, true, 1)
