@@ -439,6 +439,11 @@
       "height": 261,
       "category": "buildings"
     },
+    "buildings/order_board.png": {
+      "width": 360,
+      "height": 360,
+      "category": "buildings"
+    },
     "buildings/well.png": {
       "width": 191,
       "height": 257,
@@ -485,8 +490,8 @@
       "category": "crops"
     },
     "crops/corn_seed_packet.png": {
-      "width": 153,
-      "height": 180,
+      "width": 142,
+      "height": 181,
       "category": "crops"
     },
     "crops/corn_sprout.png": {
@@ -535,7 +540,7 @@
       "category": "crops"
     },
     "crops/pumpkin_seed_packet.png": {
-      "width": 153,
+      "width": 141,
       "height": 181,
       "category": "crops"
     },
@@ -550,8 +555,8 @@
       "category": "crops"
     },
     "crops/sunflower_mature.png": {
-      "width": 148,
-      "height": 222,
+      "width": 132,
+      "height": 272,
       "category": "crops"
     },
     "crops/sunflower_mid.png": {

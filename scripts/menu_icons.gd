@@ -19,7 +19,7 @@ const RIBBON := Color("2b2f45")
 ## Where the chosen crop goes on the front of the seed bag.
 const BAG_FRONT := Rect2(74, 85, 68, 68)
 ## Only the head of the grown sunflower: harvesting one leaves a plain seed.
-const SUNFLOWER_HEAD := Rect2(5, 0, 68, 68)
+const SUNFLOWER_HEAD := Rect2(0, 0, 132, 133)
 
 ## Shown in the open menu. The icons have their titles in the picture.
 const TITLES: Dictionary[StringName, String] = {

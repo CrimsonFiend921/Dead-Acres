@@ -6,7 +6,6 @@ larger with the same proportions. Then remove its line here.
 
 | File | Size | Shows |
 | --- | --- | --- |
-| `order_board.svg` | 320 x 330 | Wooden notice board with paper notes, where neighbors ask for crops |
 | `farmhand_seed.svg` | 300 x 320 | The seed of the zombie farmhand, with a small cap and one eye |
 | `icon_edit.svg` | 180 x 180 | The pencil button that edits the farm, like `../sprites/menus/icon_settings.png` |
 | `hats/cap.svg`, `party.svg`, `pumpkin.svg`, `top_hat.svg`, `crown.svg` | 440 x 400 | A hat, with the brim where the head is in the file now |

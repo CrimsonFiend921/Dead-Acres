@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://da5cft1dwswx4"
-path="res://.godot/imported/order_board.svg-91a3cc7d8a76a46597e3906626e6d807.ctex"
+uid="uid://gv404u7l1yuf"
+path="res://.godot/imported/order_board.png-fc21cafc08b22b9a267ca4c7cfd5a8dd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/standins/order_board.svg"
-dest_files=["res://.godot/imported/order_board.svg-91a3cc7d8a76a46597e3906626e6d807.ctex"]
+source_file="res://assets/sprites/buildings/order_board.png"
+dest_files=["res://.godot/imported/order_board.png-fc21cafc08b22b9a267ca4c7cfd5a8dd.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
