@@ -97,6 +97,16 @@ original. Nothing from the original game is reused.
   owns none of leads to the Store. Something removed from the farm goes back to
   Building, so nothing bought is lost. Houses take 2 x 2 tiles and the rest one.
   Everything but plots and the barn can be flipped.
+- **What it does, before buying:** the line above the Buy button in the Store says
+  what the chosen thing does, with the game's own numbers, or that it is only a
+  decoration (`Structure.about()`, `StorePicker.about()`). Seeds show their time
+  and price. `tests/buying.gd` compares the texts with the numbers in the scripts.
+- **Walking around things:** zombies, farmer and dog find ways around buildings,
+  fences, decorations and plots (`scripts/paths.gd`). Gates open for everyone.
+  Fences keep strolling zombies in or out, so a fence with a gate makes a pen. Someone with a
+  job may cross plots and jump a straight fence when there is no other way, and
+  where walls leave no way at all, dives into the ground and comes up at the job.
+  So no job ever gets stuck.
 - **Farm expansion:** the farm starts at 5 x 5 tiles. Buying land in the Store
   adds one column and one row at a time, up to 10 x 10. The last
   two steps need level 12 and level 16.

@@ -54,9 +54,15 @@ const LIGHTS: Dictionary[StringName, Array] = {
 	&"kitchen": [Vector2(-44, -22), 180.0],
 	&"greenhouse": [Vector2(0, -40), 460.0],
 }
+## The two halves of a gate between its posts, as parts of the picture's width.
+const GATE_LEAVES := [0.17, 0.5, 0.83]
+## How narrow an open half looks.
+const GATE_SQUEEZE := 0.7
+const GATE_SECONDS := 0.15
+
 const LIGHT_COLOR := Color(1.0, 0.8, 0.42, 0.6)
 
-## What the buildings with a job do.
+## What the buildings with a job do. The numbers are checked in tests/buying.gd.
 const JOBS: Dictionary[StringName, String] = {
 	&"well": "Crops you plant around it grow 25% faster.",
 	&"scarecrow": "Harvests around it pay 20% extra gold.",
@@ -64,11 +70,38 @@ const JOBS: Dictionary[StringName, String] = {
 	&"wheelbarrow": "It carries bigger harvests: every fifth crop you pick brings one more.",
 	&"silo": "It makes room for 50 more crops in your barn.",
 }
+## What the Store says about everything else that does something.
+const USES: Dictionary[StringName, String] = {
+	&"grave": "Bury a corpse in it, and a zombie for your army rises from it.",
+	&"order_board": "Neighbors order crops here and pay half as much again as the barn does.",
+	&"kitchen": "It cooks crops into dishes that sell for about twice as much.",
+	&"greenhouse": "It grows 5 crops of any season at once, all year long, in 30 minutes.",
+	&"fence": "Nobody walks through it, so it keeps your zombies in or out.",
+	&"corner": "It ties fences together. Nobody walks through it.",
+	&"corner_back": "It ties fences together. Nobody walks through it.",
+	&"corner_side": "It ties fences together. Nobody walks through it.",
+	&"gate": "It opens for your farmer, your zombies and the dog.",
+	&"sentry_fence": "Every 8 hours a nosy neighbor runs from it and drops gold. It also keeps 2 raiders out.",
+}
+const ONLY_PRETTY := "Only a decoration. It makes your farm look nice."
+const ONLY_LIGHT := "Only a decoration. It shines at night."
 
 ## Buildings that do something when they are tapped.
 const TAPPABLE: Array[StringName] = [&"grave", &"order_board", &"kitchen", &"greenhouse", &"sentry_fence"]
 
 var id: StringName
+## Only for gates.
+var is_open := false:
+	set(value):
+		if is_open == value:
+			return
+		is_open = value
+		if _swing:
+			_swing.kill()
+		_swing = create_tween()
+		_swing.tween_method(func(part: float) -> void:
+			_opened = part
+			queue_redraw(), _opened, 1.0 if value else 0.0, GATE_SECONDS)
 var cells: Rect2i
 var flipped: bool:
 	set(value):
@@ -76,6 +109,8 @@ var flipped: bool:
 		_place_light()
 		queue_redraw()
 
+var _opened := 0.0
+var _swing: Tween
 var _bounce: Tween
 var _light: Sprite2D
 
@@ -86,6 +121,15 @@ func _init(structure_id: StringName, covered: Rect2i, is_flipped: bool) -> void:
 	flipped = is_flipped
 	position = FarmMap.center_of(cells)
 	material = FarmSky.caps()
+
+
+## What it is good for, for the Store.
+static func about(structure_id: StringName) -> String:
+	if JOBS.has(structure_id):
+		return JOBS[structure_id]
+	if USES.has(structure_id):
+		return USES[structure_id]
+	return ONLY_LIGHT if LIGHTS.has(structure_id) else ONLY_PRETTY
 
 
 static func title(structure_id: StringName) -> String:
@@ -152,5 +196,36 @@ func _pop(texture_shown: Texture2D) -> void:
 	tween.tween_callback(sprite.queue_free)
 
 
+## Whether someone is on the way through this gate.
+func has_in_it(at: Vector2) -> bool:
+	var away := at - position
+	var way := Paths._to_points(away) / Paths.PARTS
+	if flipped:
+		way = Vector2(way.y, way.x)
+	return absf(way.x) < 0.7 and absf(way.y) < 0.2
+
+
+func _draw_gate() -> void:
+	var art := texture(id)
+	var size := art.get_size()
+	var whole := sprite_rect(id, false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1 if flipped else 1, 1))
+	var part := func(from: float, to: float, shown_from: float, shown_to: float) -> void:
+		draw_texture_rect_region(art,
+			Rect2(whole.position + Vector2(whole.size.x * shown_from, 0), Vector2(whole.size.x * (shown_to - shown_from), whole.size.y)),
+			Rect2(size.x * from, 0, size.x * (to - from), size.y))
+	var left: float = GATE_LEAVES[0]
+	var middle: float = GATE_LEAVES[1]
+	var right: float = GATE_LEAVES[2]
+	var squeeze := (middle - left) * GATE_SQUEEZE * _opened
+	part.call(middle, right, middle + squeeze, right)
+	part.call(right, 1.0, right, 1.0)
+	part.call(left, middle, left, middle - squeeze)
+	part.call(0.0, left, 0.0, left)
+
+
 func _draw() -> void:
+	if _opened > 0.0:
+		_draw_gate()
+		return
 	draw_texture_rect(texture(id), sprite_rect(id, flipped), false)

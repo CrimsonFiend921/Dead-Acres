@@ -364,7 +364,7 @@ func find_work(walker: FarmZombie) -> void:
 	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 		return walker.position.distance_to(farm.plots[a].position) < walker.position.distance_to(farm.plots[b].position))
 	var plot := farm.plots[cells[0]]
-	walker.send_to_work(plot.position + Farm.WORK_SPOT * 0.6, func() -> void:
+	walker.send_to_work(farm._paths.stand_by(Rect2i(cells[0], Vector2i.ONE), walker.position)[0], func() -> void:
 		var cell: Variant = farm.plots.find_key(plot)
 		# The player may have been faster, or taken the plot away.
 		if cell != null and farm.mode == Farm.Mode.WORK and _has_work(type, plot):

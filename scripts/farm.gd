@@ -80,7 +80,6 @@ const CORNER_BUTTON_SIZE := 88.0
 ## Where "+2 XP" starts, above the middle of a plot.
 const FLOAT_HEIGHT := 130.0
 ## Where the farmer stands to work a cell, from its center.
-const WORK_SPOT := Vector2(-112, 14)
 var farm_size := START_SIZE
 ## Only counted, for the player's records.
 var crops_planted := 0
@@ -139,6 +138,10 @@ var _is_erased := false
 ## The grave the player tapped to bury something in.
 var _open_grave: Grave
 var _walkers: Dictionary[Zombie, FarmZombie] = {}
+var _paths := Paths.new(self)
+var _luck := RandomNumberGenerator.new()
+## Who still has to look for a way after the last change to the farm.
+var _in_the_way: Array[Node2D] = []
 var _zombie_panel := ZombiePanel.new()
 var _ask_panel := AskPanel.new()
 var _results_panel := ResultsPanel.new()
@@ -316,8 +319,9 @@ func _ready() -> void:
 	add_child(_sky)
 	Experience.part = 1.0
 	_saver.load_save()
-	_farmer.position = _farmer_home()
-	_farmer.find_spot = _random_spot
+	_farmer.position = _paths.free_near(_farmer_home())
+	_farmer.paths = _paths
+	_paths.changed.connect(func() -> void: _in_the_way = figures())
 	_follow_weather(true)
 	_celebrated_level = experience.level
 	orders.fill_board(experience.level)
@@ -536,27 +540,39 @@ func _show_army() -> void:
 			_walkers.erase(zombie)
 	for zombie in army.zombies:
 		if not _walkers.has(zombie):
-			var walker := FarmZombie.new(zombie, _random_spot)
+			var walker := FarmZombie.new(zombie, _paths)
 			walker.position = _random_spot()
 			walker.wants_work.connect(_keeper.find_work)
 			_plots.add_child(walker)
 			_walkers[zombie] = walker
 
 
-## A spot on the farm without a building or a plot. On a full farm, one on the
-## grass along its front.
-func _random_spot(luck: RandomNumberGenerator = null) -> Vector2:
-	if luck == null:
-		luck = RandomNumberGenerator.new()
-		luck.seed = randi()
-	var spot := Vector2.ZERO
-	for attempt in 8:
-		spot = Vector2(luck.randf(), luck.randf()) * (farm_size - 1)
-		var cell := Vector2i(spot.round())
-		if not structures.has(cell) and not plots.has(cell) and not barn_cells.has_point(cell):
-			return FarmMap.to_world(spot)
-	spot = Vector2(farm_size + 0.2, luck.randf() * farm_size)
-	return FarmMap.to_world(spot if luck.randf() < 0.5 else Vector2(spot.y, spot.x))
+func _random_spot() -> Vector2:
+	return _paths.random_spot(_luck)
+
+
+## Everyone who walks around on the farm.
+func figures() -> Array[Node2D]:
+	var all: Array[Node2D] = [_farmer]
+	all.append_array(_walkers.values())
+	if dog:
+		all.append(dog)
+	return all
+
+
+## Gates open for whoever comes through, and after a change to the farm everyone
+## looks for the way again, one in every frame.
+func _guide_figures() -> void:
+	_paths.refresh()
+	var everyone := figures()
+	if not _in_the_way.is_empty():
+		var figure: Variant = _in_the_way.pop_back()
+		if is_instance_valid(figure):
+			figure.make_way()
+	for cell in structures:
+		var gate := structures[cell]
+		if gate.id == Paths.GATE:
+			gate.is_open = everyone.any(func(figure: Node2D) -> bool: return gate.has_in_it(figure.position))
 
 
 ## Where the farmer waits when the game opens: on free grass beside the barn.
@@ -1022,6 +1038,7 @@ func _process(delta: float) -> void:
 		_celebrate_trophies()
 	_chores.follow(delta)
 	_farmer.may_stroll = strolls and mode == Mode.WORK and not _chores.is_busy() and not _photo_mode
+	_guide_figures()
 	_show_ripe_crops(delta)
 	_care.follow()
 
@@ -1030,11 +1047,7 @@ func _process(delta: float) -> void:
 ## turns see-through.
 func _show_ripe_crops(delta: float) -> void:
 	var ripe := plots.values().filter(func(plot: Plot) -> bool: return plot.state == Plot.State.READY or plot.is_peeking())
-	var figures: Array[Node2D] = [_farmer]
-	figures.append_array(_walkers.values())
-	if dog:
-		figures.append(dog)
-	for figure in figures:
+	for figure in figures():
 		var is_in_front := ripe.any(func(plot: Plot) -> bool:
 			var away := figure.position - plot.position
 			return away.y > 0.0 and away.y < IN_FRONT.y and absf(away.x) < IN_FRONT.x)
@@ -1042,7 +1055,7 @@ func _show_ripe_crops(delta: float) -> void:
 
 
 func _bring_dog() -> void:
-	dog = Dog.new(_random_spot, _find_buried_cell)
+	dog = Dog.new(_paths, _find_buried_cell)
 	dog.position = _random_spot()
 	_plots.add_child(dog)
 	Sound.play("bark")
@@ -1704,7 +1717,8 @@ func _store_crop(crop_id: StringName) -> bool:
 ## Not while there are plots in the line.
 func _send_farmer(cell: Vector2i, pose: StringName) -> void:
 	if not _chores.is_busy():
-		_farmer.work_at(FarmMap.to_world(cell) + WORK_SPOT, pose)
+		var cells := _builder.cells_at(cell)
+		_farmer.work_by(cells if cells.has_area() else Rect2i(cell, Vector2i.ONE), pose)
 
 
 func _expand() -> void:

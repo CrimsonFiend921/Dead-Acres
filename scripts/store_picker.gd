@@ -12,6 +12,14 @@ const SEEDS := "Seeds"
 const LAND_TAB := "Farm"
 const LAND := &"land"
 const PETS_TAB := "Decor"
+## What the things that aren't buildings do.
+const USES: Dictionary[StringName, String] = {
+	LAND: "Your farm gets one column and one row bigger, with room for more plots.",
+	CropCare.ZOMB_GRO: "One bag saves a growing crop half of the time it has left.",
+	Prices.DOG: "Up to 3 times a day, it barks where gold, seeds or a brain are buried.",
+}
+## Room for two lines about what is chosen.
+const ABOUT_HEIGHT := 88.0
 ## How many seed packs the Buy button can buy.
 const PACKS: Array[int] = [1, 5, 10]
 
@@ -26,6 +34,7 @@ var _inventory: Inventory
 var _level := 1
 var _land_price := 0
 var _land_level := 0
+var _about := HudStyle.paragraph("", 32, WIDTH)
 var _packs := HudStyle.button("", Vector2(780, 92), 34, HudStyle.CARD)
 var _land := PictureCard.new("More land", preload("res://assets/sprites/hud/reward_land.png"))
 
@@ -33,6 +42,10 @@ var _land := PictureCard.new("More land", preload("res://assets/sprites/hud/rewa
 ## `crops` maps a crop id to its display name.
 func setup(crops: Dictionary[StringName, String]) -> void:
 	add_bar()
+	_about.custom_minimum_size.y = ABOUT_HEIGHT
+	_about.max_lines_visible = 2
+	_about.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	add_child(_about)
 	var seeds: Array[PictureCard] = []
 	for id in crops:
 		if Prices.SEED_PACKS.has(id) and Seasons.sells(id):
@@ -118,16 +131,35 @@ func refresh(inventory: Inventory, level: int, land_price: int, land_level: int)
 	show_choice()
 
 
+## What the player gets out of buying it.
+static func about(id: StringName) -> String:
+	if USES.has(id):
+		return USES[id]
+	if Prices.SEED_PACKS.has(id):
+		return "Ripe in %s. Each one sells for %d gold." % [
+			PlotSign.brief_time(int(Farm.GROW_SECONDS[id])), Prices.CROPS[id]]
+	return Structure.about(id)
+
+
 func show_choice() -> void:
+	# Stays right above the Buy button.
+	move_child(_about, -2)
 	var card: PictureCard = _land if chosen == LAND else _cards.get(chosen)
-	if card == null or card.disabled or _inventory == null:
-		bar.explain("Tap something to see what it costs.")
+	var nothing := card == null or card.disabled or _inventory == null
+	_say("" if nothing else about(chosen))
+	if nothing:
+		bar.explain("Tap something to see what it does and what it costs.")
 	elif chosen == LAND:
 		bar.offer(card.text, _land_price, _inventory.gold)
 	else:
 		var bought := packs_of(chosen)
 		var count := Prices.pack_size(chosen) * bought
 		bar.offer(card.text if count == 1 else "%s x%d" % [card.text, count], Prices.in_store(chosen) * bought, _inventory.gold)
+
+
+func _say(words: String) -> void:
+	_about.text = words
+	_about.add_theme_font_size_override("font_size", HudStyle.fitting_size(words, 32, WIDTH * 1.75))
 
 
 func _buy(id: StringName) -> void:

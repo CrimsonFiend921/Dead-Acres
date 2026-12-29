@@ -5,7 +5,7 @@ extends Panel
 
 const HEIGHT := 788.0
 ## Menus that need more room than the others.
-const TALL: Dictionary[StringName, float] = {&"invasion": 950.0, &"closet": 966.0, &"store": 908.0, &"zombies": 908.0}
+const TALL: Dictionary[StringName, float] = {&"invasion": 950.0, &"closet": 966.0, &"store": 1016.0, &"zombies": 908.0}
 const SLIDE_SECONDS := 0.2
 const TITLE_SIZE := 52
 ## Between the Close button and as much room on the other side.

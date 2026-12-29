@@ -28,6 +28,23 @@ func _initialize() -> void:
 	await tap("More land"); await wait(0.1); await shot("b_land"); ok(farm.farm_size == 6, "land waits")
 	var price: int = farm._land_price(); farm.inventory.gold = price; farm.inventory.changed.emit()
 	await tap("Buy"); await wait(0.4); ok(farm.farm_size == 7 and farm.inventory.gold == 0, "land bought %d %d" % [farm.farm_size, farm.inventory.gold])
+	# What everything does, with the game's own numbers.
+	var of := func(script: String, constant: String) -> Variant: return load("res://scripts/%s.gd" % script).get_script_constant_map()[constant]
+	var words := func(id: StringName) -> String: return farm._store.about(id)
+	ok("%d%%" % roundi((1.0 - of.call("neighbors", "WELL_TIME")) * 100) in words.call(&"well") and "%d%%" % roundi(of.call("neighbors", "SCARECROW_BONUS") * 100) in words.call(&"scarecrow"), "well and scarecrow")
+	ok("%d%%" % roundi((1.0 - of.call("kitchen", "MILL_TIME")) * 100) in words.call(&"windmill") and of.call("orders", "PAY") == 1.5 and of.call("crop_care", "FEED_BOOST") == 0.5, "windmill, orders and Zomb-Gro")
+	ok(" 50 " in words.call(&"silo") and of.call("barn", "SILO_CAPACITY") == 50 and " %d " % of.call("dog", "FINDS_A_DAY") in words.call(&"dog"), "silo and dog")
+	ok(" %d " % roundi(of.call("sentry_fence", "WATCH_SECONDS") / 3600) in words.call(&"sentry_fence") and " 5 crops" in words.call(&"greenhouse") and Prices.SEED_PACK == 5, "sentry fence and greenhouse")
+	ok(words.call(&"rock") == of.call("structure", "ONLY_PRETTY") and words.call(&"lamp_post") == of.call("structure", "ONLY_LIGHT"), "decorations")
+	farm.inventory.gold = 0; farm.inventory.changed.emit()
+	if farm._menu.current != &"store": farm._toggle_menu(&"store"); await wait(0.5)
+	for id: StringName in farm._store._cards:
+		farm._store.show_item(id); await process_frame
+		if not farm._store._cards[id].disabled:
+			ok(farm._store._about.text == words.call(id) and farm._store._about.get_line_count() <= 2, "described %s" % id)
+		if id in [&"sentry_fence", &"well", &"gate"]:
+			await wait(0.1); await shot("b_about_%s" % id)
+	farm._menu.close(); await wait(0.4)
 	# From the Seeds menu to the Store.
 	farm.inventory.gold = 1000; farm.inventory.changed.emit()
 	farm._toggle_menu(&"seeds"); await wait(0.4); await tap("Corn"); await wait(0.4)

@@ -2,9 +2,6 @@ class_name FarmBuilder
 extends RefCounted
 ## Placing, moving, digging up and removing things on the farm.
 
-## Where the farmer stands at a building of 2 x 2 cells, from its center.
-const BUILDING_SPOT := Vector2(-40, 170)
-
 ## A second one of these on the farm does nothing more.
 const ONE_IS_ENOUGH: Array[StringName] = [&"windmill", &"wheelbarrow"]
 
@@ -148,7 +145,7 @@ func find_spot(span: Vector2i) -> Vector2i:
 func place_barn(cells: Rect2i) -> void:
 	add_barn(cells, _is_flipped)
 	Sound.play("place")
-	farm._farmer.work_at(farm.barn.position + BUILDING_SPOT, &"celebrate")
+	farm._farmer.work_by(cells, &"celebrate")
 	var cell := farm._waiting_harvest
 	farm._stop()
 	farm._hint.text = "Barn built! Tap it to sell what you harvest."
@@ -183,8 +180,7 @@ func place_structure(cells: Rect2i) -> void:
 	if farm.placing in [SentryFence.ID, &"wheelbarrow"]:
 		farm._guide.suggest(farm.placing)
 	Sound.play("place")
-	var spot := Farm.WORK_SPOT if cells.size == Vector2i.ONE else BUILDING_SPOT
-	farm._farmer.work_at(FarmMap.center_of(cells) + spot, &"celebrate")
+	farm._farmer.work_by(cells, &"celebrate")
 	farm._saver.save_soon()
 	var next := cells.position + (Vector2i.RIGHT if _is_flipped else Vector2i.DOWN)
 	if not is_free(Rect2i(next, Vector2i.ONE)):

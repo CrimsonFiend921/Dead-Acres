@@ -16,17 +16,21 @@ const WORK_SECONDS := 0.7
 const BADGE_SCALE := 0.42 / Sprites.SHARP
 
 var zombie: Zombie
-## Where it may stroll: gives a random spot on the farm.
-var find_spot: Callable
+var paths: Paths
 
 var _errand: Tween
 var _work_in := randf_range(2.0, WORK_EVERY)
 var _is_working := false
+## Where it is walking to, as the arguments of _walk(), or empty.
+var _way := []
+## Its own, so strolling changes nothing that happens by chance on the farm.
+var _luck := RandomNumberGenerator.new()
 
 
-func _init(of: Zombie, spots: Callable) -> void:
+func _init(of: Zombie, ways: Paths) -> void:
 	zombie = of
-	find_spot = spots
+	paths = ways
+	_luck.seed = randi()
 	sprite_frames = Sprites.character(zombie.type)
 	centered = false
 	offset = -Sprites.FEET
@@ -75,6 +79,7 @@ func _process(delta: float) -> void:
 func send_to_work(target: Vector2, job: Callable) -> void:
 	_is_working = true
 	_walk(target, WORK_SPEED, func() -> void:
+		_way = []
 		play(&"attack")
 		job.call()
 		_errand = create_tween()
@@ -85,21 +90,33 @@ func send_to_work(target: Vector2, job: Callable) -> void:
 
 
 func _stroll() -> void:
-	_walk(find_spot.call(), WALK_SPEED, _rest)
+	_walk(paths.stroll_spot(position, _luck), WALK_SPEED, _rest)
+
+
+## The farm has changed: finds another way, or gets out of what was just built here.
+func make_way() -> void:
+	if not _way.is_empty():
+		_walk.callv(_way)
+	elif not _is_working and paths.is_blocked(position):
+		_walk(paths.free_near(position), WALK_SPEED, _rest)
 
 
 func _rest() -> void:
+	_way = []
 	play(&"idle")
+	if _errand:
+		_errand.kill()
 	_errand = create_tween()
 	_errand.tween_interval(randf_range(REST.x, REST.y))
 	_errand.tween_callback(_stroll)
 
 
 func _walk(target: Vector2, speed: float, then: Callable) -> void:
+	var steps := paths.route(position, target, _is_working)
 	if _errand:
 		_errand.kill()
-	scale.x = -SIZE if target.x < position.x else SIZE
+	_way = [target, speed, then]
 	play(&"walk")
 	_errand = create_tween()
-	_errand.tween_property(self, "position", target, maxf(0.05, position.distance_to(target) / speed))
+	Paths.walk(_errand, self, steps, speed, func(left: bool) -> void: scale.x = -SIZE if left else SIZE)
 	_errand.tween_callback(then)

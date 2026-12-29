@@ -13,8 +13,7 @@ const SNIFF_SECONDS := Vector2(90.0, 240.0)
 
 ## Where something is buried, or Ground.NO_CELL.
 var spot := Ground.NO_CELL
-## Gives a random place on the farm to run to.
-var find_place: Callable
+var paths: Paths
 ## Gives a free cell to bury something in, or Ground.NO_CELL.
 var find_cell: Callable
 var finds := 0
@@ -22,13 +21,17 @@ var finds := 0
 var day := ""
 
 var _errand: Tween
+## Where it is running to, as the arguments of _run(), or empty.
+var _way := []
+var _luck := RandomNumberGenerator.new()
 var _sniff_for := randf_range(SNIFF_SECONDS.x, SNIFF_SECONDS.y)
 var _bark_in := 0.0
 var _sign := PlotSign.new()
 
 
-func _init(places: Callable, cells: Callable) -> void:
-	find_place = places
+func _init(ways: Paths, cells: Callable) -> void:
+	paths = ways
+	_luck.seed = randi()
 	find_cell = cells
 	sprite_frames = Sprites.character("dog")
 	centered = false
@@ -69,6 +72,7 @@ func point_at(cell: Vector2i) -> void:
 		return
 	spot = cell
 	_run(FarmMap.to_world(cell) + Vector2(-60, 0), func() -> void:
+		_way = []
 		scale.x = SIZE
 		play(&"bark")
 		_bark_in = 0.0
@@ -93,22 +97,32 @@ func restore(data: Dictionary) -> void:
 	day = data.get("dog_day", "")
 
 
+## The farm has changed: finds another way, or gets out of what was just built here.
+func make_way() -> void:
+	if not _way.is_empty():
+		_run.callv(_way)
+	elif spot == Ground.NO_CELL and paths.is_blocked(position):
+		_run(paths.free_near(position), _rest)
+
+
 func _rest() -> void:
+	_way = []
 	play(&"bark")
 	if _errand:
 		_errand.kill()
 	_errand = create_tween()
 	_errand.tween_interval(randf_range(REST.x, REST.y))
-	_errand.tween_callback(func() -> void: _run(find_place.call(), _rest))
+	_errand.tween_callback(func() -> void: _run(paths.stroll_spot(position, _luck), _rest))
 
 
 func _run(target: Vector2, then: Callable) -> void:
+	var steps := paths.route(position, target, spot != Ground.NO_CELL)
 	if _errand:
 		_errand.kill()
-	scale.x = -SIZE if target.x < position.x else SIZE
+	_way = [target, then]
 	play(&"run")
 	_errand = create_tween()
-	_errand.tween_property(self, "position", target, maxf(0.05, position.distance_to(target) / RUN_SPEED))
+	Paths.walk(_errand, self, steps, RUN_SPEED, func(left: bool) -> void: scale.x = -SIZE if left else SIZE)
 	_errand.tween_callback(then)
 
 

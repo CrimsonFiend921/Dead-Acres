@@ -13,9 +13,8 @@ const HOP_HEIGHT := 46.0
 const STROLL_SPEED := 150.0
 const REST := Vector2(4.0, 9.0)
 
-## Where to stroll with nothing to do: gives a random spot on the farm. Without it
-## the farmer stays put.
-var find_spot: Callable
+## The ways around the farm. Without them the farmer never strolls.
+var paths: Paths
 var may_stroll := false
 
 var _errand: Tween
@@ -44,7 +43,7 @@ func wear(outfit: Outfit) -> void:
 
 
 func _process(delta: float) -> void:
-	if not find_spot.is_valid():
+	if paths == null:
 		return
 	if not may_stroll:
 		if _is_strolling:
@@ -55,16 +54,41 @@ func _process(delta: float) -> void:
 		return
 	_rest_left -= delta
 	if _rest_left <= 0.0:
-		_stroll(find_spot.call(_luck))
+		_stroll(paths.stroll_spot(position, _luck))
 
 
 func _stroll(target: Vector2) -> void:
+	_walk_to(target)
 	_is_strolling = true
-	_face_left(target.x < position.x)
+
+
+func _walk_to(target: Vector2) -> void:
+	var steps := _way_to(target, false)
+	if _errand:
+		_errand.kill()
 	play(&"walk", 0.6)
 	_errand = create_tween()
-	_errand.tween_property(self, "position", target, maxf(0.05, position.distance_to(target) / STROLL_SPEED))
+	Paths.walk(_errand, self, steps, STROLL_SPEED, _face_left)
 	_errand.tween_callback(_rest)
+
+
+func _way_to(target: Vector2, has_job: bool) -> Array[Array]:
+	if paths:
+		return paths.route(position, target, has_job)
+	return [[target, Paths.Step.WALK]]
+
+
+## The farm has changed: gets out of what was just built here.
+func make_way() -> void:
+	var is_working := _errand != null and _errand.is_running() and not _is_strolling
+	if is_working:
+		return
+	if paths.is_blocked(position):
+		_is_strolling = false
+		_walk_to(paths.free_near(position))
+	elif _is_strolling:
+		_errand.kill()
+		_rest()
 
 
 func _rest() -> void:
@@ -75,19 +99,21 @@ func _rest() -> void:
 
 ## Walks to `target`, holds a pose ("idle", "dig", "plant", "pick" or "celebrate"), then idles.
 ## A new errand replaces the one in progress. Returns how long the walk takes.
-func work_at(target: Vector2, pose: StringName) -> float:
+func work_at(target: Vector2, pose: StringName, faces_left := false) -> float:
+	var steps: Array[Array] = []
+	if position.distance_to(target) > 1.0:
+		steps = _way_to(target, true)
 	if _errand:
 		_errand.kill()
 	_is_strolling = false
 	_rest_left = REST.x
-	var distance := position.distance_to(target)
 	_errand = create_tween()
-	if distance > 1.0:
-		_face_left(target.x < position.x)
+	if not steps.is_empty():
 		play(&"walk")
-		_errand.tween_property(self, "position", target, distance / WALK_SPEED)
+		target = steps[-1][0]
+	var seconds := Paths.walk(_errand, self, steps, WALK_SPEED, _face_left)
 	_errand.tween_callback(func() -> void:
-		_face_left(false)
+		_face_left(faces_left)
 		play(pose))
 	if pose == &"celebrate":
 		for hop in HOPS:
@@ -98,7 +124,13 @@ func work_at(target: Vector2, pose: StringName) -> float:
 	else:
 		_errand.tween_interval(POSE_SECONDS)
 	_errand.tween_callback(play.bind(&"idle"))
-	return distance / WALK_SPEED
+	return seconds
+
+
+## The same beside a plot or a building, on the side that is free.
+func work_by(cells: Rect2i, pose: StringName) -> float:
+	var stand := paths.stand_by(cells, position)
+	return work_at(stand[0], pose, stand[1])
 
 
 ## The frames face right. Mirrors them around the feet.
