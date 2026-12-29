@@ -10,39 +10,33 @@ larger with the same proportions. Then remove its line here.
 | `fence_corner_side.png` | 400 x 349 | Fence corner at the left of the farm: rails run up and down to the right. The game mirrors it for the right side |
 | `barn_big.png` | 287 x 258 | Second barn, same shape as `buildings/barn.png`, blue with a wooden roof |
 | `barn_grand.png` | 287 x 258 | Third barn, same shape, purple with a golden roof |
-| `barn_monster.png` | 287 x 258 | Fourth barn, same shape, slime green with a purple roof |
 | `order_board.svg` | 320 x 330 | Wooden notice board with paper notes, where neighbors ask for crops |
-| `crops/*.svg` (15) | packet 81 x 95, on the plot 104 x 98 to 116 x 112, harvested 100 x 100 | Chili, eggplant and garlic, five pictures each like the crops of the asset pack |
-| `dishes/*.svg` (3) | 200 x 200 | Hot chili, eggplant bake and garlic bread, each with a funny face |
-| `rewards/*` (5) | 150 x 330 to 300 x 420 | Lamp post, skull fountain, windmill, fancy bush, and Shambo in gold on a stone block |
 | `hats/{chef,cowboy,flowers,hearts,bunny,sunny,witch,cozy}.svg` | 440 x 400 | Hats, placed like the other hats |
 | `holidays/*.svg` (5) | about 230 x 200 to 330 | Balloon bunch, egg nest, campfire, jack-o'-lantern, lit tree |
 | `fence_gate.png` | 330 x 418 | Closed gate that follows the grid, up to the right |
-| `farmer/nohat_*.png` (7) | Same as each `../sprites/farmer/farmer_*.png` | The farmer without a hat, for wearing the Closet's hats: idle 1 and 2, walk 1 to 4, planting |
-| `farmer/shirt_*.png` (8) | Same as each farmer picture | Only the shirt, in light grey, on the same spot. The game colors it |
-| `farmer/overalls_*.png` (8) | Same as each farmer picture | Only the overalls, in light grey |
-| `farmer/tool_idle_1.png`, `farmer/tool_planting.png` | Same as each farmer picture | Only the metal of the tool, in light grey |
+| `icon_edit.svg` | 180 x 180 | The pencil button that edits the farm, like `../sprites/menus/icon_settings.png` |
+| `farmer/{man,woman}_head_*.png` (14) | Same as each `../sprites/farmer/{man,woman}_*.png` | The farmer with a bare head, for wearing the Closet's hats. The hair on top is painted by a script |
+| `farmer/{man,woman}_{shirt,overalls,tool}_*.png` (42) | Same as each farmer picture | Only the shirt, the overalls or the fork's metal, in light grey on the same spot. The game colors them |
 | `hats/cap.svg`, `party.svg`, `pumpkin.svg`, `top_hat.svg`, `crown.svg` | 440 x 400 | A hat, with the brim where the head is in the file now |
-| `hats/straw.png` | 180 x 113 | The farmer's own straw hat, for its card in the Closet |
-| `clothes/shirt.svg`, `overalls.svg`, `hoe.svg` | 320 x 320 | Closet cards, in white and grey. The game colors them |
+| `hats/straw.png` | 440 x 410 | The straw hat of the first farmer, placed like the other hats |
+| `hats/farm_cap.png` | 224 x 110 | The farmer's own cap, for its card in the Closet |
+| `clothes/shirt.svg`, `overalls.svg`, `fork.svg` | 320 x 320 | Closet cards, in white and grey. The game colors them |
 
 Clothes drawn as full farmer pictures, one set for each outfit, would look
-better than coloring. That needs 8 pictures for each outfit.
+better than coloring. That needs 7 pictures for each outfit and person.
 
 Drawn by code, so there is no file yet:
 
 | Where | Size to make | Shows |
 | --- | --- | --- |
 | `scripts/rival_yard.gd` | 2160 x 4800, ground from 36% down | The neighbor's farm behind an invasion, with clear grass in the middle for the fight |
-| Farmhand who throws, `scripts/fighter.gd` | Like `../sprites/farmer/farmhand_*.png` | A farmhand with a basket of tomatoes: idle, 4 walk frames, 2 throwing frames. Now the same farmhand, tinted |
 | Mutated zombies, `scripts/farm_zombie.gd` | Like `../sprites/zombies/*.png` | Now each zombie is tinted and wears the crop on its head |
 
-The farmhand (`../sprites/farmer/farmhand_*.png`) is a person, but was drawn
-with green skin in most poses. His skin is recolored until the new sheet arrives.
+Planting and celebrating have no pictures of their own yet: the farmer works with
+the two jab pictures, and hops with the idle one.
 
 The bigger barns, the clothes and the bare heads are made from the final pictures
 in `../sprites/`. When one of those changes, make these again.
 
-Bosses in invasions (Grandpa Plum, Baron Bristle) are the farmhand's pictures,
-larger, in another color and with a closet hat. Their yards are drawn by
-`scripts/rival_yard.gd`.
+The neighbors' farmhands and bosses are the man and the woman in Closet clothes,
+see `worn` in `scripts/rival.gd`. Their yards are drawn by `scripts/rival_yard.gd`.

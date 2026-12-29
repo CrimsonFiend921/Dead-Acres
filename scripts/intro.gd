@@ -56,6 +56,13 @@ func _ready() -> void:
 		BottomMenu.opening = &"invasion"
 		_start_game())
 	_settings.pressed.connect(_settings_panel.open)
+	var saved := SaveFile.read()
+	if not saved.is_empty():
+		_settings_panel.show_farmer(StringName(saved.get("farmer", "")))
+	_settings_panel.farmer_chosen.connect(func(person: StringName) -> void:
+		var data := SaveFile.read()
+		data["farmer"] = person
+		SaveFile.write(data))
 	_high_score.pressed.connect(_show_records)
 	Sound.play_music("farm")
 	Sound.play_ambience("")

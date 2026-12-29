@@ -32,17 +32,17 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"campfire": {"title": "Campfire", "art": "res://assets/standins/holidays/campfire.svg", "scale": Vector2(0.62, 0.62), "base": 52.0},
 	&"jack_o_lantern": {"title": "Lantern", "art": "res://assets/standins/holidays/jack_o_lantern.svg", "scale": Vector2(0.58, 0.58), "base": 46.0},
 	&"lit_tree": {"title": "Lit tree", "art": "res://assets/standins/holidays/lit_tree.svg", "scale": Vector2(0.82, 0.82), "base": 44.0},
-	&"lamp_post": {"title": "Lamp post", "art": "res://assets/standins/rewards/lamp_post.svg", "scale": Vector2(0.72, 0.72), "base": 36.0},
-	&"fountain": {"title": "Fountain", "art": "res://assets/standins/rewards/fountain.svg", "scale": Vector2(0.66, 0.66), "base": 50.0},
-	&"windmill": {"title": "Windmill", "art": "res://assets/standins/rewards/windmill.svg", "scale": Vector2(0.72, 0.72), "base": 46.0},
-	&"topiary": {"title": "Fancy bush", "art": "res://assets/standins/rewards/topiary.svg", "scale": Vector2(0.62, 0.62), "base": 44.0},
-	&"golden_shambo": {"title": "Gold Shambo", "art": "res://assets/standins/rewards/golden_shambo.png", "scale": Vector2(0.72, 0.72), "base": 48.0},
+	&"lamp_post": {"title": "Lamp post", "art": "decorations/lamp_post.png", "scale": Vector2(0.5, 0.5), "base": 34.0},
+	&"fountain": {"title": "Fountain", "art": "decorations/fountain.png", "scale": Vector2(0.5, 0.5), "base": 54.0},
+	&"windmill": {"title": "Windmill", "art": "buildings/windmill.png", "scale": Vector2(0.5, 0.5), "base": 58.0},
+	&"topiary": {"title": "Fancy bush", "art": "decorations/topiary.png", "scale": Vector2(0.5, 0.5), "base": 42.0},
+	&"golden_shambo": {"title": "Gold Shambo", "art": "decorations/golden_shambo.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
 }
 
 ## What shines in the dark: the middle of the light, from the center of the
 ## footprint, and how far it reaches.
 const LIGHTS: Dictionary[StringName, Array] = {
-	&"lamp_post": [Vector2(14, -122), 420.0],
+	&"lamp_post": [Vector2(44, -128), 420.0],
 	&"campfire": [Vector2(0, -20), 380.0],
 	&"jack_o_lantern": [Vector2(0, -14), 280.0],
 	&"kitchen": [Vector2(-44, -22), 180.0],
@@ -66,6 +66,7 @@ var cells: Rect2i
 var flipped: bool:
 	set(value):
 		flipped = value
+		_place_light()
 		queue_redraw()
 
 var _bounce: Tween
@@ -106,7 +107,7 @@ func glow(darkness: float) -> void:
 	if _light == null:
 		_light = Sprite2D.new()
 		_light.texture = Plot.puff()
-		_light.position = LIGHTS[id][0]
+		_place_light()
 		_light.scale = Vector2.ONE * LIGHTS[id][1] / _light.texture.get_width()
 		var added := CanvasItemMaterial.new()
 		added.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -114,6 +115,11 @@ func glow(darkness: float) -> void:
 		add_child(_light)
 	_light.modulate = Color(LIGHT_COLOR, LIGHT_COLOR.a * darkness)
 	_light.visible = darkness > 0.0
+
+
+func _place_light() -> void:
+	if _light:
+		_light.position = LIGHTS[id][0] * Vector2(-1 if flipped else 1, 1)
 
 
 ## A squash, as an answer to a tap.

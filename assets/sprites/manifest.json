@@ -281,6 +281,72 @@
       ],
       "fps": 6,
       "loop": false
+    },
+    "man_idle": {
+      "frames": [
+        "farmer/man_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "man_walk": {
+      "frames": [
+        "farmer/man_walk_1.png",
+        "farmer/man_walk_2.png",
+        "farmer/man_walk_3.png",
+        "farmer/man_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "man_plant": {
+      "frames": [
+        "farmer/man_jab_1.png",
+        "farmer/man_jab_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "man_jab": {
+      "frames": [
+        "farmer/man_jab_1.png",
+        "farmer/man_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "woman_idle": {
+      "frames": [
+        "farmer/woman_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "woman_walk": {
+      "frames": [
+        "farmer/woman_walk_1.png",
+        "farmer/woman_walk_2.png",
+        "farmer/woman_walk_3.png",
+        "farmer/woman_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "woman_plant": {
+      "frames": [
+        "farmer/woman_jab_1.png",
+        "farmer/woman_jab_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "woman_jab": {
+      "frames": [
+        "farmer/woman_jab_1.png",
+        "farmer/woman_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
     }
   },
   "crop_stages": {
@@ -353,6 +419,27 @@
       "crops/sunflower_mid.png",
       "crops/sunflower_mature.png",
       "crops/sunflower_harvested.png"
+    ],
+    "chili": [
+      "crops/chili_seed_packet.png",
+      "crops/chili_sprout.png",
+      "crops/chili_mid.png",
+      "crops/chili_mature.png",
+      "crops/chili_harvested.png"
+    ],
+    "eggplant": [
+      "crops/eggplant_seed_packet.png",
+      "crops/eggplant_sprout.png",
+      "crops/eggplant_mid.png",
+      "crops/eggplant_mature.png",
+      "crops/eggplant_harvested.png"
+    ],
+    "garlic": [
+      "crops/garlic_seed_packet.png",
+      "crops/garlic_sprout.png",
+      "crops/garlic_mid.png",
+      "crops/garlic_mature.png",
+      "crops/garlic_harvested.png"
     ]
   },
   "sprites": {
@@ -1320,6 +1407,76 @@
       "width": 119,
       "height": 189,
       "category": "zombies"
+    },
+    "farmer/man_idle.png": {
+      "width": 225,
+      "height": 321,
+      "category": "farmer"
+    },
+    "farmer/man_jab_1.png": {
+      "width": 307,
+      "height": 307,
+      "category": "farmer"
+    },
+    "farmer/man_jab_2.png": {
+      "width": 348,
+      "height": 297,
+      "category": "farmer"
+    },
+    "farmer/man_walk_1.png": {
+      "width": 282,
+      "height": 317,
+      "category": "farmer"
+    },
+    "farmer/man_walk_2.png": {
+      "width": 279,
+      "height": 325,
+      "category": "farmer"
+    },
+    "farmer/man_walk_3.png": {
+      "width": 281,
+      "height": 316,
+      "category": "farmer"
+    },
+    "farmer/man_walk_4.png": {
+      "width": 280,
+      "height": 323,
+      "category": "farmer"
+    },
+    "farmer/woman_idle.png": {
+      "width": 234,
+      "height": 322,
+      "category": "farmer"
+    },
+    "farmer/woman_jab_1.png": {
+      "width": 320,
+      "height": 308,
+      "category": "farmer"
+    },
+    "farmer/woman_jab_2.png": {
+      "width": 349,
+      "height": 298,
+      "category": "farmer"
+    },
+    "farmer/woman_walk_1.png": {
+      "width": 282,
+      "height": 318,
+      "category": "farmer"
+    },
+    "farmer/woman_walk_2.png": {
+      "width": 279,
+      "height": 327,
+      "category": "farmer"
+    },
+    "farmer/woman_walk_3.png": {
+      "width": 282,
+      "height": 318,
+      "category": "farmer"
+    },
+    "farmer/woman_walk_4.png": {
+      "width": 281,
+      "height": 325,
+      "category": "farmer"
     }
   },
   "feet": {
@@ -1618,6 +1775,62 @@
     "zombies/brutus_attack_2.png": [
       120.0,
       173
+    ],
+    "farmer/man_idle.png": [
+      90.0,
+      318
+    ],
+    "farmer/man_jab_1.png": [
+      133.0,
+      303
+    ],
+    "farmer/man_jab_2.png": [
+      102.0,
+      295
+    ],
+    "farmer/man_walk_1.png": [
+      102.0,
+      317
+    ],
+    "farmer/man_walk_2.png": [
+      99.5,
+      321
+    ],
+    "farmer/man_walk_3.png": [
+      102.0,
+      317
+    ],
+    "farmer/man_walk_4.png": [
+      103.5,
+      319
+    ],
+    "farmer/woman_idle.png": [
+      99.5,
+      319
+    ],
+    "farmer/woman_jab_1.png": [
+      146.0,
+      305
+    ],
+    "farmer/woman_jab_2.png": [
+      102.5,
+      296
+    ],
+    "farmer/woman_walk_1.png": [
+      102.5,
+      318
+    ],
+    "farmer/woman_walk_2.png": [
+      100.0,
+      323
+    ],
+    "farmer/woman_walk_3.png": [
+      103.0,
+      318
+    ],
+    "farmer/woman_walk_4.png": [
+      103.5,
+      321
     ]
   }
 }

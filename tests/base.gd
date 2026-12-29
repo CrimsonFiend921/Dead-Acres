@@ -3,6 +3,8 @@ extends SceneTree
 ## The tests start with the tutorials off, unless `teaches` is true.
 var farm: Node
 var teaches := false
+## Leaves the question who the farmer is to the test.
+var chooses := false
 
 
 func save_as(d: Dictionary) -> void:
@@ -26,6 +28,7 @@ func start(d := {}) -> void:
 	farm = current_scene
 	GameSettings.set_tutorials(teaches); farm._guide.is_done = not teaches; farm._guide.refresh()
 	await wait(0.4)
+	if farm._farmer_panel.visible and not chooses: farm._farmer_panel.chosen.emit(&"man"); farm._farmer_panel.dismiss(); await wait(0.3)
 	if farm._daily_panel.visible: farm._daily_panel.dismiss(); await wait(0.3)
 
 

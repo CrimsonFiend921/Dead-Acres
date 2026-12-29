@@ -3,7 +3,7 @@ extends Sprite2D
 ## A hat from the Closet on a zombie. Follows the head through every picture of
 ## the animation it is added to.
 
-## Width of each kind's head, compared with the farmer's.
+## Width of each kind's head, compared with the one the hats were drawn for.
 const SIZES: Dictionary[StringName, float] = {
 	&"shambo": 0.72, &"tommy": 0.85, &"corny": 0.5, &"punkin": 0.8, &"shroomy": 0.95, &"brutus": 0.72,
 }
@@ -52,10 +52,6 @@ const HEADS: Dictionary[String, Vector2] = {
 	"brutus_attack_1": Vector2(92, 34),
 	"brutus_attack_2": Vector2(166, 10),
 }
-## The point of the hats' pictures that sits on that spot, and how much the
-## pictures are turned for the farmer.
-const SEAT := Vector2(92, 53)
-const TILT := 14.0
 
 var _wearer: AnimatedSprite2D
 var _zombie: Zombie
@@ -65,9 +61,9 @@ func _init(of: Zombie, wearer: AnimatedSprite2D) -> void:
 	_zombie = of
 	_wearer = wearer
 	centered = false
-	scale = Vector2.ONE * Farmer.HAT_SCALE * SIZES[of.type]
-	offset = (Farmer.HAT_CORNER - SEAT) / Farmer.HAT_SCALE
-	rotation_degrees = TILT
+	scale = Vector2.ONE * Clothes.HAT_SCALE * SIZES[of.type]
+	offset = (Clothes.HAT_CORNER - Clothes.HAT_SEAT) / Clothes.HAT_SCALE
+	rotation_degrees = Clothes.HAT_TILT
 	wearer.frame_changed.connect(follow)
 	wearer.animation_changed.connect(follow)
 	of.hat_changed.connect(follow)

@@ -76,7 +76,7 @@ offers "Apply for production", which Google usually answers within a week.
 
 **Full description:**
 
-> Welcome to Dead Acres, the cheerful farm where the farmer is a zombie and the
+> Welcome to Dead Acres, the cheerful farm where the farmer is human and the
 > vegetables look back at you.
 >
 > Plow, plant and harvest six silly crops. Bury a corpse, wait a little, and a

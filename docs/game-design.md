@@ -33,23 +33,30 @@ original. Nothing from the original game is reused.
   something, Cancel and a confirm button take the icons' place.
 - **Farm grid:** the farm is open grass on one isometric tile grid, and
   everything standing on it was placed by the player. The grid only shows while
-  something is being placed or moved. Tapping empty grass
+  something is being placed or edited. Tapping empty grass
   previews a plot, which the player confirms or cancels. Plots have states
   (empty, plowed, planted, growing, ready) and stay in place after harvest.
-  Anything placed can be removed again, after a confirmation.
+  Anything placed can be deleted again.
 - **Art:** Jon's sheets from 2026-12-29 are drawn at almost twice the size the game was
   laid out for, so `Sprites.SHARP` scales them down and they stay sharp on a phone.
-  Farmhands and their bosses are people. The farmer and the army are zombies.
+  The farmer is a person, a man or a woman. So are the neighbors' farmhands and
+  bosses, in clothes of their own. The army are zombies.
+- **Farmer:** every farm asks once who runs it, the man or the woman, and Settings
+  can switch any time. The Closet's clothes are layers over both, made by
+  `art/farmhands/layers.py` in the project's files.
 - **Swiping:** a drag that starts on a plot with work to do plows, plants or
   harvests every plot it crosses. The first plot decides the job, and plots in
   another state are left alone. Planting stops when the chosen seed runs out. A
   drag that starts anywhere else, or with two fingers, moves the view.
 - **Plot signs:** growing crops show the time left and a progress bar, and ripe
   crops carry a bobbing badge. Signs are drawn above everything on the farm.
-- **Tools:** Move picks up a plot (with its crop), the barn (with what it stores)
-  or anything else placed, and puts it down elsewhere for free. Dig up takes an
-  unripe crop out, keeps the plot plowed, and gives the seed back, so a wrong
-  seed costs only time. Remove takes things off the farm.
+- **Editing:** the pencil at the top starts it. A tap or drag picks up a plot
+  (with its crop), the barn (with what it stores) or anything else placed. It can
+  then be put down elsewhere, rotated (mirrored, because everything is drawn from
+  one side; not for plots) or deleted, all for free. Deleting asks first only if
+  something would be lost, and buildings go back to the Building menu.
+- **Tools:** Dig up takes an unripe crop out, keeps the plot plowed, and gives the
+  seed back, so a wrong seed costs only time.
 - **Barn:** the player places one beginner barn (2 x 2 tiles) for free. It stores
   up to 100 harvested crops, and tapping it sells them for gold: one at a time,
   all of one kind, or everything. With an order board on the farm, selling

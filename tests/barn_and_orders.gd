@@ -37,6 +37,6 @@ func _initialize() -> void:
 	farm._menu.close(); farm._saver._is_save_due = true; farm._saver.save_now()
 	change_scene_to_file("res://scenes/farm.tscn"); await frames(4); farm = current_scene
 	ok(farm.barn.level == 1 and farm.barn.capacity() == 250 and farm.records.count(&"orders_filled") == 1 and not farm.orders.is_open(0), "reloaded")
-	farm._builder.remove(Vector2i(0,0)); farm._builder.place_barn(Rect2i(0,0,2,2)); ok(farm.barn.level == 1, "keeps upgrade"); await wait(1.0)
+	farm._builder.start_editing(); farm._builder.pick_up(Vector2i(0,0)); farm._builder.remove(); farm._builder.place_barn(Rect2i(0,0,2,2)); ok(farm.barn.level == 1, "keeps upgrade"); await wait(1.0)
 	await shot("s2_big")
 	quit()

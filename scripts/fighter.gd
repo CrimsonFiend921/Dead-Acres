@@ -9,9 +9,6 @@ signal hit(target: Fighter)
 const TILE := 112.0
 const WALK := 120.0
 const BAR := Rect2(-46, 14, 92, 14)
-## Where a boss wears the hat, on the farmhand's picture.
-const BOSS_HAT := Vector2(0, -132) / Sprites.SHARP
-const BOSS_HAT_SCALE := 0.18 / Sprites.SHARP
 const BOLT_Y := -270.0
 const FALL_SECONDS := 0.45
 
@@ -105,31 +102,37 @@ static func from_zombie(of: Zombie, at_night: bool) -> Fighter:
 	return fighter
 
 
-static func farmhand(stats: Dictionary, throws: bool, tint := Color.WHITE) -> Fighter:
-	var fighter := Fighter.new("farmhand", 1.3, stats)
+## Someone who guards the farm, a man or a woman in the clothes of that farm.
+static func farmhand(stats: Dictionary, throws: bool, worn: Array, who: StringName) -> Fighter:
+	var fighter := Fighter.new(String(who), 1.3, stats)
 	fighter.is_thrower = throws
-	fighter._sprite.self_modulate = tint * Color("ffd2a8") if throws else tint
+	# The ones who throw stand out by their hats.
+	fighter._dress([&"hat_straw" if throws else &"hat_farm"] + worn)
 	return fighter
 
 
 ## The owner of the farm: larger, with a hat and a name.
 static func boss(stats: Dictionary, about: Dictionary) -> Fighter:
-	var fighter := Fighter.new("farmhand", 2.0, stats)
+	var fighter := Fighter.new("man", 2.0, stats)
 	fighter.title = about["title"]
 	fighter.splash = about["splash"]
 	fighter.thrown = about.get("thrown", &"tomato")
-	fighter._sprite.self_modulate = about["tint"]
-	var hat := Sprite2D.new()
-	hat.texture = Sprites.texture("../standins/hats/%s.svg" % about["hat"])
-	hat.scale = Vector2.ONE * BOSS_HAT_SCALE
-	hat.position = BOSS_HAT
-	fighter._sprite.add_child(hat)
+	fighter._dress(about["worn"])
 	var name_tag := HudStyle.label(fighter.title, 34)
 	HudStyle.outline(name_tag, 12)
 	name_tag.position = Vector2(-160, 34)
 	name_tag.size.x = 320
 	fighter.add_child(name_tag)
 	return fighter
+
+
+func _dress(worn: Array) -> void:
+	var outfit := Outfit.new()
+	for id: StringName in worn:
+		outfit.worn[Outfit.CLOTHES[id]["kind"]] = id
+	var clothes := Clothes.new(_sprite)
+	_sprite.add_child(clothes)
+	clothes.wear(outfit)
 
 
 func is_dreaming() -> bool:

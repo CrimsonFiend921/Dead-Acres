@@ -7,7 +7,7 @@ extends Node2D
 ## The farm saves itself after every change. Larger jobs have scripts of their
 ## own: FarmBuilder, FarmLessons, FarmSaver, FarmView and ZombieKeeper.
 
-enum Mode { WORK, PLACE, MOVE, DIG, REMOVE }
+enum Mode { WORK, PLACE, EDIT, DIG }
 
 const CROPS: Dictionary[StringName, String] = {
 	&"carrot": "Carrot",
@@ -99,7 +99,7 @@ var structures: Dictionary[Vector2i, Structure] = {}
 var mode := Mode.WORK:
 	set(value):
 		mode = value
-		_ground.shows_grid = mode in [Mode.PLACE, Mode.MOVE]
+		_ground.shows_grid = mode in [Mode.PLACE, Mode.EDIT]
 ## What is being placed: BuildPicker.PLOT, BuildPicker.BARN or a structure's id.
 var placing: StringName = &""
 
@@ -154,6 +154,7 @@ var _bonus_change := 0.0
 ## The last level the player has seen the news about.
 var _celebrated_level := 1
 var _level_panel := LevelPanel.new()
+var _farmer_panel := FarmerPanel.new()
 var _order_panel := OrderPanel.new()
 var _sky := FarmSky.new()
 ## Tells about the weather, unless it is clear.
@@ -247,6 +248,9 @@ func _ready() -> void:
 	_closet.pressed.connect(_dress)
 	outfit.changed.connect(_show_outfit)
 	_settings_panel.started_over.connect(_start_over)
+	_settings_panel.farmer_chosen.connect(_choose_farmer)
+	_farmer_panel.chosen.connect(_choose_farmer)
+	_farmer_panel.closed.connect(_offer_present)
 	_daily_panel.claim_pressed.connect(_open_present)
 	_goals_panel.collect_pressed.connect(_collect_goal)
 	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _kitchen_panel: &"kitchen", _greenhouse_panel: &"greenhouse", _zombie_panel: &"zombie", _goals_panel: &"goals", _levels_panel: &"levels"}
@@ -255,7 +259,7 @@ func _ready() -> void:
 			if dialog.visible:
 				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
 	_settings_panel.closed.connect(_apply_tutorials)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _daily_panel, _settings_panel, _goals_panel, _levels_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _daily_panel, _settings_panel, _goals_panel, _levels_panel, _farmer_panel]:
 		_hud.add_child(dialog)
 	_add_guide()
 	inventory.changed.connect(_show_inventory)
@@ -265,9 +269,7 @@ func _ready() -> void:
 	_icons.icon_pressed.connect(_toggle_menu)
 	_building.build_pressed.connect(_builder.start_placing)
 	_building.store_wanted.connect(_open_store)
-	_tools.move_pressed.connect(_builder.start_moving)
 	_tools.dig_pressed.connect(_builder.start_digging)
-	_tools.remove_pressed.connect(_builder.start_removing)
 	_tools.harvest_pressed.connect(_harvest_all)
 	_tools.plant_pressed.connect(_plant_all)
 	_tools.water_pressed.connect(_care.water_all)
@@ -275,9 +277,11 @@ func _ready() -> void:
 	_level.tapped.connect(func() -> void: _levels_panel.open(experience))
 	_actions.confirmed.connect(_confirm)
 	_actions.cancelled.connect(_cancel)
-	_actions.flipped.connect(_builder.flip)
+	_actions.rotated.connect(_builder.rotate)
+	_actions.deleted.connect(_builder.delete)
 	_add_corner_button(preload("res://assets/sprites/menus/icon_home.png"), _go_home)
 	_add_corner_button(preload("res://assets/sprites/menus/icon_settings.png"), _settings_panel.open)
+	_add_corner_button(preload("res://assets/standins/icon_edit.svg"), _toggle_edit)
 	_weather_button.pressed.connect(func() -> void:
 		_hint.text = "%s\nThe weather can change in %s." % [
 			Weather.TEXTS[_sky.weather], PlotSign.brief_time(Weather.seconds_left())])
@@ -316,9 +320,22 @@ func _ready() -> void:
 			var about := Holidays.ALL[holiday]
 			_hint.text = "It's %s!\nThe Store has a %s, and the Closet has a new hat." % [
 				about["title"], Structure.title(about["decoration"]).to_lower()]
+	if outfit.person.is_empty():
+		_farmer_panel.popup()
+	else:
+		_offer_present()
+
+
+func _offer_present() -> void:
 	# New players build their barn first.
 	if barn and daily.is_waiting():
 		_daily_panel.open(daily)
+
+
+func _choose_farmer(person: StringName) -> void:
+	outfit.be(person)
+	Sound.play("plant")
+	_saver.save_soon()
 
 
 func _notification(what: int) -> void:
@@ -356,6 +373,23 @@ func _add_corner_button(picture: Texture2D, action: Callable) -> void:
 	_corner.add_child(button)
 
 
+## The pencil starts editing the farm, and ends it.
+func _toggle_edit() -> void:
+	_menu.close()
+	if mode == Mode.EDIT:
+		if _moving:
+			_builder.put_back()
+		_cancel()
+		return
+	if mode != Mode.WORK:
+		_cancel()
+	if barn == null and plots.is_empty() and structures.is_empty():
+		_hint.text = "Place something first. Then you can edit it here."
+		return
+	_guide.suggest(&"editing")
+	_builder.start_editing()
+
+
 ## Back to the intro screen. Leaving the farm saves it.
 func _go_home() -> void:
 	get_tree().change_scene_to_file(INTRO_SCENE)
@@ -372,8 +406,7 @@ func _toggle_menu(menu: StringName) -> void:
 		return
 	_open_grave = null
 	_show_inventory()
-	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty(),
-		plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()), _ripe_cells().size(), _bare_cells().size(),
+	_tools.refresh(plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()), _ripe_cells().size(), _bare_cells().size(),
 		_care.dry_cells().size(), experience.level)
 	_menu.open(menu)
 
@@ -663,6 +696,7 @@ func _change_hat(zombie: Zombie) -> void:
 func _show_outfit() -> void:
 	_closet.refresh(outfit)
 	_farmer.wear(outfit)
+	_settings_panel.show_farmer(outfit.person_shown())
 
 
 func _open_present() -> void:
@@ -847,7 +881,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var cell := _target_at(click.position)
 		_press_cell = cell
 		_grab = Ground.NO_CELL
-		if mode in [Mode.PLACE, Mode.MOVE] and _marker.cells.has_point(cell):
+		if mode in [Mode.PLACE, Mode.EDIT] and _marker.cells.has_point(cell):
 			_grab = cell - _marker.cells.position
 		_is_swiping = false
 		var is_working := mode == Mode.WORK and _menu.current.is_empty()
@@ -905,9 +939,11 @@ func _drag(motion: InputEventMouseMotion) -> void:
 			_swipe(_press_position, motion.position)
 			return
 		var pressed_cell := _cell_at(_press_position)
-		if mode == Mode.MOVE and _moving == null and _builder.cells_at(pressed_cell).has_area():
-			_builder.pick_up(pressed_cell)
-			_grab = pressed_cell - _marker.cells.position
+		if mode == Mode.EDIT and _moving == null:
+			pressed_cell = _target_at(_press_position)
+			if _builder.cells_at(pressed_cell).has_area():
+				_builder.pick_up(pressed_cell)
+				_grab = _cell_at(_press_position) - _marker.cells.position
 	if _is_swiping:
 		_swipe(motion.position - motion.relative, motion.position)
 		return
@@ -972,6 +1008,8 @@ func _cell_at(screen_point: Vector2) -> Vector2i:
 ## in front of another cell, or else the cell itself.
 func _target_at(screen_point: Vector2) -> Vector2i:
 	var cell := _cell_at(screen_point)
+	if mode == Mode.EDIT and _moving == null and not _builder.cells_at(cell).has_area():
+		return _builder.picture_at(get_canvas_transform().affine_inverse() * screen_point, cell)
 	if mode != Mode.WORK and not (mode == Mode.PLACE and placing == BuildPicker.PLOT):
 		return cell
 	if mode == Mode.PLACE and _marker.cells.has_point(cell):
@@ -1008,12 +1046,10 @@ func _tap(cell: Vector2i) -> void:
 				_confirm()
 			elif _is_on_farm(cell):
 				_builder.move_preview(cell)
-		Mode.MOVE:
-			_builder.tap_moving(cell)
+		Mode.EDIT:
+			_builder.tap_editing(cell)
 		Mode.DIG:
 			_builder.choose_digging(cell)
-		Mode.REMOVE:
-			_builder.choose_removal(cell)
 		Mode.WORK when plots.has(cell):
 			_work(cell)
 		Mode.WORK when barn_cells.has_point(cell):
@@ -1045,7 +1081,7 @@ func _visit(structure: Structure) -> void:
 		_visit_greenhouse(structure)
 		return
 	_hint.text = "%s. %s" % [Structure.title(structure.id),
-		Structure.JOBS.get(structure.id, "Move or remove it with Tools.")]
+		Structure.JOBS.get(structure.id, "Tap the pencil at the top to edit it.")]
 
 
 func _visit_kitchen(kitchen: Kitchen) -> void:
@@ -1167,22 +1203,20 @@ func _stop() -> void:
 
 
 ## Swaps the icons for Cancel and a confirm button, so the farm stays clear.
-func _ask(confirm_text: String, color := HudStyle.GO, enabled := true, can_flip := false,
-		is_done := false) -> void:
+func _ask(confirm_text: String, color := HudStyle.GO, enabled := true, can_rotate := false,
+		is_done := false, can_delete := false) -> void:
 	_menu.close()
 	_icons.hide()
-	_actions.show_choice(confirm_text, color, enabled, can_flip,
-		"Done" if is_done or mode == Mode.PLACE and _placed_in_a_row > 0 else "Cancel")
+	_actions.show_choice(confirm_text, color, enabled, can_rotate,
+		"Done" if is_done or mode == Mode.PLACE and _placed_in_a_row > 0 else "Cancel", can_delete)
 
 
 func _cancel() -> void:
 	if _moving:
-		_builder.put_back()
-		_hint.text = "Moving cancelled."
-	elif mode == Mode.MOVE or mode == Mode.DIG:
+		_builder.back_out()
+		return
+	if mode == Mode.EDIT or mode == Mode.DIG:
 		_hint.text = "Your farm looks great!"
-	elif mode == Mode.REMOVE:
-		_hint.text = "Nothing was removed."
 	elif _placed_in_a_row > 0:
 		_hint.text = "Your farm looks great!"
 	else:
@@ -1200,12 +1234,12 @@ func _confirm() -> void:
 					_builder.place_barn(_marker.cells)
 				_:
 					_builder.place_structure(_marker.cells)
-		Mode.MOVE when _moving and _builder.is_free(_marker.cells):
+		Mode.EDIT when _moving and _builder.is_deleting:
+			_builder.remove()
+		Mode.EDIT when _moving and _builder.is_free(_marker.cells):
 			_builder.put_down()
 		Mode.DIG when _marker.cells.has_area():
 			_builder.dig_up(_marker.cells.position)
-		Mode.REMOVE when _marker.cells.has_area():
-			_builder.remove(_marker.cells.position)
 
 
 ## Does the next job on a plot. Returns false if a ripe crop couldn't be stored.

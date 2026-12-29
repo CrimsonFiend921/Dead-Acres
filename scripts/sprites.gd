@@ -13,12 +13,8 @@ const FEET := Vector2(400, 476)
 ## they show at this part of their size and stay sharp.
 const SHARP := 0.525
 
-## Crops that are not in the asset pack yet.
-const OTHER_CROPS := "res://assets/standins/crops/%s_%s.svg"
-const STAGES: Array[String] = ["seed_packet", "sprout", "mid", "mature", "harvested"]
-
 ## These crops came later, at exactly twice their size.
-const SEASON_CROPS: Array[StringName] = [&"strawberry", &"melon", &"grapes", &"frost_cabbage"]
+const LATE_CROPS: Array[StringName] = [&"strawberry", &"melon", &"grapes", &"frost_cabbage", &"chili", &"eggplant", &"garlic"]
 
 static var _manifest: Dictionary
 static var _characters: Dictionary[String, SpriteFrames] = {}
@@ -38,10 +34,6 @@ static func texture(path: String) -> Texture2D:
 ## Sprites for one crop, in order: seed packet, sprout, mid, mature, harvested.
 static func crop_stages(crop_id: StringName) -> Array[Texture2D]:
 	var stages: Array[Texture2D] = []
-	if not manifest()["crop_stages"].has(String(crop_id)):
-		for stage in STAGES:
-			stages.append(load(OTHER_CROPS % [crop_id, stage]))
-		return stages
 	for path: String in manifest()["crop_stages"][String(crop_id)]:
 		stages.append(texture(path))
 	return stages
@@ -49,9 +41,7 @@ static func crop_stages(crop_id: StringName) -> Array[Texture2D]:
 
 ## How much of its own size a crop shows at, next to the first ones.
 static func crop_scale(crop_id: StringName) -> float:
-	if crop_id in SEASON_CROPS:
-		return 0.5
-	return SHARP if manifest()["crop_stages"].has(String(crop_id)) else 1.0
+	return 0.5 if crop_id in LATE_CROPS else SHARP
 
 
 ## Builds the SpriteFrames for a character from its manifest animations.

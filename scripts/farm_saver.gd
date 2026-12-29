@@ -78,7 +78,7 @@ func save_now() -> void:
 	if farm.barn:
 		data["barn"] = {
 			"col": farm.barn_cells.position.x, "row": farm.barn_cells.position.y,
-			"crops": farm.barn.crops,
+			"crops": farm.barn.crops, "flipped": farm.barn.flipped,
 		}
 	SaveFile.write(data)
 
@@ -103,7 +103,7 @@ func load_save() -> void:
 		var saved: Dictionary = data["barn"]
 		var cells := Rect2i(Vector2i(int(saved["col"]), int(saved["row"])), Barn.SPAN)
 		if farm._builder.is_free(cells):
-			farm._builder.add_barn(cells)
+			farm._builder.add_barn(cells, saved.get("flipped", false))
 			for id: String in saved["crops"]:
 				if Farm.CROPS.has(id):
 					farm.barn.crops[StringName(id)] = int(saved["crops"][id])

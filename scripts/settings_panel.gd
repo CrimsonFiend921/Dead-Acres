@@ -4,6 +4,7 @@ extends Dialog
 
 ## The farm was deleted, so whatever shows it has to load again.
 signal started_over
+signal farmer_chosen(person: StringName)
 
 ## The text size changed, and this panel should open again after a reload.
 static var _is_reopening := false
@@ -19,11 +20,15 @@ var _reminders := HudStyle.button("", Vector2(760, 92), 38)
 var _screen := HudStyle.button("", Vector2(760, 92), 38)
 var _text := HudStyle.button("", Vector2(760, 92), 38)
 var _language := HudStyle.button("Language: English", Vector2(760, 92), 38, HudStyle.PANEL)
+var _farmer := FarmerChoice.new(Vector2(370, 128))
 var _taps := 0
 
 
 func _init() -> void:
 	super("Settings")
+	_farmer.chosen.connect(farmer_chosen.emit)
+	_farmer.hide()
+	rows.add_child(_farmer)
 	for bus in NAMES:
 		rows.add_child(_make_volume(bus))
 	_vibration.pressed.connect(func() -> void:
@@ -68,6 +73,12 @@ func _ready() -> void:
 	if _is_reopening:
 		_is_reopening = false
 		open()
+
+
+## Lets the player switch the farmer. Without a farm there is none to switch.
+func show_farmer(person: StringName) -> void:
+	_farmer.show_chosen(person)
+	_farmer.show()
 
 
 func open() -> void:

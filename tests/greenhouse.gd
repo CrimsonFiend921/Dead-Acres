@@ -33,7 +33,7 @@ func _initialize() -> void:
 	farm.inventory.add(&"grapes", 6); var gold: int = farm.inventory.gold
 	await click(inside()); await wait(0.4); await shot("g_seeds"); farm._greenhouse_panel.grow_pressed.emit(&"grapes"); await wait(0.4)
 	ok(farm.inventory.amount(&"grapes") == 1 and farm.inventory.gold == gold and house.making == &"grapes", "own seeds are used first")
-	farm._builder.start_removing(); farm._tap(C); ok("grapes" in farm._hint.text, farm._hint.text); farm._cancel()
+	farm._toggle_edit(); farm._tap(C); farm._builder.delete(); ok("grapes" in farm._hint.text, farm._hint.text); farm._toggle_edit()
 	# No gold
 	house.take_out(); farm.inventory.gold = 10; farm.inventory.use(&"grapes"); await wait(0.3); await click(inside()); await wait(0.4)
 	ok(farm._greenhouse_panel.find_children("*", "Button", true, false).filter(func(b): return b.text == "Grow" and not b.disabled).is_empty(), "nothing to grow without gold or seeds")

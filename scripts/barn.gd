@@ -17,7 +17,7 @@ const LEVELS: Array[Dictionary] = [
 	{"title": "Grand barn", "capacity": 400, "army": 16, "price": 1500,
 		"art": preload("res://assets/standins/barn_grand.png")},
 	{"title": "Monster barn", "capacity": 800, "army": 20, "price": 5000,
-		"art": preload("res://assets/standins/barn_monster.png")},
+		"art": preload("res://assets/sprites/buildings/barn_monster.png")},
 ]
 ## Each silo on the farm adds room for this many crops.
 const SILO_CAPACITY := 50
@@ -27,6 +27,10 @@ const ALL := -1
 var level := 0:
 	set(value):
 		level = value
+		queue_redraw()
+var flipped := false:
+	set(value):
+		flipped = value
 		queue_redraw()
 var silos := 0
 var crops: Dictionary[StringName, int] = {}
@@ -40,9 +44,12 @@ static func texture(at_level := 0) -> Texture2D:
 	return LEVELS[at_level]["art"]
 
 
-static func sprite_rect() -> Rect2:
-	var size := texture().get_size() * SPRITE_SCALE
-	return Rect2(Vector2(-size.x / 2.0, BASE - size.y), size)
+## Every barn is as wide as the first, however large its picture is. A negative
+## width mirrors the sprite in place.
+static func sprite_rect(at_level := 0, is_flipped := false) -> Rect2:
+	var art := texture(at_level).get_size()
+	var size := art * (texture().get_width() * SPRITE_SCALE / art.x)
+	return Rect2(Vector2(-size.x / 2.0, BASE - size.y), size * Vector2(-1 if is_flipped else 1, 1))
 
 
 func title() -> String:
@@ -89,4 +96,4 @@ func take(crop_id: StringName, amount: int) -> int:
 
 
 func _draw() -> void:
-	draw_texture_rect(texture(level), sprite_rect(), false)
+	draw_texture_rect(texture(level), sprite_rect(level, flipped), false)

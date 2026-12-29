@@ -1,36 +1,45 @@
 class_name ActionBar
 extends HBoxContainer
-## Cancel, flip and confirm buttons, shown at the bottom of the screen while the
-## player places or removes something.
+## Cancel, rotate, delete and confirm buttons, shown at the bottom of the screen
+## while the player places or edits something.
 
 signal confirmed
 signal cancelled
-signal flipped
+signal rotated
+signal deleted
 
 const BUTTON_SIZE := Vector2(320, 128)
+## With four buttons in a row.
+const NARROW := 244.0
 
 var _cancel: Button
-var _flip: Button
+var _rotate: Button
+var _delete: Button
 var _confirm: Button
 
 
 func _ready() -> void:
 	_cancel = _add_button(HudStyle.CARD, cancelled)
-	_flip = _add_button(HudStyle.CARD, flipped)
-	_flip.text = "Flip"
+	_rotate = _add_button(HudStyle.CARD, rotated)
+	_rotate.text = "Rotate"
+	_delete = _add_button(HudStyle.STOP, deleted)
+	_delete.text = "Delete"
 	_confirm = _add_button(HudStyle.GO, confirmed)
 	hide()
 
 
 ## Offers a way out, and a confirm button unless `confirm_text` is empty.
 func show_choice(confirm_text: String, color := HudStyle.GO, enabled := true,
-		can_flip := false, cancel_text := "Cancel") -> void:
+		can_rotate := false, cancel_text := "Cancel", can_delete := false) -> void:
 	_cancel.text = cancel_text
-	_flip.visible = can_flip
+	_rotate.visible = can_rotate
+	_delete.visible = can_delete
 	_confirm.visible = not confirm_text.is_empty()
 	_confirm.text = confirm_text
 	_confirm.disabled = not enabled
 	HudStyle.style_button(_confirm, color)
+	for button: Button in [_cancel, _rotate, _delete, _confirm]:
+		button.custom_minimum_size.x = NARROW if can_rotate and can_delete else BUTTON_SIZE.x
 	show()
 
 

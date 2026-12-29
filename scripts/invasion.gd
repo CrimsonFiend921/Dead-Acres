@@ -196,7 +196,8 @@ func _send_zombie() -> void:
 func _send_hand() -> void:
 	var fighter := Fighter.boss(Rival.stats(rival, _next_hand, wins), Rival.ALL[rival]["boss"]) \
 			if Rival.is_boss(rival, _next_hand, wins) else Fighter.farmhand(
-			Rival.stats(rival, _next_hand, wins), Rival.is_thrower(rival, _next_hand), Rival.ALL[rival]["tint"])
+			Rival.stats(rival, _next_hand, wins), Rival.is_thrower(rival, _next_hand),
+			Rival.ALL[rival]["worn"], Outfit.PEOPLE[_next_hand % 2])
 	if fighter.splash > 0.0:
 		_hint.text = "Here comes %s!" % fighter.title
 		Sound.play("bark")

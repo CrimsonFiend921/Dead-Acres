@@ -18,9 +18,9 @@ func _initialize() -> void:
 	var y := 0
 	for hat in Outfit.of_kind(&"hat"):
 		var x := 0
-		for pose in [["idle",0],["idle",1],["walk",0],["walk",1],["walk",2],["walk",3],["plant",0],["celebrate",0]]:
-			var f := Farmer.new(); farm.add_child(f); var o := Outfit.new(); o.add(&"shirt_red"); o.add(&"overalls_purple"); o.add(&"tool_gold"); o.wear(&"shirt_red"); o.wear(&"overalls_purple"); o.wear(&"tool_gold"); o.wear(hat); f.wear(o)
-			f.stop(); f.animation = pose[0]; f.frame = pose[1]; f.position = farm._camera.position + Vector2(-600 + x*170, -900 + y*320); f._dress(); f.set_process(false); x += 1
+		for pose in [["idle",0,"man"],["walk",1,"man"],["plant",0,"man"],["plant",1,"man"],["idle",0,"woman"],["walk",0,"woman"],["plant",0,"woman"],["plant",1,"woman"]]:
+			var f := Farmer.new(); farm.add_child(f); var o := Outfit.new(); o.person = pose[2]; o.add(&"shirt_red"); o.add(&"overalls_purple"); o.add(&"tool_gold"); o.wear(&"shirt_red"); o.wear(&"overalls_purple"); o.wear(&"tool_gold"); o.wear(hat); f.wear(o)
+			f.stop(); f.animation = pose[0]; f.frame = pose[1]; f.position = farm._camera.position + Vector2(-600 + x*170, -960 + y*180); f._clothes._follow(); f.set_process(false); x += 1
 		y += 1
 	await shot("s5_hats")
 	farm._hud.show(); for c in farm.get_children(): if c is Farmer: c.queue_free()

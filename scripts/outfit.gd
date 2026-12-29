@@ -1,9 +1,11 @@
 class_name Outfit
 extends RefCounted
-## What the farmer wears, and which clothes the player owns. Every kind starts
-## with the clothes from the farmer's own pictures.
+## Who the farmer is, what the farmer wears, and which clothes the player owns.
+## Every kind starts with the clothes from the farmer's own pictures.
 
 signal changed
+
+const PEOPLE: Array[StringName] = [&"man", &"woman"]
 
 ## The order of the tabs in the Closet.
 const KINDS: Dictionary[StringName, String] = {
@@ -12,7 +14,8 @@ const KINDS: Dictionary[StringName, String] = {
 ## The first of each kind is free and shows the farmer's pictures unchanged.
 ## `gold` or `brains` is the price. Hats have a picture, the rest a color.
 const CLOTHES: Dictionary[StringName, Dictionary] = {
-	&"hat_straw": {"kind": &"hat", "title": "Straw hat"},
+	&"hat_farm": {"kind": &"hat", "title": "Farm cap", "picture": preload("res://assets/standins/hats/farm_cap.png")},
+	&"hat_straw": {"kind": &"hat", "title": "Straw hat", "gold": 80, "art": preload("res://assets/standins/hats/straw.png")},
 	&"hat_cap": {"kind": &"hat", "title": "Red cap", "gold": 80, "art": preload("res://assets/standins/hats/cap.svg")},
 	&"hat_party": {"kind": &"hat", "title": "Party hat", "gold": 200, "art": preload("res://assets/standins/hats/party.svg")},
 	&"hat_pumpkin": {"kind": &"hat", "title": "Pumpkin", "gold": 400, "art": preload("res://assets/standins/hats/pumpkin.svg")},
@@ -26,14 +29,15 @@ const CLOTHES: Dictionary[StringName, Dictionary] = {
 	&"hat_sunny": {"kind": &"hat", "title": "Sun hat", "gold": 150, "art": preload("res://assets/standins/hats/sunny.svg")},
 	&"hat_witch": {"kind": &"hat", "title": "Witch hat", "gold": 150, "art": preload("res://assets/standins/hats/witch.svg")},
 	&"hat_cozy": {"kind": &"hat", "title": "Cozy hat", "gold": 150, "art": preload("res://assets/standins/hats/cozy.svg")},
-	&"shirt_cream": {"kind": &"shirt", "title": "Cream", "color": Color("d8c39a")},
+	&"shirt_farm": {"kind": &"shirt", "title": "Farm plaid", "color": Color("d8403a"), "pattern": "plaid", "second": Color("7c1f22")},
+	&"shirt_cream": {"kind": &"shirt", "title": "Cream", "gold": 60, "color": Color("d8c39a")},
 	&"shirt_red": {"kind": &"shirt", "title": "Red", "gold": 60, "color": Color("dc4a3c")},
 	&"shirt_green": {"kind": &"shirt", "title": "Lime", "gold": 60, "color": Color("a6d63c")},
 	&"shirt_blue": {"kind": &"shirt", "title": "Sky", "gold": 120, "color": Color("6cc8f0")},
 	&"shirt_pink": {"kind": &"shirt", "title": "Pink", "gold": 120, "color": Color("ff8fc4")},
 	&"shirt_black": {"kind": &"shirt", "title": "Midnight", "gold": 250, "color": Color("4b4660")},
 	&"shirt_stripes": {"kind": &"shirt", "title": "Stripes", "gold": 300, "color": Color("f4ecd8"), "pattern": "stripes", "second": Color("d8483c")},
-	&"shirt_plaid": {"kind": &"shirt", "title": "Plaid", "gold": 400, "color": Color("e0503c"), "pattern": "plaid", "second": Color("54302c")},
+	&"shirt_plaid": {"kind": &"shirt", "title": "Plaid", "gold": 400, "color": Color("6fbf62"), "pattern": "plaid", "second": Color("2c5a3a")},
 	&"shirt_dots": {"kind": &"shirt", "title": "Dots", "gold": 400, "color": Color("5ac0a8"), "pattern": "dots", "second": Color("fff6d8")},
 	&"overalls_denim": {"kind": &"overalls", "title": "Denim", "color": Color("5d86a8")},
 	&"overalls_brown": {"kind": &"overalls", "title": "Mud", "gold": 100, "color": Color("a5713f")},
@@ -57,6 +61,8 @@ const CLOTHES: Dictionary[StringName, Dictionary] = {
 
 const PATTERNS: Array[String] = ["stripes", "plaid", "dots", "rainbow"]
 
+## One of PEOPLE, or empty until the player has chosen.
+var person: StringName = &""
 ## What is worn, for each kind.
 var worn: Dictionary[StringName, StringName] = {}
 
@@ -66,6 +72,16 @@ var _owned: Array[StringName] = []
 func _init() -> void:
 	for kind in KINDS:
 		worn[kind] = of_kind(kind)[0]
+
+
+## Everyone starts as the first one until the player has chosen.
+func person_shown() -> StringName:
+	return PEOPLE[0] if person.is_empty() else person
+
+
+func be(someone: StringName) -> void:
+	person = someone
+	changed.emit()
 
 
 static func of_kind(kind: StringName) -> Array[StringName]:
@@ -113,10 +129,13 @@ func wear(id: StringName) -> void:
 
 
 func to_save() -> Dictionary:
-	return {"clothes": _owned, "worn": worn}
+	return {"farmer": person, "clothes": _owned, "worn": worn}
 
 
 func restore(data: Dictionary) -> void:
+	person = data.get("farmer", "")
+	if person not in PEOPLE:
+		person = &""
 	for id: String in data.get("clothes", []):
 		if CLOTHES.has(id):
 			_owned.append(StringName(id))

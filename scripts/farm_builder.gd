@@ -7,6 +7,9 @@ const BUILDING_SPOT := Vector2(-40, 170)
 
 var farm: Farm
 
+## The player is asked whether to delete what is picked up.
+var is_deleting := false
+
 var _is_flipped := false
 ## The old cells and direction of what is being moved, in case the player cancels.
 var _moving_from := Rect2i()
@@ -43,24 +46,25 @@ func cells_at(cell: Vector2i) -> Rect2i:
 
 ## Moves the preview, or the thing being moved, to `cell`, kept on the farm.
 func move_preview(cell: Vector2i) -> void:
-	if farm.mode == Farm.Mode.MOVE:
+	if farm.mode == Farm.Mode.EDIT:
 		_carry_to(cell)
 		return
 	var span := _span_of(farm.placing)
 	var cells := Rect2i(cell.clamp(Vector2i.ZERO, Vector2i.ONE * farm.farm_size - span), span)
 	var free := is_free(cells)
 	var color := Marker.FREE if free else Marker.BLOCKED
-	var is_structure := false
+	var can_rotate := false
 	match farm.placing:
 		BuildPicker.PLOT:
 			farm._marker.mark(cells, color, Plot.SOIL, Plot.soil_rect())
 		BuildPicker.BARN:
-			farm._marker.mark(cells, color, Barn.texture(farm.barn_level), Barn.sprite_rect())
+			can_rotate = true
+			farm._marker.mark(cells, color, Barn.texture(farm.barn_level), Barn.sprite_rect(farm.barn_level, _is_flipped))
 		_:
-			is_structure = true
+			can_rotate = true
 			farm._marker.mark(cells, color, Structure.texture(farm.placing), Structure.sprite_rect(farm.placing, _is_flipped))
 	farm._marker.glowing = _helpful_cells(farm.placing, cells.position)
-	farm._ask("Place", HudStyle.GO, free, is_structure)
+	farm._ask("Place", HudStyle.GO, free, can_rotate)
 	if not free:
 		farm._hint.text = "Something is in the way. Try another spot."
 	elif farm.placing == BuildPicker.PLOT:
@@ -116,8 +120,9 @@ func start_placing(id: StringName) -> void:
 	move_preview(find_spot(_span_of(id)).max(Vector2i.ZERO))
 
 
-func flip() -> void:
-	if farm._moving is Structure:
+## Everything is drawn from one side, so turning it means mirroring it.
+func rotate() -> void:
+	if farm._moving:
 		farm._moving.flipped = not farm._moving.flipped
 	_is_flipped = not _is_flipped
 	move_preview(farm._marker.cells.position)
@@ -138,7 +143,7 @@ func find_spot(span: Vector2i) -> Vector2i:
 
 
 func place_barn(cells: Rect2i) -> void:
-	add_barn(cells)
+	add_barn(cells, _is_flipped)
 	Sound.play("place")
 	farm._farmer.work_at(farm.barn.position + BUILDING_SPOT, &"celebrate")
 	var cell := farm._waiting_harvest
@@ -149,11 +154,12 @@ func place_barn(cells: Rect2i) -> void:
 		farm._work(cell)
 
 
-func add_barn(cells: Rect2i) -> void:
+func add_barn(cells: Rect2i, is_flipped := false) -> void:
 	farm.barn = Barn.new()
 	farm.barn.name = "Barn"
 	farm.barn.position = FarmMap.center_of(cells)
 	farm.barn.level = farm.barn_level
+	farm.barn.flipped = is_flipped
 	farm.barn_cells = cells
 	farm._plots.add_child(farm.barn)
 	_count_silos()
@@ -237,19 +243,24 @@ func add_plot(cell: Vector2i) -> Plot:
 	return plot
 
 
-func start_moving() -> void:
-	farm.mode = Farm.Mode.MOVE
+## Every thing on the farm can be moved, rotated and deleted, except that plots
+## look the same from every side.
+func start_editing() -> void:
+	farm.mode = Farm.Mode.EDIT
 	farm._moving = null
+	is_deleting = false
 	farm._marker.clear()
-	farm._ask("")
-	farm._hint.text = "Drag something to a new spot."
+	farm._ask("", HudStyle.GO, true, false, true)
+	farm._hint.text = "Tap or drag what you want to edit."
 
 
-func tap_moving(cell: Vector2i) -> void:
+func tap_editing(cell: Vector2i) -> void:
 	var there := cells_at(cell)
+	if is_deleting:
+		return
 	if farm._marker.cells.has_point(cell):
 		farm._confirm()
-	elif there.has_area() and (farm._moving == null or farm._marker.cells == _moving_from):
+	elif there.has_area() and (farm._moving == null or not _is_changed()):
 		if farm._moving:
 			put_back()
 		pick_up(cell)
@@ -257,36 +268,64 @@ func tap_moving(cell: Vector2i) -> void:
 		_carry_to(cell)
 
 
+func _is_changed() -> bool:
+	return farm._marker.cells != _moving_from or _is_flipped_now() != _moving_was_flipped
+
+
+func _is_flipped_now() -> bool:
+	return not farm._moving is Plot and farm._moving.flipped
+
+
+## The cell of the building whose picture is at `point` of the farm, for taps on
+## a roof or a treetop. Without one, returns `cell`.
+func picture_at(point: Vector2, cell: Vector2i) -> Vector2i:
+	var best := cell
+	var best_depth := -INF
+	for near: Vector2i in farm.structures:
+		var structure := farm.structures[near]
+		if Structure.sprite_rect(structure.id, false).has_point(point - structure.position) and structure.position.y > best_depth:
+			best = near
+			best_depth = structure.position.y
+	if farm.barn and Barn.sprite_rect(farm.barn_level).has_point(point - farm.barn.position) and farm.barn.position.y > best_depth:
+		best = farm.barn_cells.position
+	return best
+
+
 func pick_up(cell: Vector2i) -> void:
 	_moving_from = cells_at(cell)
 	farm._moving = farm.plots.get(cell, farm.structures.get(cell, farm.barn))
-	_moving_was_flipped = farm._moving is Structure and farm._moving.flipped
+	_moving_was_flipped = _is_flipped_now()
 	_carry_to(_moving_from.position)
 
 
 func _carry_to(cell: Vector2i) -> void:
+	if is_deleting:
+		return
 	var span := _moving_from.size
 	var cells := Rect2i(cell.clamp(Vector2i.ZERO, Vector2i.ONE * farm.farm_size - span), span)
 	var free := is_free(cells)
 	farm._moving.position = FarmMap.center_of(cells)
 	# Faint, because it lies over the thing itself.
 	farm._marker.mark(cells, Color(Marker.FREE if free else Marker.BLOCKED, 0.3))
-	var id: StringName = farm._moving.id if farm._moving is Structure else BuildPicker.PLOT if farm._moving is Plot else BuildPicker.BARN
-	farm._marker.glowing = _helpful_cells(id, cells.position)
-	farm._ask("Move here", HudStyle.GO, free, farm._moving is Structure)
+	farm._marker.glowing = _helpful_cells(_moving_id(), cells.position)
+	farm._ask("Place", HudStyle.GO, free, not farm._moving is Plot, false, true)
 	if not free:
 		farm._hint.text = "Something is in the way. Try another spot."
 	else:
 		farm._hint.text = "Drag the %s where you want it." % _moving_title().to_lower()
 
 
-func _moving_title() -> String:
+func _moving_id() -> StringName:
 	if farm._moving is Structure:
-		return Structure.title(farm._moving.id)
-	return BuildPicker.title(BuildPicker.PLOT if farm._moving is Plot else BuildPicker.BARN)
+		return farm._moving.id
+	return BuildPicker.PLOT if farm._moving is Plot else BuildPicker.BARN
 
 
-## Leaves the thing on its new cells, and lets the player move another.
+func _moving_title() -> String:
+	return Structure.title(farm._moving.id) if farm._moving is Structure else BuildPicker.title(_moving_id())
+
+
+## Leaves the thing on its new cells, and lets the player edit another.
 func put_down() -> void:
 	var cells := farm._marker.cells
 	if farm._moving is Plot:
@@ -300,17 +339,73 @@ func put_down() -> void:
 		farm.barn_cells = cells
 	Sound.play("place")
 	var moved := _moving_title()
-	start_moving()
-	farm._ask("", HudStyle.GO, true, false, true)
-	farm._hint.text = "%s moved! Drag another, or tap Done." % moved
+	start_editing()
+	farm._hint.text = "%s placed! Edit something else, or tap Done." % moved
 	farm._saver.save_soon()
 
 
 func put_back() -> void:
 	farm._moving.position = FarmMap.center_of(_moving_from)
-	if farm._moving is Structure:
+	if not farm._moving is Plot:
 		farm._moving.flipped = _moving_was_flipped
 	farm._moving = null
+
+
+## Cancel goes back one step: out of the question, or out of the change.
+func back_out() -> void:
+	if is_deleting:
+		is_deleting = false
+		_carry_to(farm._marker.cells.position)
+		return
+	put_back()
+	start_editing()
+
+
+## Deletes what is picked up. Asks first if something would be lost for good.
+func delete() -> void:
+	var question := _what_is_lost()
+	if question.is_empty():
+		remove()
+		return
+	is_deleting = true
+	farm._marker.mark(farm._marker.cells, Color(Marker.BLOCKED, 0.3))
+	farm._ask("Delete", HudStyle.STOP)
+	farm._hint.text = question
+
+
+func _what_is_lost() -> String:
+	var thing := farm._moving
+	if thing is Plot:
+		var crop: String = Farm.CROPS.get(thing.crop_id, "")
+		return "" if crop.is_empty() else "Delete this plot and its %s?" % crop.to_lower()
+	if thing is Grave and not thing.is_empty():
+		return "Delete the grave? You lose the %s in it." % ZombieTypes.title(thing.type)
+	if thing is Workshop and not thing.is_empty():
+		return "Delete the %s? You lose the %s in it." % [
+			Structure.title(thing.id).to_lower(), thing.product_title().to_lower()]
+	if thing is Barn and thing.stored() > 0:
+		return "Delete the barn and the %d crops in it?" % thing.stored()
+	return ""
+
+
+func remove() -> void:
+	Sound.play("remove")
+	var thing := farm._moving
+	var news := "Plot deleted."
+	if thing is Plot:
+		farm.plots.erase(_moving_from.position)
+	elif thing is Structure:
+		_lift_structure(thing)
+		farm.inventory.add(thing.id)
+		news = "%s deleted. You can place it again from Building." % Structure.title(thing.id)
+	else:
+		farm.barn = null
+		farm.barn_cells = Rect2i()
+		news = "Barn deleted. You can place it again from Building."
+	thing.queue_free()
+	start_editing()
+	farm._hint.text = news
+	farm._saver.save_soon()
 
 
 func start_digging() -> void:
@@ -348,55 +443,4 @@ func dig_up(cell: Vector2i) -> void:
 	farm._marker.clear()
 	farm._ask("", HudStyle.GO, true, false, true)
 	farm._hint.text = "%s seed saved! Ready to plant again." % Farm.CROPS[crop_id]
-	farm._saver.save_soon()
-
-
-func start_removing() -> void:
-	farm.mode = Farm.Mode.REMOVE
-	farm._ask("")
-	farm._hint.text = "Tap what you want to remove."
-
-
-func choose_removal(cell: Vector2i) -> void:
-	if farm.plots.has(cell):
-		var crop: String = Farm.CROPS.get(farm.plots[cell].crop_id, "")
-		farm._marker.mark(Rect2i(cell, Vector2i.ONE), Marker.BLOCKED)
-		farm._hint.text = "Remove this plot?" if crop.is_empty() else "Remove this plot and its %s?" % crop.to_lower()
-	elif farm.barn_cells.has_point(cell):
-		farm._marker.mark(farm.barn_cells, Marker.BLOCKED)
-		var stored := farm.barn.stored()
-		farm._hint.text = "Remove the barn?" if stored == 0 else "Remove the barn and the %d crops in it?" % stored
-	elif farm.structures.has(cell):
-		farm._marker.mark(farm.structures[cell].cells, Marker.BLOCKED)
-		farm._hint.text = "Remove the %s?" % Structure.title(farm.structures[cell].id).to_lower()
-		if farm.structures[cell] is Grave and not farm.structures[cell].is_empty():
-			farm._hint.text = "Remove the grave? You lose the %s in it." % ZombieTypes.title(farm.structures[cell].type)
-		elif farm.structures[cell] is Workshop and not farm.structures[cell].is_empty():
-			farm._hint.text = "Remove the %s? You lose the %s in it." % [
-				Structure.title(farm.structures[cell].id).to_lower(), farm.structures[cell].product_title().to_lower()]
-	else:
-		farm._marker.clear()
-		start_removing()
-		return
-	farm._ask("Remove", HudStyle.STOP)
-
-
-func remove(cell: Vector2i) -> void:
-	Sound.play("remove")
-	if farm.plots.has(cell):
-		farm.plots[cell].queue_free()
-		farm.plots.erase(cell)
-		farm._hint.text = "Plot removed."
-	elif farm.structures.has(cell):
-		var structure := farm.structures[cell]
-		_lift_structure(structure)
-		structure.queue_free()
-		farm.inventory.add(structure.id)
-		farm._hint.text = "%s removed. It's back in Building." % Structure.title(structure.id)
-	else:
-		farm.barn.queue_free()
-		farm.barn = null
-		farm.barn_cells = Rect2i()
-		farm._hint.text = "Barn removed."
-	farm._stop()
 	farm._saver.save_soon()

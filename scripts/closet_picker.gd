@@ -7,10 +7,10 @@ signal pressed(id: StringName)
 
 ## Grey pictures, shown in the color of the clothes.
 const PICTURES: Dictionary[StringName, Texture2D] = {
-	&"hat": preload("res://assets/standins/hats/straw.png"),
+	&"hat": preload("res://assets/standins/hats/farm_cap.png"),
 	&"shirt": preload("res://assets/standins/clothes/shirt.svg"),
 	&"overalls": preload("res://assets/standins/clothes/overalls.svg"),
-	&"tool": preload("res://assets/standins/clothes/hoe.svg"),
+	&"tool": preload("res://assets/standins/clothes/fork.svg"),
 }
 
 var _cards: Dictionary[StringName, PictureCard] = {}
@@ -23,7 +23,7 @@ func _init() -> void:
 		var group := ButtonGroup.new()
 		for id in Outfit.of_kind(kind):
 			var about := Outfit.CLOTHES[id]
-			var card := PictureCard.new(about["title"], about.get("art", PICTURES[kind]))
+			var card := PictureCard.new(about["title"], about.get("art", about.get("picture", PICTURES[kind])))
 			if about.has("color"):
 				card.tint_picture(about["color"])
 				card.paint_picture(Outfit.fabric(id, PICTURES[kind].get_width() / 7.0))

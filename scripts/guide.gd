@@ -14,8 +14,8 @@ const REFRESH_SECONDS := 0.15
 ## the invasion itself, see Invasion.
 const TIPS: Dictionary[StringName, String] = {
 	&"seeds": "Pick what you plant next. Carrots are free and never run out. The Store sells other seeds.",
-	&"building": "Place plots, your barn and what you bought in the Store. You can move everything later with Tools.",
-	&"tools": "Move things around, dig up a growing crop, or remove something you don't want. From level 6 you can harvest everything at once.",
+	&"building": "Place plots, your barn and what you bought in the Store. The pencil at the top moves, rotates and deletes them later.",
+	&"tools": "Dig up a growing crop to get its seed back. From level 6 you can harvest everything at once.",
 	&"store": "Spend your gold here. New seeds, buildings and decorations open up as you reach higher levels.",
 	&"zombies": "This is your army. Tap a zombie to feed it, name it, or give it a job on the farm.",
 	&"zompedia": "Every zombie and mutation there is. The dark ones are still waiting to be grown.",
@@ -35,6 +35,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"reminders": "Want to know when your crops are ripe? Turn on reminders in Settings, and your phone tells you.",
 	&"watering": "Tap a growing crop, then the watering can over it. Each crop can be watered once, and ripens sooner.",
 	&"zomb_gro": "The Store now sells bags of Zomb-Gro, in the Farm tab. One bag saves a growing crop half of its time.",
+	&"editing": "Tap a plot, building or decoration to pick it up. Then drag it, rotate it or delete it. Tap Done when you like your farm.",
 	&"looking": "Drag with one finger to look around, and spread two fingers to zoom in.",
 	&"swiping": "Swipe over several plots to plow, plant or harvest them all at once.",
 	&"dream": "",
