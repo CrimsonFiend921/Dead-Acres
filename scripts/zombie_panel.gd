@@ -34,7 +34,7 @@ func _init() -> void:
 	_name.max_length = Zombie.NAME_LENGTH
 	_name.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name.custom_minimum_size = Vector2(TEXT_WIDTH, 84)
-	_name.add_theme_font_size_override("font_size", 38)
+	_name.add_theme_font_size_override("font_size", HudStyle.text_size(38))
 	_name.add_theme_color_override("font_color", HudStyle.TEXT)
 	_name.add_theme_color_override("caret_color", HudStyle.TEXT)
 	_name.add_theme_color_override("font_placeholder_color", HudStyle.FADED_TEXT)

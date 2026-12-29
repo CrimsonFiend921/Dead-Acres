@@ -44,7 +44,7 @@ func _add_button(color: Color, pressed_signal: Signal) -> Button:
 	var button := Button.new()
 	button.custom_minimum_size = BUTTON_SIZE
 	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_font_size_override("font_size", 42)
+	button.add_theme_font_size_override("font_size", HudStyle.text_size(42))
 	HudStyle.color_text(button)
 	HudStyle.style_button(button, color)
 	button.pressed.connect(pressed_signal.emit)

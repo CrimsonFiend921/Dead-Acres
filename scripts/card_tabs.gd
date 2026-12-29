@@ -72,7 +72,7 @@ func _make_button(tab: String) -> Button:
 	button.toggle_mode = true
 	button.button_group = _group
 	button.focus_mode = FOCUS_NONE
-	button.add_theme_font_size_override("font_size", 36)
+	button.add_theme_font_size_override("font_size", HudStyle.fitting_size(tab, 36, 180))
 	HudStyle.color_text(button)
 	for style_name in ["normal", "hover"]:
 		button.add_theme_stylebox_override(style_name, HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 4))

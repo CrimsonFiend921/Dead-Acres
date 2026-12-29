@@ -15,7 +15,7 @@ const REFRESH_SECONDS := 0.15
 const TIPS: Dictionary[StringName, String] = {
 	&"seeds": "Pick what you plant next. Carrots are free and never run out. The Store sells other seeds.",
 	&"building": "Place plots, your barn and what you bought in the Store. You can move everything later with Tools.",
-	&"tools": "Move things around, dig up a growing crop, or remove something you don't want.",
+	&"tools": "Move things around, dig up a growing crop, or remove something you don't want. From level 6 you can harvest everything at once.",
 	&"store": "Spend your gold here. New seeds, buildings and decorations open up as you reach higher levels.",
 	&"zombies": "This is your army. Tap a zombie to feed it, name it, or give it a job on the farm.",
 	&"zompedia": "Every zombie and mutation there is. The dark ones are still waiting to be grown.",

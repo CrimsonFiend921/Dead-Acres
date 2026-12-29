@@ -1,0 +1,94 @@
+extends SceneTree
+## What the tests share: a farm to start from, and a player who taps on it.
+## The tests start with the tutorials off, unless `teaches` is true.
+var farm: Node
+var teaches := false
+
+
+func save_as(d: Dictionary) -> void:
+	SaveFile.path = "user://%s.json" % get_script().resource_path.get_file().get_basename()
+	for s in ["", ".bak"]: DirAccess.remove_absolute(SaveFile.path + s)
+	if not d.is_empty(): SaveFile.write(d)
+
+
+func start(d := {}) -> void:
+	if is_instance_valid(farm): farm._is_erased = true
+	# Without a screen the window is a tiny square. This keeps a phone's shape.
+	if DisplayServer.get_name() == "headless":
+		root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	save_as(d)
+	change_scene_to_file("res://scenes/farm.tscn")
+	await frames(3)
+	farm = current_scene
+	GameSettings.set_tutorials(teaches); farm._guide.is_done = not teaches; farm._guide.refresh()
+	await wait(0.4)
+	if farm._daily_panel.visible: farm._daily_panel.dismiss(); await wait(0.3)
+
+
+# Rendering is off except around screenshots; needs --fixed-fps 60 so waits keep their game time.
+func _init() -> void:
+	RenderingServer.render_loop_enabled = false
+	# The same luck every time.
+	seed(7)
+
+
+func frames(n := 1) -> void:
+	for i in n: await process_frame
+
+
+func wait(s: float) -> void:
+	await create_timer(s).timeout
+
+
+## Saves a picture if SHOTS names a folder and there is a screen to draw on.
+func shot(name: String) -> void:
+	var folder := OS.get_environment("SHOTS")
+	if folder.is_empty() or DisplayServer.get_name() == "headless":
+		return
+	RenderingServer.render_loop_enabled = true
+	await frames(5)
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("%s/%s.png" % [folder, name])
+	RenderingServer.render_loop_enabled = false
+
+
+func ok(cond: bool, what: String) -> void:
+	print("ok   " if cond else "FAIL ", what)
+
+
+func at(cell: Vector2i) -> Vector2:
+	return farm.get_canvas_transform() * FarmMap.to_world(cell)
+
+
+func press(p: Vector2, down: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = down; e.position = p; e.global_position = p
+	root.push_input(e, true)
+
+
+func click(p: Vector2) -> void:
+	press(p, true); await frames(2); press(p, false); await frames(3)
+
+
+func drag(a: Vector2, b: Vector2) -> void:
+	press(a, true)
+	var last := a
+	for i in range(1, 13):
+		var e := InputEventMouseMotion.new()
+		e.position = a.lerp(b, i / 12.0); e.global_position = e.position
+		e.relative = e.position - last; e.button_mask = MOUSE_BUTTON_MASK_LEFT; last = e.position
+		root.push_input(e, true); await frames(1)
+	press(b, false); await frames(2)
+
+
+func find_button(text: String, from: Node = root) -> BaseButton:
+	for b in from.find_children("*", "BaseButton", true, false):
+		if b.is_visible_in_tree() and (b.get("text") == text or b.name == text): return b
+	return null
+
+
+func tap(text: String) -> void:
+	var b := find_button(text)
+	if b == null: print("FAIL no button ", text); return
+	await click(b.get_global_rect().get_center())

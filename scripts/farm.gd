@@ -55,6 +55,7 @@ const WATER_BOOST := 0.15
 ## Bonuses from Punkin and Shroomy as helpers.
 const GUARD_BONUS := 0.1
 const TENDED_TIME := 0.9
+const HINT_SIZE := 44
 const GUIDE_TOP := 268.0
 ## What the dog finds: mostly coins, sometimes seeds, rarely a brain.
 const FIND_BRAIN := 0.06
@@ -62,6 +63,8 @@ const FIND_SEEDS := 0.3
 const FIND_COINS := Vector2i(10, 40)
 ## Beaten zombies regrow in this part of the time a new one takes.
 const REGROW_TIME := 0.25
+## Between two crops when the player harvests everything at once.
+const HARVEST_WAVE := 0.07
 const LIGHT_CHECK_SECONDS := 20.0
 const INTRO_SCENE := "res://scenes/intro.tscn"
 ## Shifts the view so the farm is centered between the top and bottom icons.
@@ -186,6 +189,7 @@ var _order_panel := OrderPanel.new()
 
 func _ready() -> void:
 	get_tree().quit_on_go_back = false
+	_hint.add_theme_font_size_override("font_size", HudStyle.text_size(HINT_SIZE))
 	_seeds.setup(CROPS)
 	_seeds.seed_selected.connect(func(id: StringName) -> void:
 		_menu.close()
@@ -245,6 +249,7 @@ func _ready() -> void:
 	_tools.move_pressed.connect(_start_moving)
 	_tools.dig_pressed.connect(_start_digging)
 	_tools.remove_pressed.connect(_start_removing)
+	_tools.harvest_pressed.connect(_harvest_all)
 	_actions.confirmed.connect(_confirm)
 	_actions.cancelled.connect(_cancel)
 	_actions.flipped.connect(_flip)
@@ -324,7 +329,7 @@ func _toggle_menu(menu: StringName) -> void:
 	_open_grave = null
 	_show_inventory()
 	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty(),
-		plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()))
+		plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()), _ripe_cells().size(), experience.level)
 	_menu.open(menu)
 
 
@@ -491,6 +496,8 @@ func _celebrate_level() -> void:
 				unlocked[CROPS[id]] = SeedPicker.packet(id)
 			elif id == Prices.DOG:
 				unlocked["Farm dog"] = preload("res://assets/sprites/farmer/dog_bark.png")
+			elif id == ToolPicker.HARVEST_ALL:
+				unlocked[ToolPicker.HARVEST_TITLE] = ToolPicker.HARVEST_PICTURE
 			elif ZombieTypes.ALL.has(id):
 				unlocked[ZombieTypes.title(id)] = ZombieTypes.picture(id)
 			else:
@@ -1899,6 +1906,32 @@ func _work(cell: Vector2i, by_player := true) -> bool:
 		_hint.text = hint
 	_save_soon()
 	return true
+
+
+## From the back of the farm to the front.
+func _ripe_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	cells.assign(plots.keys().filter(func(cell: Vector2i) -> bool: return plots[cell].state == Plot.State.READY))
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x + a.y < b.x + b.y)
+	return cells
+
+
+## One crop after the other, until the field is done or the barn is full.
+func _harvest_all() -> void:
+	_menu.close()
+	var count := 0
+	for cell in _ripe_cells():
+		# The player can start something else meanwhile.
+		if mode != Mode.WORK or _invasion:
+			return
+		if not plots.has(cell) or plots[cell].state != Plot.State.READY:
+			continue
+		if not _work(cell):
+			return
+		count += 1
+		await get_tree().create_timer(HARVEST_WAVE).timeout
+	if count > 1:
+		_hint.text = "%d crops harvested! Barn: %d / %d" % [count, barn.stored() if barn else 0, barn.capacity() if barn else 0]
 
 
 ## Remembers the bonus on every plot in a pair, so the order of harvesting

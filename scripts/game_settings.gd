@@ -50,6 +50,15 @@ static func take_explain_again() -> bool:
 	return true
 
 
+static func has_large_text() -> bool:
+	return _load().get_value("play", "large_text", false)
+
+
+static func set_large_text(enabled: bool) -> void:
+	_load().set_value("play", "large_text", enabled)
+	_file.save(PATH)
+
+
 static func keeps_screen_on() -> bool:
 	return _load().get_value("play", "keep_screen_on", false)
 

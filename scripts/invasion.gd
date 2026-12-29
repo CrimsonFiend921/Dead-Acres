@@ -7,6 +7,10 @@ extends CanvasLayer
 ## `down` holds the zombies that were knocked out, `beaten` counts farmhands.
 signal finished(is_won: bool, down: Array[Zombie], beaten: int)
 
+## A fighter this far from the side of the screen can be seen and tapped.
+const VIEW_EDGE := 70.0
+## Hits do up to this much more or less harm, so no two battles go the same.
+const LUCK := 0.3
 const ENTER_SECONDS := 1.8
 const HANDS_AT_START := 2
 const NEXT_HAND_SECONDS := 3.5
@@ -98,6 +102,9 @@ func _ready() -> void:
 	add_child(_hint)
 	add_child(_pointer)
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.offset_left = 30
+	_hint.offset_right = -30
 	_hint.offset_top = -210
 	_hint.offset_bottom = -150
 	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -151,7 +158,7 @@ func step(delta: float) -> void:
 	for fighter in zombies:
 		if not fighter.is_down:
 			if not fighter.is_dreaming() and not fighter.is_focused and fighter.anger <= 0.0 \
-					and randf() < DREAM_CHANCE * delta:
+					and _is_in_view(fighter) and randf() < DREAM_CHANCE * delta:
 				fighter.start_dreaming()
 			fighter.act(delta, hands)
 	for fighter in hands:
@@ -168,7 +175,7 @@ func step(delta: float) -> void:
 func _teach() -> void:
 	for lesson in lessons:
 		for fighter in zombies:
-			if fighter.is_down or not (fighter.is_dreaming() if lesson == &"dream" else fighter.shows_bolt()):
+			if fighter.is_down or not _is_in_view(fighter) or not (fighter.is_dreaming() if lesson == &"dream" else fighter.shows_bolt()):
 				continue
 			_pupil = fighter
 			learned.append(lesson)
@@ -176,6 +183,11 @@ func _teach() -> void:
 			_hint.text = LESSONS[lesson] % fighter.zombie.title()
 			_pointer.point_at(fighter.position + Vector2(0, -300))
 			return
+
+
+## Zombies walk in from outside the screen, where nobody can tap them.
+func _is_in_view(fighter: Fighter) -> bool:
+	return fighter.position.x > VIEW_EDGE and fighter.position.x < _yard.get_viewport_rect().size.x - VIEW_EDGE
 
 
 func _send_zombie() -> void:
@@ -236,7 +248,7 @@ func _throw(by: Fighter, target: Fighter) -> void:
 
 func _land(by: Fighter, target: Fighter) -> void:
 	var was_down := target.is_down
-	by.dealt += target.take_damage(by.damage)
+	by.dealt += target.take_damage(by.damage * randf_range(1.0 - LUCK, 1.0 + LUCK))
 	if by.zombie and target.is_down and not was_down:
 		Sound.buzz()
 	Sound.play("fall" if target.is_down and not was_down else "hit", 0.15)

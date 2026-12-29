@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Startup gate. Two-part:
+# Startup gate. Three-part:
 #
 #   1. Project gate:  godot --headless boots the project, runs ~2 seconds
 #                     of frames, and exits. Stderr is scraped for error
@@ -8,13 +8,15 @@
 #                     (Godot headless is known to return non-zero on clean
 #                     shutdown — see issues #118354 and #83449.)
 #
-#   2. APK gate:      build/game.apk (if present) is structurally checked
+#   2. Play gate:     scripts/run_tests.sh plays through the scripts in tests/.
+#
+#   3. APK gate:      build/game.apk (if present) is structurally checked
 #                     with `aapt dump badging`, which fails on bad
 #                     manifests, signing issues, or missing metadata.
 #                     Skipped with a warning if no APK exists yet — the
 #                     CI workflow always builds one before invoking us.
 #
-# Exits 0 only if both pass.
+# Exits 0 only if all pass.
 
 set -uo pipefail
 
@@ -67,6 +69,14 @@ if grep -E "${PATTERNS}" "${ERR_LOG}"; then
   exit 1
 fi
 echo "    ok"
+
+# --- Play gate -------------------------------------------------------------
+# The scripts in tests/ play the game and check what happens.
+echo "==> Play gate: tests/"
+if ! bash scripts/run_tests.sh; then
+  echo "!! Play gate FAILED."
+  exit 1
+fi
 
 # --- APK gate -------------------------------------------------------------
 APK="build/game.apk"

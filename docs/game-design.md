@@ -142,9 +142,13 @@ original. Nothing from the original game is reused.
   they are opened, and the first dreaming zombie and the first charged zombie stop
   the battle until the player taps them. Texts are in `scripts/guide.gd`.
 - **Settings:** volume for sounds and music, vibration, tutorials, keeping the
-  screen on, a place for the Google Play ID (there is no sign-in yet), and starting
+  screen on, larger text, a place for the Google Play ID (there is no sign-in yet), and starting
   a new farm, which takes three taps. Turning tutorials off and on explains
   everything again. The gear is on the farm and on the intro screen.
+- **Harvest all:** from level 6, a card in Tools that harvests every ripe crop, one
+  after the other, until the barn is full.
+- **Wind and dust:** crops sway together, and plowing raises dust.
+- **Luck in battle:** every hit does up to 30% more or less harm.
 - **High Score:** the player's own records, opened from the intro screen.
 - **Sound:** short effects for every action, and a groan now and then. Music
   plays once `assets/music/` has a `farm` and an `invasion` piece.
@@ -220,7 +224,7 @@ Harvesting and orders earn XP. Set in `scripts/experience.gd`.
 
 | To reach level | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 | -------------- | -: | -: | -: | -: | -: | -: | -: | -: | -: |
-| XP needed | 10 | 25 | 60 | 120 | 200 | 320 | 480 | 700 | 1000 |
+| XP needed | 10 | 25 | 60 | 130 | 230 | 380 | 600 | 900 | 1300 |
 
 What each level unlocks, set in `scripts/unlocks.gd`. Things a player already
 owns always work.
@@ -263,7 +267,7 @@ Every two wins or so bring one more guard.
 | Farm | Opens after | Guards | Compared with Old Pete's | Gold | Brains | XP |
 | ---- | ----------- | -----: | -----------------------: | ---: | -----: | -: |
 | Old Pete's farm | Start | 3 to 10 | 1x | 60, +20 per win | 1 | 15 |
-| Grandpa Plum's orchard | 3 wins at Old Pete's | 5 to 11, half throw tomatoes | 1.3x | 140, +25 per win | 2 | 35 |
+| Grandpa Plum's orchard | 3 wins at Old Pete's | 5 to 11, half throw tomatoes | 1.65x | 140, +25 per win | 2 | 35 |
 | Baron Bristle's ranch | 3 wins at Grandpa Plum's | 6 to 12 | 1.75x | 260, +35 per win | 3 | 70 |
 
 Grandpa Plum comes out last, throws pumpkins and has 5 times a farmhand's health.

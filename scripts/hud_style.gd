@@ -10,6 +10,8 @@ const STOP := Color("ffb199")
 const BORDER := Color("a8743f")
 const TEXT := Color("3b2417")
 const FADED_TEXT := Color("3b241780")
+## How much larger the text gets with the setting for it.
+const LARGE := 1.18
 const COIN := preload("res://assets/sprites/ui/gold_coin.png")
 
 
@@ -28,11 +30,23 @@ static func color_text(button: Button) -> void:
 	button.add_theme_color_override("font_disabled_color", FADED_TEXT)
 
 
+## The size for a text that is normally this large. Settings can make all of them larger.
+static func text_size(normal: int) -> int:
+	return roundi(normal * LARGE) if GameSettings.has_large_text() else normal
+
+
+## The same, but never so large that the text is wider than `width`.
+static func fitting_size(text: String, normal: int, width: float) -> int:
+	var wanted := text_size(normal)
+	var needed := ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, wanted).x
+	return wanted if needed <= width else floori(wanted * width / needed)
+
+
 static func label(text: String, font_size: int) -> Label:
 	var result := Label.new()
 	result.text = text
 	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	result.add_theme_font_size_override("font_size", font_size)
+	result.add_theme_font_size_override("font_size", text_size(font_size))
 	result.add_theme_color_override("font_color", TEXT)
 	return result
 
@@ -84,7 +98,7 @@ static func button(text: String, minimum: Vector2, font_size: int, color := GO) 
 	result.custom_minimum_size = minimum
 	result.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	result.focus_mode = Control.FOCUS_NONE
-	result.add_theme_font_size_override("font_size", font_size)
+	result.add_theme_font_size_override("font_size", text_size(font_size))
 	color_text(result)
 	style_button(result, color)
 	return result

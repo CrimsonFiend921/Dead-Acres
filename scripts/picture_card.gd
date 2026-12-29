@@ -24,7 +24,7 @@ func _init(title: String, texture: Texture2D) -> void:
 	custom_minimum_size = CARD_SIZE
 	focus_mode = Control.FOCUS_NONE
 	alignment = HORIZONTAL_ALIGNMENT_LEFT
-	add_theme_font_size_override("font_size", 34 if title.length() <= 10 else 27)
+	add_theme_font_size_override("font_size", HudStyle.fitting_size(title, 34, NOTE_RECT.size.x - 10.0))
 	HudStyle.color_text(self)
 	for style_name in ["normal", "hover"]:
 		add_theme_stylebox_override(style_name, _style(HudStyle.CARD, HudStyle.BORDER, 6))
@@ -67,7 +67,7 @@ func tint_picture(color: Color) -> void:
 func set_note(note: String) -> void:
 	_note_text.text = note
 	_note_text.visible = not note.is_empty()
-	_note_text.add_theme_font_size_override("font_size", NOTE_SIZE if note.length() <= 10 else 25)
+	_note_text.add_theme_font_size_override("font_size", HudStyle.fitting_size(note, NOTE_SIZE, NOTE_RECT.size.x))
 	_coin.hide()
 	_price.hide()
 	_show_note()

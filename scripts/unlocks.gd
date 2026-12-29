@@ -1,6 +1,7 @@
 class_name Unlocks
 extends RefCounted
-## The level at which each crop, zombie, building and decoration can first be bought.
+## The level at which each crop, zombie, building, decoration and tool can first be bought
+## or used.
 ## Anything not listed is there from the start. What a player already owns can
 ## always be used.
 
@@ -24,6 +25,7 @@ const LEVELS: Dictionary[StringName, int] = {
 	&"dog": 4,
 	&"potato": 5,
 	&"farmhouse": 6,
+	&"harvest_all": 6,
 	&"pumpkin": 7,
 }
 

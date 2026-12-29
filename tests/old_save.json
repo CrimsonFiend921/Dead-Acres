@@ -1,0 +1,44 @@
+{
+	"barn": {
+		"col": 0,
+		"crops": {
+			"carrot": 4
+		},
+		"level": 0,
+		"row": 0
+	},
+	"crops_planted": 9,
+	"energy": 100,
+	"farm_size": 5,
+	"gold": 321,
+	"level": 1,
+	"owned": {
+
+	},
+	"plots": [
+		{
+			"col": 3,
+			"crop": "pumpkin",
+			"planted_at": 1798492247.89704,
+			"row": 3,
+			"state": "PLANTED"
+		},
+		{
+			"col": 4,
+			"crop": "",
+			"planted_at": 0.0,
+			"row": 3,
+			"state": "PLOWED"
+		},
+		{
+			"col": 3,
+			"crop": "",
+			"planted_at": 0.0,
+			"row": 4,
+			"state": "EMPTY"
+		}
+	],
+	"structures": [],
+	"version": 1,
+	"xp": 0
+}

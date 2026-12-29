@@ -31,6 +31,9 @@ Two gates must pass for a Release to publish:
    or `leaked instance` markers in stderr. Do not rely on the engine exit
    code: Godot headless is known to return non-zero on clean shutdown.
 
+   It then plays through every script in `tests/` with `scripts/run_tests.sh`.
+   Add a check there for every new feature or fixed bug.
+
 Run the smoke test locally before pushing when possible:
 `bash scripts/smoke_test.sh`
 

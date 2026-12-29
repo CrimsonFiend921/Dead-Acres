@@ -11,7 +11,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"needs": 0, "hands": 3, "most_hands": 10, "power": 1.0, "thrower_every": 3,
 		"tint": Color.WHITE, "gold": 60, "gold_step": 20, "brains": 1, "xp": 15},
 	&"plum": {"title": "Grandpa Plum's orchard", "short": "Grandpa Plum",
-		"needs": 3, "hands": 5, "most_hands": 11, "power": 1.3, "thrower_every": 2,
+		"needs": 3, "hands": 5, "most_hands": 11, "power": 1.65, "thrower_every": 2,
 		"tint": Color("e6c8ff"), "gold": 140, "gold_step": 25, "brains": 2, "xp": 35,
 		"boss": {"title": "Grandpa Plum", "health": 5.0, "damage": 1.7, "speed": 0.75, "pause": 2.0,
 			"reach": 3.4, "splash": 1.5, "tint": Color("d9a0ff"), "hat": "party", "thrown": &"pumpkin"}},

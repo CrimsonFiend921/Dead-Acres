@@ -30,6 +30,9 @@ const PACKET_SECONDS := 2.0
 const PEEK_SECONDS := 4.0
 ## A finger this close to the ripe badge means the badge.
 const BADGE_TOUCH := 48.0
+## Crops lean this far to each side in the wind, at the top of a plant 100 high.
+const SWAY := preload("res://assets/shaders/sway.gdshader")
+const DUST_COLOR := Color("b98a5e")
 const HARVEST_EFFECT := preload("res://assets/sprites/effects/harvest_sparkle.png")
 
 var state := State.EMPTY
@@ -48,8 +51,10 @@ var is_matched := false:
 ## How far a growing crop has come, from 0 to 1.
 var growth := 0.0:
 	set(value):
+		var was_small := growth < 0.5
 		growth = value
-		queue_redraw()
+		if was_small != (growth < 0.5):
+			_crop.queue_redraw()
 
 ## A helper watered this crop already.
 var is_watered := false
@@ -58,15 +63,29 @@ var pressed := false:
 	set(value):
 		pressed = value
 		queue_redraw()
+		_crop.queue_redraw()
 
 ## Seconds the time stays in view.
 var _peek := 0.0
 var _stages: Array[Texture2D] = []
 var _bounce: Tween
 var _sign := PlotSign.new()
+## The plant, apart from its soil so that only the plant sways.
+var _crop := Node2D.new()
+
+## One for all plots, so a whole field moves with the same wind.
+static var _wind: ShaderMaterial
+static var _puff_texture: GradientTexture2D
 
 
 func _ready() -> void:
+	if _wind == null:
+		_wind = ShaderMaterial.new()
+		_wind.shader = SWAY
+		_wind.set_shader_parameter("root", CROP_BASE)
+	_crop.material = _wind
+	_crop.draw.connect(_draw_crop)
+	add_child(_crop)
 	add_child(_sign)
 
 
@@ -124,6 +143,7 @@ func tap(seed_id: StringName) -> bool:
 		State.EMPTY:
 			set_state(State.PLOWED)
 			_pop(DIRT_EFFECT, EFFECT_SCALE, 0.0)
+			_raise_dust()
 		State.PLOWED:
 			planted_at = Time.get_unix_time_from_system()
 			growth = 0.0
@@ -152,6 +172,7 @@ func water(part: float) -> void:
 func dig_up() -> void:
 	set_state(State.PLOWED)
 	_pop(DIRT_EFFECT, EFFECT_SCALE, 0.0)
+	_raise_dust()
 	wobble()
 
 
@@ -168,6 +189,7 @@ func set_state(new_state: State, new_crop: StringName = crop_id) -> void:
 	elif not is_growing():
 		_sign.hide()
 	queue_redraw()
+	_crop.queue_redraw()
 	state_changed.emit(self)
 
 
@@ -195,6 +217,41 @@ func _pop(sprite_texture: Texture2D, sprite_scale: float, rise: float) -> void:
 	tween.chain().tween_callback(sprite.queue_free)
 
 
+## A few puffs of dust that drift off and fade.
+func _raise_dust() -> void:
+	var dust := Node2D.new()
+	dust.z_index = 1
+	add_child(dust)
+	var drift := dust.create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	for index in 7:
+		var puff := Sprite2D.new()
+		puff.texture = _puff()
+		puff.modulate = DUST_COLOR.lightened(randf_range(0.0, 0.3))
+		var side := lerpf(-1.0, 1.0, index / 6.0)
+		puff.position = Vector2(side * 60.0, randf_range(0.0, 26.0))
+		puff.scale = Vector2.ONE * randf_range(0.25, 0.45)
+		dust.add_child(puff)
+		var seconds := randf_range(0.6, 0.95)
+		drift.tween_property(puff, "position", puff.position + Vector2(side * 70.0, randf_range(-80.0, -30.0)), seconds)
+		drift.tween_property(puff, "scale", puff.scale * 2.4, seconds)
+		drift.tween_property(puff, "modulate:a", 0.0, seconds)
+	drift.chain().tween_callback(dust.queue_free)
+
+
+## A soft round spot.
+static func _puff() -> Texture2D:
+	if _puff_texture == null:
+		var fade := Gradient.new()
+		fade.set_color(0, Color(1, 1, 1, 0.75))
+		fade.set_color(1, Color(1, 1, 1, 0))
+		_puff_texture = GradientTexture2D.new()
+		_puff_texture.gradient = fade
+		_puff_texture.fill = GradientTexture2D.FILL_RADIAL
+		_puff_texture.fill_from = Vector2(0.5, 0.5)
+		_puff_texture.fill_to = Vector2(0.5, 0.0)
+	return _puff_texture
+
+
 func _draw() -> void:
 	if pressed:
 		draw_set_transform(Vector2(0, PRESSED_OFFSET))
@@ -204,6 +261,11 @@ func _draw() -> void:
 		var edge := FarmMap.diamond(Vector2.ZERO)
 		edge.append(edge[0])
 		draw_polyline(Transform2D(0.0, Vector2.ONE * 0.92, 0.0, Vector2.ZERO) * edge, MATCH_COLOR, 5.0, true)
+
+
+func _draw_crop() -> void:
+	if pressed:
+		_crop.draw_set_transform(Vector2(0, PRESSED_OFFSET))
 	match state:
 		State.PLANTED:
 			_draw_stage(Stage.SEED_PACKET, PACKET_SCALE)
@@ -216,4 +278,4 @@ func _draw() -> void:
 func _draw_stage(stage: Stage, stage_scale: float) -> void:
 	var sprite := _stages[stage]
 	var drawn := sprite.get_size() * stage_scale
-	draw_texture_rect(sprite, Rect2(Vector2(-drawn.x / 2.0, CROP_BASE - drawn.y), drawn), false)
+	_crop.draw_texture_rect(sprite, Rect2(Vector2(-drawn.x / 2.0, CROP_BASE - drawn.y), drawn), false)

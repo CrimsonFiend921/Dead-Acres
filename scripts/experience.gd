@@ -15,7 +15,7 @@ const CROPS: Dictionary[StringName, int] = {
 	&"pumpkin": 20,
 }
 ## XP needed to go from level 1 to 2, from 2 to 3, and so on.
-const TO_NEXT: Array[int] = [10, 25, 60, 120, 200, 320, 480, 700, 1000]
+const TO_NEXT: Array[int] = [10, 25, 60, 130, 230, 380, 600, 900, 1300]
 
 static var max_level := TO_NEXT.size() + 1
 

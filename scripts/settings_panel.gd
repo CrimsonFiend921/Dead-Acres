@@ -5,6 +5,9 @@ extends Dialog
 ## The farm was deleted, so whatever shows it has to load again.
 signal started_over
 
+## The text size changed, and this panel should open again after a reload.
+static var _is_reopening := false
+
 const STEP := 20
 const NAMES: Dictionary[String, String] = {"Effects": "Sounds", "Music": "Music"}
 
@@ -13,6 +16,7 @@ var _restart := HudStyle.button("", Vector2(760, 92), 34, HudStyle.STOP)
 var _vibration := HudStyle.button("", Vector2(760, 92), 38)
 var _tutorials := HudStyle.button("", Vector2(760, 92), 38)
 var _screen := HudStyle.button("", Vector2(760, 92), 38)
+var _text := HudStyle.button("", Vector2(760, 92), 38)
 var _taps := 0
 
 
@@ -30,13 +34,25 @@ func _init() -> void:
 	_screen.pressed.connect(func() -> void:
 		GameSettings.set_keeps_screen_on(not GameSettings.keeps_screen_on())
 		_show())
+	_text.pressed.connect(func() -> void:
+		GameSettings.set_large_text(not GameSettings.has_large_text())
+		_is_reopening = true
+		get_tree().reload_current_scene())
 	rows.add_child(_vibration)
 	rows.add_child(_tutorials)
 	rows.add_child(_screen)
+	rows.add_child(_text)
 	rows.add_child(_make_google_play())
 	rows.add_child(_restart)
 	rows.add_child(HudStyle.label("Version %s" % ProjectSettings.get_setting("application/config/version"), 28))
 	_restart.pressed.connect(_ask_restart)
+
+
+## Every text is made in its size, so a new size takes a reload.
+func _ready() -> void:
+	if _is_reopening:
+		_is_reopening = false
+		open()
 
 
 func open() -> void:
@@ -87,6 +103,7 @@ func _show() -> void:
 	_show_switch(_vibration, "Vibration", GameSettings.vibrates())
 	_show_switch(_tutorials, "Tutorials", GameSettings.tutorials())
 	_show_switch(_screen, "Keep the screen on", GameSettings.keeps_screen_on())
+	_show_switch(_text, "Larger text", GameSettings.has_large_text())
 
 
 func _show_switch(button: Button, title: String, is_on: bool) -> void:
