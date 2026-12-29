@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bgh8cegl8r5p6"
-path="res://.godot/imported/trophy.png-50878faca402ea327f0036e4e784553d.ctex"
+uid="uid://d3mx3etitrqok"
+path="res://.godot/imported/trophy_bronze.png-634e71aca5500d3d4fadf5c8dcfc48af.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/menus/trophy.png"
-dest_files=["res://.godot/imported/trophy.png-50878faca402ea327f0036e4e784553d.ctex"]
+source_file="res://assets/sprites/decorations/trophy_bronze.png"
+dest_files=["res://.godot/imported/trophy_bronze.png-634e71aca5500d3d4fadf5c8dcfc48af.ctex"]
 
 [params]
 

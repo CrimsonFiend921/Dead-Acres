@@ -12,11 +12,13 @@ const EDGE := 18.0
 const IN_MENU: Array[StringName] = [&"seeds", &"building", &"tools", &"zombies", &"invasion", &"closet", &"zompedia", &"goals"]
 const COLUMNS := 4
 const SMALL: Dictionary[StringName, Texture2D] = {
-	&"high_score": preload("res://assets/sprites/menus/trophy.png"),
+	&"trophies": preload("res://assets/sprites/decorations/trophy_gold.png"),
+	&"high_score": preload("res://assets/sprites/ui/xp_star.png"),
 	&"settings": preload("res://assets/sprites/menus/icon_settings.png"),
 	&"home": preload("res://assets/sprites/menus/icon_home.png"),
 }
-const SMALL_SIZE := Vector2(267, 112)
+const SMALL_COLUMNS := 2
+const SMALL_SIZE := Vector2(408, 104)
 const PLANKS := preload("res://assets/icons/menu.png")
 const PLANKS_SIZE := Vector2(184, 164)
 const SEED_SIZE := Vector2(148, 164)
@@ -45,6 +47,7 @@ const TITLES: Dictionary[StringName, String] = {
 	&"zompedia": "Zompedia",
 	&"store": "Store",
 	&"goals": "Goals",
+	&"trophies": "Trophies",
 	&"high_score": "High Score",
 	&"settings": "Settings",
 	&"home": "Home",
@@ -171,8 +174,10 @@ func _add_panel() -> void:
 	for menu in IN_MENU:
 		icons.add_child(_make_icon(menu))
 	parts.add_child(icons)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", GAP)
+	var row := GridContainer.new()
+	row.columns = SMALL_COLUMNS
+	row.add_theme_constant_override("h_separation", GAP)
+	row.add_theme_constant_override("v_separation", GAP)
 	for menu in SMALL:
 		row.add_child(_make_small(menu))
 	parts.add_child(row)

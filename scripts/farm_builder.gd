@@ -187,7 +187,7 @@ func place_structure(cells: Rect2i) -> void:
 	if left == 0 or next == Ground.NO_CELL or cells.size != Vector2i.ONE:
 		farm._stop()
 		farm._hint.text = "%s placed!" % Structure.title(farm.placing)
-		if left == 0:
+		if left == 0 and farm.placing not in Trophies.METALS:
 			farm._hint.text += " Buy more in the Store."
 		return
 	farm._placed_in_a_row += 1

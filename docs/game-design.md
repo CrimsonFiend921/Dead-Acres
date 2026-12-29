@@ -198,6 +198,9 @@ original. Nothing from the original game is reused.
   it, because this repository is public. Two codes for testing, for unlimited gold and
   the highest level, exist only in the builds of pull requests: `android.yml` adds them
   there, and stops any other build that has them.
+- **Trophies:** twelve big milestones, each won once: four in bronze, four in silver and
+  four in gold. A trophy is also a decoration that the player can put on the farm. The
+  shelf is in the plank menu (`scripts/trophies.gd`).
 - **Harvest all:** from level 6, a card in Tools that harvests every ripe crop, one
   after the other, until the barn is full.
 - **Plant all:** from level 15, a card in Tools that plows and plants every empty

@@ -20,6 +20,7 @@ func _init(of: Farm) -> void:
 ## farm comes through here.
 func save_soon() -> void:
 	farm._show_goals()
+	farm._win_trophies()
 	if farm.inventory.brains > 0:
 		farm._guide.suggest(&"brains")
 	if farm.plots.size() >= 6:
@@ -71,6 +72,7 @@ func save_now() -> void:
 	data.merge(farm.orders.to_save())
 	data.merge(farm.records.to_save())
 	data.merge(farm.goals.to_save())
+	data.merge(farm.trophies.to_save())
 	data.merge(farm.army.to_save())
 	data.merge(farm.outfit.to_save())
 	data.merge(farm.daily.to_save())
@@ -99,6 +101,7 @@ func load_save() -> void:
 	farm.orders.restore(data)
 	farm.records.restore(data)
 	farm.goals.restore(data)
+	farm.trophies.restore(data)
 	farm._bonus_change = data.get("bonus_change", 0.0)
 	farm.barn_level = clampi(int(data.get("barn_level", 0)), 0, Barn.LEVELS.size() - 1)
 	if data.has("barn"):

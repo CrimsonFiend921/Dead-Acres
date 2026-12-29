@@ -5,6 +5,8 @@ var farm: Node
 var teaches := false
 ## Leaves the question who the farmer is to the test.
 var chooses := false
+## Lets the farm win trophies. Their messages get in the way of the other tests.
+var wins_trophies := false
 
 
 func save_as(d: Dictionary) -> void:
@@ -27,6 +29,9 @@ func start(d := {}) -> void:
 	await frames(3)
 	farm = current_scene
 	GameSettings.set_tutorials(teaches); farm._guide.is_done = not teaches; farm._guide.refresh()
+	if not wins_trophies:
+		farm.trophies.won.assign(farm.trophies.ALL.keys())
+		farm._new_trophies.clear()
 	await wait(0.4)
 	if farm._farmer_panel.visible and not chooses: farm._farmer_panel.chosen.emit(&"man"); farm._farmer_panel.dismiss(); await wait(0.3)
 	if farm._daily_panel.visible: farm._daily_panel.dismiss(); await wait(0.3)

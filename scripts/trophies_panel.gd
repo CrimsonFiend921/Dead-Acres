@@ -1,0 +1,70 @@
+class_name TrophiesPanel
+extends Dialog
+## The trophy shelves. A tap on a trophy the player has won puts it on the farm.
+
+signal place_pressed(metal: StringName)
+
+const COLUMNS := 3
+const PLACE_SIZE := Vector2(296, 316)
+const CUP_SIZE := Vector2(180, 128)
+const SHELF_HEIGHT := 18.0
+
+var _shelves := VBoxContainer.new()
+var _count := HudStyle.label("", 34)
+
+
+func _init() -> void:
+	super("Trophies")
+	rows.add_child(_count)
+	_shelves.add_theme_constant_override("separation", 14)
+	rows.add_child(_shelves)
+
+
+func open(farm: Farm) -> void:
+	for old in _shelves.get_children():
+		_shelves.remove_child(old)
+		old.queue_free()
+	_count.text = "%d of %d won" % [farm.trophies.won.size(), Trophies.ALL.size()]
+	var ids := Trophies.ALL.keys()
+	for from in range(0, ids.size(), COLUMNS):
+		var shelf := HBoxContainer.new()
+		shelf.add_theme_constant_override("separation", 10)
+		for id: StringName in ids.slice(from, from + COLUMNS):
+			shelf.add_child(_make_place(id, farm))
+		_shelves.add_child(shelf)
+	popup()
+
+
+func _make_place(id: StringName, farm: Farm) -> Button:
+	var about := Trophies.ALL[id]
+	var is_won := id in farm.trophies.won
+	var place := HudStyle.button("", PLACE_SIZE, 30, HudStyle.SELECTED if is_won else HudStyle.PANEL)
+	place.name = String(id)
+	place.disabled = not is_won
+	place.pressed.connect(func() -> void:
+		dismiss()
+		place_pressed.emit(about["metal"]))
+	var parts := VBoxContainer.new()
+	parts.mouse_filter = MOUSE_FILTER_IGNORE
+	parts.add_theme_constant_override("separation", 0)
+	place.add_child(parts)
+	parts.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 12)
+	var cup := HudStyle.picture(Trophies.picture(id), CUP_SIZE)
+	cup.modulate = Color.WHITE if is_won else Zompedia.UNKNOWN
+	parts.add_child(cup)
+	# The plank it stands on.
+	var plank := Panel.new()
+	plank.mouse_filter = MOUSE_FILTER_IGNORE
+	plank.custom_minimum_size.y = SHELF_HEIGHT
+	var wood := HudStyle.box(HudStyle.BORDER, HudStyle.TEXT, 3)
+	wood.set_corner_radius_all(8)
+	plank.add_theme_stylebox_override("panel", wood)
+	parts.add_child(plank)
+	var room := PLACE_SIZE.x - 32.0
+	var title := HudStyle.label(about["title"], 32)
+	title.add_theme_font_size_override("font_size", HudStyle.fitting_size(about["title"], 32, room))
+	parts.add_child(title)
+	parts.add_child(HudStyle.paragraph(about["text"], 24, room))
+	if not is_won:
+		parts.add_child(HudStyle.label("%d / %d" % [Trophies.count(id, farm), about["needs"]], 24))
+	return place

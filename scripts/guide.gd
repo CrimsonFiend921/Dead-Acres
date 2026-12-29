@@ -28,6 +28,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"greenhouse": "Seasons don't matter in a greenhouse. It grows 5 seasonal crops at once, any time of the year.",
 	&"zombie": "Feed it before an invasion, or let it help on the farm. Every invasion it wins brings it closer to a star.",
 	&"goals": "Reach these goals as you play, and collect gold and brains for them here.",
+	&"trophies": "Big milestones win you a trophy. Tap one that you have won to put it on your farm.",
 	&"levels": "Here is what every level opens up, and what comes next. Harvests, orders, dishes and invasions give XP.",
 	&"brains": "You have a brain! Brains are rare. One wakes a knocked out zombie, or finishes a grave right away.",
 	&"weather": "The weather changes every few hours. Tap the cloud at the top to see what it does for your farm.",

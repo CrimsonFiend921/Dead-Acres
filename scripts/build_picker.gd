@@ -15,7 +15,8 @@ const TABS: Dictionary[String, Array] = {
 	"Plants": [&"flowers", &"bush", &"oak_tree", &"dead_tree", &"topiary"],
 	"Decor": [&"farmhouse", &"scarecrow", &"hay_bale", &"sign", &"rock",
 		&"lamp_post", &"fountain", &"golden_shambo",
-		&"heart_balloons", &"painted_eggs", &"campfire", &"jack_o_lantern", &"lit_tree"],
+		&"heart_balloons", &"painted_eggs", &"campfire", &"jack_o_lantern", &"lit_tree",
+		Trophies.BRONZE, Trophies.SILVER, Trophies.GOLD],
 }
 
 var _cards: Dictionary[StringName, PictureCard] = {}
@@ -45,7 +46,10 @@ func refresh(inventory: Inventory, level: int, has_room: bool, has_barn: bool) -
 	_inventory = inventory
 	for id in _cards:
 		var card := _cards[id]
-		card.visible = Holidays.sells(id) or inventory.amount(id) > 0
+		# Trophies are won, not bought.
+		card.visible = Holidays.sells(id) and id not in Trophies.METALS or inventory.amount(id) > 0
+		if not card.visible:
+			continue
 		if id == PLOT or id == BARN:
 			card.set_note("Free")
 			card.set_enabled(has_room)

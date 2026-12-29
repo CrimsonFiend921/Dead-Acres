@@ -86,6 +86,7 @@ var energy := Energy.new()
 var orders := Orders.new()
 var records := Records.new()
 var goals := Goals.new(records)
+var trophies := Trophies.new()
 var army := Army.new()
 var outfit := Outfit.new()
 var daily := DailyReward.new()
@@ -140,6 +141,9 @@ var _settings_panel := SettingsPanel.new()
 var _records_panel := RecordsPanel.new()
 var _goals_panel := GoalsPanel.new()
 var _levels_panel := LevelsPanel.new()
+var _trophies_panel := TrophiesPanel.new()
+## Trophies the player hasn't been told about yet.
+var _new_trophies: Array[StringName] = []
 ## Reached goals the player has already been told about.
 var _told_goals: Array[StringName] = []
 var _daily_panel := DailyPanel.new()
@@ -256,13 +260,14 @@ func _ready() -> void:
 	_farmer_panel.closed.connect(_offer_present)
 	_daily_panel.claim_pressed.connect(_open_present)
 	_goals_panel.collect_pressed.connect(_collect_goal)
-	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _kitchen_panel: &"kitchen", _greenhouse_panel: &"greenhouse", _zombie_panel: &"zombie", _goals_panel: &"goals", _levels_panel: &"levels"}
+	_trophies_panel.place_pressed.connect(_place_trophy)
+	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _kitchen_panel: &"kitchen", _greenhouse_panel: &"greenhouse", _zombie_panel: &"zombie", _goals_panel: &"goals", _levels_panel: &"levels", _trophies_panel: &"trophies"}
 	for dialog: Dialog in _dialog_tips:
 		dialog.visibility_changed.connect(func() -> void:
 			if dialog.visible:
 				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
 	_settings_panel.closed.connect(_apply_tutorials)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _farmer_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
 		_hud.add_child(dialog)
 	_add_guide()
 	inventory.changed.connect(_show_inventory)
@@ -300,6 +305,7 @@ func _ready() -> void:
 	_show_level()
 	_show_energy()
 	_told_goals = goals.reached()
+	_win_trophies()
 	_show_goals()
 	Reminders.cancel()
 	_apply_tutorials()
@@ -403,11 +409,13 @@ func _go_home() -> void:
 ## Opens what is behind an icon, or closes a bottom menu that is already open.
 func _toggle_menu(menu: StringName) -> void:
 	_icons.set_open(false)
-	if menu in [&"goals", &"high_score", &"settings", &"home"]:
+	if menu in [&"goals", &"trophies", &"high_score", &"settings", &"home"]:
 		_menu.close()
 		match menu:
 			&"goals":
 				_goals_panel.open(goals)
+			&"trophies":
+				_trophies_panel.open(self)
 			&"high_score":
 				_records_panel.open(records, experience.level)
 			&"settings":
@@ -783,6 +791,39 @@ func _collect_goal(id: StringName) -> void:
 	_goals_panel.refresh()
 
 
+## A new trophy goes to the Building menu too, to be placed from there.
+func _win_trophies() -> void:
+	var new := trophies.win(self)
+	for id in new:
+		inventory.add(Trophies.ALL[id]["metal"])
+	_new_trophies.append_array(new)
+
+
+## Tells about new trophies when nothing else is going on.
+func _celebrate_trophies() -> void:
+	if _new_trophies.is_empty() or _is_pressing or _invasion or mode != Mode.WORK or not _menu.current.is_empty() \
+			or _icons.is_open or _celebrated_level != experience.level:
+		return
+	var id := _new_trophies[-1]
+	if _new_trophies.size() == 1:
+		_ask_panel.ask("You won a trophy!", Trophies.picture(id), "%s\n%s" % [Trophies.ALL[id]["title"], Trophies.ALL[id]["text"]],
+			"Put it on the farm", _place_trophy.bind(Trophies.ALL[id]["metal"]))
+	else:
+		_ask_panel.ask("You won %d trophies!" % _new_trophies.size(), Trophies.picture(id), "They stand on the shelf in the menu, under Trophies.",
+			"See them", _trophies_panel.open.bind(self))
+	_new_trophies.clear()
+	Sound.play("win")
+	_hud.add_child(Confetti.new())
+	_saver.save_soon()
+
+
+func _place_trophy(metal: StringName) -> void:
+	if inventory.amount(metal) > 0:
+		_builder.start_placing(metal)
+	else:
+		_hint.text = "This trophy stands on your farm already."
+
+
 ## The save is gone already. Leaving must not write it again.
 func _start_over() -> void:
 	_is_erased = true
@@ -833,6 +874,8 @@ func _process(delta: float) -> void:
 	# One instruction at a time.
 	_hint.waits = _guide.is_leading() or is_covered or _icons.is_open or not _menu.current.is_empty()
 	_hint.stays = mode != Mode.WORK
+	if not is_covered:
+		_celebrate_trophies()
 	_show_ripe_crops(delta)
 	_care.follow()
 

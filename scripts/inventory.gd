@@ -100,6 +100,6 @@ func restore(data: Dictionary) -> void:
 	has_unlimited_gold = data.get("unlimited_gold", false)
 	var owned: Dictionary = data.get("owned", {})
 	for id: String in owned:
-		if Prices.SEED_PACKS.has(id) or Prices.STRUCTURES.has(id) or Prices.PETS.has(id) or Prices.SUPPLIES.has(id):
+		if Prices.SEED_PACKS.has(id) or Prices.STRUCTURES.has(id) or Prices.PETS.has(id) or Prices.SUPPLIES.has(id) or StringName(id) in Trophies.METALS:
 			_amounts[StringName(id)] = maxi(0, int(owned[id]))
 	changed.emit()
