@@ -13,9 +13,9 @@ const LEVELS: Array[Dictionary] = [
 	{"title": "Beginner barn", "capacity": 100, "army": 8, "price": 0,
 		"art": preload("res://assets/sprites/buildings/barn.png")},
 	{"title": "Big barn", "capacity": 200, "army": 12, "price": 400,
-		"art": preload("res://assets/standins/barn_big.png")},
+		"art": preload("res://assets/sprites/buildings/barn_big.png")},
 	{"title": "Grand barn", "capacity": 400, "army": 16, "price": 1500,
-		"art": preload("res://assets/standins/barn_grand.png")},
+		"art": preload("res://assets/sprites/buildings/barn_grand.png")},
 	{"title": "Monster barn", "capacity": 800, "army": 20, "price": 5000,
 		"art": preload("res://assets/sprites/buildings/barn_monster.png")},
 ]

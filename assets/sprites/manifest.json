@@ -10,63 +10,6 @@
     "The farmer in this pack is the classic straw-hat look. Farmer customization (swappable hats/outfits) is not decided yet; see the asset list for the plan."
   ],
   "animations": {
-    "farmer_idle": {
-      "frames": [
-        "farmer/farmer_idle_1.png",
-        "farmer/farmer_idle_2.png"
-      ],
-      "fps": 2,
-      "loop": true
-    },
-    "farmer_walk": {
-      "frames": [
-        "farmer/farmer_walk_1.png",
-        "farmer/farmer_walk_2.png",
-        "farmer/farmer_walk_3.png",
-        "farmer/farmer_walk_4.png"
-      ],
-      "fps": 8,
-      "loop": true
-    },
-    "farmer_plant": {
-      "frames": [
-        "farmer/farmer_planting.png"
-      ],
-      "fps": 1,
-      "loop": false
-    },
-    "farmer_celebrate": {
-      "frames": [
-        "farmer/farmer_celebrating.png"
-      ],
-      "fps": 1,
-      "loop": false
-    },
-    "farmhand_idle": {
-      "frames": [
-        "farmer/farmhand_idle.png"
-      ],
-      "fps": 2,
-      "loop": true
-    },
-    "farmhand_jab": {
-      "frames": [
-        "farmer/farmhand_jab_1.png",
-        "farmer/farmhand_jab_2.png"
-      ],
-      "fps": 6,
-      "loop": false
-    },
-    "farmhand_walk": {
-      "frames": [
-        "farmer/farmhand_walk_1.png",
-        "farmer/farmhand_walk_2.png",
-        "farmer/farmhand_walk_3.png",
-        "farmer/farmhand_walk_4.png"
-      ],
-      "fps": 8,
-      "loop": true
-    },
     "dog_bark": {
       "frames": [
         "farmer/dog_bark.png"
@@ -347,6 +290,39 @@
       ],
       "fps": 6,
       "loop": false
+    },
+    "farmhand_attack": {
+      "frames": [
+        "zombies/farmhand_attack_1.png",
+        "zombies/farmhand_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "farmhand_emerge": {
+      "frames": [
+        "zombies/farmhand_emerge_1.png",
+        "zombies/farmhand_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "farmhand_idle": {
+      "frames": [
+        "zombies/farmhand_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "farmhand_walk": {
+      "frames": [
+        "zombies/farmhand_walk_1.png",
+        "zombies/farmhand_walk_2.png",
+        "zombies/farmhand_walk_3.png",
+        "zombies/farmhand_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
     }
   },
   "crop_stages": {
@@ -731,81 +707,6 @@
     "farmer/dog_run_4.png": {
       "width": 319,
       "height": 216,
-      "category": "farmer"
-    },
-    "farmer/farmer_celebrating.png": {
-      "width": 220,
-      "height": 395,
-      "category": "farmer"
-    },
-    "farmer/farmer_idle_1.png": {
-      "width": 272,
-      "height": 325,
-      "category": "farmer"
-    },
-    "farmer/farmer_idle_2.png": {
-      "width": 183,
-      "height": 323,
-      "category": "farmer"
-    },
-    "farmer/farmer_planting.png": {
-      "width": 312,
-      "height": 320,
-      "category": "farmer"
-    },
-    "farmer/farmer_walk_1.png": {
-      "width": 202,
-      "height": 323,
-      "category": "farmer"
-    },
-    "farmer/farmer_walk_2.png": {
-      "width": 216,
-      "height": 326,
-      "category": "farmer"
-    },
-    "farmer/farmer_walk_3.png": {
-      "width": 186,
-      "height": 323,
-      "category": "farmer"
-    },
-    "farmer/farmer_walk_4.png": {
-      "width": 210,
-      "height": 322,
-      "category": "farmer"
-    },
-    "farmer/farmhand_idle.png": {
-      "width": 233,
-      "height": 318,
-      "category": "farmer"
-    },
-    "farmer/farmhand_jab_1.png": {
-      "width": 341,
-      "height": 296,
-      "category": "farmer"
-    },
-    "farmer/farmhand_jab_2.png": {
-      "width": 370,
-      "height": 300,
-      "category": "farmer"
-    },
-    "farmer/farmhand_walk_1.png": {
-      "width": 291,
-      "height": 315,
-      "category": "farmer"
-    },
-    "farmer/farmhand_walk_2.png": {
-      "width": 296,
-      "height": 314,
-      "category": "farmer"
-    },
-    "farmer/farmhand_walk_3.png": {
-      "width": 292,
-      "height": 316,
-      "category": "farmer"
-    },
-    "farmer/farmhand_walk_4.png": {
-      "width": 292,
-      "height": 314,
       "category": "farmer"
     },
     "farmer/shopkeeper_portrait.png": {
@@ -1414,12 +1315,12 @@
       "category": "farmer"
     },
     "farmer/man_jab_1.png": {
-      "width": 307,
-      "height": 307,
+      "width": 308,
+      "height": 308,
       "category": "farmer"
     },
     "farmer/man_jab_2.png": {
-      "width": 348,
+      "width": 349,
       "height": 297,
       "category": "farmer"
     },
@@ -1434,12 +1335,12 @@
       "category": "farmer"
     },
     "farmer/man_walk_3.png": {
-      "width": 281,
-      "height": 316,
+      "width": 282,
+      "height": 317,
       "category": "farmer"
     },
     "farmer/man_walk_4.png": {
-      "width": 280,
+      "width": 281,
       "height": 323,
       "category": "farmer"
     },
@@ -1459,7 +1360,7 @@
       "category": "farmer"
     },
     "farmer/woman_walk_1.png": {
-      "width": 282,
+      "width": 283,
       "height": 318,
       "category": "farmer"
     },
@@ -1477,69 +1378,234 @@
       "width": 281,
       "height": 325,
       "category": "farmer"
+    },
+    "zombies/farmhand_idle.png": {
+      "width": 147,
+      "height": 200,
+      "category": "zombies"
+    },
+    "zombies/farmhand_attack_1.png": {
+      "width": 215,
+      "height": 186,
+      "category": "zombies"
+    },
+    "zombies/farmhand_attack_2.png": {
+      "width": 233,
+      "height": 189,
+      "category": "zombies"
+    },
+    "zombies/farmhand_walk_1.png": {
+      "width": 183,
+      "height": 198,
+      "category": "zombies"
+    },
+    "zombies/farmhand_walk_2.png": {
+      "width": 186,
+      "height": 198,
+      "category": "zombies"
+    },
+    "zombies/farmhand_walk_3.png": {
+      "width": 184,
+      "height": 199,
+      "category": "zombies"
+    },
+    "zombies/farmhand_walk_4.png": {
+      "width": 184,
+      "height": 198,
+      "category": "zombies"
+    },
+    "zombies/farmhand_grave.png": {
+      "width": 221,
+      "height": 120,
+      "category": "zombies"
+    },
+    "zombies/farmhand_emerge_1.png": {
+      "width": 221,
+      "height": 150,
+      "category": "zombies"
+    },
+    "zombies/farmhand_emerge_2.png": {
+      "width": 221,
+      "height": 192,
+      "category": "zombies"
+    },
+    "zombies/portrait_farmhand.png": {
+      "width": 171,
+      "height": 183,
+      "category": "zombies"
+    },
+    "hats/flowers.png": {
+      "width": 417,
+      "height": 272,
+      "category": "hats"
+    },
+    "hats/hearts_front.png": {
+      "width": 352,
+      "height": 352,
+      "category": "hats"
+    },
+    "hats/farm_cap.png": {
+      "width": 224,
+      "height": 120,
+      "category": "hats"
+    },
+    "hats/chef.png": {
+      "width": 408,
+      "height": 319,
+      "category": "hats"
+    },
+    "hats/cowboy_front.png": {
+      "width": 470,
+      "height": 296,
+      "category": "hats"
+    },
+    "hats/witch_front.png": {
+      "width": 464,
+      "height": 323,
+      "category": "hats"
+    },
+    "hats/bunny_front.png": {
+      "width": 361,
+      "height": 383,
+      "category": "hats"
+    },
+    "hats/cozy.png": {
+      "width": 313,
+      "height": 322,
+      "category": "hats"
+    },
+    "hats/chef_front.png": {
+      "width": 408,
+      "height": 319,
+      "category": "hats"
+    },
+    "hats/flowers_front.png": {
+      "width": 417,
+      "height": 272,
+      "category": "hats"
+    },
+    "hats/cowboy.png": {
+      "width": 470,
+      "height": 296,
+      "category": "hats"
+    },
+    "hats/bunny.png": {
+      "width": 361,
+      "height": 383,
+      "category": "hats"
+    },
+    "hats/none.png": {
+      "width": 125,
+      "height": 130,
+      "category": "hats"
+    },
+    "hats/sunny_front.png": {
+      "width": 462,
+      "height": 274,
+      "category": "hats"
+    },
+    "hats/hearts.png": {
+      "width": 352,
+      "height": 352,
+      "category": "hats"
+    },
+    "hats/sunny.png": {
+      "width": 462,
+      "height": 274,
+      "category": "hats"
+    },
+    "hats/witch.png": {
+      "width": 464,
+      "height": 323,
+      "category": "hats"
+    },
+    "hats/long_johns.png": {
+      "width": 178,
+      "height": 315,
+      "category": "hats"
+    },
+    "hats/cozy_front.png": {
+      "width": 313,
+      "height": 322,
+      "category": "hats"
+    },
+    "decorations/campfire.png": {
+      "width": 299,
+      "height": 348,
+      "category": "decorations"
+    },
+    "decorations/lamp_post.png": {
+      "width": 271,
+      "height": 524,
+      "category": "decorations"
+    },
+    "decorations/fountain.png": {
+      "width": 436,
+      "height": 462,
+      "category": "decorations"
+    },
+    "decorations/fence_corner_side.png": {
+      "width": 456,
+      "height": 374,
+      "category": "decorations"
+    },
+    "decorations/fence_corner_back.png": {
+      "width": 448,
+      "height": 280,
+      "category": "decorations"
+    },
+    "decorations/topiary.png": {
+      "width": 247,
+      "height": 410,
+      "category": "decorations"
+    },
+    "decorations/lit_tree.png": {
+      "width": 327,
+      "height": 538,
+      "category": "decorations"
+    },
+    "decorations/heart_balloons.png": {
+      "width": 279,
+      "height": 423,
+      "category": "decorations"
+    },
+    "decorations/fence_gate_side.png": {
+      "width": 391,
+      "height": 375,
+      "category": "decorations"
+    },
+    "decorations/golden_shambo.png": {
+      "width": 225,
+      "height": 544,
+      "category": "decorations"
+    },
+    "decorations/painted_eggs.png": {
+      "width": 309,
+      "height": 211,
+      "category": "decorations"
+    },
+    "decorations/jack_o_lantern.png": {
+      "width": 256,
+      "height": 267,
+      "category": "decorations"
+    },
+    "buildings/barn_grand.png": {
+      "width": 586,
+      "height": 590,
+      "category": "buildings"
+    },
+    "buildings/barn_monster.png": {
+      "width": 586,
+      "height": 531,
+      "category": "buildings"
+    },
+    "buildings/barn_big.png": {
+      "width": 586,
+      "height": 590,
+      "category": "buildings"
     }
   },
   "feet": {
-    "farmer/farmer_idle_1.png": [
-      140.0,
-      322
-    ],
-    "farmer/farmer_idle_2.png": [
-      92.5,
-      320
-    ],
-    "farmer/farmer_walk_1.png": [
-      84.5,
-      320
-    ],
-    "farmer/farmer_walk_2.png": [
-      112.5,
-      323
-    ],
-    "farmer/farmer_walk_3.png": [
-      80.0,
-      320
-    ],
-    "farmer/farmer_walk_4.png": [
-      102.0,
-      319
-    ],
-    "farmer/farmer_planting.png": [
-      166.5,
-      318
-    ],
-    "farmer/farmer_celebrating.png": [
-      93.5,
-      393
-    ],
-    "farmer/farmhand_idle.png": [
-      96.5,
-      314
-    ],
-    "farmer/farmhand_jab_1.png": [
-      114.5,
-      293
-    ],
-    "farmer/farmhand_jab_2.png": [
-      115.0,
-      297
-    ],
-    "farmer/farmhand_walk_1.png": [
-      101.0,
-      312
-    ],
-    "farmer/farmhand_walk_2.png": [
-      101.5,
-      312
-    ],
-    "farmer/farmhand_walk_3.png": [
-      94.0,
-      314
-    ],
-    "farmer/farmhand_walk_4.png": [
-      106.5,
-      311
-    ],
     "farmer/dog_bark.png": [
       111.0,
       218
@@ -1781,11 +1847,11 @@
       318
     ],
     "farmer/man_jab_1.png": [
-      133.0,
-      303
+      133.5,
+      304
     ],
     "farmer/man_jab_2.png": [
-      102.0,
+      102.5,
       295
     ],
     "farmer/man_walk_1.png": [
@@ -1797,7 +1863,7 @@
       321
     ],
     "farmer/man_walk_3.png": [
-      102.0,
+      102.5,
       317
     ],
     "farmer/man_walk_4.png": [
@@ -1805,11 +1871,11 @@
       319
     ],
     "farmer/woman_idle.png": [
-      99.5,
+      100.0,
       319
     ],
     "farmer/woman_jab_1.png": [
-      146.0,
+      146.5,
       305
     ],
     "farmer/woman_jab_2.png": [
@@ -1817,7 +1883,7 @@
       296
     ],
     "farmer/woman_walk_1.png": [
-      102.5,
+      103.0,
       318
     ],
     "farmer/woman_walk_2.png": [
@@ -1831,6 +1897,46 @@
     "farmer/woman_walk_4.png": [
       103.5,
       321
+    ],
+    "zombies/farmhand_idle.png": [
+      61.0,
+      198
+    ],
+    "zombies/farmhand_attack_1.png": [
+      72.0,
+      185
+    ],
+    "zombies/farmhand_attack_2.png": [
+      72.5,
+      187
+    ],
+    "zombies/farmhand_walk_1.png": [
+      63.5,
+      197
+    ],
+    "zombies/farmhand_walk_2.png": [
+      64.0,
+      197
+    ],
+    "zombies/farmhand_walk_3.png": [
+      59.0,
+      198
+    ],
+    "zombies/farmhand_walk_4.png": [
+      67.0,
+      196
+    ],
+    "zombies/farmhand_grave.png": [
+      110.5,
+      108
+    ],
+    "zombies/farmhand_emerge_1.png": [
+      110.5,
+      138
+    ],
+    "zombies/farmhand_emerge_2.png": [
+      110.5,
+      180
     ]
   }
 }

@@ -11,25 +11,38 @@ const PEOPLE: Array[StringName] = [&"man", &"woman"]
 const KINDS: Dictionary[StringName, String] = {
 	&"hat": "Hats", &"shirt": "Shirts", &"overalls": "Overalls", &"tool": "Tools",
 }
-## The first of each kind is free and shows the farmer's pictures unchanged.
+## The first of each kind is free and shows the farmer's pictures unchanged. The
+## ones that end in "none" take that kind off. Long johns cover the shirt.
 ## `gold` or `brains` is the price. Hats have a picture, the rest a color.
+## `front` is the part of a hat in front of the head, `seat` the point in it that
+## sits on top of the head, and `size` how large it is next to the first hats.
 const CLOTHES: Dictionary[StringName, Dictionary] = {
-	&"hat_farm": {"kind": &"hat", "title": "Farm cap", "picture": preload("res://assets/standins/hats/farm_cap.png")},
+	&"hat_farm": {"kind": &"hat", "title": "Farm cap", "picture": preload("res://assets/sprites/hats/farm_cap.png")},
+	&"hat_none": {"kind": &"hat", "title": "No hat", "picture": preload("res://assets/sprites/hats/none.png")},
 	&"hat_straw": {"kind": &"hat", "title": "Straw hat", "gold": 80, "art": preload("res://assets/standins/hats/straw.png")},
 	&"hat_cap": {"kind": &"hat", "title": "Red cap", "gold": 80, "art": preload("res://assets/standins/hats/cap.svg")},
 	&"hat_party": {"kind": &"hat", "title": "Party hat", "gold": 200, "art": preload("res://assets/standins/hats/party.svg")},
 	&"hat_pumpkin": {"kind": &"hat", "title": "Pumpkin", "gold": 400, "art": preload("res://assets/standins/hats/pumpkin.svg")},
 	&"hat_top": {"kind": &"hat", "title": "Top hat", "gold": 800, "art": preload("res://assets/standins/hats/top_hat.svg")},
 	&"hat_crown": {"kind": &"hat", "title": "Crown", "brains": 10, "art": preload("res://assets/standins/hats/crown.svg")},
-	&"hat_chef": {"kind": &"hat", "title": "Chef hat", "gold": 150, "art": preload("res://assets/standins/hats/chef.svg")},
-	&"hat_cowboy": {"kind": &"hat", "title": "Cowboy hat", "gold": 500, "art": preload("res://assets/standins/hats/cowboy.svg")},
-	&"hat_flowers": {"kind": &"hat", "title": "Flower crown", "gold": 300, "art": preload("res://assets/standins/hats/flowers.svg")},
-	&"hat_hearts": {"kind": &"hat", "title": "Heart band", "gold": 150, "art": preload("res://assets/standins/hats/hearts.svg")},
-	&"hat_bunny": {"kind": &"hat", "title": "Bunny ears", "gold": 150, "art": preload("res://assets/standins/hats/bunny.svg")},
-	&"hat_sunny": {"kind": &"hat", "title": "Sun hat", "gold": 150, "art": preload("res://assets/standins/hats/sunny.svg")},
-	&"hat_witch": {"kind": &"hat", "title": "Witch hat", "gold": 150, "art": preload("res://assets/standins/hats/witch.svg")},
-	&"hat_cozy": {"kind": &"hat", "title": "Cozy hat", "gold": 150, "art": preload("res://assets/standins/hats/cozy.svg")},
+	&"hat_chef": {"kind": &"hat", "title": "Chef hat", "gold": 150, "art": preload("res://assets/sprites/hats/chef.png"),
+		"front": preload("res://assets/sprites/hats/chef_front.png"), "seat": Vector2(215, 143), "size": 0.9},
+	&"hat_cowboy": {"kind": &"hat", "title": "Cowboy hat", "gold": 500, "art": preload("res://assets/sprites/hats/cowboy.png"),
+		"front": preload("res://assets/sprites/hats/cowboy_front.png"), "seat": Vector2(230, 114), "size": 0.88},
+	&"hat_flowers": {"kind": &"hat", "title": "Flower crown", "gold": 300, "art": preload("res://assets/sprites/hats/flowers.png"),
+		"front": preload("res://assets/sprites/hats/flowers_front.png"), "seat": Vector2(187, 94), "size": 0.75},
+	&"hat_hearts": {"kind": &"hat", "title": "Heart band", "gold": 150, "art": preload("res://assets/sprites/hats/hearts.png"),
+		"front": preload("res://assets/sprites/hats/hearts_front.png"), "seat": Vector2(183, 168), "size": 0.94},
+	&"hat_bunny": {"kind": &"hat", "title": "Bunny ears", "gold": 150, "art": preload("res://assets/sprites/hats/bunny.png"),
+		"front": preload("res://assets/sprites/hats/bunny_front.png"), "seat": Vector2(165, 198), "size": 0.94},
+	&"hat_sunny": {"kind": &"hat", "title": "Sun hat", "gold": 150, "art": preload("res://assets/sprites/hats/sunny.png"),
+		"front": preload("res://assets/sprites/hats/sunny_front.png"), "seat": Vector2(215, 102), "size": 1.08},
+	&"hat_witch": {"kind": &"hat", "title": "Witch hat", "gold": 150, "art": preload("res://assets/sprites/hats/witch.png"),
+		"front": preload("res://assets/sprites/hats/witch_front.png"), "seat": Vector2(213, 155), "size": 1.1},
+	&"hat_cozy": {"kind": &"hat", "title": "Cozy hat", "gold": 150, "art": preload("res://assets/sprites/hats/cozy.png"),
+		"front": preload("res://assets/sprites/hats/cozy_front.png"), "seat": Vector2(154, 140), "size": 0.94},
 	&"shirt_farm": {"kind": &"shirt", "title": "Farm plaid", "color": Color("d8403a"), "pattern": "plaid", "second": Color("7c1f22")},
+	&"shirt_none": {"kind": &"shirt", "title": "Undershirt", "color": Color("efe4cc")},
 	&"shirt_cream": {"kind": &"shirt", "title": "Cream", "gold": 60, "color": Color("d8c39a")},
 	&"shirt_red": {"kind": &"shirt", "title": "Red", "gold": 60, "color": Color("dc4a3c")},
 	&"shirt_green": {"kind": &"shirt", "title": "Lime", "gold": 60, "color": Color("a6d63c")},
@@ -40,6 +53,7 @@ const CLOTHES: Dictionary[StringName, Dictionary] = {
 	&"shirt_plaid": {"kind": &"shirt", "title": "Plaid", "gold": 400, "color": Color("6fbf62"), "pattern": "plaid", "second": Color("2c5a3a")},
 	&"shirt_dots": {"kind": &"shirt", "title": "Dots", "gold": 400, "color": Color("5ac0a8"), "pattern": "dots", "second": Color("fff6d8")},
 	&"overalls_denim": {"kind": &"overalls", "title": "Denim", "color": Color("5d86a8")},
+	&"overalls_none": {"kind": &"overalls", "title": "Long johns", "picture": preload("res://assets/sprites/hats/long_johns.png")},
 	&"overalls_brown": {"kind": &"overalls", "title": "Mud", "gold": 100, "color": Color("a5713f")},
 	&"overalls_green": {"kind": &"overalls", "title": "Forest", "gold": 100, "color": Color("4f9a55")},
 	&"overalls_red": {"kind": &"overalls", "title": "Barn red", "gold": 200, "color": Color("c9463a")},

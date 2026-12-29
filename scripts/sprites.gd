@@ -45,7 +45,7 @@ static func crop_scale(crop_id: StringName) -> float:
 
 
 ## Builds the SpriteFrames for a character from its manifest animations.
-## "farmer_idle" becomes the animation "idle" for the character "farmer".
+## "man_idle" becomes the animation "idle" for the character "man".
 static func character(id: String) -> SpriteFrames:
 	if _characters.has(id):
 		return _characters[id]

@@ -19,7 +19,7 @@ const SILO := preload("res://assets/sprites/buildings/silo.png")
 const TREE := preload("res://assets/sprites/decorations/oak_tree.png")
 const FENCE := preload("res://assets/sprites/decorations/fence_gate.png")
 const SCARECROW := preload("res://assets/sprites/buildings/scarecrow.png")
-const BARN := preload("res://assets/standins/barn_grand.png")
+const BARN := preload("res://assets/sprites/buildings/barn_grand.png")
 const WELL := preload("res://assets/sprites/buildings/well.png")
 const BUSH := preload("res://assets/sprites/decorations/bush.png")
 const ROCK := preload("res://assets/sprites/decorations/rock.png")
@@ -95,7 +95,7 @@ func _furnish_ranch(ground: float) -> void:
 	_stand(SILO, Vector2(size.x * 0.44, ground + 56), 2.5)
 	for x in range(0, int(size.x * 0.5), 200):
 		_stand(FENCE, Vector2(x + 90, ground + 96), 1.9)
-	_stand(BARN, Vector2(size.x * 0.77, ground + 140), 1.7)
+	_stand(BARN, Vector2(size.x * 0.77, ground + 140), 0.85)
 	_stand(HAY, Vector2(size.x * 0.5, ground + 160), 1.9)
 	var front := size.y - 250.0
 	_stand(DEAD_TREE, Vector2(size.x - 90, front + 60), 2.6)

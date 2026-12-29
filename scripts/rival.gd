@@ -30,7 +30,7 @@ const HEALTH_STEP := 0.14
 const DAMAGE_STEP := 0.09
 ## After this many wins it stays as hard as it is.
 const MOST_WINS := 20
-## Gold for getting some farmhands even in a lost invasion.
+## Gold for getting some guards even in a lost invasion.
 const CONSOLATION := 4
 
 

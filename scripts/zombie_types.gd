@@ -3,6 +3,9 @@ extends RefCounted
 ## Every kind of zombie and every mutation, with starting values to tune by
 ## playing. The keys match the pictures in assets/sprites/zombies/.
 
+const FARMHAND := &"farmhand"
+const SEED_GROWTH := 1.5
+
 ## `price` is the corpse, in gold, and `seconds` how long it lies in the grave.
 ## `pause` is the time between two hits, and `reach` how far they go, in tiles
 ## of the invasion. `move` is what a tap does in battle once the zombie is
@@ -21,7 +24,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"corny": {"title": "Corny", "price": 60, "seconds": 10 * 60.0, "xp": 14,
 		"health": 45, "damage": 13, "speed": 1.0, "pause": 1.2, "reach": 3.2,
 		"ability": "Popcorn: throws kernels from far away.",
-		"move": "Popcorn storm", "move_text": "hits four farmhands from afar",
+		"move": "Popcorn storm", "move_text": "hits four guards from afar",
 		"job": "Plants the chosen seed in plowed plots."},
 	&"punkin": {"title": "Punkin", "price": 100, "seconds": 20 * 60.0, "xp": 22,
 		"health": 130, "damage": 12, "speed": 0.85, "pause": 1.1, "reach": 1.0,
@@ -31,13 +34,19 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"shroomy": {"title": "Shroomy", "price": 150, "seconds": 40 * 60.0, "xp": 32,
 		"health": 75, "damage": 20, "speed": 1.15, "pause": 0.9, "reach": 1.0,
 		"ability": "Night owl: hits half again as hard after dark.",
-		"move": "Spore cloud", "move_text": "puts farmhands close by to sleep for 3 seconds",
+		"move": "Spore cloud", "move_text": "puts guards close by to sleep for 3 seconds",
 		"job": "Tends the graves: new corpses rise 10% sooner."},
 	&"brutus": {"title": "Brutus", "price": 300, "seconds": 2 * 60 * 60.0, "xp": 60,
 		"health": 220, "damage": 32, "speed": 0.7, "pause": 1.5, "reach": 1.2,
-		"ability": "Big fists: knocks farmhands back.",
+		"ability": "Big fists: knocks guards back.",
 		"move": "Ground pound", "move_text": "hurts everyone close by and throws them back",
 		"job": "Plows empty plots."},
+	# Grown from a seed, see price().
+	&"farmhand": {"title": "Farmhand", "price": 500, "seconds": 3 * 60 * 60.0, "xp": 90,
+		"health": 160, "damage": 26, "speed": 1.05, "pause": 1.0, "reach": 1.8,
+		"ability": "Long fork: also stabs whoever stands right behind.",
+		"move": "Fork charge", "move_text": "stabs everyone in front",
+		"job": "Does it all: plows, plants and harvests."},
 }
 
 ## What growing beside a crop can do to a zombie. The numbers multiply its own.
@@ -75,6 +84,13 @@ const MEALS: Dictionary[StringName, Dictionary] = {
 	&"eggplant": {"text": "+55% health", "health": 1.55},
 	&"garlic": {"text": "-45% harm", "armor": 0.55},
 }
+
+
+## What the next one costs, when the player has bought `bought` farmhand seeds.
+## Each seed costs half as much again as the one before.
+static func price(type: StringName, bought: int) -> int:
+	var first: int = ALL[type]["price"]
+	return first if type != FARMHAND else roundi(first * pow(SEED_GROWTH, bought) / 10.0) * 10
 
 
 static func title(type: StringName) -> String:

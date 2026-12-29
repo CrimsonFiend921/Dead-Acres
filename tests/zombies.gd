@@ -30,7 +30,7 @@ func _initialize() -> void:
 		var z := Zombie.new(t, [&"", &"pumpkin", &"corn", &""][rng % 4]); rng += 1
 		z.is_helping = true; farm.army.add(z)
 	farm.army.zombies[2].back_at = n + 500; farm.army.zombies[3].meal = &"potato"; farm.army.changed.emit()
-	ok(farm.army.zombies.size() == 7, "7")
+	ok(farm.army.zombies.size() == 8, "8")
 	farm._toggle_menu(&"zombies"); farm._zombies.show_tab("Army"); await wait(0.4); await shot("s3_army")
 	farm._zombie_panel.open(farm.army.zombies[0], farm.barn, 1); await wait(0.4); await shot("s3_panel")
 	ok(find_button("Potato") == null, "no potato to feed")
@@ -46,6 +46,6 @@ func _initialize() -> void:
 	await shot("s3_help")
 	farm._light.color = Daylight.color(mid + 22*3600); await shot("s3_night")
 	farm._saver._is_save_due = true; farm._saver.save_now(); change_scene_to_file("res://scenes/farm.tscn"); await frames(4); farm = current_scene
-	ok(farm.army.zombies.size() == 7 and farm.army.zombies[2].is_out() and farm.army.zombies[0].title() == "Juicy Tommy" and farm.army.zombies[0].meal == &"carrot", "reload army")
+	ok(farm.army.zombies.size() == 8 and farm.army.zombies[2].is_out() and farm.army.zombies[0].title() == "Juicy Tommy" and farm.army.zombies[0].meal == &"carrot", "reload army")
 	ok(farm.structures[Vector2i(4,1)].type == &"brutus", "reload grave")
 	quit()

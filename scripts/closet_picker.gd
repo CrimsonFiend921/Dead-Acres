@@ -7,7 +7,7 @@ signal pressed(id: StringName)
 
 ## Grey pictures, shown in the color of the clothes.
 const PICTURES: Dictionary[StringName, Texture2D] = {
-	&"hat": preload("res://assets/standins/hats/farm_cap.png"),
+	&"hat": preload("res://assets/sprites/hats/farm_cap.png"),
 	&"shirt": preload("res://assets/standins/clothes/shirt.svg"),
 	&"overalls": preload("res://assets/standins/clothes/overalls.svg"),
 	&"tool": preload("res://assets/standins/clothes/fork.svg"),

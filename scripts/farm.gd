@@ -490,6 +490,8 @@ func _follow_daylight() -> void:
 		_guide.suggest(&"night")
 	if experience.level >= Unlocks.level_of(CropCare.ZOMB_GRO):
 		_guide.suggest(CropCare.ZOMB_GRO)
+	if experience.level >= Unlocks.level_of(ZombieTypes.FARMHAND):
+		_guide.suggest(ZombieTypes.FARMHAND)
 	energy.refill()
 	if is_node_ready():
 		_follow_weather()

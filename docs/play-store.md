@@ -55,7 +55,7 @@ Every upload needs a higher `version/code` in `export_presets.cfg` than the last
 5. Answer the forms. For the game as it is now:
    - **Data safety:** collects and shares nothing.
    - **Ads:** none. **App access:** everything is open. **Purchases:** none.
-   - **Content rating:** cartoon violence between zombies and farmhands, no blood.
+   - **Content rating:** cartoon violence between zombies and guards, no blood.
      The game does have brains as a treat and graves, so mention them.
    - **Target audience:** your choice. Including children under 13 brings
      Google's extra rules for families.

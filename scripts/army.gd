@@ -8,6 +8,8 @@ var zombies: Array[Zombie] = []
 ## How many of each type, and of each mutation, the player has grown.
 var grown: Dictionary[StringName, int] = {}
 var mutated: Dictionary[StringName, int] = {}
+## How many farmhand seeds the player has bought. Each makes the next one dearer.
+var seeds := 0
 ## How many zombies the farm has room for. The barn sets it.
 var capacity := 8
 
@@ -40,7 +42,7 @@ func has_helper(type: StringName) -> bool:
 func to_save() -> Dictionary:
 	return {
 		"army": zombies.map(func(zombie: Zombie) -> Dictionary: return zombie.to_save()),
-		"grown": grown, "mutated": mutated,
+		"grown": grown, "mutated": mutated, "farmhand_seeds": seeds,
 	}
 
 
@@ -56,4 +58,5 @@ func restore(data: Dictionary) -> void:
 	for id: String in data.get("mutated", {}):
 		if ZombieTypes.MUTATIONS.has(id):
 			mutated[StringName(id)] = int(data["mutated"][id])
+	seeds = maxi(0, int(data.get("farmhand_seeds", 0)))
 	changed.emit()

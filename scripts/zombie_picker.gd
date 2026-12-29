@@ -30,7 +30,8 @@ func _init() -> void:
 	add_page(ARMY, page)
 	var corpses: Array[PictureCard] = []
 	for type in ZombieTypes.ALL:
-		var card := PictureCard.new(ZombieTypes.title(type), ZombieTypes.portrait(type))
+		var card := PictureCard.new("Farmhand seed", preload("res://assets/standins/farmhand_seed.svg")) if type == ZombieTypes.FARMHAND \
+				else PictureCard.new(ZombieTypes.title(type), ZombieTypes.portrait(type))
 		card.pressed.connect(bury_pressed.emit.bind(type))
 		_cards[type] = card
 		corpses.append(card)
@@ -44,8 +45,9 @@ func refresh(army: Army, gold: int, level: int) -> void:
 			_cards[type].set_locked(Unlocks.level_of(type))
 			continue
 		var about := ZombieTypes.ALL[type]
-		_cards[type].set_price(about["price"], PlotSign.brief_time(int(about["seconds"])) + " ")
-		_cards[type].set_enabled(gold >= about["price"])
+		var price := ZombieTypes.price(type, army.seeds)
+		_cards[type].set_price(price, PlotSign.brief_time(int(about["seconds"])) + " ")
+		_cards[type].set_enabled(gold >= price)
 	_show_army()
 
 

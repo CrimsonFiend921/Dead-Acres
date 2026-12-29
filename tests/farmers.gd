@@ -21,6 +21,10 @@ func _initialize() -> void:
 	await click(at(Vector2i(3, 3))); await wait(0.9); await shot("f_plow"); ok(farm._farmer.animation == &"plant", "works with the fork")
 	for id in [&"hat_cowboy", &"shirt_blue"]: farm.inventory.gold = 900; farm._dress(id)
 	farm._farmer.work_at(farm._farmer.position, &"celebrate"); await wait(0.15); await shot("f_hop"); await wait(1); ok(farm._farmer.animation == &"idle", "hops for joy and rests")
+	var look := 0
+	for id in [&"hat_none", &"shirt_none", &"overalls_none", &"tool_gold", &"overalls_brown", &"hat_farm"]:
+		farm.inventory.gold = 2000; farm._dress(id); await wait(0.1); await shot("f_wear_%d" % look); look += 1
+	ok(farm.outfit.worn[&"shirt"] == &"shirt_none", "undershirt under brown overalls")
 	farm._saver.save_now()
 	# From the intro screen
 	farm._go_home(); await frames(5); current_scene._settings_panel.open(); await wait(0.4); await tap("Woman"); await shot("f_intro")

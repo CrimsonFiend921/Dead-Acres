@@ -46,8 +46,10 @@ func bury(type: StringName) -> void:
 	if grave == null:
 		farm._menu.say("Place an empty grave first.")
 		return
-	if not farm.inventory.spend(ZombieTypes.ALL[type]["price"]):
+	if not farm.inventory.spend(ZombieTypes.price(type, farm.army.seeds)):
 		return
+	if type == ZombieTypes.FARMHAND:
+		farm.army.seeds += 1
 	var seconds: float = ZombieTypes.ALL[type]["seconds"]
 	if farm.army.has_helper(&"shroomy"):
 		seconds *= TENDED_TIME
@@ -133,7 +135,8 @@ func describe_zombie(type: StringName) -> void:
 	var about := ZombieTypes.ALL[type]
 	if farm.army.grown.get(type, 0) == 0:
 		farm._ask_panel.tell("???", ZombieTypes.picture(type),
-			"Nobody has seen this one yet. Its corpse is sold from level %d." % Unlocks.level_of(type))
+			("Nobody has seen this one yet. Its seed is sold from level %d." if type == ZombieTypes.FARMHAND
+				else "Nobody has seen this one yet. Its corpse is sold from level %d.") % Unlocks.level_of(type))
 		farm._ask_panel.hide_picture()
 		return
 	farm._ask_panel.tell(about["title"], ZombieTypes.picture(type),
@@ -217,9 +220,9 @@ func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 				news += "\nYou can now invade %s!" % Rival.title(id)
 		farm.records.beat(&"best_loot", gold)
 	elif gold > 0:
-		news = "The farmhands held out, but you grabbed %d gold on the way." % gold
+		news = "The guards held out, but you grabbed %d gold on the way." % gold
 	else:
-		news = "The farmhands held out this time."
+		news = "The guards held out this time."
 	farm._earn_gold(gold)
 	if not down.is_empty():
 		news += "\nThe ones who were knocked out will be back soon."
@@ -251,6 +254,8 @@ func find_work(walker: FarmZombie) -> void:
 
 func _has_work(type: StringName, plot: Plot) -> bool:
 	match type:
+		ZombieTypes.FARMHAND:
+			return _has_work(&"shambo", plot) or _has_work(&"corny", plot) or _has_work(&"brutus", plot)
 		&"brutus":
 			return plot.state == Plot.State.EMPTY
 		&"corny":

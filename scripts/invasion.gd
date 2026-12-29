@@ -4,7 +4,7 @@ extends CanvasLayer
 ## order the player chose, and fight by themselves. Some get distracted by the
 ## thought of brains, and the player taps them back into the fight.
 
-## `down` holds the zombies that were knocked out, `beaten` counts farmhands.
+## `down` holds the zombies that were knocked out, `beaten` counts guards.
 signal finished(is_won: bool, down: Array[Zombie], beaten: int)
 
 ## A fighter this far from the side of the screen can be seen and tapped.
@@ -22,6 +22,12 @@ const SPLASH := 0.4
 const SPLASH_REACH := 1.4
 ## What the special moves do: reach in tiles, and their damage compared with a hit.
 const MOVE_REACH := 2.4
+## The farmhand's fork: how near the one behind has to stand, and how hard it is hit.
+const STAB_REACH := 1.5
+const STAB := 0.6
+## How far the fork charge goes, ahead and to the sides, in tiles.
+const CHARGE_REACH := Vector2(6.0, 1.2)
+const CHARGE := 1.6
 const BURST := 1.5
 const POUND := 1.2
 const STORM := 1.0
@@ -223,7 +229,7 @@ func _hit(target: Fighter, by: Fighter) -> void:
 	_land(by, target)
 
 
-## Corny's kernels and the farmhands' tomatoes fly for a moment.
+## Corny's kernels and the guards' tomatoes fly for a moment.
 func _throw(by: Fighter, target: Fighter) -> void:
 	Sound.play("throw")
 	var thrown := Sprite2D.new()
@@ -258,6 +264,14 @@ func _land(by: Fighter, target: Fighter) -> void:
 						by.dealt += other.take_damage(by.damage * SPLASH)
 			&"brutus":
 				_push(target)
+			&"farmhand":
+				var behind: Fighter = null
+				for other in hands:
+					if other != target and not other.is_down and other.position.distance_to(target.position) < STAB_REACH * Fighter.TILE \
+							and (behind == null or other.position.distance_to(target.position) < behind.position.distance_to(target.position)):
+						behind = other
+				if behind:
+					by.dealt += behind.take_damage(by.damage * STAB)
 	elif by.splash > 0.0:
 		for other in zombies:
 			if other != target and other.position.distance_to(target.position) < by.splash * Fighter.TILE:
@@ -313,6 +327,11 @@ func use_move(by: Fighter) -> void:
 			_hurt_all(by, close, POUND)
 			for hand in close:
 				_push(hand)
+		&"farmhand":
+			_hurt_all(by, hands.filter(func(hand: Fighter) -> bool:
+				var way := hand.position - by.position
+				return not hand.is_down and way.x > -0.5 * Fighter.TILE and way.x < CHARGE_REACH.x * Fighter.TILE \
+						and absf(way.y) < CHARGE_REACH.y * Fighter.TILE), CHARGE)
 	by.charge = 0.0
 	moves_used += 1
 	Sound.play("level_up")
@@ -394,7 +413,7 @@ func _standing(side: Array[Fighter]) -> int:
 
 
 func _show_counts() -> void:
-	_counts.text = "Zombies %d     Farmhands %d" % [
+	_counts.text = "Zombies %d     Guards %d" % [
 		_standing(zombies) + line.size() - _next_zombie,
 		_standing(hands) + Rival.hands(rival, wins) - _next_hand]
 

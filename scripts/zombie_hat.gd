@@ -6,6 +6,7 @@ extends Sprite2D
 ## Width of each kind's head, compared with the one the hats were drawn for.
 const SIZES: Dictionary[StringName, float] = {
 	&"shambo": 0.72, &"tommy": 0.85, &"corny": 0.5, &"punkin": 0.8, &"shroomy": 0.95, &"brutus": 0.72,
+	&"farmhand": 0.68,
 }
 ## Middle of the top of the head in each picture, in its pixels.
 const HEADS: Dictionary[String, Vector2] = {
@@ -51,19 +52,26 @@ const HEADS: Dictionary[String, Vector2] = {
 	"brutus_walk_4": Vector2(111, 10),
 	"brutus_attack_1": Vector2(92, 34),
 	"brutus_attack_2": Vector2(166, 10),
+	"farmhand_idle": Vector2(49, 11),
+	"farmhand_walk_1": Vector2(63, 11),
+	"farmhand_walk_2": Vector2(67, 11),
+	"farmhand_walk_3": Vector2(63, 11),
+	"farmhand_walk_4": Vector2(62, 11),
+	"farmhand_attack_1": Vector2(103, 11),
+	"farmhand_attack_2": Vector2(99, 11),
 }
 
 var _wearer: AnimatedSprite2D
 var _zombie: Zombie
+## The far side of the hat, behind the head.
+var _back := Sprite2D.new()
 
 
 func _init(of: Zombie, wearer: AnimatedSprite2D) -> void:
 	_zombie = of
 	_wearer = wearer
-	centered = false
-	scale = Vector2.ONE * Clothes.HAT_SCALE * SIZES[of.type]
-	offset = (Clothes.HAT_CORNER - Clothes.HAT_SEAT) / Clothes.HAT_SCALE
-	rotation_degrees = Clothes.HAT_TILT
+	_back.show_behind_parent = true
+	wearer.add_child.call_deferred(_back)
 	wearer.frame_changed.connect(follow)
 	wearer.animation_changed.connect(follow)
 	of.hat_changed.connect(follow)
@@ -74,6 +82,6 @@ func follow() -> void:
 	var shown := _wearer.sprite_frames.get_frame_texture(_wearer.animation, _wearer.frame) as AtlasTexture
 	var pose := shown.atlas.resource_path.get_file().get_basename() if shown else ""
 	visible = not _zombie.hat.is_empty() and HEADS.has(pose)
+	_back.hide()
 	if visible:
-		texture = Outfit.CLOTHES[_zombie.hat]["art"]
-		position = shown.margin.position - Sprites.FEET + HEADS[pose]
+		Clothes.set_hat(self, _back, _zombie.hat, shown.margin.position - Sprites.FEET + HEADS[pose], SIZES[_zombie.type])

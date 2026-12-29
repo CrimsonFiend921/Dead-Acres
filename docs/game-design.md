@@ -16,7 +16,7 @@ original. Nothing from the original game is reused.
    Harvest them into your army (cap it, e.g. 16).
 3. Spend gold in the shop on seeds, fences, decorations, and new plot types.
 4. Once you have enough zombies (e.g. 8+), invade a neighbor farm. Zombies
-   shamble in one by one, the neighbor's farmhands fight back with
+   shamble in one by one, the neighbor's guards fight back with
    pitchforks. Win and you loot gold and brains.
 5. Level up to unlock new crops, zombie types, and decorations. Daily
    bonuses keep players coming back.
@@ -39,11 +39,12 @@ original. Nothing from the original game is reused.
   Anything placed can be deleted again.
 - **Art:** Jon's sheets from 2026-12-29 are drawn at almost twice the size the game was
   laid out for, so `Sprites.SHARP` scales them down and they stay sharp on a phone.
-  The farmer is a person, a man or a woman. So are the neighbors' farmhands and
+  The farmer is a person, a man or a woman. So are the neighbors' guards and
   bosses, in clothes of their own. The army are zombies.
 - **Farmer:** every farm asks once who runs it, the man or the woman, and Settings
-  can switch any time. The Closet's clothes are layers over both, made by
-  `art/farmhands/layers.py` in the project's files.
+  can switch any time. Both have long johns on under their clothes. The
+  Closet's clothes are layers over them, made by `art/farmer-bases-hats/people.py`
+  in the project's files, and a hat has a part in front of the head and one behind.
 - **Swiping:** a drag that starts on a plot with work to do plows, plants or
   harvests every plot it crosses. The first plot decides the job, and plots in
   another state are left alone. Planting stops when the chosen seed runs out. A
@@ -141,7 +142,7 @@ original. Nothing from the original game is reused.
 - **Zompedia:** every zombie and mutation, as dark shapes until grown.
 - **Invasion mode:** an auto-battler. Three to eight zombies walk in one by one,
   in the marching order the player sets by dragging portraits, and cost 5 energy
-  each. Farmhands fight back with pitchforks, and every third one throws
+  each. Guards fight back with pitchforks, and every third one throws
   tomatoes. A distracted zombie stops for 6 seconds, unless a tap wakes it, which
   also makes it angry: 60% faster for 3 seconds. The side with someone left
   standing wins. The player can retreat at any time.
@@ -153,9 +154,10 @@ original. Nothing from the original game is reused.
   when it was knocked out in one. Each star adds 8% health and damage.
 - **Special moves:** after 9 seconds of fighting a bolt floats over a zombie, and
   a tap uses its move: Shambo makes everyone angry, Tommy splashes everyone close
-  by, Corny throws at four farmhands, Punkin halves the harm to all zombies for 5
-  seconds, Shroomy puts farmhands close by to sleep for 3 seconds, and Brutus
-  hurts everyone close by and throws them back.
+  by, Corny throws at four guards, Punkin halves the harm to all zombies for 5
+  seconds, Shroomy puts guards close by to sleep for 3 seconds, Brutus
+  hurts everyone close by and throws them back, and the farmhand stabs everyone in
+  front.
 - **Harvesting:** a tap anywhere on a crop counts, also on its face or its ripe
   badge. Without a barn, a tap on a ripe crop offers the free barn and stores the
   crop once it stands. The time left only shows for 4 seconds after a tap.
@@ -245,7 +247,12 @@ Set in `scripts/zombie_types.gd`.
 | Corny | 4 | 60 | 10 min | 45 | 13 | Throws from far away | Plants the chosen seed |
 | Punkin | 5 | 100 | 20 min | 130 | 12 | Takes a third less damage | Guards: 10% extra gold |
 | Shroomy | 6 | 150 | 40 min | 75 | 20 | 50% stronger at night | Tends graves: 10% sooner |
-| Brutus | 8 | 300 | 2 h | 220 | 32 | Knocks farmhands back | Plows |
+| Brutus | 8 | 300 | 2 h | 220 | 32 | Knocks guards back | Plows |
+| Farmhand | 10 | 500, see below | 3 h | 160 | 26 | Stabs the one behind too | Plows, plants and harvests |
+
+The farmhand grows from a seed. Each seed the player buys costs half as much again
+as the one before: 500, 750, 1130, 1690, 2530 and so on. His special move, the
+fork charge, stabs everyone in front.
 
 | Crop | Mutation beside a grave | Meal before an invasion |
 | ---- | ----------------------- | ----------------------- |
@@ -355,12 +362,12 @@ Every two wins or so bring one more guard.
 | Grandpa Plum's orchard | 3 wins at Old Pete's | 5 to 11, half throw tomatoes | 1.65x | 140, +25 per win | 2 | 35 |
 | Baron Bristle's ranch | 3 wins at Grandpa Plum's | 6 to 12 | 1.75x | 260, +35 per win | 3 | 70 |
 
-Grandpa Plum comes out last, throws pumpkins and has 5 times a farmhand's health.
+Grandpa Plum comes out last, throws pumpkins and has 5 times a guard's health.
 Baron Bristle hits everyone close by and has 9 times the health.
 
 Old Pete's farm in numbers:
 
-| Wins so far | Farmhands | Gold | Brains | XP |
+| Wins so far | Guards | Gold | Brains | XP |
 | ----------: | --------: | ---: | -----: | -: |
 | 0 | 3 | 60 | 1 | 15 |
 | 5 | 6 | 160 | 2 | 40 |

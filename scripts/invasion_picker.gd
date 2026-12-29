@@ -89,8 +89,8 @@ func _show() -> void:
 	var wins := _records.wins_at(rival)
 	var guards := Rival.hands(rival, wins)
 	_about.text = "%s. Win %d gold and %s!" % [
-		"%s and %d farmhands" % [Rival.ALL[rival]["short"], guards - 1] if Rival.ALL[rival].has("boss")
-			else "%d farmhands" % guards,
+		"%s and %d guards" % [Rival.ALL[rival]["short"], guards - 1] if Rival.ALL[rival].has("boss")
+			else "%d guards" % guards,
 		Rival.gold(rival, wins), Rival.brains_text(rival, wins)]
 	var count := _line.zombies.size()
 	var cost := count * Energy.PER_ZOMBIE
