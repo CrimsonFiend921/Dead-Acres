@@ -7,21 +7,29 @@ signal feed_pressed(zombie: Zombie, crop_id: StringName)
 signal job_pressed(zombie: Zombie)
 signal wake_pressed(zombie: Zombie)
 signal hat_pressed(zombie: Zombie)
+signal train_pressed(zombie: Zombie)
 signal release_pressed(zombie: Zombie)
 signal name_given
 
 const TEXT_WIDTH := 820.0
+const PORTRAIT := 210.0
+## The name, the stars and the numbers stand beside the portrait.
+const BESIDE := TEXT_WIDTH - PORTRAIT - 14.0
 const MEAL_SIZE := Vector2(262, 116)
 
+## Training shows once the player has reached its level.
+var can_train := false
+var gold := 0
 var _zombie: Zombie
 var _barn: Barn
-var _portrait := HudStyle.picture(null, Vector2(190, 190))
+var _portrait := HudStyle.picture(null, Vector2(PORTRAIT, PORTRAIT))
 var _name := LineEdit.new()
 var _stars := StarRow.new(46)
 var _stats := HudStyle.label("", 36)
 var _about := HudStyle.paragraph("", 34, TEXT_WIDTH)
 var _job := HudStyle.button("", Vector2(TEXT_WIDTH, 96), 34)
 var _hat := HudStyle.button("", Vector2(TEXT_WIDTH, 96), 34, HudStyle.PANEL)
+var _train := HudStyle.button("", Vector2(TEXT_WIDTH, 124), 34, HudStyle.SELECTED)
 var _wake := HudStyle.button("", Vector2(TEXT_WIDTH, 96), 36, HudStyle.SELECTED)
 var _feed_title := HudStyle.paragraph("", 32, TEXT_WIDTH)
 var _meals := GridContainer.new()
@@ -34,10 +42,16 @@ var _is_sure := false
 
 func _init() -> void:
 	super()
-	rows.add_child(_portrait)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 14)
+	var beside := VBoxContainer.new()
+	beside.alignment = BoxContainer.ALIGNMENT_CENTER
+	top.add_child(_portrait)
+	top.add_child(beside)
+	rows.add_child(top)
 	_name.max_length = Zombie.NAME_LENGTH
 	_name.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name.custom_minimum_size = Vector2(TEXT_WIDTH, 84)
+	_name.custom_minimum_size = Vector2(BESIDE, 84)
 	_name.add_theme_font_size_override("font_size", HudStyle.text_size(38))
 	_name.add_theme_color_override("font_color", HudStyle.TEXT)
 	_name.add_theme_color_override("caret_color", HudStyle.TEXT)
@@ -47,12 +61,13 @@ func _init() -> void:
 	_name.placeholder_text = "Tap to give it a name"
 	_name.text_submitted.connect(func(_text: String) -> void: _name.release_focus())
 	_name.focus_exited.connect(_rename)
-	rows.add_child(_name)
+	beside.add_child(_name)
 	_stars.most = Zombie.RANKS.size()
-	rows.add_child(_stars)
-	rows.add_child(_stats)
+	beside.add_child(_stars)
+	beside.add_child(_stats)
 	rows.add_child(_about)
 	rows.add_child(_wake)
+	rows.add_child(_train)
 	rows.add_child(_job)
 	rows.add_child(_hat)
 	rows.add_child(_feed_title)
@@ -66,6 +81,7 @@ func _init() -> void:
 	rows.add_child(_meal_list)
 	rows.add_child(_release)
 	_job.pressed.connect(func() -> void: job_pressed.emit(_zombie))
+	_train.pressed.connect(func() -> void: train_pressed.emit(_zombie))
 	_hat.pressed.connect(func() -> void: hat_pressed.emit(_zombie))
 	_wake.pressed.connect(func() -> void: wake_pressed.emit(_zombie))
 	_release.pressed.connect(_ask_release)
@@ -95,6 +111,7 @@ func refresh(barn: Barn, brains: int) -> void:
 	_portrait.texture = ZombieTypes.portrait(_zombie.type)
 	_stats.text = "Health %d     Damage %d     Speed %d" % [
 		roundi(_zombie.stat("health")), roundi(_zombie.stat("damage")), roundi(_zombie.stat("speed") * 10)]
+	_stats.add_theme_font_size_override("font_size", HudStyle.fitting_size(_stats.text, 34, BESIDE))
 	var about := ZombieTypes.ALL[_zombie.type]
 	_about.text = about["ability"] if _zombie.name.is_empty() else "%s. %s" % [_zombie.kind(), about["ability"]]
 	if not _zombie.mutation.is_empty():
@@ -105,6 +122,14 @@ func refresh(barn: Barn, brains: int) -> void:
 	if _zombie.rank() < Zombie.RANKS.size():
 		var missing := Zombie.RANKS[_zombie.rank()] - _zombie.wins
 		_about.text += "\n%d more %s for the next star." % [missing, "win" if missing == 1 else "wins"]
+	var price := _zombie.training_price()
+	_train.visible = can_train
+	_train.disabled = price == 0 or gold < price
+	if price == 0:
+		_train.text = "Fully trained"
+	else:
+		_train.text = "Train for %s gold\n+%d%% health and damage (%d of %d)" % [HudStyle.number(price),
+			roundi(Zombie.TRAINING_BONUS * 100.0), _zombie.training, Zombie.MOST_TRAINING]
 	var is_out := _zombie.is_out()
 	_wake.visible = is_out
 	_wake.text = "Knocked out for %s. Wake now for 1 brain" % PlotSign.brief_time(_zombie.seconds_out())

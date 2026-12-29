@@ -70,10 +70,10 @@ const STRUCTURES: Dictionary[StringName, int] = {
 	&"jack_o_lantern": 60,
 	&"lit_tree": 100,
 	&"lamp_post": 150,
-	&"fountain": 1200,
-	&"windmill": 3500,
-	&"topiary": 900,
-	&"golden_shambo": 12000,
+	&"fountain": 2000,
+	&"windmill": 12000,
+	&"topiary": 3000,
+	&"golden_shambo": 50000,
 }
 
 ## Used up on the farm, and sold in packs like seeds.
@@ -83,7 +83,7 @@ const DOG := &"dog"
 const PETS: Dictionary[StringName, int] = {DOG: 300}
 
 ## Each step makes the farm one column and one row bigger.
-const LAND: Array[int] = [100, 300, 800, 2500, 6000]
+const LAND: Array[int] = [100, 300, 800, 5000, 15000]
 
 
 ## What one purchase in the Store costs.

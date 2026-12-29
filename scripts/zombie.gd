@@ -11,10 +11,21 @@ const NAME_LENGTH := 12
 const RANKS: Array[int] = [1, 3, 6, 10, 15]
 ## Health and damage that every star adds.
 const RANK_BONUS := 0.08
+## Bought with gold, from the level in Unlocks.
+const TRAINING := &"training"
+const TRAINING_TITLE := "Training"
+const MOST_TRAINING := 10
+## Health and damage that every training adds.
+const TRAINING_BONUS := 0.05
+## The first training costs this, and each one after it this many times the last.
+const TRAINING_PRICE := 400
+const TRAINING_GROWTH := 1.4
 
 var type: StringName
 ## Invasions won with this zombie in the line, also when it was knocked out.
 var wins := 0
+## Trainings paid for, up to MOST_TRAINING.
+var training := 0
 ## Given by the player, or empty.
 var name := ""
 ## The crop that changed it in the grave, or empty.
@@ -66,11 +77,16 @@ func rank() -> int:
 	return RANKS.filter(func(needed: int) -> bool: return wins >= needed).size()
 
 
-## "health", "damage", "speed" or "pause", with the mutation, meal and stars.
+## What the next training costs, or 0 once it can't get any stronger.
+func training_price() -> int:
+	return roundi(TRAINING_PRICE * pow(TRAINING_GROWTH, training) / 10.0) * 10 if training < MOST_TRAINING else 0
+
+
+## "health", "damage", "speed" or "pause", with the mutation, meal, stars and training.
 func stat(id: String) -> float:
 	var value: float = ZombieTypes.ALL[type][id]
 	if id in ["health", "damage"]:
-		value *= 1.0 + RANK_BONUS * rank()
+		value *= 1.0 + RANK_BONUS * rank() + TRAINING_BONUS * training
 	if not mutation.is_empty():
 		value *= ZombieTypes.MUTATIONS[mutation].get(id, 1.0)
 	if not meal.is_empty():
@@ -80,7 +96,7 @@ func stat(id: String) -> float:
 
 func to_save() -> Dictionary:
 	return {"type": type, "mutation": mutation, "meal": meal, "helping": is_helping,
-		"back_at": back_at, "name": name, "wins": wins, "hat": hat}
+		"back_at": back_at, "name": name, "wins": wins, "hat": hat, "training": training}
 
 
 ## Returns null for a zombie this version doesn't know.
@@ -94,6 +110,7 @@ static func from_save(saved: Dictionary) -> Zombie:
 	var hat_id: String = saved.get("hat", "")
 	zombie.hat = StringName(hat_id) if Outfit.CLOTHES.has(hat_id) else &""
 	zombie.wins = maxi(0, int(saved.get("wins", 0)))
+	zombie.training = clampi(int(saved.get("training", 0)), 0, MOST_TRAINING)
 	# A clock that was set back must not keep a zombie away for days.
 	var longest: float = ZombieTypes.ALL[zombie.type]["seconds"]
 	zombie.back_at = minf(saved["back_at"], Time.get_unix_time_from_system() + longest)

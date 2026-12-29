@@ -241,11 +241,11 @@ func _ready() -> void:
 	_zombie_panel.wake_pressed.connect(_keeper.wake)
 	_zombie_panel.release_pressed.connect(_keeper.release)
 	_zombie_panel.hat_pressed.connect(_change_hat)
+	_zombie_panel.train_pressed.connect(_keeper.train)
 	_zombie_panel.name_given.connect(func() -> void:
 		army.changed.emit()
 		_saver.save_soon())
-	_zombies.zombie_pressed.connect(func(zombie: Zombie) -> void:
-		_zombie_panel.open(zombie, barn, inventory.brains))
+	_zombies.zombie_pressed.connect(_keeper.show_zombie)
 	_zombies.bury_pressed.connect(_keeper.bury)
 	_zompedia.zombie_pressed.connect(_keeper.describe_zombie)
 	_zompedia.mutation_pressed.connect(_keeper.describe_mutation)
@@ -744,7 +744,7 @@ func _change_hat(zombie: Zombie) -> void:
 		return
 	zombie.hat = hats[(hats.find(zombie.hat) + 1) % hats.size()]
 	Sound.play("plant")
-	_zombie_panel.refresh(barn, inventory.brains)
+	_keeper.refresh_panel()
 	_saver.save_soon()
 
 

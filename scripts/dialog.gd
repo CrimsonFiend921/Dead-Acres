@@ -57,6 +57,10 @@ func set_tip(text: String) -> void:
 	_tip.visible = not text.is_empty()
 
 
+func has_tip() -> bool:
+	return _tip.visible
+
+
 func popup() -> void:
 	_is_leaving = false
 	modulate.a = 1.0

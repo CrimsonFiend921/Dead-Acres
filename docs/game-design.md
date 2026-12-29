@@ -66,7 +66,7 @@ original. Nothing from the original game is reused.
   everything keeps what the open orders ask for. Ripe crops wait on their plot until there is a
   barn with room. Gold upgrades it to the Big barn (200 crops, 400 gold), the
   Grand barn (400 crops, 1500 gold) and, from level 14, the Monster barn (800
-  crops, 5000 gold). Upgrades also raise the army cap from 8 to 12, 16 and 20, and survive removing the barn.
+  crops, 10000 gold). Upgrades also raise the army cap from 8 to 12, 16 and 20, and survive removing the barn.
 - **Placement bonuses:** what stands beside a plot matters, and only what the
   player placed counts. Two plots with the same crop side by side each pay 10%
   extra gold when harvested, and get a golden outline. Tiles that would help
@@ -154,6 +154,11 @@ original. Nothing from the original game is reused.
   second and third end with a boss, whose hits splash.
 - **Stars:** a zombie earns stars after 1, 3, 6, 10 and 15 invasions won, also
   when it was knocked out in one. Each star adds 8% health and damage.
+- **Training:** from level 11 a zombie can be trained with gold, up to 10 times. Each
+  training adds 5% health and damage for good. The first costs 400 gold and every next
+  one 1.4 times as much, about 27,000 gold for all ten. Most players will reach
+  level 10 with gold left over, and this is where it goes. The last growth steps
+  of Bristle's farm are meant for trained zombies with stars.
 - **Special moves:** after 9 seconds of fighting a bolt floats over a zombie, and
   a tap uses its move: Shambo makes everyone angry, Tommy splashes everyone close
   by, Corny throws at four guards, Punkin halves the harm to all zombies for 5
@@ -282,11 +287,11 @@ Starting values, set in `scripts/prices.gd`.
 
 | Item | Gold |
 | ---- | ---: |
-| Land: 6 x 6 to 10 x 10 | 100, 300, 800, 2500, 6000 |
-| Gold Shambo | 12000 |
-| Windmill | 3500 |
-| Fountain | 1200 |
-| Fancy bush | 900 |
+| Land: 6 x 6 to 10 x 10 | 100, 300, 800, 5000, 15000 |
+| Gold Shambo | 50000 |
+| Windmill | 12000 |
+| Fountain | 2000 |
+| Fancy bush | 3000 |
 | House | 400 |
 | Farm dog | 300 |
 | Greenhouse | 800 |
@@ -330,7 +335,7 @@ owns always work.
 | 8 | Brutus |
 | 9 | Water all, lamp post |
 | 10 | Fountain |
-| 11 | Chili, hot chili |
+| 11 | Chili, hot chili, zombie training |
 | 12 | Land for 9 x 9 |
 | 13 | Eggplant, eggplant bake |
 | 14 | Monster barn |

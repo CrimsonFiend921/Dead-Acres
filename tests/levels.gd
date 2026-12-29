@@ -4,7 +4,7 @@ extends "res://tests/base.gd"
 
 func _initialize() -> void:
 	var barn := {"col": 0, "row": 0, "crops": {"chili": 5, "tomato": 5, "eggplant": 3, "garlic": 3, "potato": 9, "pumpkin": 3, "corn": 2}}
-	var save := {"farm_size": 8, "level": 11, "xp": 1790, "gold": 30000, "barn": barn, "barn_level": 2, "present_day": "2099-01-01",
+	var save := {"farm_size": 8, "level": 11, "xp": 1790, "gold": 40000, "barn": barn, "barn_level": 2, "present_day": "2099-01-01",
 		"plots": [{"col": 3, "row": 3, "state": "READY", "crop": "corn", "planted_at": 0, "grow_seconds": 60},
 			{"col": 4, "row": 3, "state": "EMPTY", "crop": "", "planted_at": 0, "grow_seconds": 0}, {"col": 4, "row": 4, "state": "PLOWED", "crop": "", "planted_at": 0, "grow_seconds": 0}, {"col": 3, "row": 4, "state": "EMPTY", "crop": "", "planted_at": 0, "grow_seconds": 0}],
 		"structures": [{"id": "kitchen", "col": 2, "row": 5, "flipped": false}]}
@@ -22,7 +22,7 @@ func _initialize() -> void:
 	# Too early for the next land, barn and tool.
 	farm._expand()
 	farm._upgrade_barn()
-	ok(farm.farm_size == 8 and farm.barn.level == 2 and farm.inventory.gold == 30000, "more land and the fourth barn wait for their levels")
+	ok(farm.farm_size == 8 and farm.barn.level == 2 and farm.inventory.gold == 40000, "more land and the fourth barn wait for their levels")
 	farm._toggle_menu(&"store")
 	farm._store.show_tab("Farm")
 	await wait(0.4)
@@ -39,7 +39,7 @@ func _initialize() -> void:
 	await shot("l_up")
 	farm._level_panel.dismiss()
 	farm._expand()
-	ok(farm.farm_size == 9 and farm.inventory.gold == 27500, "9 x 9")
+	ok(farm.farm_size == 9 and farm.inventory.gold == 35000, "9 x 9")
 	farm._gain_xp(1000000)
 	await wait(0.4)
 	ok(farm.experience.level == 20 and farm.experience.title() == "Level 20", "level 20 is the last one")
@@ -49,7 +49,7 @@ func _initialize() -> void:
 	farm._expand()
 	farm._expand()
 	farm._upgrade_barn()
-	ok(farm.farm_size == 10 and farm.barn.level == 3 and farm.inventory.gold == 16500, "10 x 10 and the Monster barn, %d gold left" % farm.inventory.gold)
+	ok(farm.farm_size == 10 and farm.barn.level == 3 and farm.inventory.gold == 10000, "10 x 10 and the Monster barn, %d gold left" % farm.inventory.gold)
 	# Everything that is new stands on the farm, by day and at night.
 	var spots := {&"lamp_post": Vector2i(4, 6), &"fountain": Vector2i(6, 3), &"windmill": Vector2i(1, 4), &"topiary": Vector2i(6, 6), &"golden_shambo": Vector2i(5, 1)}
 	for id: StringName in spots:

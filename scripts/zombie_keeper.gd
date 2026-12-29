@@ -98,19 +98,48 @@ func _raise(grave: Grave) -> void:
 	farm._saver.save_soon()
 
 
+func show_zombie(zombie: Zombie) -> void:
+	_offer_training()
+	farm._zombie_panel.open(zombie, farm.barn, farm.inventory.brains)
+	if farm._zombie_panel.can_train and not farm._zombie_panel.has_tip():
+		farm._zombie_panel.set_tip(farm._guide.first_time(Zombie.TRAINING))
+		farm._guide.mark_seen(Zombie.TRAINING)
+
+
+func refresh_panel() -> void:
+	_offer_training()
+	farm._zombie_panel.refresh(farm.barn, farm.inventory.brains)
+
+
+func _offer_training() -> void:
+	farm._zombie_panel.gold = farm.inventory.gold
+	farm._zombie_panel.can_train = farm.experience.level >= Unlocks.level_of(Zombie.TRAINING)
+
+
+func train(zombie: Zombie) -> void:
+	var price := zombie.training_price()
+	if price == 0 or not farm.inventory.spend(price):
+		return
+	zombie.training += 1
+	Sound.play("wake")
+	refresh_panel()
+	farm.army.changed.emit()
+	farm._saver.save_soon()
+
+
 func feed(zombie: Zombie, crop_id: StringName) -> void:
 	if not zombie.meal.is_empty() or farm.barn == null or farm.barn.take(crop_id, 1) == 0:
 		return
 	zombie.meal = crop_id
 	Sound.groan()
-	farm._zombie_panel.refresh(farm.barn, farm.inventory.brains)
+	refresh_panel()
 	farm.army.changed.emit()
 	farm._saver.save_soon()
 
 
 func switch_job(zombie: Zombie) -> void:
 	zombie.is_helping = not zombie.is_helping
-	farm._zombie_panel.refresh(farm.barn, farm.inventory.brains)
+	refresh_panel()
 	farm.army.changed.emit()
 	farm._saver.save_soon()
 
@@ -120,7 +149,7 @@ func wake(zombie: Zombie) -> void:
 		return
 	zombie.back_at = 0.0
 	Sound.play("wake")
-	farm._zombie_panel.refresh(farm.barn, farm.inventory.brains)
+	refresh_panel()
 	farm.army.changed.emit()
 	farm._saver.save_soon()
 

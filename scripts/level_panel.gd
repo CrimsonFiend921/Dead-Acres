@@ -49,6 +49,8 @@ static func name_of(id: StringName) -> String:
 			return CropCare.ZOMB_GRO_TITLE
 		&"land_9", &"land_10":
 			return "More land"
+		Zombie.TRAINING:
+			return Zombie.TRAINING_TITLE
 		&"barn_3":
 			return Barn.LEVELS[3]["title"]
 	return Structure.title(id)
@@ -72,6 +74,8 @@ static func picture_of(id: StringName) -> Texture2D:
 			return CropCare.BAG
 		&"land_9", &"land_10":
 			return preload("res://assets/sprites/terrain/grass_tile.png")
+		Zombie.TRAINING:
+			return preload("res://assets/sprites/zombies/brutus_attack_1.png")
 		&"barn_3":
 			return Barn.texture(3)
 	return Structure.texture(id)
