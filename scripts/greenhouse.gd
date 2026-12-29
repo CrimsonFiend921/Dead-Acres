@@ -27,7 +27,7 @@ func product_picture() -> Texture2D:
 
 
 static func picture_of(crop_id: StringName) -> Texture2D:
-	return Sprites.crop_stages(crop_id)[Plot.Stage.HARVESTED]
+	return Sprites.crop(crop_id)
 
 
 ## Whether the player has the seeds for a batch, or the gold to buy them.

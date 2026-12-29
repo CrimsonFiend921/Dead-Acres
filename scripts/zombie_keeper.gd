@@ -178,7 +178,7 @@ func describe_zombie(type: StringName) -> void:
 
 func describe_mutation(crop_id: StringName) -> void:
 	var mutation := ZombieTypes.MUTATIONS[crop_id]
-	var picture := Sprites.crop_stages(crop_id)[Plot.Stage.HARVESTED]
+	var picture := Sprites.crop(crop_id)
 	if farm.army.mutated.get(crop_id, 0) == 0:
 		farm._ask_panel.tell("???", picture, "What if something grew right beside a grave?")
 		farm._ask_panel.hide_picture()

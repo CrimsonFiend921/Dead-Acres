@@ -49,7 +49,7 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 	var seeds: Array[PictureCard] = []
 	for id in crops:
 		if Prices.SEED_PACKS.has(id) and Seasons.sells(id):
-			seeds.append(_make_card(id, crops[id], SeedPicker.packet(id)))
+			seeds.append(_make_card(id, crops[id], SeedPicker.packet.bind(id)))
 	_packs.pressed.connect(func() -> void:
 		packs = PACKS[(PACKS.find(packs) + 1) % PACKS.size()]
 		packs_changed.emit())
@@ -77,7 +77,7 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 			cards.append(_make_card(CropCare.ZOMB_GRO, CropCare.ZOMB_GRO_TITLE, CropCare.BAG))
 		for id: StringName in BuildPicker.TABS[tab]:
 			if Prices.STRUCTURES.has(id) and Holidays.sells(id):
-				cards.append(_make_card(id, Structure.title(id), Structure.texture(id)))
+				cards.append(_make_card(id, Structure.title(id), Structure.texture.bind(id)))
 		if tab == PETS_TAB:
 			cards.append(_make_card(Prices.DOG, "Farm dog", preload("res://assets/sprites/farmer/dog_bark.png")))
 		add_tab(tab, cards)
@@ -169,7 +169,7 @@ func _buy(id: StringName) -> void:
 		buy_pressed.emit(id)
 
 
-func _make_card(id: StringName, title: String, texture: Texture2D) -> PictureCard:
+func _make_card(id: StringName, title: String, texture: Variant) -> PictureCard:
 	var card := PictureCard.new(title, texture)
 	make_choice(id, card)
 	_cards[id] = card

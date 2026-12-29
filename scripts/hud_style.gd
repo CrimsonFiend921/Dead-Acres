@@ -83,13 +83,10 @@ static func coin(size: float) -> TextureRect:
 	return picture(COIN, Vector2(size, size))
 
 
-static func picture(texture: Texture2D, size: Vector2) -> TextureRect:
-	var result := TextureRect.new()
-	result.texture = texture
+## `texture` is a picture, or a Callable that gives one, see LazyPicture.
+static func picture(texture: Variant, size: Vector2) -> TextureRect:
+	var result := LazyPicture.new(texture)
 	result.custom_minimum_size = size
-	result.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	result.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	result.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return result
 
 

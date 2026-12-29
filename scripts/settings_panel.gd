@@ -19,6 +19,7 @@ var _vibration := _make_switch()
 var _tutorials := _make_switch()
 var _reminders := _make_switch()
 var _screen := _make_switch()
+var _battery := HudStyle.button("", Vector2(760, 92), 32, HudStyle.PANEL)
 var _text := _make_switch()
 var _language := _make_switch("Language: English")
 var _farmer := FarmerChoice.new(Vector2(370, 128))
@@ -51,6 +52,9 @@ func _init() -> void:
 	_screen.pressed.connect(func() -> void:
 		GameSettings.set_keeps_screen_on(not GameSettings.keeps_screen_on())
 		_show())
+	_battery.pressed.connect(func() -> void:
+		GameSettings.set_saves_battery(not GameSettings.saves_battery())
+		_show())
 	_text.pressed.connect(func() -> void:
 		GameSettings.set_large_text(not GameSettings.has_large_text())
 		_is_reopening = true
@@ -68,6 +72,7 @@ func _init() -> void:
 	for button: Button in [_language, _text, _vibration, _tutorials, _reminders, _screen]:
 		switches.add_child(button)
 	rows.add_child(switches)
+	rows.add_child(_battery)
 	rows.add_child(_make_google_play())
 	rows.add_child(_restart)
 	rows.add_child(HudStyle.label("Version %s" % ProjectSettings.get_setting("application/config/version"), 28))
@@ -183,6 +188,7 @@ func _show() -> void:
 	_show_switch(_tutorials, "Tutorials", GameSettings.tutorials())
 	_show_switch(_reminders, "Reminders on my phone", GameSettings.has_reminders())
 	_show_switch(_screen, "Keep the screen on", GameSettings.keeps_screen_on())
+	_show_switch(_battery, "Save battery, with fewer effects", GameSettings.saves_battery())
 	_show_switch(_text, "Larger text", GameSettings.has_large_text())
 
 

@@ -48,7 +48,7 @@ func _make_row(id: StringName, army: Army, line: Array[Zombie]) -> Button:
 	faces.mouse_filter = MOUSE_FILTER_IGNORE
 	row.add_child(faces)
 	for kind: StringName in team.get("kinds", []):
-		var face := HudStyle.picture(ZombieTypes.portrait(kind), FACE_SIZE)
+		var face := HudStyle.picture(ZombieTypes.portrait.bind(kind), FACE_SIZE)
 		var has_kind := army.zombies.any(func(zombie: Zombie) -> bool: return zombie.type == kind)
 		if not has_kind:
 			face.modulate = MISSING if army.grown.get(kind, 0) > 0 else HIDDEN

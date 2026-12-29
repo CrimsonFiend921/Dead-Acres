@@ -25,7 +25,7 @@ func look_around(seconds: float) -> Array[Dictionary]:
 	var ripe := farm._ripe_cells().size()
 	if ripe > 0:
 		var crop: StringName = farm.plots[farm._ripe_cells()[0]].crop_id
-		_tell(lines, Sprites.crop_stages(crop)[Plot.Stage.HARVESTED], "Crops ready to harvest: %d" % ripe)
+		_tell(lines, Sprites.crop(crop), "Crops ready to harvest: %d" % ripe)
 	var risen := _ready_ones(Grave).size()
 	if risen > 0:
 		_tell(lines, preload("res://assets/sprites/terrain/grave_plot_fresh.png"), "Zombies waiting in their graves: %d" % risen)

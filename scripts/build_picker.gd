@@ -74,15 +74,7 @@ func refresh(inventory: Inventory, level: int, has_room: bool, has_barn: bool, h
 
 
 func _make_card(id: StringName) -> PictureCard:
-	var texture: Texture2D
-	match id:
-		PLOT:
-			texture = Plot.SOIL
-		BARN:
-			texture = Barn.texture()
-		_:
-			texture = Structure.texture(id)
-	var card := PictureCard.new(title(id), texture)
+	var card := PictureCard.new(title(id), _picture_of.bind(id))
 	card.pressed.connect(func() -> void:
 		if id in FREE or _inventory.amount(id) > 0:
 			build_pressed.emit(id)
@@ -90,6 +82,15 @@ func _make_card(id: StringName) -> PictureCard:
 			shop_wanted.emit(id))
 	_cards[id] = card
 	return card
+
+
+static func _picture_of(id: StringName) -> Texture2D:
+	match id:
+		PLOT:
+			return Plot.SOIL
+		BARN:
+			return Barn.texture()
+	return Structure.texture(id)
 
 
 func spot(id: StringName) -> Rect2:

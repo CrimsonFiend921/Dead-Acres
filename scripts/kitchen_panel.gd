@@ -79,7 +79,7 @@ func _make_row(id: StringName, barn: Barn, level: int) -> Control:
 	for crop: StringName in recipe["wants"]:
 		var held: int = barn.crops.get(crop, 0) if barn else 0
 		var wanted: int = recipe["wants"][crop]
-		needs.add_child(HudStyle.picture(Sprites.crop_stages(crop)[Plot.Stage.HARVESTED], CROP_SIZE))
+		needs.add_child(HudStyle.picture(Sprites.crop(crop), CROP_SIZE))
 		var amount := HudStyle.label("%d/%d " % [mini(held, wanted), wanted], 32)
 		if held >= wanted:
 			amount.add_theme_color_override("font_color", OrderPanel.ENOUGH)

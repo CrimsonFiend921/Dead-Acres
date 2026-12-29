@@ -50,8 +50,8 @@ var darkness := -1.0:
 	set(value):
 		darkness = value
 		# Only what shows stays in memory, because these pictures are large.
-		_day = null if darkness >= 1.0 else _day if _day else load(DAY)
-		_night = null if darkness <= 0.0 else _night if _night else load(NIGHT)
+		_day = null if darkness >= 1.0 else _day if _day else _take(DAY)
+		_night = null if darkness <= 0.0 else _night if _night else _take(NIGHT)
 		queue_redraw()
 
 var shows_grid := false:
@@ -66,8 +66,25 @@ var highlighted := NO_CELL:
 		highlighted = value
 		queue_redraw()
 
+## The backdrops the first screen loads ahead.
+static var _ahead: Array[String] = []
+
 var _day: Texture2D
 var _night: Texture2D
+
+
+## Loads what the farm needs right now while the player still looks at the first screen.
+static func load_ahead() -> void:
+	for path: String in ([DAY] if Daylight.darkness() < 1.0 else []) + ([NIGHT] if Daylight.darkness() > 0.0 else []):
+		if path not in _ahead and ResourceLoader.load_threaded_request(path) == OK:
+			_ahead.append(path)
+
+
+static func _take(path: String) -> Texture2D:
+	if path in _ahead:
+		_ahead.erase(path)
+		return ResourceLoader.load_threaded_get(path)
+	return load(path)
 
 
 func _ready() -> void:

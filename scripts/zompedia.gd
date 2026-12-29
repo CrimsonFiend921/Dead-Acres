@@ -15,12 +15,12 @@ var _mutations: Dictionary[StringName, PictureCard] = {}
 func _init() -> void:
 	super()
 	for type in ZombieTypes.ALL:
-		_zombies[type] = PictureCard.new(ZombieTypes.title(type), ZombieTypes.picture(type))
+		_zombies[type] = PictureCard.new(ZombieTypes.title(type), ZombieTypes.picture.bind(type))
 		_zombies[type].pressed.connect(zombie_pressed.emit.bind(type))
 	add_tab("Zombies", _zombies.values())
 	for crop in ZombieTypes.MUTATIONS:
 		_mutations[crop] = PictureCard.new(ZombieTypes.MUTATIONS[crop]["title"],
-			Sprites.crop_stages(crop)[Plot.Stage.HARVESTED])
+			Sprites.crop.bind(crop))
 		_mutations[crop].pressed.connect(mutation_pressed.emit.bind(crop))
 	add_tab("Mutations", _mutations.values())
 

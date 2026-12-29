@@ -20,7 +20,7 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 	add_theme_constant_override("v_separation", CardTabs.GAP)
 	var group := ButtonGroup.new()
 	for id in crops:
-		var card := PictureCard.new(crops[id], packet(id))
+		var card := PictureCard.new(crops[id], packet.bind(id))
 		card.toggle_mode = true
 		card.button_group = group
 		card.pressed.connect(_choose.bind(id))
@@ -60,7 +60,7 @@ func extra_height() -> float:
 
 
 static func packet(crop_id: StringName) -> Texture2D:
-	return Sprites.crop_stages(crop_id)[Plot.Stage.SEED_PACKET]
+	return Sprites.crop(crop_id, Plot.Stage.SEED_PACKET)
 
 
 func _choose(crop_id: StringName) -> void:

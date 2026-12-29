@@ -34,7 +34,7 @@ func _init() -> void:
 	var corpses: Array[PictureCard] = []
 	for type in ZombieTypes.ALL:
 		var card := PictureCard.new("Farmhand seed", preload("res://assets/sprites/zombies/farmhand_seed.png")) if type == ZombieTypes.FARMHAND \
-				else PictureCard.new(ZombieTypes.title(type), ZombieTypes.portrait(type))
+				else PictureCard.new(ZombieTypes.title(type), ZombieTypes.portrait.bind(type))
 		make_choice(type, card)
 		_cards[type] = card
 		corpses.append(card)
@@ -53,7 +53,10 @@ func refresh(army: Army, gold: int, level: int) -> void:
 		_cards[type].set_price(price, PlotSign.brief_time(int(about["seconds"])) + " ")
 		_cards[type].set_pale(gold < price)
 	show_choice()
-	_show_army()
+	if is_visible_in_tree():
+		_show_army()
+	else:
+		_refresh_in = 0.0
 
 
 func show_choice() -> void:

@@ -27,13 +27,13 @@ func setup() -> void:
 	add_child(_about)
 	var cards: Array[PictureCard] = []
 	for id in Boosters.ALL:
-		cards.append(_make_card(id, Boosters.ALL[id]["title"], Boosters.picture(id)))
+		cards.append(_make_card(id, Boosters.ALL[id]["title"], Boosters.picture.bind(id)))
 	add_tab(BOOSTERS, cards)
 	for tab: String in [PaidItems.LOOKS, PaidItems.BRAINS, PaidItems.GOLD]:
 		var paid: Array[PictureCard] = []
 		for id in PaidItems.ALL:
 			if PaidItems.ALL[id]["tab"] == tab:
-				var card := _make_card(id, PaidItems.ALL[id]["title"], PaidItems.picture(id))
+				var card := _make_card(id, PaidItems.ALL[id]["title"], PaidItems.picture.bind(id))
 				card.set_note("Soon")
 				paid.append(card)
 		add_tab(tab, paid)
@@ -97,7 +97,7 @@ func _buy(id: StringName) -> void:
 		booster_bought.emit(id)
 
 
-func _make_card(id: StringName, title: String, texture: Texture2D) -> PictureCard:
+func _make_card(id: StringName, title: String, texture: Variant) -> PictureCard:
 	var card := PictureCard.new(title, texture)
 	make_choice(id, card)
 	_cards[id] = card

@@ -555,3 +555,12 @@ The game turns with the phone (`scripts/shape.gd`). Upright it is laid out for a
 long windows scroll, and the first screen has its own wide picture. A battle is fought on
 a ground of the same size either way, so it goes the same however the phone is held, and
 turning in the middle of anything loses nothing.
+
+### Older phones and the battery
+
+The game draws 60 times a second after a touch and in battles, and 30 times when the farm
+just lives (`scripts/pace.gd`). Save battery in Settings makes that 30 all the time and
+leaves out rain, snow, fog, petals and fireflies. Crops and zombies never wait for the
+drawing. Pictures in a menu load when it opens (`scripts/lazy_picture.gd`), and the first
+screen loads the meadow ahead. Pass a Callable to `PictureCard` or `HudStyle.picture` for a
+new menu.

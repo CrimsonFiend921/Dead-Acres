@@ -54,7 +54,7 @@ static func dress(sprite: AnimatedSprite2D, of: Zombie) -> void:
 ## The crop that changed a zombie, worn on its head.
 static func make_badge(of: Zombie) -> Sprite2D:
 	var badge := Sprite2D.new()
-	badge.texture = Sprites.crop_stages(of.mutation)[Plot.Stage.HARVESTED]
+	badge.texture = Sprites.crop(of.mutation)
 	badge.scale = Vector2.ONE * BADGE_SCALE * Sprites.crop_scale(of.mutation)
 	badge.position.y = -ZombieTypes.picture(of.type).get_height() - 8.0
 	return badge

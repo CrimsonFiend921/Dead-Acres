@@ -11,7 +11,7 @@ const NOTE_RECT := Rect2(TEXT_LEFT, 80, 180, 50)
 const NOTE_SIZE := 30
 const STYLES: Array[StringName] = [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]
 
-var _picture := TextureRect.new()
+var _picture: LazyPicture
 var _note := HBoxContainer.new()
 var _note_text := HudStyle.label("", NOTE_SIZE)
 var _coin := HudStyle.coin(38)
@@ -19,7 +19,8 @@ var _price := HudStyle.label("", NOTE_SIZE)
 var _badge := HudStyle.label("", 36)
 
 
-func _init(title: String, texture: Texture2D) -> void:
+## `texture` is a picture, or a Callable that gives one, see LazyPicture.
+func _init(title: String, texture: Variant) -> void:
 	text = title
 	custom_minimum_size = CARD_SIZE
 	focus_mode = Control.FOCUS_NONE
@@ -32,10 +33,7 @@ func _init(title: String, texture: Texture2D) -> void:
 	for style_name in ["pressed", "hover_pressed"]:
 		add_theme_stylebox_override(style_name, _style(HudStyle.SELECTED, HudStyle.TEXT, 10))
 	add_theme_stylebox_override("disabled", _style(Color(HudStyle.CARD, 0.5), Color(HudStyle.BORDER, 0.5), 6))
-	_picture.texture = texture
-	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_picture = LazyPicture.new(texture)
 	_picture.position = PICTURE_RECT.position
 	_picture.size = PICTURE_RECT.size
 	add_child(_picture)

@@ -80,6 +80,7 @@ func _ready() -> void:
 	resized.connect(_fit_to_screen)
 	_fit_to_screen()
 	_animate()
+	Ground.load_ahead()
 
 
 ## Taller phones show more sky and get a bigger logo.
@@ -145,6 +146,12 @@ func _show_records() -> void:
 
 func _start_game() -> void:
 	_fade.show()
+	# The farm takes a moment to load, and longer on an older phone.
+	var wait := HudStyle.label("Waking the zombies...", 56)
+	wait.add_theme_color_override("font_color", HudStyle.CARD)
+	wait.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	wait.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_fade.add_child(wait)
 	var tween := create_tween()
 	tween.tween_property(_fade, "color:a", 1.0, 0.25)
 	tween.tween_callback(func() -> void: get_tree().change_scene_to_file(FARM_SCENE))

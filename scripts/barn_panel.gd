@@ -115,7 +115,7 @@ func _make_row(id: StringName, crop_name: String) -> Control:
 	row.add_theme_constant_override("separation", 18)
 	var about := HBoxContainer.new()
 	about.add_theme_constant_override("separation", 18)
-	about.add_child(HudStyle.picture(Sprites.crop_stages(id)[Plot.Stage.HARVESTED], ICON_SIZE))
+	about.add_child(HudStyle.picture(Sprites.crop.bind(id), ICON_SIZE))
 	var words := VBoxContainer.new()
 	words.custom_minimum_size.x = NAME_WIDTH
 	words.alignment = BoxContainer.ALIGNMENT_CENTER

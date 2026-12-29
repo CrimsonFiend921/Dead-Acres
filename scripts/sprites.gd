@@ -39,6 +39,11 @@ static func crop_stages(crop_id: StringName) -> Array[Texture2D]:
 	return stages
 
 
+## One of them, without loading the others.
+static func crop(crop_id: StringName, stage := Plot.Stage.HARVESTED) -> Texture2D:
+	return texture(manifest()["crop_stages"][String(crop_id)][stage])
+
+
 ## How much of its own size a crop shows at, next to the first ones.
 static func crop_scale(crop_id: StringName) -> float:
 	return 0.5 if crop_id in LATE_CROPS else SHARP

@@ -45,6 +45,8 @@ var _style := HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 10)
 
 
 func _ready() -> void:
+	# Before the pages come in, so that their pictures wait.
+	hide()
 	add_theme_stylebox_override("panel", _style)
 	_title.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
 	_title.offset_top = 20
@@ -62,7 +64,6 @@ func _ready() -> void:
 	add_child(_mirror)
 	closet.tried_on.connect(_mirror.show_outfit)
 	fit_screen()
-	hide()
 
 
 func open(menu: StringName) -> void:

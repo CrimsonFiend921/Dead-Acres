@@ -91,6 +91,16 @@ static func set_keeps_screen_on(enabled: bool) -> void:
 	apply_screen()
 
 
+## Draws half as often and leaves out what only floats through the air.
+static func saves_battery() -> bool:
+	return _load().get_value("play", "save_battery", false)
+
+
+static func set_saves_battery(enabled: bool) -> void:
+	_load().set_value("play", "save_battery", enabled)
+	_file.save(PATH)
+
+
 static func apply_screen() -> void:
 	DisplayServer.screen_set_keep_on(keeps_screen_on())
 

@@ -90,7 +90,7 @@ func _init() -> void:
 ## `crops` maps a crop id to its display name.
 func setup(crops: Dictionary[StringName, String]) -> void:
 	for id in crops:
-		var card := PictureCard.new(crops[id], Sprites.crop_stages(id)[Plot.Stage.HARVESTED])
+		var card := PictureCard.new(crops[id], Sprites.crop.bind(id))
 		card.mouse_filter = MOUSE_FILTER_PASS
 		card.pressed.connect(func() -> void: feed_pressed.emit(_zombie, id))
 		_meal_cards[id] = card

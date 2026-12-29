@@ -75,5 +75,5 @@ func _draw_zombie(zombie: Zombie, corner: Vector2) -> void:
 	var art := ZombieTypes.portrait(zombie.type)
 	draw_texture_rect(art, Rect2(corner + Vector2(10, 14), Vector2(100, 108)), false)
 	if not zombie.meal.is_empty():
-		var meal := Sprites.crop_stages(zombie.meal)[Plot.Stage.HARVESTED]
+		var meal := Sprites.crop(zombie.meal)
 		draw_texture_rect(meal, Rect2(corner + Vector2(74, 4), Vector2(42, 42)), false)

@@ -31,6 +31,9 @@ const CHARGE := 1.6
 const BURST := 1.5
 const POUND := 1.2
 const STORM := 1.0
+const TAP_HINT := "Tap zombies that dream of brains or have a bolt!"
+## How long the battle greets a team before it says what to do.
+const TEAM_SECONDS := 4.0
 const BITE := 4.0
 const BIG_POP := 1.2
 const AMBUSH := 2.0
@@ -127,9 +130,13 @@ func _ready() -> void:
 	add_child(_hint)
 	add_child(_pointer)
 	_hint.stays = true
-	_hint.text = "Tap zombies that dream of brains or have a bolt!"
+	_hint.text = TAP_HINT
 	if not teams.is_empty():
-		_hint.text = "%s! %s." % [Teams.ALL[teams[-1]]["title"], Teams.ALL[teams[-1]]["text"]]
+		var greeting := "%s! %s." % [Teams.ALL[teams[-1]]["title"], Teams.ALL[teams[-1]]["text"]]
+		_hint.text = greeting
+		create_tween().tween_callback(func() -> void:
+			if _hint.text == greeting:
+				_hint.text = TAP_HINT).set_delay(TEAM_SECONDS)
 	var retreat := HudStyle.button("Retreat", Vector2(280, 96), 38, HudStyle.CARD)
 	retreat.pressed.connect(retreat_now)
 	var speed := HudStyle.button("", Vector2(180, 96), 38, HudStyle.CARD)
@@ -168,6 +175,7 @@ func _fit_screen() -> void:
 
 
 func _process(delta: float) -> void:
+	Pace.stay_awake()
 	for round in FAST if is_fast else 1:
 		step(minf(delta, 0.1))
 
@@ -312,7 +320,7 @@ func _throw(by: Fighter, target: Fighter) -> void:
 	Sound.play("throw")
 	var thrown := Sprite2D.new()
 	var crop := &"corn" if by.zombie else by.thrown
-	thrown.texture = Sprites.crop_stages(crop)[Plot.Stage.HARVESTED]
+	thrown.texture = Sprites.crop(crop)
 	thrown.scale = Vector2.ONE * 0.5 * Sprites.crop_scale(crop)
 	thrown.position = by.position + Vector2(0, -110)
 	thrown.z_index = 1

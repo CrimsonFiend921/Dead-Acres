@@ -87,6 +87,8 @@ const WHEELBARROW_EVERY := 5
 ## Someone this close in front of a crop hides it.
 const IN_FRONT := Vector2(100, 160)
 const SEE_THROUGH := 0.4
+## How often it is looked up who stands in front of a ripe crop.
+const SEE_THROUGH_CHECK := 0.1
 const LIGHT_CHECK_SECONDS := 20.0
 const INTRO_SCENE := "res://scenes/intro.tscn"
 const CORNER_BUTTON_SIZE := 88.0
@@ -158,6 +160,9 @@ var _paths := Paths.new(self)
 var _luck := RandomNumberGenerator.new()
 ## Who still has to look for a way after the last change to the farm.
 var _in_the_way: Array[Node2D] = []
+## Who stands in front of a ripe crop.
+var _in_front: Array[Node2D] = []
+var _look_in_front_in := 0.0
 var _zombie_panel := ZombiePanel.new()
 var _ask_panel := AskPanel.new()
 var _results_panel := ResultsPanel.new()
@@ -384,6 +389,8 @@ func _ready() -> void:
 		_guide.suggest(&"season")
 		if not GameSettings.has_reminders():
 			_guide.suggest(&"reminders")
+		if not GameSettings.saves_battery():
+			_guide.suggest(&"battery")
 		var holiday := Holidays.now()
 		if not holiday.is_empty():
 			var about := Holidays.ALL[holiday]
@@ -1116,6 +1123,7 @@ func _start_over() -> void:
 
 
 func _apply_tutorials() -> void:
+	_sky.visible = not GameSettings.saves_battery()
 	if GameSettings.take_explain_again():
 		_guide.start_over()
 		_saver.save_soon()
@@ -1172,12 +1180,23 @@ func _process(delta: float) -> void:
 ## Whoever stands in front of a ripe crop, or of the time a crop still needs,
 ## turns see-through.
 func _show_ripe_crops(delta: float) -> void:
-	var ripe := plots.values().filter(func(plot: Plot) -> bool: return plot.state == Plot.State.READY or plot.is_peeking())
-	for figure in figures():
-		var is_in_front := ripe.any(func(plot: Plot) -> bool:
-			var away := figure.position - plot.position
-			return away.y > 0.0 and away.y < IN_FRONT.y and absf(away.x) < IN_FRONT.x)
-		figure.modulate.a = move_toward(figure.modulate.a, SEE_THROUGH if is_in_front else 1.0, delta * 4.0)
+	var everyone := figures()
+	_look_in_front_in -= delta
+	if _look_in_front_in <= 0.0:
+		_look_in_front_in = SEE_THROUGH_CHECK
+		var ripe: Array[Vector2] = []
+		for cell in plots:
+			var plot := plots[cell]
+			if plot.state == Plot.State.READY or plot.is_peeking():
+				ripe.append(plot.position)
+		_in_front = everyone.filter(func(figure: Node2D) -> bool:
+			for spot in ripe:
+				var away := figure.position - spot
+				if away.y > 0.0 and away.y < IN_FRONT.y and absf(away.x) < IN_FRONT.x:
+					return true
+			return false)
+	for figure in everyone:
+		figure.modulate.a = move_toward(figure.modulate.a, SEE_THROUGH if figure in _in_front else 1.0, delta * 4.0)
 
 
 func _bring_dog() -> void:

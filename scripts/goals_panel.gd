@@ -184,7 +184,7 @@ func _make_crop_row(id: StringName) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	card.add_child(row)
-	row.add_child(HudStyle.picture(Sprites.crop_stages(id)[Plot.Stage.HARVESTED], CROP_SIZE))
+	row.add_child(HudStyle.picture(Sprites.crop(id), CROP_SIZE))
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = SIZE_EXPAND_FILL
 	words.alignment = BoxContainer.ALIGNMENT_CENTER

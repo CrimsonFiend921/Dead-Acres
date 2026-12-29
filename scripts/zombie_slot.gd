@@ -58,4 +58,4 @@ func show_zombie(shown: Zombie) -> void:
 
 
 static func _crop(id: StringName) -> Texture2D:
-	return null if id.is_empty() else Sprites.crop_stages(id)[Plot.Stage.HARVESTED]
+	return null if id.is_empty() else Sprites.crop(id)
