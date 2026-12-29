@@ -69,11 +69,11 @@ func _initialize() -> void:
 	farm.army.zombies[2].hat = &"hat_cozy"
 	await wait(1.0)
 	await shot("s_farm")
-	farm._save_now()
+	farm._saver.save_now()
 	ok(SaveFile.read()["army"][1]["hat"] == String(zombie.hat), "hat saved")
 	await start(SaveFile.read())
 	ok(farm.army.zombies[1].hat == zombie.hat and farm.outfit.is_worn(&"shirt_plaid"), "and loaded")
-	farm._invade(farm.army.zombies)
+	farm._keeper.invade(farm.army.zombies)
 	await wait(4.0)
 	await shot("s_battle")
 	quit()

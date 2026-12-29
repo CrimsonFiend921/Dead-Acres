@@ -26,7 +26,7 @@ func _initialize() -> void:
 	farm._results_panel.dismiss()
 	farm.energy.amount = 100
 	var line: Array[Zombie] = []; for z in farm.army.zombies.slice(0,3): z.back_at = 0; line.append(z)
-	farm._invade(line); await wait(4); farm._invasion.zombies[0].take_damage(999); farm._go_back(); await wait(2.2)
+	farm._keeper.invade(line); await wait(4); farm._invasion.zombies[0].take_damage(999); farm._go_back(); await wait(2.2)
 	ok(farm._invasion == null and line[0].is_out() and absf(line[0].seconds_out() - 1800) < 5, "retreat, brutus out %d" % line[0].seconds_out()); await shot("s4_lost")
 	ok(Rival.hands(&"pete", 7) == 7, "hands")
 	quit()

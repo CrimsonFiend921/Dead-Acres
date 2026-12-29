@@ -7,7 +7,7 @@ func _initialize() -> void:
 	await start({"farm_size": 6, "level": 8, "army": army(), "energy": 100, "records": {"invasions_won": 2}})
 	ok(farm.records.wins_at(&"pete") == 2 and not Rival.is_open(&"plum", farm.records), "old save, orchard closed")
 	farm._toggle_menu(&"invasion"); await wait(0.4); await shot("s8_menu")
-	farm._invade(farm._raid._line.zombies.duplicate(), &"plum"); ok(farm._invasion == null, "closed farm can't be invaded")
+	farm._keeper.invade(farm._raid._line.zombies.duplicate(), &"plum"); ok(farm._invasion == null, "closed farm can't be invaded")
 	farm._raid._go.pressed.emit(); await wait(1); farm._invasion._end(true); await wait(2.5)
 	ok(farm.records.wins_at(&"pete") == 3 and Rival.is_open(&"plum", farm.records), "orchard opens"); await shot("s8_open")
 	farm._results_panel.dismiss(); await wait(0.3); farm.energy.amount = 100

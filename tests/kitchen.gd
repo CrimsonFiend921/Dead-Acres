@@ -16,8 +16,8 @@ func _initialize() -> void:
 	await shot("k_build")
 	ok(farm._building._cards[&"kitchen"].get_global_rect().end.y < 1900, "the third row fits")
 	farm._menu.close()
-	farm._start_placing(&"kitchen")
-	farm._move_preview(Vector2i(3, 2))
+	farm._builder.start_placing(&"kitchen")
+	farm._builder.move_preview(Vector2i(3, 2))
 	farm._confirm()
 	await wait(0.6)
 	var kitchen: Kitchen = farm.structures[Vector2i(3, 2)]
@@ -36,8 +36,8 @@ func _initialize() -> void:
 	ok(kitchen.is_ready() and farm.inventory.brains == 1, "finished with a brain")
 	await wait(0.5)
 	await shot("k_ready")
-	farm._is_save_due = true
-	farm._save_now()
+	farm._saver._is_save_due = true
+	farm._saver.save_now()
 	change_scene_to_file("res://scenes/farm.tscn")
 	await frames(4)
 	farm = current_scene

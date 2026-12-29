@@ -48,7 +48,7 @@ func _initialize() -> void:
 		farm._toggle_menu(m); await wait(0.5); say(); ok(farm._guide.visible, "tip %s" % m)
 		if m == &"closet": await shot("g_11")
 		farm._menu.close(); await wait(0.3); farm._toggle_menu(m); await wait(0.4); ok(not farm._guide.visible, "once"); farm._menu.close(); await wait(0.3)
-	farm._save_now(); ok(SaveFile.read()["tips_seen"].size() >= 6, "saved tips %s" % [SaveFile.read()["tips_seen"]])
+	farm._saver.save_now(); ok(SaveFile.read()["tips_seen"].size() >= 6, "saved tips %s" % [SaveFile.read()["tips_seen"]])
 	await tap("Turn off tutorials") if false else null
 	farm._settings_panel.open(); await wait(0.4); await shot("g_12"); await tap("Tutorials: on"); await tap("Tutorials: off"); farm._settings_panel.dismiss(); await wait(.3); ok(farm._guide.seen.is_empty(), "explained again")
 	# an older farm like Jon's: plot with a ripe carrot, no barn, guide skipped

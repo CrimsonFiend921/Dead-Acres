@@ -1,0 +1,271 @@
+class_name ZombieKeeper
+extends RefCounted
+## Looks after the zombies: graves, feeding, work on the farm, and invasions.
+
+## How much of its time a crop skips when Tommy waters it.
+const WATER_BOOST := 0.15
+const TENDED_TIME := 0.9
+## Beaten zombies regrow in this part of the time a new one takes.
+const REGROW_TIME := 0.25
+
+var farm: Farm
+
+
+func _init(of: Farm) -> void:
+	farm = of
+
+
+func visit_grave(grave: Grave) -> void:
+	if grave.is_empty():
+		farm._toggle_menu(&"zombies")
+		farm._zombies.show_tab(ZombiePicker.GRAVES)
+		farm._open_grave = grave
+		farm._menu.say("Who goes in this grave?")
+	elif grave.is_ready():
+		_raise(grave)
+	else:
+		farm._ask_panel.ask(ZombieTypes.title(grave.type), ZombieTypes.portrait(grave.type),
+			"Rises in %s.\nA brain wakes it right away. You have %d." % [
+				PlotSign.brief_time(grave.seconds_left()), farm.inventory.brains],
+			"Use 1 brain", func() -> void:
+				if not grave.is_ready() and farm.inventory.spend_brains(1):
+					grave.finish_now()
+					farm._saver.save_soon(),
+			farm.inventory.brains > 0)
+
+
+## Buries a corpse in the grave the player tapped, or the first empty one.
+func bury(type: StringName) -> void:
+	var grave := farm._open_grave
+	if not is_instance_valid(grave) or not grave.is_empty():
+		grave = null
+		for structure: Structure in farm.structures.values():
+			if structure is Grave and structure.is_empty():
+				grave = structure
+				break
+	if grave == null:
+		farm._menu.say("Place an empty grave first.")
+		return
+	if not farm.inventory.spend(ZombieTypes.ALL[type]["price"]):
+		return
+	var seconds: float = ZombieTypes.ALL[type]["seconds"]
+	if farm.army.has_helper(&"shroomy"):
+		seconds *= TENDED_TIME
+	if Weather.now() == Weather.FOG:
+		seconds *= Weather.FOG_TIME
+	Sound.play("plow")
+	grave.bury(type, _find_mutation(grave.cells.position), seconds)
+	farm._open_grave = null
+	farm._menu.close()
+	farm._send_farmer(grave.cells.position, &"plant")
+	farm._hint.text = "%s rises in %s." % [ZombieTypes.title(type), PlotSign.brief_time(grave.seconds_left())]
+	if Daylight.is_night():
+		farm._hint.text += " Graves work faster at night!"
+	farm._saver.save_soon()
+
+
+## A crop growing beside a grave may change the zombie in it.
+func _find_mutation(cell: Vector2i) -> StringName:
+	var crops: Array[StringName] = []
+	for near in Neighbors.beside(cell):
+		if farm.plots.has(near) and not farm.plots[near].crop_id.is_empty():
+			crops.append(farm.plots[near].crop_id)
+	if crops.is_empty() or randf() >= ZombieTypes.MUTATION_CHANCE:
+		return &""
+	return crops.pick_random()
+
+
+func _raise(grave: Grave) -> void:
+	if farm.army.is_full():
+		farm._hint.text = "Your farm is full: %d zombies. A bigger barn makes room." % farm.army.zombies.size()
+		grave.wobble()
+		return
+	var zombie := grave.raise()
+	Sound.play("rise")
+	var is_first := farm.army.add(zombie)
+	farm._walkers[zombie].position = grave.position + Vector2(0, 40)
+	farm.records.add(&"zombies_grown")
+	if not zombie.mutation.is_empty():
+		farm.records.add(&"mutants_grown")
+	var xp: int = ZombieTypes.ALL[zombie.type]["xp"]
+	farm._hint.text = "%s joined your army! +%d XP" % [zombie.title(), xp]
+	if is_first:
+		farm._ask_panel.tell("New zombie: %s!" % ZombieTypes.title(zombie.type),
+			ZombieTypes.picture(zombie.type), "%s\nFind it in Zombies and in the Zompedia." % ZombieTypes.ALL[zombie.type]["ability"])
+	farm._gain_xp(xp)
+	farm._saver.save_soon()
+
+
+func feed(zombie: Zombie, crop_id: StringName) -> void:
+	if not zombie.meal.is_empty() or farm.barn == null or farm.barn.take(crop_id, 1) == 0:
+		return
+	zombie.meal = crop_id
+	Sound.groan()
+	farm._zombie_panel.refresh(farm.barn, farm.inventory.brains)
+	farm.army.changed.emit()
+	farm._saver.save_soon()
+
+
+func switch_job(zombie: Zombie) -> void:
+	zombie.is_helping = not zombie.is_helping
+	farm._zombie_panel.refresh(farm.barn, farm.inventory.brains)
+	farm.army.changed.emit()
+	farm._saver.save_soon()
+
+
+func wake(zombie: Zombie) -> void:
+	if not zombie.is_out() or not farm.inventory.spend_brains(1):
+		return
+	zombie.back_at = 0.0
+	Sound.play("wake")
+	farm._zombie_panel.refresh(farm.barn, farm.inventory.brains)
+	farm.army.changed.emit()
+	farm._saver.save_soon()
+
+
+func release(zombie: Zombie) -> void:
+	farm.army.remove(zombie)
+	farm._hint.text = "%s wandered off. Good luck out there!" % zombie.title()
+	farm._saver.save_soon()
+
+
+func describe_zombie(type: StringName) -> void:
+	var about := ZombieTypes.ALL[type]
+	if farm.army.grown.get(type, 0) == 0:
+		farm._ask_panel.tell("???", ZombieTypes.picture(type),
+			"Nobody has seen this one yet. Its corpse is sold from level %d." % Unlocks.level_of(type))
+		farm._ask_panel.hide_picture()
+		return
+	farm._ask_panel.tell(about["title"], ZombieTypes.picture(type),
+		"Health %d, damage %d, speed %d\n\n%s\n\nOn the farm: %s" % [
+			about["health"], about["damage"], roundi(about["speed"] * 10), about["ability"], about["job"]])
+
+
+func describe_mutation(crop_id: StringName) -> void:
+	var mutation := ZombieTypes.MUTATIONS[crop_id]
+	var picture := Sprites.crop_stages(crop_id)[Plot.Stage.HARVESTED]
+	if farm.army.mutated.get(crop_id, 0) == 0:
+		farm._ask_panel.tell("???", picture, "What if something grew right beside a grave?")
+		farm._ask_panel.hide_picture()
+		return
+	farm._ask_panel.tell(mutation["title"], picture, "Zombies buried beside a %s can turn out like this: %s." % [
+		Farm.CROPS[crop_id].to_lower(), mutation["text"]])
+
+
+func invade(line: Array[Zombie], rival := Rival.FIRST) -> void:
+	if farm._invasion or not Rival.is_open(rival, farm.records) or line.size() < InvasionPicker.FEWEST or not farm.energy.spend(line.size() * Energy.PER_ZOMBIE):
+		return
+	farm._menu.close()
+	for zombie in line:
+		zombie.is_away = true
+	farm._invasion = Invasion.new(line, rival, farm.records.wins_at(rival))
+	if GameSettings.tutorials():
+		for lesson: StringName in Invasion.LESSONS:
+			if lesson not in farm._guide.seen:
+				farm._invasion.lessons.append(lesson)
+	farm._invasion.finished.connect(_come_home)
+	farm._sky.hide()
+	Sound.play_ambience("")
+	farm.add_child(farm._invasion)
+	farm._hud.hide()
+	farm._saver.save_soon()
+
+
+## Beaten zombies go back into the ground for a while, without needing a grave.
+func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
+	var line := farm._invasion.line
+	var fighters := farm._invasion.zombies
+	farm.records.add(&"moves_used", farm._invasion.moves_used)
+	var rival := farm._invasion.rival
+	for lesson in farm._invasion.learned:
+		farm._guide.mark_seen(lesson)
+	farm._invasion.queue_free()
+	farm._invasion = null
+	Sound.play_music("farm")
+	farm._sky.show()
+	if farm._sky.weather == Weather.RAIN:
+		Sound.play_ambience("rain")
+	farm._hud.show()
+	var now := Time.get_unix_time_from_system()
+	for zombie in line:
+		zombie.is_away = false
+		zombie.meal = &""
+	for zombie in down:
+		zombie.back_at = now + ZombieTypes.ALL[zombie.type]["seconds"] * REGROW_TIME
+	var wins := farm.records.wins_at(rival)
+	var closed := Rival.ALL.keys().filter(func(id: StringName) -> bool: return not Rival.is_open(id, farm.records))
+	var gold := Rival.gold(rival, wins) if is_won else beaten * Rival.CONSOLATION
+	var news := ""
+	var promoted: Array[Zombie] = []
+	if is_won:
+		for zombie in line:
+			var rank := zombie.rank()
+			zombie.wins += 1
+			if zombie.rank() > rank:
+				promoted.append(zombie)
+		news = "You brought home %d gold and %s!" % [gold, Rival.brains_text(rival, wins)]
+		farm.inventory.add_brains(Rival.brains(rival, wins))
+		farm.records.add_win(rival)
+		if Rival.ALL[rival].has("boss"):
+			farm.records.add(&"bosses_beaten")
+		if down.is_empty():
+			farm.records.add(&"unhurt_wins")
+		if line.all(func(zombie: Zombie) -> bool: return zombie.type == &"shambo"):
+			farm.records.add(&"shambo_wins")
+		for id: StringName in closed:
+			if Rival.is_open(id, farm.records):
+				news += "\nYou can now invade %s!" % Rival.title(id)
+		farm.records.beat(&"best_loot", gold)
+	elif gold > 0:
+		news = "The farmhands held out, but you grabbed %d gold on the way." % gold
+	else:
+		news = "The farmhands held out this time."
+	farm._earn_gold(gold)
+	if not down.is_empty():
+		news += "\nThe ones who were knocked out will be back soon."
+	farm.army.changed.emit()
+	farm._results_panel.open("Victory!" if is_won else "Not this time", news, line, fighters, promoted)
+	if is_won:
+		farm._hud.add_child(Confetti.new())
+		farm._gain_xp(Rival.xp(rival, wins))
+	farm._saver.save_soon()
+
+
+## Finds something for a helper to do. Helpers wait while the player is busy.
+func find_work(walker: FarmZombie) -> void:
+	if farm.mode != Farm.Mode.WORK or farm._is_pressing:
+		return
+	var type := walker.zombie.type
+	var cells := farm.plots.keys().filter(func(cell: Vector2i) -> bool: return _has_work(type, farm.plots[cell]))
+	if cells.is_empty():
+		return
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return walker.position.distance_to(farm.plots[a].position) < walker.position.distance_to(farm.plots[b].position))
+	var plot := farm.plots[cells[0]]
+	walker.send_to_work(plot.position + Farm.WORK_SPOT * 0.6, func() -> void:
+		var cell: Variant = farm.plots.find_key(plot)
+		# The player may have been faster, or taken the plot away.
+		if cell != null and farm.mode == Farm.Mode.WORK and _has_work(type, plot):
+			_help(type, cell))
+
+
+func _has_work(type: StringName, plot: Plot) -> bool:
+	match type:
+		&"brutus":
+			return plot.state == Plot.State.EMPTY
+		&"corny":
+			return plot.state == Plot.State.PLOWED
+		&"shambo":
+			return plot.state == Plot.State.READY and farm.barn != null and farm.barn.stored() < farm.barn.capacity()
+		&"tommy":
+			return plot.is_growing() and not plot.is_watered
+	return false
+
+
+func _help(type: StringName, cell: Vector2i) -> void:
+	if type == &"tommy":
+		farm.plots[cell].water(WATER_BOOST)
+		Sound.play("water")
+		farm._saver.save_soon()
+	else:
+		farm._work(cell, false)

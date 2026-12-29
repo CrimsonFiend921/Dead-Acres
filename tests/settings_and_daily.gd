@@ -2,9 +2,9 @@ extends "res://tests/base.gd"
 func _initialize() -> void:
 	# a new player
 	await start({})
-	farm._place_barn(Rect2i(0,0,2,2))
+	farm._builder.place_barn(Rect2i(0,0,2,2))
 	ok(not farm._daily_panel.visible, "no present yet")
-	farm._is_save_due = true; farm._save_now(); change_scene_to_file("res://scenes/farm.tscn"); await frames(4); farm = current_scene
+	farm._saver._is_save_due = true; farm._saver.save_now(); change_scene_to_file("res://scenes/farm.tscn"); await frames(4); farm = current_scene
 	await wait(0.4); ok(farm._daily_panel.visible, "present waits"); await shot("s5_daily")
 	await tap("Open today's present"); ok(farm.inventory.gold == 80 and not farm.daily.is_waiting(), "present")
 	# closet
@@ -30,10 +30,10 @@ func _initialize() -> void:
 	farm.dog.point_at(Vector2i(4,1)); await wait(5); await shot("s5_dog")
 	var before := [farm.inventory.gold, farm.inventory.brains, farm.inventory._amounts.duplicate()]
 	await click(at(Vector2i(4,1))); ok(farm.dog.finds == 1 and [farm.inventory.gold, farm.inventory.brains, farm.inventory._amounts] != before, farm._hint.text)
-	farm.dog.point_at(Vector2i(4,1)); farm._add_plot(Vector2i(4,1)); farm._save_soon(); ok(farm.dog.spot == Ground.NO_CELL and farm.dog.finds == 1, "spot built over")
+	farm.dog.point_at(Vector2i(4,1)); farm._builder.add_plot(Vector2i(4,1)); farm._saver.save_soon(); ok(farm.dog.spot == Ground.NO_CELL and farm.dog.finds == 1, "spot built over")
 	await tap("Close") if false else null
 	farm._settings_panel.open(); await wait(0.3); await shot("s5_settings"); await tap("+"); farm._settings_panel.dismiss()
-	farm._is_save_due = true; farm._save_now(); farm._go_home(); await frames(5)
+	farm._saver._is_save_due = true; farm._saver.save_now(); farm._go_home(); await frames(5)
 	await click(current_scene.get_node("Buttons/HighScore").get_global_rect().get_center()); await wait(0.4); ok(current_scene._records_panel.visible, "records"); await shot("s5_records")
 	current_scene._records_panel.dismiss()
 	change_scene_to_file("res://scenes/farm.tscn"); await frames(4); farm = current_scene

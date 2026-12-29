@@ -16,7 +16,7 @@ func _initialize() -> void:
 	await tap("Tommy"); await frames(3)
 	var g: Grave = farm.structures[Vector2i(2,4)]
 	ok(g.type == &"tommy" and farm.inventory.gold == 1960, "buried")
-	farm._bury(&"brutus"); farm._bury(&"shroomy"); farm._bury(&"punkin")
+	farm._keeper.bury(&"brutus"); farm._keeper.bury(&"shroomy"); farm._keeper.bury(&"punkin")
 	(farm.structures[Vector2i(4,1)] as Grave).buried_at -= 9000
 	(farm.structures[Vector2i(5,1)] as Grave).finish_now()
 	await wait(0.4); await shot("s3_farm")
@@ -36,7 +36,7 @@ func _initialize() -> void:
 	ok(find_button("Potato") == null, "no potato to feed")
 	await tap("Carrot"); ok(farm.army.zombies[0].meal == &"carrot" and farm.barn.crops[&"carrot"] == 39, "fed")
 	farm._zombie_panel.dismiss(); farm._menu.close(); await wait(0.2)
-	farm._toggle_menu(&"zompedia"); await wait(0.4); await shot("s3_zompedia"); farm._describe_mutation(&"potato"); await wait(0.3); await shot("s3_unknown"); farm._ask_panel.dismiss(); farm._menu.close()
+	farm._toggle_menu(&"zompedia"); await wait(0.4); await shot("s3_zompedia"); farm._keeper.describe_mutation(&"potato"); await wait(0.3); await shot("s3_unknown"); farm._ask_panel.dismiss(); farm._menu.close()
 	Engine.time_scale = 6.0
 	await wait(90)
 	Engine.time_scale = 1.0
@@ -45,7 +45,7 @@ func _initialize() -> void:
 	print(st, farm.barn.crops)
 	await shot("s3_help")
 	farm._light.color = Daylight.color(mid + 22*3600); await shot("s3_night")
-	farm._is_save_due = true; farm._save_now(); change_scene_to_file("res://scenes/farm.tscn"); await frames(4); farm = current_scene
+	farm._saver._is_save_due = true; farm._saver.save_now(); change_scene_to_file("res://scenes/farm.tscn"); await frames(4); farm = current_scene
 	ok(farm.army.zombies.size() == 7 and farm.army.zombies[2].is_out() and farm.army.zombies[0].title() == "Juicy Tommy" and farm.army.zombies[0].meal == &"carrot", "reload army")
 	ok(farm.structures[Vector2i(4,1)].type == &"brutus", "reload grave")
 	quit()

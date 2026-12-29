@@ -40,6 +40,6 @@ func _initialize() -> void:
 	farm._settings_panel.open(); await fits(farm._settings_panel, "settings")
 	farm._level_panel.open(4, {"Silo": Structure.texture(&"silo"), "Farm dog": Structure.texture(&"well")} as Dictionary[String, Texture2D]); await fits(farm._level_panel, "level")
 	farm._daily_panel.open(farm.daily); await fits(farm._daily_panel, "daily")
-	farm._invade(farm.army.zombies.duplicate()); await wait(4); await shot("u_fight"); farm._invasion._end(true); await wait(2.5); await shot("u_results"); farm._results_panel.dismiss()
+	farm._keeper.invade(farm.army.zombies.duplicate()); await wait(4); await shot("u_fight"); farm._invasion._end(true); await wait(2.5); await shot("u_results"); farm._results_panel.dismiss()
 	SaveFile.path = "user://x.json"
 	change_scene_to_file("res://scenes/intro.tscn"); await wait(1.5); await shot("u_intro"); quit()

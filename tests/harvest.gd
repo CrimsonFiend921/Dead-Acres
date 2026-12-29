@@ -14,7 +14,7 @@ func ripen(cell: Vector2i) -> void:
 	farm.plots[cell].planted_at -= 31; await wait(0.3)
 func _initialize() -> void:
 	# 1. brand-new farm, barn first
-	await start({}); farm._start_placing(&"barn"); await wait(0.6)
+	await start({}); farm._builder.start_placing(&"barn"); await wait(0.6)
 	await tap("Place"); await wait(0.5); print("barn: ", farm.barn != null)
 	var c := Vector2i(2, 2) if not farm.barn_cells.has_point(Vector2i(2,2)) else Vector2i(3, 3)
 	await plant(c); await shot("h_grow"); await ripen(c); await shot("h_ripe")
@@ -39,11 +39,11 @@ func _initialize() -> void:
 	# 3. after a pinch whose release got lost
 	await start({}); farm._fingers[1] = Vector2(100, 100); await plant(Vector2i(3,3)); ok(farm.plots.has(Vector2i(3,3)) and farm.plots[Vector2i(3,3)].is_growing(), "taps work after a lost finger")
 	# 4. saved farm with a full field of ripe carrots, tap each face
-	farm._add_barn(Rect2i(0,0,2,2)); 
+	farm._builder.add_barn(Rect2i(0,0,2,2)); 
 	for p in farm.plots.values(): p.queue_free()
 	farm.plots.clear()
 	for x in range(0,4): for y in range(2,4):
-		var p = farm._add_plot(Vector2i(x,y)); p.set_state(4, &"carrot")
+		var p = farm._builder.add_plot(Vector2i(x,y)); p.set_state(4, &"carrot")
 	await wait(0.2); await shot("h_field"); var n := 0
 	for cell in farm.plots.keys():
 		await touch(at(cell) + Vector2(0,-60) * farm._camera.zoom.x); await wait(0.1)

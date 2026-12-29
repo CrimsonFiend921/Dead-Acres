@@ -26,7 +26,7 @@ func _initialize() -> void:
 		ok(absf(r.get_center().x - 540.0) < 2.0 and absf(r.end.y - 1652.0) < 2.0 and r.size.x < 1000 and r.size.y < 200, "message in the middle %s" % r); await shot("t_message")
 	farm._settings_panel.open(); await wait(0.3); ok(not farm._hint.visible, "message waits behind a window"); farm._settings_panel.dismiss(); await wait(0.2)
 	ok(farm._hint.visible, "and comes back"); await wait(Message.SECONDS); ok(not farm._hint.visible, "then goes away")
-	farm._start_removing(); await wait(Message.SECONDS + 1); ok(farm._hint.visible, "instructions stay"); farm._cancel()
+	farm._builder.start_removing(); await wait(Message.SECONDS + 1); ok(farm._hint.visible, "instructions stay"); farm._cancel()
 	var a := Zombie.new(&"brutus"); var b := Zombie.new(&"tommy"); var c := Zombie.new(&"shambo")
 	var fa := Fighter.from_zombie(a, false); var fb := Fighter.from_zombie(b, false); fa.dealt = 42; fb.dealt = 0
 	farm._results_panel.open("Victory!", "You brought home 140 gold and a brain!", [a, b, c] as Array[Zombie], [fa, fb] as Array[Fighter], [a] as Array[Zombie])

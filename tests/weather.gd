@@ -26,7 +26,7 @@ func _initialize() -> void:
 			await click(farm._weather_button.get_global_rect().get_center())
 			ok(Weather.TEXTS[weather] in farm._hint.text, farm._hint.text)
 		if weather == Weather.FOG:
-			farm._bury(&"shambo")
+			farm._keeper.bury(&"shambo")
 			ok(farm.structures[Vector2i(4, 1)].seconds_left() <= 102, "sooner in the fog")
 		await shot("w_" + weather)
 	# The ground and the roofs show it too.

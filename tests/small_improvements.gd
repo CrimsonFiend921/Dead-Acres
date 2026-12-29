@@ -15,10 +15,10 @@ func _initialize() -> void:
 	var z: Zombie = farm.army.zombies[0]
 	farm._zombie_panel.open(z, farm.barn, 0); await wait(0.3); farm._zombie_panel._name.text = "Big Bob"; await shot("t7_name"); farm._zombie_panel.dismiss(); ok(z.title() == "Big Bob", "named")
 	var line: Array[Zombie] = farm.army.zombies.duplicate(); load("res://scripts/invasion.gd").is_fast = false
-	farm._invade(line); await wait(0.3); await tap("1x"); ok(load("res://scripts/invasion.gd").is_fast, "fast"); await wait(5); await shot("t7_fight")
+	farm._keeper.invade(line); await wait(0.3); await tap("1x"); ok(load("res://scripts/invasion.gd").is_fast, "fast"); await wait(5); await shot("t7_fight")
 	Engine.time_scale = 5
 	while farm._invasion: await wait(0.5)
 	Engine.time_scale = 1; await wait(0.4); await shot("t7_results"); ok(farm._results_panel.visible, "results"); farm._results_panel.dismiss()
 	farm._settings_panel.open(); await wait(0.3); await tap("Vibration: on"); ok(not GameSettings.vibrates(), "buzz off"); await shot("t7_set"); await tap("Vibration: off"); farm._settings_panel.dismiss()
-	farm._is_save_due = true; farm._save_now(); change_scene_to_file("res://scenes/farm.tscn"); await frames(4); farm = current_scene
+	farm._saver._is_save_due = true; farm._saver.save_now(); change_scene_to_file("res://scenes/farm.tscn"); await frames(4); farm = current_scene
 	ok(farm.army.zombies.any(func(a): return a.title() == "Big Bob"), "name saved"); quit()

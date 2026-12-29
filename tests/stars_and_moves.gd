@@ -11,7 +11,7 @@ func _initialize() -> void:
 	farm._toggle_menu(&"zombies"); await wait(0.4); await shot("s9_menu"); farm._menu.close()
 	farm._zombie_panel.open(a[1], farm.barn, 0) if farm.get("_zombie_panel") else print("FAIL no panel"); await wait(0.4); await shot("s9_panel"); farm._zombie_panel.dismiss()
 	farm._toggle_menu(&"invasion"); await wait(0.3); await shot("s9_line")
-	farm._invade(farm._raid._line.zombies.duplicate(), &"plum"); var inv = farm._invasion
+	farm._keeper.invade(farm._raid._line.zombies.duplicate(), &"plum"); var inv = farm._invasion
 	for round in 24:
 		await wait(0.5)
 		for f in inv.zombies: f.health = f.most_health
