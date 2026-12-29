@@ -11,6 +11,9 @@ larger with the same proportions. Then remove its line here.
 | `barn_big.png` | 304 x 266 | Second barn, same shape as `buildings/barn.png`, blue with a wooden roof |
 | `barn_grand.png` | 304 x 266 | Third barn, same shape, purple with a golden roof |
 | `order_board.svg` | 320 x 330 | Wooden notice board with paper notes, where neighbors ask for crops |
+| `kitchen.svg` | 330 x 350 | Outdoor kitchen: a stone oven with a chimney, a fire and a cauldron of green soup |
+| `dishes/*.svg` (7) | 200 x 200 | Carrot juice, sunflower bread, popcorn, tomato soup, potato pie, graveyard stew, pumpkin pie, each with a funny face |
+| `weather/*.svg` (3) | 160 x 160 | Round signs with a small cloud with eyes: rain, snow and fog |
 | `fence_gate.png` | 330 x 418 | Closed gate that follows the grid, up to the right |
 | `farmer/nohat_*.png` (7) | Same as each `../sprites/farmer/farmer_*.png` | The farmer without a hat, for wearing the Closet's hats: idle 1 and 2, walk 1 to 4, planting |
 | `farmer/shirt_*.png` (8) | Same as each farmer picture | Only the shirt, in light grey, on the same spot. The game colors it |

@@ -85,6 +85,13 @@ original. Nothing from the original game is reused.
   invasions and daily rewards).
   Every new level also gives a brain. A brain finishes a grave or wakes a
   knocked out zombie at once.
+- **Weather:** changes every two hours at most and follows from the time alone
+  (`scripts/weather.gd`). Rain, and snow in winter, waters every growing crop once
+  (10% sooner). Fog lets zombies rise 15% sooner. A sign at the top says so.
+- **Kitchen:** from level 5. It takes crops from the barn and cooks one dish at a
+  time, from carrot juice in 2 minutes to pumpkin pie in 90. A tap on the finished
+  dish sells it for about twice what its crops are worth, with some XP. A brain
+  finishes it right away. Recipes are in `scripts/recipes.gd`.
 - **Graves:** bought and placed like other buildings. Tapping an empty one opens
   the Zombies menu to buy a corpse for it. When the zombie has risen, a tap
   adds it to the army, if the barn's army cap allows.

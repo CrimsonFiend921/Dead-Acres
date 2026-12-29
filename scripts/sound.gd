@@ -15,6 +15,7 @@ const SILENT := -60.0
 var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
 var _music := AudioStreamPlayer.new()
+var _ambience := AudioStreamPlayer.new()
 var _playing := ""
 var _fade: Tween
 
@@ -31,6 +32,9 @@ func _ready() -> void:
 		_voices.append(voice)
 	_music.bus = &"Music"
 	add_child(_music)
+	_ambience.bus = &"Effects"
+	_ambience.volume_db = -8.0
+	add_child(_ambience)
 	apply_volumes()
 	get_tree().node_added.connect(_listen_to)
 
@@ -57,6 +61,18 @@ func play(id: String, spread := 0.06) -> void:
 func buzz(milliseconds := 25) -> void:
 	if GameSettings.vibrates():
 		Input.vibrate_handheld(milliseconds)
+
+
+## Goes on in the background until it is changed, such as rain. Empty for silence.
+func play_ambience(id: String) -> void:
+	if id.is_empty():
+		_ambience.stop()
+		return
+	var piece: AudioStreamWAV = load(SOUNDS % id).duplicate()
+	piece.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	piece.loop_end = roundi(piece.get_length() * piece.mix_rate)
+	_ambience.stream = piece
+	_ambience.play()
 
 
 func groan() -> void:

@@ -159,6 +159,12 @@ var _bonus_change := 0.0
 var _celebrated_level := 1
 var _level_panel := LevelPanel.new()
 var _order_panel := OrderPanel.new()
+var _sky := FarmSky.new()
+## Tells about the weather, unless it is clear.
+var _weather_button := HudStyle.icon_button(null, CORNER_BUTTON_SIZE)
+var _kitchen_panel := KitchenPanel.new()
+## The kitchen the player tapped to cook something in.
+var _open_kitchen: Kitchen
 
 @onready var _ground: Ground = $Ground
 @onready var _plots: Node2D = $World/Plots
@@ -210,6 +216,7 @@ func _ready() -> void:
 		orders.swap(index, experience.level)
 		_order_panel.refresh(barn)
 		_save_soon())
+	_kitchen_panel.cook_pressed.connect(_cook)
 	_zombie_panel.setup(CROPS)
 	_zombie_panel.feed_pressed.connect(_feed)
 	_zombie_panel.job_pressed.connect(_switch_job)
@@ -230,13 +237,13 @@ func _ready() -> void:
 	_settings_panel.started_over.connect(_start_over)
 	_daily_panel.claim_pressed.connect(_open_present)
 	_goals_panel.collect_pressed.connect(_collect_goal)
-	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _zombie_panel: &"zombie", _goals_panel: &"goals"}
+	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _kitchen_panel: &"kitchen", _zombie_panel: &"zombie", _goals_panel: &"goals"}
 	for dialog: Dialog in _dialog_tips:
 		dialog.visibility_changed.connect(func() -> void:
 			if dialog.visible:
 				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
 	_settings_panel.closed.connect(_apply_tutorials)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _level_panel, _ask_panel, _results_panel, _daily_panel, _settings_panel, _goals_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _level_panel, _ask_panel, _results_panel, _daily_panel, _settings_panel, _goals_panel]:
 		_hud.add_child(dialog)
 	_add_guide()
 	inventory.changed.connect(_show_inventory)
@@ -255,8 +262,15 @@ func _ready() -> void:
 	_actions.flipped.connect(_flip)
 	_add_corner_button(preload("res://assets/sprites/menus/icon_home.png"), _go_home)
 	_add_corner_button(preload("res://assets/sprites/menus/icon_settings.png"), _settings_panel.open)
+	_weather_button.pressed.connect(func() -> void:
+		_hint.text = "%s\nThe weather can change in %s." % [
+			Weather.TEXTS[_sky.weather], PlotSign.brief_time(Weather.seconds_left())])
+	_corner.add_child(_weather_button)
+	_hud.layer = 2
+	add_child(_sky)
 	_farmer.position = FarmMap.to_world(Vector2(1, 1))
 	_load_save()
+	_follow_weather(true)
 	_celebrated_level = experience.level
 	orders.fill_board(experience.level)
 	_show_army()
@@ -382,7 +396,30 @@ func _random_spot() -> Vector2:
 func _follow_daylight() -> void:
 	_light.color = Daylight.color()
 	energy.refill()
+	if is_node_ready():
+		_follow_weather()
 	get_tree().create_timer(LIGHT_CHECK_SECONDS).timeout.connect(_follow_daylight)
+
+
+func _follow_weather(at_once := false) -> void:
+	var weather := Weather.now()
+	if weather != _sky.weather:
+		_sky.show_weather(weather, at_once)
+		_weather_button.visible = weather != Weather.CLEAR
+		if _weather_button.visible:
+			_weather_button.texture_normal = Weather.picture(weather)
+			_guide.suggest(&"weather")
+			if not at_once and _invasion == null:
+				_hint.text = Weather.TEXTS[weather]
+		Sound.play_ambience("rain" if weather == Weather.RAIN and _invasion == null else "")
+	elif weather == Weather.CLEAR:
+		_weather_button.hide()
+	if not Weather.is_wet():
+		return
+	for plot: Plot in plots.values():
+		if plot.is_growing() and not plot.is_watered:
+			plot.water(Weather.RAIN_BOOST)
+			_save_soon()
 
 
 func _show_level() -> void:
@@ -795,7 +832,7 @@ func _save_now() -> void:
 			var saved := {
 				"id": structure.id, "col": cell.x, "row": cell.y, "flipped": structure.flipped,
 			}
-			if structure is Grave:
+			if structure is Grave or structure is Kitchen:
 				saved.merge(structure.to_save())
 			saved_structures.append(saved)
 	var data := {
@@ -859,6 +896,8 @@ func _load_save() -> void:
 			_add_structure(id, cells, saved["flipped"])
 			if id == Grave.ID:
 				(structures[cells.position] as Grave).restore(saved)
+			elif id == Kitchen.ID:
+				(structures[cells.position] as Kitchen).restore(saved)
 	# Last, because it looks at the barn and at what stands where.
 	army.restore(data)
 	outfit.restore(data)
@@ -1107,8 +1146,8 @@ func _target_at(screen_point: Vector2) -> Vector2i:
 		return cell
 	if plots.has(cell) and plots[cell].state == Plot.State.READY:
 		return cell
-	# Graves and order boards have something to tap for themselves.
-	if structures.has(cell) and (structures[cell] is Grave or structures[cell].id == &"order_board"):
+	# Graves, order boards and kitchens have something to tap for themselves.
+	if structures.has(cell) and structures[cell].id in Structure.TAPPABLE:
 		return cell
 	var point := get_canvas_transform().affine_inverse() * screen_point
 	var best := Ground.NO_CELL
@@ -1171,8 +1210,57 @@ func _visit(structure: Structure) -> void:
 	if structure is Grave:
 		_visit_grave(structure)
 		return
+	if structure is Kitchen:
+		_visit_kitchen(structure)
+		return
 	_hint.text = "%s. %s" % [Structure.title(structure.id),
 		Structure.JOBS.get(structure.id, "Move or remove it with Tools.")]
+
+
+func _visit_kitchen(kitchen: Kitchen) -> void:
+	if kitchen.is_empty():
+		_open_kitchen = kitchen
+		_kitchen_panel.open(barn, experience.level)
+	elif kitchen.is_ready():
+		_serve(kitchen)
+	else:
+		_ask_panel.ask(Recipes.title(kitchen.dish), Recipes.picture(kitchen.dish),
+			"Ready in %s.\nA brain finishes it right away. You have %d." % [
+				PlotSign.brief_time(kitchen.seconds_left()), inventory.brains],
+			"Use 1 brain", func() -> void:
+				if is_instance_valid(kitchen) and not kitchen.is_ready() and inventory.spend_brains(1):
+					kitchen.finish_now()
+					_save_soon(),
+			inventory.brains > 0)
+
+
+func _cook(recipe: StringName) -> void:
+	if not is_instance_valid(_open_kitchen) or not _open_kitchen.is_empty() or not Recipes.can_cook(recipe, barn):
+		return
+	var wants: Dictionary = Recipes.ALL[recipe]["wants"]
+	for crop: StringName in wants:
+		barn.take(crop, wants[crop])
+	_open_kitchen.cook(recipe)
+	_kitchen_panel.dismiss()
+	Sound.play("place")
+	_send_farmer(_open_kitchen.cells.position, &"plant")
+	_hint.text = "%s is ready in %s." % [Recipes.title(recipe), PlotSign.brief_time(_open_kitchen.seconds_left())]
+	_save_soon()
+
+
+## Sells the finished dish.
+func _serve(kitchen: Kitchen) -> void:
+	var dish := kitchen.take_out()
+	var gold: int = Recipes.ALL[dish]["gold"]
+	var xp: int = Recipes.ALL[dish]["xp"]
+	records.add(&"dishes_cooked")
+	_earn_gold(gold)
+	Sound.buzz()
+	_float("+%d XP" % xp, kitchen.position)
+	_float("+%d" % gold, kitchen.position, true, 1)
+	_hint.text = "%s sold! +%d gold, +%d XP" % [Recipes.title(dish), gold, xp]
+	_gain_xp(xp)
+	_save_soon()
 
 
 func _visit_grave(grave: Grave) -> void:
@@ -1211,6 +1299,8 @@ func _bury(type: StringName) -> void:
 	var seconds: float = ZombieTypes.ALL[type]["seconds"]
 	if army.has_helper(&"shroomy"):
 		seconds *= TENDED_TIME
+	if Weather.now() == Weather.FOG:
+		seconds *= Weather.FOG_TIME
 	Sound.play("plow")
 	grave.bury(type, _find_mutation(grave.cells.position), seconds)
 	_open_grave = null
@@ -1322,6 +1412,8 @@ func _invade(line: Array[Zombie], rival := Rival.FIRST) -> void:
 			if lesson not in _guide.seen:
 				_invasion.lessons.append(lesson)
 	_invasion.finished.connect(_come_home)
+	_sky.hide()
+	Sound.play_ambience("")
 	add_child(_invasion)
 	_hud.hide()
 	_save_soon()
@@ -1338,6 +1430,9 @@ func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 	_invasion.queue_free()
 	_invasion = null
 	Sound.play_music("farm")
+	_sky.show()
+	if _sky.weather == Weather.RAIN:
+		Sound.play_ambience("rain")
 	_hud.show()
 	var now := Time.get_unix_time_from_system()
 	for zombie in line:
@@ -1647,7 +1742,14 @@ func _place_structure(cells: Rect2i) -> void:
 
 
 func _add_structure(id: StringName, cells: Rect2i, is_flipped: bool) -> void:
-	var structure := Grave.new(cells, is_flipped) if id == Grave.ID else Structure.new(id, cells, is_flipped)
+	var structure: Structure
+	match id:
+		Grave.ID:
+			structure = Grave.new(cells, is_flipped)
+		Kitchen.ID:
+			structure = Kitchen.new(cells, is_flipped)
+		_:
+			structure = Structure.new(id, cells, is_flipped)
 	_plots.add_child(structure)
 	_cover(structure)
 
@@ -1819,6 +1921,8 @@ func _choose_removal(cell: Vector2i) -> void:
 		_hint.text = "Remove the %s?" % Structure.title(structures[cell].id).to_lower()
 		if structures[cell] is Grave and not structures[cell].is_empty():
 			_hint.text = "Remove the grave? You lose the %s in it." % ZombieTypes.title(structures[cell].type)
+		elif structures[cell] is Kitchen and not structures[cell].is_empty():
+			_hint.text = "Remove the kitchen? You lose the %s in it." % Recipes.title(structures[cell].dish).to_lower()
 	else:
 		_marker.clear()
 		_start_removing()

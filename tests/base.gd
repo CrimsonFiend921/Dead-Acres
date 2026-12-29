@@ -30,6 +30,7 @@ func _init() -> void:
 	RenderingServer.render_loop_enabled = false
 	# The same luck every time.
 	seed(7)
+	Weather.forced = Weather.CLEAR
 
 
 func frames(n := 1) -> void:

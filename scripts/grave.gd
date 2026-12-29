@@ -19,7 +19,6 @@ var _sign := PlotSign.new()
 var _pose := ""
 ## Held here, because a drawn picture has to stay loaded.
 var _art: Texture2D
-var _bounce: Tween
 
 
 func _init(covered: Rect2i, is_flipped: bool) -> void:
@@ -96,27 +95,6 @@ func restore(saved: Dictionary) -> void:
 	var now := Time.get_unix_time_from_system()
 	buried_at = minf(saved["buried_at"], now)
 	rises_at = minf(saved["rises_at"], now + ZombieTypes.ALL[type]["seconds"])
-
-
-func wobble() -> void:
-	if _bounce:
-		_bounce.kill()
-	scale = Vector2(1.08, 0.88)
-	_bounce = create_tween()
-	_bounce.tween_property(self, "scale", Vector2.ONE, 0.45) \
-		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-
-
-func _pop(texture_shown: Texture2D) -> void:
-	var sprite := Sprite2D.new()
-	sprite.texture = texture_shown
-	sprite.scale = Vector2.ONE * 2.6
-	sprite.position.y = -40.0
-	sprite.z_index = 1
-	add_child(sprite)
-	var tween := sprite.create_tween()
-	tween.tween_property(sprite, "modulate:a", 0.0, 0.5).set_delay(0.3)
-	tween.tween_callback(sprite.queue_free)
 
 
 func _show_pose(pose: String) -> void:

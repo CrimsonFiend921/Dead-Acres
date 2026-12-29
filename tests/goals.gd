@@ -9,7 +9,7 @@ func _initialize() -> void:
 	await tap("Collect"); await wait(0.2)
 	ok(farm.inventory.gold == before + 40 and farm.goals.reached().size() == 4, "collected harvest, next step reached too: %d" % farm.inventory.gold)
 	await tap("Collect"); ok(farm.inventory.brains == 1, "brain")
-	await tap("More goals (1 / 2)"); await wait(0.2); await shot("s10_b"); farm._goals_panel.dismiss()
+	await tap("More goals (1 / 3)"); await wait(0.2); await shot("s10_b"); farm._goals_panel.dismiss()
 	farm._earn_gold(100); farm._save_soon(); ok("goal reached" in farm._hint.text.to_lower(), farm._hint.text); await shot("s10_hint")
 	farm._invade(farm.army.zombies.duplicate()); await wait(2); farm._invasion.zombies[0].charge = 1.0; farm._invasion.use_move(farm._invasion.zombies[0]); farm._invasion._end(true); await wait(2.5)
 	ok(farm.goals.count(&"shambos") == 1 and farm.goals.count(&"unhurt") == 1 and farm.goals.count(&"moves") == 1 and farm.goals.count(&"bosses") == 0, "invasion goals")

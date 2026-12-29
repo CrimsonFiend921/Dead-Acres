@@ -10,6 +10,7 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"farmhouse": {"title": "House", "art": "buildings/farmhouse.png", "span": Vector2i(2, 2), "scale": Vector2(3.0, 3.0), "base": 135.0},
 	&"silo": {"title": "Silo", "art": "buildings/silo.png", "scale": Vector2(2.3, 2.3), "base": 58.0},
 	&"well": {"title": "Well", "art": "buildings/well.png", "scale": Vector2(2.0, 2.0), "base": 55.0},
+	&"kitchen": {"title": "Kitchen", "art": "res://assets/standins/kitchen.svg", "scale": Vector2(0.62, 0.62), "base": 52.0},
 	&"grave": {"title": "Grave", "art": "terrain/grave_plot_fresh.png", "scale": Vector2(2.1, 2.1), "base": 78.0},
 	&"order_board": {"title": "Order board", "art": "res://assets/standins/order_board.svg", "scale": Vector2(0.5, 0.5), "base": 40.0},
 	&"fence": {"title": "Fence", "art": "decorations/fence_straight.png", "scale": Vector2(1.84, 2.2), "base": 47.0},
@@ -34,12 +35,17 @@ const JOBS: Dictionary[StringName, String] = {
 	&"silo": "It makes room for 50 more crops in your barn.",
 }
 
+## Buildings that do something when they are tapped.
+const TAPPABLE: Array[StringName] = [&"grave", &"order_board", &"kitchen"]
+
 var id: StringName
 var cells: Rect2i
 var flipped: bool:
 	set(value):
 		flipped = value
 		queue_redraw()
+
+var _bounce: Tween
 
 
 func _init(structure_id: StringName, covered: Rect2i, is_flipped: bool) -> void:
@@ -66,6 +72,29 @@ static func sprite_rect(structure_id: StringName, is_flipped: bool) -> Rect2:
 	var size: Vector2 = texture(structure_id).get_size() * CATALOG[structure_id]["scale"]
 	var corner := Vector2(-size.x / 2.0, CATALOG[structure_id]["base"] - size.y)
 	return Rect2(corner, size * Vector2(-1 if is_flipped else 1, 1))
+
+
+## A squash, as an answer to a tap.
+func wobble() -> void:
+	if _bounce:
+		_bounce.kill()
+	scale = Vector2(1.08, 0.88)
+	_bounce = create_tween()
+	_bounce.tween_property(self, "scale", Vector2.ONE, 0.45) \
+		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+## Shows a picture over the building for a moment.
+func _pop(texture_shown: Texture2D) -> void:
+	var sprite := Sprite2D.new()
+	sprite.texture = texture_shown
+	sprite.scale = Vector2.ONE * 2.6
+	sprite.position.y = -40.0
+	sprite.z_index = 1
+	add_child(sprite)
+	var tween := sprite.create_tween()
+	tween.tween_property(sprite, "modulate:a", 0.0, 0.5).set_delay(0.3)
+	tween.tween_callback(sprite.queue_free)
 
 
 func _draw() -> void:

@@ -57,6 +57,9 @@ func open(menu: StringName) -> void:
 	current = menu
 	var raised := -offset_top / _height
 	_height = TALL.get(menu, HEIGHT)
+	var tabs := _pages[menu].get_child(0) as CardTabs
+	if tabs:
+		_height += tabs.extra_height
 	_set_raised(raised)
 	_title.text = MenuIcons.TITLES[menu]
 	for id in _pages:

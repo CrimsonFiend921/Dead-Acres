@@ -24,6 +24,7 @@ const LEVELS: Dictionary[StringName, int] = {
 	&"dead_tree": 4,
 	&"dog": 4,
 	&"potato": 5,
+	&"kitchen": 5,
 	&"farmhouse": 6,
 	&"harvest_all": 6,
 	&"pumpkin": 7,

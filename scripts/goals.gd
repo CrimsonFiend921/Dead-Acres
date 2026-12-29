@@ -15,6 +15,8 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"steps": [[500, 0, 1], [2500, 0, 2], [10000, 0, 4], [50000, 0, 10]]},
 	&"orders": {"text": "Fill %d orders", "record": &"orders_filled",
 		"steps": [[3, 60, 0], [15, 200, 1], [50, 600, 3]]},
+	&"dishes": {"text": "Cook %d dishes", "record": &"dishes_cooked",
+		"steps": [[3, 80, 0], [20, 300, 1], [100, 1000, 4]]},
 	&"zombies": {"text": "Grow %d zombies", "record": &"zombies_grown",
 		"steps": [[3, 50, 0], [10, 150, 1], [30, 400, 2], [100, 1200, 5]]},
 	&"mutants": {"text": "Grow %d mutated zombies", "record": &"mutants_grown",

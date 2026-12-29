@@ -8,6 +8,12 @@ const COLUMNS := 3
 const GAP := 18
 ## Two rows of cards, so the tabs stay put when a page has only one.
 const PAGE_HEIGHT := 318.0
+## More rows make the menu taller, up to this many. The rest scrolls.
+const MOST_ROWS := 3
+const ROW_HEIGHT := PictureCard.CARD_SIZE.y + GAP
+
+## Room for the rows beyond the first two, for every tab.
+var extra_height := 0.0
 
 var _tabs := HBoxContainer.new()
 var _group := ButtonGroup.new()
@@ -30,7 +36,19 @@ func add_tab(tab: String, cards: Array[PictureCard]) -> void:
 	page.add_theme_constant_override("v_separation", GAP)
 	for card in cards:
 		page.add_child(card)
-	add_page(tab, page)
+	var rows := ceili(float(cards.size()) / COLUMNS)
+	extra_height = maxf(extra_height, (mini(rows, MOST_ROWS) - 2) * ROW_HEIGHT)
+	if rows <= MOST_ROWS:
+		add_page(tab, page)
+		return
+	for card in cards:
+		# Lets a drag that starts on a card reach the list.
+		card.mouse_filter = MOUSE_FILTER_PASS
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone = 20
+	scroll.add_child(page)
+	add_page(tab, scroll)
 
 
 ## Adds a tab with anything in it. The first one starts out open.
@@ -38,8 +56,9 @@ func add_page(tab: String, page: Control) -> void:
 	var button := _make_button(tab)
 	_buttons[tab] = button
 	_tabs.add_child(button)
-	page.custom_minimum_size.y = PAGE_HEIGHT
 	_pages[tab] = page
+	for other: Control in _pages.values():
+		other.custom_minimum_size.y = PAGE_HEIGHT + extra_height
 	add_child(page)
 	if _pages.size() == 1:
 		show_tab(tab)

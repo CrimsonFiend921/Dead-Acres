@@ -45,6 +45,7 @@ func _ready() -> void:
 	_settings.pressed.connect(_settings_panel.open)
 	_high_score.pressed.connect(_show_records)
 	Sound.play_music("farm")
+	Sound.play_ambience("")
 	resized.connect(_fit_to_screen)
 	_fit_to_screen()
 	_animate()

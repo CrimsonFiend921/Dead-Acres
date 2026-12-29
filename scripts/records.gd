@@ -9,6 +9,7 @@ const TITLES: Dictionary[StringName, String] = {
 	&"invasions_won": "Invasions won",
 	&"best_loot": "Biggest loot",
 	&"orders_filled": "Orders filled",
+	&"dishes_cooked": "Dishes cooked",
 }
 
 ## Only counted for the goals, not shown on that screen.
