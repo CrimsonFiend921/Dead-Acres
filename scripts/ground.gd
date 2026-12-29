@@ -4,7 +4,7 @@ extends Node2D
 ## player places or moves something.
 
 const NIGHT := "res://assets/backdrops/grassland_night.webp"
-const DAY := "res://assets/standins/grassland_day.webp"
+const DAY := "res://assets/backdrops/grassland_day.webp"
 ## How many times wider than the farm the backdrop is. Its bright middle is then
 ## about as large as the farm.
 const BACKDROP_SPAN := 4.0
@@ -37,6 +37,12 @@ var puddles := 0.0:
 var snow := 0.0:
 	set(value):
 		snow = value
+		queue_redraw()
+
+## The light on the day backdrop.
+var light := Color.WHITE:
+	set(value):
+		light = value
 		queue_redraw()
 
 ## How dark it is, from 0 by day to 1 at night. In between, both backdrops show.
@@ -79,7 +85,7 @@ func backdrop_rect() -> Rect2:
 
 func _draw() -> void:
 	if _day:
-		draw_texture_rect(_day, backdrop_rect(), false)
+		draw_texture_rect(_day, backdrop_rect(), false, light)
 	if _night:
 		draw_texture_rect(_night, backdrop_rect(), false, Color(1, 1, 1, darkness))
 	_draw_weather()

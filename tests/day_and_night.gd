@@ -9,7 +9,7 @@ func _initialize() -> void:
 	var save := {"farm_size": 6, "level": 5, "gold": 100, "army": army, "barn": {"col": 0, "row": 0, "crops": {}}, "present_day": "2099-01-01",
 		"plots": [{"col": 3, "row": 3, "state": "GROWING", "crop": "corn", "planted_at": 0, "grow_seconds": 60}],
 		"structures": [{"id": "grave", "col": 4, "row": 1, "flipped": false}, {"id": "kitchen", "col": 2, "row": 5, "flipped": false}, {"id": "oak_tree", "col": 5, "row": 4, "flipped": false}]}
-	for hour: float in [12.0, 18.3, 18.7, 23.0, 4.5]:
+	for hour: float in [12.0, 4.2, 6.5, 17.5, 18.5, 23.0]:
 		Daylight.forced_hour = hour
 		await start(save)
 		var dark := Daylight.darkness()
@@ -24,6 +24,16 @@ func _initialize() -> void:
 			await wait(3.0)
 			ok(farm._invasion._is_night == Daylight.is_night(), "invasions match the farm")
 			await shot("d_battle_%d" % int(hour))
+	# The light changes a little at a time, without a jump at any hour.
+	var most := 0.0
+	for minute in 24 * 60:
+		for light: Callable in [Daylight.color, Daylight.land_color, Daylight.darkness]:
+			var values := []
+			for hour: float in [minute / 60.0, fposmod(minute + 1, 1440) / 60.0]:
+				Daylight.forced_hour = hour
+				values.append(light.call())
+			most = maxf(most, absf(values[0] - values[1]) if values[0] is float else Vector3(values[0].r - values[1].r, values[0].g - values[1].g, values[0].b - values[1].b).length())
+	ok(most < 0.02, "no jumps: %.3f a minute at most" % most)
 	# The evening comes while the player is on the farm.
 	Daylight.forced_hour = 17.9
 	teaches = true

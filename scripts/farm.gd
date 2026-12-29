@@ -430,6 +430,7 @@ func _farmer_home() -> Vector2:
 
 func _follow_daylight() -> void:
 	_light.color = Daylight.color()
+	_ground.light = Daylight.land_color()
 	if not is_equal_approx(_ground.darkness, Daylight.darkness()):
 		_ground.darkness = Daylight.darkness()
 	if Daylight.is_night() and experience.level >= 2:

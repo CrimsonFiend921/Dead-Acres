@@ -6,10 +6,35 @@ extends RefCounted
 const DUSK_HOUR := 18.0
 const DAWN_HOUR := 5.0
 ## How long it takes to get dark, or light again, in hours.
-const FADE_HOURS := 1.0
+const FADE_HOURS := 1.5
 ## Not very dark, so that everything stays easy to see.
 const NIGHT_COLOR := Color(0.78, 0.84, 1.0)
-const DUSK_COLOR := Color(1.0, 0.8, 0.68)
+## The color of the light through the day, by the hour: a pink dawn, a clear
+## noon, a golden evening and a red dusk.
+const THINGS: Dictionary[float, Color] = {
+	0.0: NIGHT_COLOR,
+	3.5: NIGHT_COLOR,
+	4.5: Color(1.0, 0.84, 0.86),
+	6.5: Color(1.0, 0.95, 0.88),
+	8.0: Color.WHITE,
+	16.0: Color.WHITE,
+	17.5: Color(1.0, 0.9, 0.74),
+	18.5: Color(1.0, 0.78, 0.68),
+	19.5: NIGHT_COLOR,
+	24.0: NIGHT_COLOR,
+}
+const LAND: Dictionary[float, Color] = {
+	0.0: Color(0.6, 0.65, 0.9),
+	4.5: Color(0.95, 0.8, 1.0),
+	6.5: Color(1.05, 0.98, 1.05),
+	9.0: Color(1.06, 1.1, 1.1),
+	12.0: Color(1.1, 1.16, 1.15),
+	15.0: Color(1.08, 1.08, 1.0),
+	17.5: Color(1.15, 0.94, 0.72),
+	18.5: Color(1.0, 0.7, 0.66),
+	19.5: Color(0.6, 0.65, 0.9),
+	24.0: Color(0.6, 0.65, 0.9),
+}
 ## Graves get this much more done in the dark.
 const NIGHT_BOOST := 0.25
 
@@ -35,12 +60,24 @@ static func darkness(at := Time.get_unix_time_from_system()) -> float:
 	return 0.0
 
 
-## The light over the farm: white by day, blue at night.
+## The light on everything that stands on the farm.
 static func color(at := Time.get_unix_time_from_system()) -> Color:
-	var dark := darkness(at)
-	if dark < 0.5:
-		return Color.WHITE.lerp(DUSK_COLOR, dark * 2.0)
-	return DUSK_COLOR.lerp(NIGHT_COLOR, dark * 2.0 - 1.0)
+	return _blend(THINGS, _hour(at))
+
+
+## The light on the day backdrop. It goes above 1, because the picture is painted
+## in a soft light that the noon sun makes a little brighter.
+static func land_color(at := Time.get_unix_time_from_system()) -> Color:
+	return _blend(LAND, _hour(at))
+
+
+## The color at this hour, between the one before and the one after it.
+static func _blend(colors: Dictionary[float, Color], hour: float) -> Color:
+	var hours := colors.keys()
+	for index in range(1, hours.size()):
+		if hour <= hours[index]:
+			return colors[hours[index - 1]].lerp(colors[hours[index]], inverse_lerp(hours[index - 1], hours[index], hour))
+	return colors[hours[-1]]
 
 
 ## When a corpse buried at `from` rises, if it takes `seconds` by day.

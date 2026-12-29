@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://45g12m7fnydp"
-path="res://.godot/imported/grassland_day.webp-ceb43e28c28cae9d630653d985f9fb6b.ctex"
+uid="uid://c4bfi867owcx5"
+path="res://.godot/imported/grassland_day.webp-ddf1888a4dd220f0b1a6e4087b4fd02a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/standins/grassland_day.webp"
-dest_files=["res://.godot/imported/grassland_day.webp-ceb43e28c28cae9d630653d985f9fb6b.ctex"]
+source_file="res://assets/backdrops/grassland_day.webp"
+dest_files=["res://.godot/imported/grassland_day.webp-ddf1888a4dd220f0b1a6e4087b4fd02a.ctex"]
 
 [params]
 

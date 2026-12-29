@@ -6,7 +6,6 @@ larger with the same proportions. Then remove its line here.
 
 | File | Size | Shows |
 | --- | --- | --- |
-| `grassland_day.webp` | 2048 x 2048, better 3072 | The farm's grassland by day, made from Jon's night picture. The same view, with the bright spot in the middle |
 | `fence_corner_back.png` | 400 x 280 | Fence corner at the back of the farm: rails run down to the left and right |
 | `fence_corner_side.png` | 400 x 349 | Fence corner at the left of the farm: rails run up and down to the right. The game mirrors it for the right side |
 | `barn_big.png` | 304 x 266 | Second barn, same shape as `buildings/barn.png`, blue with a wooden roof |
