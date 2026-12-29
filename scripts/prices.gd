@@ -41,7 +41,11 @@ const CROPS: Dictionary[StringName, int] = {
 	&"melon": 24,
 	&"grapes": 24,
 	&"frost_cabbage": 24,
+	&"brain_berry": 220,
 }
+
+## Crops whose seeds nobody sells, and how many brains are in one.
+const RARE: Dictionary[StringName, int] = {&"brain_berry": 1}
 
 const STRUCTURES: Dictionary[StringName, int] = {
 	&"farmhouse": 400,

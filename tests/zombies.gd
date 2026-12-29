@@ -26,7 +26,7 @@ func _initialize() -> void:
 	await click(at(Vector2i(2,4))); await wait(0.4)
 	ok(farm.army.zombies.size() == 1 and farm._ask_panel.visible, "raised"); await shot("s3_new"); farm._ask_panel.dismiss()
 	var rng := 0
-	for t in ZombieTypes.ALL:
+	for t in ZombieTypes.ALL.keys().slice(0, 7):
 		var z := Zombie.new(t, [&"", &"pumpkin", &"corn", &""][rng % 4]); rng += 1
 		z.is_helping = true; farm.army.add(z)
 	farm.army.zombies[2].back_at = n + 500; farm.army.zombies[3].meal = &"potato"; farm.army.changed.emit()

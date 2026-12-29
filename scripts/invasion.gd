@@ -31,6 +31,13 @@ const CHARGE := 1.6
 const BURST := 1.5
 const POUND := 1.2
 const STORM := 1.0
+const BITE := 4.0
+const BIG_POP := 1.2
+const AMBUSH := 2.0
+const DAZZLE_SECONDS := 2.0
+## Parts of the health that Spring rain gives back, and of the harm that heals with every hit.
+const RAIN := 0.25
+const FRESH := 0.5
 const STORM_TARGETS := 4
 const SHIELD_SECONDS := 5.0
 const SLEEP_SECONDS := 3.0
@@ -285,6 +292,11 @@ func _add(fighter: Fighter, side: Array[Fighter], x: float) -> void:
 func _hit(target: Fighter, by: Fighter) -> void:
 	if by.reach > 2.0:
 		_throw(by, target)
+		if by.zombie and by.zombie.type == &"cobb":
+			var others: Array[Fighter] = hands.filter(func(hand: Fighter) -> bool:
+				return hand != target and not hand.is_down and hand.position.distance_to(by.position) < by.reach * Fighter.TILE)
+			if not others.is_empty():
+				_throw(by, others[0])
 		return
 	_land(by, target)
 
@@ -311,7 +323,8 @@ func _throw(by: Fighter, target: Fighter) -> void:
 
 func _land(by: Fighter, target: Fighter) -> void:
 	var was_down := target.is_down
-	by.dealt += target.take_damage(by.damage * randf_range(1.0 - LUCK, 1.0 + LUCK))
+	var ambush := AMBUSH if by.zombie and by.zombie.type == &"rooty" and target.health == target.most_health else 1.0
+	by.dealt += target.take_damage(by.damage * ambush * randf_range(1.0 - LUCK, 1.0 + LUCK))
 	if by.zombie and target.is_down and not was_down:
 		Sound.buzz()
 	Sound.play("fall" if target.is_down and not was_down else "hit", 0.15)
@@ -324,6 +337,11 @@ func _land(by: Fighter, target: Fighter) -> void:
 						by.dealt += other.take_damage(by.damage * SPLASH)
 			&"brutus":
 				_push(target)
+			&"sprig":
+				var hurt: Array[Fighter] = zombies.filter(func(other: Fighter) -> bool: return not other.is_down)
+				hurt.sort_custom(func(a: Fighter, b: Fighter) -> bool: return a.health / a.most_health < b.health / b.most_health)
+				if not hurt.is_empty():
+					hurt[0].rest(by.damage * FRESH / hurt[0].most_health)
 			&"farmhand":
 				var behind: Fighter = null
 				for other in hands:
@@ -392,6 +410,20 @@ func use_move(by: Fighter) -> void:
 				var way := hand.position - by.position
 				return not hand.is_down and way.x > -0.5 * Fighter.TILE and way.x < CHARGE_REACH.x * Fighter.TILE \
 						and absf(way.y) < CHARGE_REACH.y * Fighter.TILE), CHARGE)
+		&"sprig":
+			for fighter in zombies:
+				if not fighter.is_down:
+					fighter.rest(RAIN)
+		&"rooty":
+			var toughest: Array[Fighter] = hands.filter(func(hand: Fighter) -> bool: return not hand.is_down)
+			toughest.sort_custom(func(a: Fighter, b: Fighter) -> bool: return a.health > b.health)
+			_hurt_all(by, toughest.slice(0, 1), BITE)
+		&"cobb":
+			_hurt_all(by, hands.filter(func(hand: Fighter) -> bool: return not hand.is_down), BIG_POP)
+		&"beamer":
+			for hand in hands:
+				if not hand.is_down:
+					hand.sleep = DAZZLE_SECONDS
 	by.charge = 0.0
 	moves_used += 1
 	Sound.play("level_up")

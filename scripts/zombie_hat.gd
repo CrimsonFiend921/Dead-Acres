@@ -6,7 +6,7 @@ extends Sprite2D
 ## Width of each kind's head, compared with the one the hats were drawn for.
 const SIZES: Dictionary[StringName, float] = {
 	&"shambo": 0.72, &"tommy": 0.85, &"corny": 0.5, &"punkin": 0.8, &"shroomy": 0.95, &"brutus": 0.72,
-	&"farmhand": 0.68,
+	&"farmhand": 0.68, &"sprig": 0.85, &"rooty": 0.7, &"cobb": 0.6, &"beamer": 0.75,
 }
 ## Middle of the top of the head in each picture, in its pixels.
 const HEADS: Dictionary[String, Vector2] = {
@@ -59,6 +59,34 @@ const HEADS: Dictionary[String, Vector2] = {
 	"farmhand_walk_4": Vector2(62, 11),
 	"farmhand_attack_1": Vector2(64, 11),
 	"farmhand_attack_2": Vector2(89, 11),
+	"rooty_idle": Vector2(62, 32),
+	"rooty_walk_1": Vector2(65, 32),
+	"rooty_walk_2": Vector2(74, 39),
+	"rooty_walk_3": Vector2(62, 33),
+	"rooty_walk_4": Vector2(60, 33),
+	"rooty_attack_1": Vector2(63, 32),
+	"rooty_attack_2": Vector2(122, 47),
+	"cobb_idle": Vector2(43, -15),
+	"cobb_walk_1": Vector2(47, -14),
+	"cobb_walk_2": Vector2(58, -15),
+	"cobb_walk_3": Vector2(47, -15),
+	"cobb_walk_4": Vector2(38, -14),
+	"cobb_attack_1": Vector2(27, -5),
+	"cobb_attack_2": Vector2(126, -14),
+	"sprig_idle": Vector2(51, 32),
+	"sprig_walk_1": Vector2(54, 32),
+	"sprig_walk_2": Vector2(72, 39),
+	"sprig_walk_3": Vector2(56, 34),
+	"sprig_walk_4": Vector2(47, 32),
+	"sprig_attack_1": Vector2(54, 40),
+	"sprig_attack_2": Vector2(115, 50),
+	"beamer_idle": Vector2(66, 9),
+	"beamer_walk_1": Vector2(72, 8),
+	"beamer_walk_2": Vector2(84, 8),
+	"beamer_walk_3": Vector2(71, 8),
+	"beamer_walk_4": Vector2(61, 10),
+	"beamer_attack_1": Vector2(56, 11),
+	"beamer_attack_2": Vector2(141, 12),
 }
 
 var _wearer: AnimatedSprite2D

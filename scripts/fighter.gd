@@ -93,6 +93,8 @@ static func from_zombie(of: Zombie, at_night: bool) -> Fighter:
 		stats[id] = of.stat(id)
 	if of.type == &"shroomy" and at_night:
 		stats["damage"] *= 1.5
+	if of.type == &"beamer" and not at_night:
+		stats["damage"] *= 1.5
 	var fighter := Fighter.new(of.type, 1.9, stats)
 	fighter.zombie = of
 	fighter.armor = 0.67 if of.type == &"punkin" else 1.0

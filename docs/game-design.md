@@ -306,6 +306,12 @@ Set in `scripts/zombie_types.gd`.
 | Shroomy | 6 | 150 | 40 min | 75 | 20 | 50% stronger at night | Tends graves: 10% sooner |
 | Brutus | 8 | 300 | 2 h | 220 | 32 | Knocks guards back | Plows |
 | Farmhand | 10 | 500, see below | 3 h | 160 | 26 | Stabs the one behind too | Plows, plants and harvests |
+| Sprig | 20 | 450 | 1 h | 140 | 16 | Every hit heals the most hurt zombie | Crops grow 5% faster |
+| Rooty | 24 | 700 | 2 h | 130 | 24 | Hits an unhurt guard twice as hard | Every tenth harvest gives a seed back |
+| Cobb | 32 | 1000 | 3 h | 115 | 20 | Throws at two guards at once | Harvests and plants |
+| Beamer | 38 | 1500 | 4 h | 210 | 30 | 50% stronger by day | Harvests give 10% more XP |
+
+Sprig, Rooty, Cobb and Beamer never leave their soil. They push it along.
 
 The farmhand grows from a seed. Each seed the player buys costs half as much again
 as the one before: 500, 750, 1130, 1690, 2530 and so on. His special move, the
@@ -322,6 +328,11 @@ fork charge, stabs everyone in front.
 | Chili | Fiery: 30% stronger | 55% stronger |
 | Eggplant | Velvety: 45% more health | 55% more health |
 | Garlic | Stinky: 25% more health, 20% stronger | 45% less harm |
+| Brain berry | Brainy: 25% more health, faster and stronger | 70% stronger |
+
+Brain berry seeds are never sold. From level 28 on, 1 or 2 harvests in 100 hide one.
+A berry takes 6 hours, sells for 220 gold, gives 70 XP and holds a brain. The dog,
+the order board and the daily challenges leave it alone.
 
 ### Shop
 
@@ -380,15 +391,16 @@ owns always work, and farms from before 0.57.0 keep all that they had reached.
 | 14 | Brutus, zombie training |
 | 16 | Water all, lamp post |
 | 18 | Farmhand seed, fountain |
-| 20 | Chili |
+| 20 | Chili, Sprig |
 | 22 | Land for 9 x 9, wheelbarrow |
-| 24 | Eggplant |
+| 24 | Eggplant, Rooty |
 | 26 | Monster barn, sentry fence |
-| 28 | Plant all |
+| 28 | Plant all, brain berry seeds in harvests |
 | 30 | Land for 10 x 10 |
-| 32 | Garlic |
+| 32 | Garlic, Cobb |
 | 34 | Windmill |
 | 36 | Fancy bush |
+| 38 | Beamer |
 | 40 | Gold Shambo |
 
 The last level is 100. From level 20 on, every level needs 150 XP more than the one

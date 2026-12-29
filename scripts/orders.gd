@@ -89,7 +89,7 @@ func restore(data: Dictionary) -> void:
 
 func _make(level: int, opens_at: float) -> Dictionary:
 	var kinds: Array = Prices.CROPS.keys().filter(
-		func(id: StringName) -> bool: return Unlocks.level_of(id) <= level and Seasons.sells(id))
+		func(id: StringName) -> bool: return Unlocks.level_of(id) <= level and Seasons.sells(id) and not Prices.RARE.has(id))
 	kinds.shuffle()
 	var wants: Dictionary[StringName, int] = {}
 	var gold := 0

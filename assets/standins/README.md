@@ -11,6 +11,8 @@ larger with the same proportions. Then remove its line here.
 | `../sprites/buildings/shop.png` | 440 x 470 | The shop building |
 | `../sprites/boosters/*.png` | About 180 x 230 | The five boosters |
 | `../sprites/paid/*.png` | About 230 x 240 | Looks, brains and gold in the Store that come later |
+| `../sprites/crops/brain_berry_*.png` | About 280 x 280 | Four pictures of the brain berry, on the strawberry plant. The harvest is final |
+| `../sprites/zombies/{sprig,rooty,cobb,beamer}_*.png` | About 260 x 240 | Poses made from one picture each. Good enough to keep |
 | `../intro/backdrop_wide.png` | As it is | The title screen on its side |
 | `clothes/shirt.svg`, `overalls.svg`, `fork.svg` | 320 x 320 | Closet cards, in white and grey. The game colors them |
 

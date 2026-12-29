@@ -50,6 +50,8 @@ const TIPS: Dictionary[StringName, String] = {
 	&"watering": "Tap a growing crop, then the watering can over it. Each crop can be watered once, and ripens sooner.",
 	&"zomb_gro": "The shop now sells bags of Zomb-Gro, in the Farm tab. One bag saves a growing crop half of its time.",
 	&"farmhand": "The Zombies menu now sells a rare seed. It grows a farmhand who plows, plants and harvests for you. Each seed costs more than the last.",
+	&"brain_berry": "Brain berry seeds are rare. Harvests hide one now and then, and nobody sells them. Every ripe berry has a brain in it!",
+	&"planted": "A new kind of zombie: Sprig never leaves the soil and pushes it along. Zombies like this take longer to grow, and they are worth it.",
 	&"editing": "Tap a plot, building or decoration to pick it up. Then drag it, rotate it or delete it. Tap Done when you like your farm.",
 	&"looking": "Drag with one finger to look around, and spread two fingers to zoom in.",
 	&"swiping": "Swipe over several plots to line them up. The farmer plows, plants or harvests them one after the other.",

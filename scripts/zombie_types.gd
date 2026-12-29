@@ -47,6 +47,27 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"ability": "Long fork: also stabs whoever stands right behind.",
 		"move": "Fork charge", "move_text": "stabs everyone in front",
 		"job": "Does it all: plows, plants and harvests."},
+	# These never leave their soil. They push it along.
+	&"sprig": {"title": "Sprig", "price": 450, "seconds": 60 * 60.0, "xp": 70,
+		"health": 140, "damage": 16, "speed": 1.0, "pause": 1.0, "reach": 1.0,
+		"ability": "Fresh: every hit heals the zombie who needs it most.",
+		"move": "Spring rain", "move_text": "gives every zombie a quarter of its health back",
+		"job": "Crops you plant grow 5% faster."},
+	&"rooty": {"title": "Rooty", "price": 700, "seconds": 2 * 60 * 60.0, "xp": 85,
+		"health": 130, "damage": 24, "speed": 1.6, "pause": 0.8, "reach": 1.0,
+		"ability": "Ambush: hits twice as hard while a guard is unhurt.",
+		"move": "Ankle bite", "move_text": "pops up under the toughest guard and bites hard",
+		"job": "Digs up seeds: every tenth harvest gives one back."},
+	&"cobb": {"title": "Cobb", "price": 1000, "seconds": 3 * 60 * 60.0, "xp": 110,
+		"health": 115, "damage": 20, "speed": 0.9, "pause": 1.4, "reach": 3.6,
+		"ability": "Double pop: throws kernels at two guards at once.",
+		"move": "Big pop", "move_text": "hits every guard on the field",
+		"job": "Harvests ripe crops and plants the chosen seed."},
+	&"beamer": {"title": "Beamer", "price": 1500, "seconds": 4 * 60 * 60.0, "xp": 140,
+		"health": 210, "damage": 30, "speed": 0.9, "pause": 1.0, "reach": 1.3,
+		"ability": "Sunny side: hits half again as hard by day.",
+		"move": "Bright light", "move_text": "dazzles every guard for 2 seconds",
+		"job": "Cheers for you: harvests give 10% more XP."},
 }
 
 ## What growing beside a crop can do to a zombie. The numbers multiply its own.
@@ -64,6 +85,7 @@ const MUTATIONS: Dictionary[StringName, Dictionary] = {
 	&"chili": {"title": "Fiery", "text": "30% stronger", "damage": 1.3, "tint": Color("ff9a80")},
 	&"eggplant": {"title": "Velvety", "text": "45% more health", "health": 1.45, "tint": Color("c9a0e8")},
 	&"garlic": {"title": "Stinky", "text": "25% more health, 20% stronger", "health": 1.25, "damage": 1.2, "tint": Color("f0ead0")},
+	&"brain_berry": {"title": "Brainy", "text": "25% more health, faster and stronger", "health": 1.25, "speed": 1.25, "damage": 1.25, "tint": Color("ffa8dc")},
 }
 ## How likely a crop beside the grave changes a zombie.
 const MUTATION_CHANCE := 0.5
@@ -83,6 +105,7 @@ const MEALS: Dictionary[StringName, Dictionary] = {
 	&"chili": {"text": "+55% damage", "damage": 1.55},
 	&"eggplant": {"text": "+55% health", "health": 1.55},
 	&"garlic": {"text": "-45% harm", "armor": 0.55},
+	&"brain_berry": {"text": "+70% damage", "damage": 1.7},
 }
 
 

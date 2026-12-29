@@ -20,6 +20,7 @@ const CROPS: Dictionary[StringName, int] = {
 	&"chili": 27,
 	&"eggplant": 38,
 	&"garlic": 55,
+	&"brain_berry": 70,
 }
 ## XP needed to go from level 1 to 2, from 2 to 3, and so on.
 const TO_NEXT: Array[int] = [10, 25, 60, 130, 230, 380, 600, 900, 1300,

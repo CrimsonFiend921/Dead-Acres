@@ -40,7 +40,7 @@ func _kinds() -> Array[StringName]:
 func _crops() -> Array[StringName]:
 	var crops: Array[StringName] = []
 	crops.assign(Farm.CROPS.keys().filter(func(id: StringName) -> bool:
-		return Unlocks.level_of(id) <= farm.experience.level and Seasons.sells(id)))
+		return Unlocks.level_of(id) <= farm.experience.level and Seasons.sells(id) and not Prices.RARE.has(id)))
 	return crops
 
 

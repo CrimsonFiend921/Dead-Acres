@@ -58,7 +58,8 @@ func _let_helpers_work() -> Array[Dictionary]:
 		var worker: Zombie = null
 		for zombie in farm.army.zombies:
 			if zombie.is_helping and not zombie.is_out() and (zombie.type == job
-					or zombie.type == ZombieTypes.FARMHAND and job != &"tommy" and worker == null):
+					or zombie.type == ZombieTypes.FARMHAND and job != &"tommy" and worker == null
+					or zombie.type == &"cobb" and job in [&"shambo", &"corny"] and worker == null):
 				worker = zombie
 		if worker == null:
 			continue

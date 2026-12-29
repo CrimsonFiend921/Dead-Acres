@@ -16,6 +16,11 @@ const LEVELS: Dictionary[StringName, int] = {
 	&"shroomy": 10,
 	&"brutus": 14,
 	&"farmhand": 18,
+	&"sprig": 20,
+	&"rooty": 24,
+	&"cobb": 32,
+	&"beamer": 38,
+	&"brain_berry": 28,
 	&"corn": 2,
 	&"well": 2,
 	&"order_board": 2,
@@ -56,6 +61,9 @@ const LEVELS: Dictionary[StringName, int] = {
 }
 
 
+## New since then, so nobody had them.
+const SINCE: Array[StringName] = [&"sprig", &"rooty", &"cobb", &"beamer", &"brain_berry"]
+
 ## Until version 0.56 there was something new at every level up to 20. Whoever got it
 ## by then keeps it: this is the level they had when that changed, or 0.
 static var early_level := 0
@@ -73,7 +81,7 @@ static func has(level: int, from: int) -> bool:
 
 ## Where it was until version 0.56.
 static func _early_level_of(id: StringName) -> int:
-	return mini(LEVELS.get(id, 1) / 2 + 1, 20)
+	return 99 if id in SINCE else mini(LEVELS.get(id, 1) / 2 + 1, 20)
 
 
 ## The level for buying the land that makes the farm this big.

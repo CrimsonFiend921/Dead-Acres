@@ -38,7 +38,9 @@ func select(crop_id: StringName) -> void:
 func refresh(inventory: Inventory, level: int) -> void:
 	_inventory = inventory
 	for id in _cards:
-		_cards[id].visible = Seasons.sells(id) or inventory.has_seed(id)
+		_cards[id].visible = inventory.has_seed(id) or Seasons.sells(id) and not Prices.RARE.has(id)
+		if not _cards[id].visible:
+			continue
 		if id == Prices.FREE_SEED:
 			_cards[id].set_note("Free")
 		elif inventory.has_seed(id):

@@ -23,6 +23,7 @@ const CROPS: Dictionary[StringName, String] = {
 	&"chili": "Chili",
 	&"eggplant": "Eggplant",
 	&"garlic": "Garlic",
+	&"brain_berry": "Brain berry",
 }
 ## Quick crops for playing now, slow ones for coming back later.
 const GROW_SECONDS: Dictionary[StringName, float] = {
@@ -39,6 +40,7 @@ const GROW_SECONDS: Dictionary[StringName, float] = {
 	&"chili": 3 * 60 * 60.0,
 	&"eggplant": 5 * 60 * 60.0,
 	&"garlic": 8 * 60 * 60.0,
+	&"brain_berry": 6 * 60 * 60.0,
 }
 ## From this level the game tells about seasons and holidays.
 const SEASON_LEVEL := 4
@@ -58,6 +60,11 @@ const SWIPEABLE: Array[Plot.State] = [Plot.State.EMPTY, Plot.State.PLOWED, Plot.
 const WHEEL_ZOOM := 1.1
 ## Bonuses from Punkin and Shroomy as helpers.
 const GUARD_BONUS := 0.1
+const SPRIG_TIME := 0.95
+const BEAMER_XP := 1.1
+const ROOTY_EVERY := 10
+## A harvest this rarely hides a brain berry seed.
+const RARE_CHANCE := 0.015
 const HINT_BOTTOM := 268.0
 const GUIDE_TOP := 268.0
 ## The same on a phone on its side.
@@ -101,6 +108,7 @@ var raids := Raids.new()
 ## When the farm was last saved, or 0 for a new one.
 var left_at := 0.0
 var golden_chance := GOLDEN_CHANCE
+var rare_chance := RARE_CHANCE
 var trophies := Trophies.new()
 var boosters := Boosters.new()
 var army := Army.new()
@@ -644,6 +652,8 @@ func _follow_daylight() -> void:
 		_guide.suggest(CropCare.ZOMB_GRO)
 	if experience.level >= Unlocks.level_of(ZombieTypes.FARMHAND):
 		_guide.suggest(ZombieTypes.FARMHAND)
+	if experience.level >= Unlocks.level_of(&"sprig"):
+		_guide.suggest(&"planted")
 	energy.refill()
 	if is_node_ready():
 		_follow_weather()
@@ -1653,6 +1663,8 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 			plot.grow_seconds *= Neighbors.WELL_TIME
 		plot.grow_seconds *= 1.0 - Perks.total(Perks.GROWTH, experience.level)
 		plot.grow_seconds *= Mastery.time(seed_id, records)
+		if army.has_helper(&"sprig"):
+			plot.grow_seconds *= SPRIG_TIME
 		if boosters.is_on(Boosters.GROWTH):
 			plot.grow_seconds *= Boosters.GROW_TIME
 	var bonus := _harvest_bonus(cell)
@@ -1680,6 +1692,8 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 			var brings_more := _has(&"wheelbarrow") and records.count(&"crops_harvested") % WHEELBARROW_EVERY == 0 and barn.store(crop_id)
 			var coins := _pay_bonus(crop_id, bonus, plot.position)
 			var earned := _boosted_xp(Experience.CROPS[crop_id])
+			if army.has_helper(&"beamer"):
+				earned = ceili(earned * BEAMER_XP)
 			_float("+%d XP" % earned, plot.position)
 			if coins > 0:
 				_float("+%d" % coins, plot.position, true, 1)
@@ -1695,6 +1709,11 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 					_hint.text += "\n+%d bonus gold" % coins
 				if brings_more:
 					_hint.text += "\nOne more from the wheelbarrow!"
+			_find_seeds(crop_id)
+			if Prices.RARE.has(crop_id):
+				inventory.add_brains(Prices.RARE[crop_id])
+				_hint.text = "%s harvested! It had a brain in it." % crop_name
+				hint = _hint.text
 			if is_golden:
 				_celebrate_gold(crop_id, plot.position)
 				hint = _hint.text
@@ -1705,6 +1724,19 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 		_hint.text = hint
 	_saver.save_soon()
 	return true
+
+
+## Rooty digs up a seed now and then, and any harvest can hide a rare one.
+func _find_seeds(crop_id: StringName) -> void:
+	if army.has_helper(&"rooty") and records.count(&"crops_harvested") % ROOTY_EVERY == 0 and Prices.SEED_PACKS.has(crop_id):
+		inventory.add(crop_id)
+	if experience.level < Unlocks.level_of(&"brain_berry") or Prices.RARE.has(crop_id) or randf() >= rare_chance:
+		return
+	inventory.add(&"brain_berry")
+	Sound.play("gift")
+	_hud.add_child(Confetti.new())
+	_guide.suggest(&"brain_berry")
+	_hint.text = "You found a brain berry seed! Plant it from Seeds."
 
 
 func _celebrate_gold(crop_id: StringName, at: Vector2) -> void:
@@ -1799,6 +1831,9 @@ func _use_seed(crop_id: StringName) -> void:
 
 
 func _say_seeds_are_out(crop_id: StringName) -> void:
+	if Prices.RARE.has(crop_id):
+		_hint.text = "No brain berry seeds left. Switch to another seed. Harvests hide a new one now and then."
+		return
 	_hint.text = "No %s seeds left. Switch to another seed, or buy more in the shop." % CROPS[crop_id].to_lower()
 
 
