@@ -37,6 +37,7 @@ func _init() -> void:
 	Weather.forced = Weather.CLEAR
 	Seasons.forced = &"summer"
 	Holidays.forced = Holidays.NONE
+	Daylight.forced_hour = 12.0
 
 
 func _finalize() -> void:

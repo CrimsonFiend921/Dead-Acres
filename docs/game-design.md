@@ -150,7 +150,9 @@ original. Nothing from the original game is reused.
 - **Knocked out, not lost:** beaten zombies regrow in a quarter of their normal
   time, without needing a grave.
 - **Day/night cycle:** the farm gets dark in the hour after 6pm local time and
-  is light again by 5am. Signs stay bright.
+  is light again by 5am. By day the grass is a sunny meadow, at night it is Jon's
+  night grassland, and in between one fades into the other. Invasions are as dark
+  as the farm. Fireflies only come out in the dark. Signs stay bright.
 - **Save system:** local save file (JSON) with one backup, written shortly
   after every change and again on pause/quit.
 - **Closet:** hats, shirts, overalls and tools for the farmer, bought with gold

@@ -35,7 +35,9 @@ const LANES := Vector2(0.52, 0.8)
 const END_PAUSE := 1.6
 ## How fast a battle goes after a tap on the speed button.
 const FAST := 2
-const NIGHT_COLOR := Color(0.62, 0.68, 0.95)
+const NIGHT_COLOR := Color(0.26, 0.42, 0.62)
+## Lighter than the yard, so that everyone who fights is easy to see.
+const NIGHT_FIGHTERS := Color(0.78, 0.84, 1.0)
 
 ## Things the battle stops for once, until the player does them.
 const LESSONS: Dictionary[StringName, String] = {
@@ -87,8 +89,8 @@ func _ready() -> void:
 	_field.y_sort_enabled = true
 	add_child(_field)
 	if _is_night:
-		_yard.modulate = NIGHT_COLOR
-		_field.modulate = NIGHT_COLOR.lerp(Color.WHITE, 0.5)
+		_yard.modulate = Color.WHITE.lerp(NIGHT_COLOR, Daylight.darkness())
+		_field.modulate = Color.WHITE.lerp(NIGHT_FIGHTERS, Daylight.darkness())
 	var top := VBoxContainer.new()
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	top.offset_top = 70

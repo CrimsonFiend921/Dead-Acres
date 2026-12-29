@@ -28,6 +28,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"goals": "Reach these goals as you play, and collect gold and brains for them here.",
 	&"brains": "You have a brain! Brains are rare. One wakes a knocked out zombie, or finishes a grave right away.",
 	&"weather": "The weather changes every few hours. Tap the cloud at the top to see what it does for your farm.",
+	&"night": "It gets dark on your farm when it gets dark outside. Graves work faster until the morning.",
 	&"season": "Each season has its own crop in the Store. Around holidays, the Store and the Closet have something special too.",
 	&"reminders": "Want to know when your crops are ripe? Turn on reminders in Settings, and your phone tells you.",
 	&"looking": "Drag with one finger to look around, and spread two fingers to zoom in.",

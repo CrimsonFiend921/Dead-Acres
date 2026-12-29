@@ -58,7 +58,10 @@ static func puddles() -> float:
 
 ## Shows the weather and the season on the farm itself.
 func dress(ground: Ground, at_once := false) -> void:
-	_drift.season = Seasons.now() if weather == Weather.CLEAR else &""
+	var season := Seasons.now()
+	# Fireflies only come out when it gets dark.
+	var floats := weather == Weather.CLEAR and (season != &"summer" or Daylight.is_night())
+	_drift.season = season if floats else &""
 	caps().set_shader_parameter("amount", snow())
 	if at_once:
 		ground.snow = snow()

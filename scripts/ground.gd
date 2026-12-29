@@ -3,7 +3,8 @@ extends Node2D
 ## The land under the farm: the backdrop, and a grid that only shows while the
 ## player places or moves something.
 
-const BACKDROP := preload("res://assets/backdrops/grassland_night.webp")
+const NIGHT := "res://assets/backdrops/grassland_night.webp"
+const DAY := "res://assets/standins/grassland_day.webp"
 ## How many times wider than the farm the backdrop is. Its bright middle is then
 ## about as large as the farm.
 const BACKDROP_SPAN := 4.0
@@ -38,6 +39,15 @@ var snow := 0.0:
 		snow = value
 		queue_redraw()
 
+## How dark it is, from 0 by day to 1 at night. In between, both backdrops show.
+var darkness := -1.0:
+	set(value):
+		darkness = value
+		# Only what shows stays in memory, because these pictures are large.
+		_day = null if darkness >= 1.0 else _day if _day else load(DAY)
+		_night = null if darkness <= 0.0 else _night if _night else load(NIGHT)
+		queue_redraw()
+
 var shows_grid := false:
 	set(value):
 		if shows_grid != value:
@@ -50,9 +60,12 @@ var highlighted := NO_CELL:
 		highlighted = value
 		queue_redraw()
 
+var _day: Texture2D
+var _night: Texture2D
+
 
 func _ready() -> void:
-	# The backdrop is painted as a night scene, so the evening doesn't darken it.
+	# The night backdrop is painted dark already, so the evening doesn't darken it.
 	var painted := CanvasItemMaterial.new()
 	painted.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = painted
@@ -65,7 +78,10 @@ func backdrop_rect() -> Rect2:
 
 
 func _draw() -> void:
-	draw_texture_rect(BACKDROP, backdrop_rect(), false)
+	if _day:
+		draw_texture_rect(_day, backdrop_rect(), false)
+	if _night:
+		draw_texture_rect(_night, backdrop_rect(), false, Color(1, 1, 1, darkness))
 	_draw_weather()
 	if shows_grid:
 		_draw_grid()

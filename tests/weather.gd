@@ -32,11 +32,13 @@ func _initialize() -> void:
 	# The ground and the roofs show it too.
 	for season: StringName in [&"spring", &"summer", &"autumn", &"winter"]:
 		Seasons.forced = season
+		Daylight.forced_hour = 22.0 if season == &"summer" else 12.0
 		await start(save)
 		await wait(1.0)
 		ok(farm._sky._drift.visible == (season != &"winter") and (farm._ground.snow > 0.0) == (season == &"winter"), "%s on the farm" % season)
 		await shot("w_" + season)
 	Seasons.forced = &"summer"
+	Daylight.forced_hour = 12.0
 	await start(save)
 	# It changes while playing.
 	Weather.forced = Weather.RAIN
