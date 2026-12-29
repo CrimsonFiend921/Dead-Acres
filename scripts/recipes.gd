@@ -1,17 +1,17 @@
 class_name Recipes
 extends RefCounted
 ## What a kitchen makes out of crops from the barn. A dish sells for about twice
-## as much as its crops, but it takes a while. Starting values, to tune by playing.
+## as much as its crops and pays their XP again, but it takes a while. Starting values, to tune by playing.
 
 ## `gold` and `xp` are paid when the player takes the dish out.
 const ALL: Dictionary[StringName, Dictionary] = {
-	&"juice": {"title": "Carrot juice", "wants": {&"carrot": 5}, "seconds": 2 * 60.0, "gold": 22, "xp": 3},
-	&"bread": {"title": "Sunflower bread", "wants": {&"sunflower": 4}, "seconds": 5 * 60.0, "gold": 50, "xp": 6},
-	&"popcorn": {"title": "Popcorn", "wants": {&"corn": 4}, "seconds": 10 * 60.0, "gold": 78, "xp": 9},
-	&"soup": {"title": "Tomato soup", "wants": {&"tomato": 4}, "seconds": 20 * 60.0, "gold": 140, "xp": 16},
-	&"potato_pie": {"title": "Potato pie", "wants": {&"potato": 3}, "seconds": 45 * 60.0, "gold": 190, "xp": 22},
-	&"stew": {"title": "Graveyard stew", "wants": {&"corn": 2, &"tomato": 2, &"potato": 2}, "seconds": 60 * 60.0, "gold": 245, "xp": 28},
-	&"pumpkin_pie": {"title": "Pumpkin pie", "wants": {&"pumpkin": 3}, "seconds": 90 * 60.0, "gold": 360, "xp": 40},
+	&"juice": {"title": "Carrot juice", "wants": {&"carrot": 5}, "seconds": 2 * 60.0, "gold": 22, "xp": 5},
+	&"bread": {"title": "Sunflower bread", "wants": {&"sunflower": 4}, "seconds": 5 * 60.0, "gold": 50, "xp": 8},
+	&"popcorn": {"title": "Popcorn", "wants": {&"corn": 4}, "seconds": 10 * 60.0, "gold": 78, "xp": 16},
+	&"soup": {"title": "Tomato soup", "wants": {&"tomato": 4}, "seconds": 20 * 60.0, "gold": 140, "xp": 28},
+	&"potato_pie": {"title": "Potato pie", "wants": {&"potato": 3}, "seconds": 45 * 60.0, "gold": 190, "xp": 36},
+	&"stew": {"title": "Graveyard stew", "wants": {&"corn": 2, &"tomato": 2, &"potato": 2}, "seconds": 60 * 60.0, "gold": 245, "xp": 46},
+	&"pumpkin_pie": {"title": "Pumpkin pie", "wants": {&"pumpkin": 3}, "seconds": 90 * 60.0, "gold": 360, "xp": 60},
 }
 
 

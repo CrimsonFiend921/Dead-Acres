@@ -29,13 +29,24 @@ func _initialize() -> void:
 			farm._bury(&"shambo")
 			ok(farm.structures[Vector2i(4, 1)].seconds_left() <= 102, "sooner in the fog")
 		await shot("w_" + weather)
+	# The ground and the roofs show it too.
+	for season: StringName in [&"spring", &"summer", &"autumn", &"winter"]:
+		Seasons.forced = season
+		await start(save)
+		await wait(1.0)
+		ok(farm._sky._drift.visible == (season != &"winter") and (farm._ground.snow > 0.0) == (season == &"winter"), "%s on the farm" % season)
+		await shot("w_" + season)
+	Seasons.forced = &"summer"
+	await start(save)
 	# It changes while playing.
 	Weather.forced = Weather.RAIN
 	farm._follow_weather()
 	await wait(3.5)
 	ok(farm._sky._view.visible and farm._sky._view.modulate.a == 1.0, "faded in")
+	ok(farm._ground.puddles > 0.4, "puddles")
 	Weather.forced = Weather.CLEAR
 	farm._follow_weather()
 	await wait(3.5)
 	ok(not farm._sky._view.visible and not farm._weather_button.visible, "cleared up")
+	ok(farm._ground.puddles == 0.0, "puddles are gone")
 	quit()

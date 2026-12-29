@@ -225,7 +225,7 @@ func _raise_dust() -> void:
 	var drift := dust.create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	for index in 7:
 		var puff := Sprite2D.new()
-		puff.texture = _puff()
+		puff.texture = puff()
 		puff.modulate = DUST_COLOR.lightened(randf_range(0.0, 0.3))
 		var side := lerpf(-1.0, 1.0, index / 6.0)
 		puff.position = Vector2(side * 60.0, randf_range(0.0, 26.0))
@@ -239,7 +239,7 @@ func _raise_dust() -> void:
 
 
 ## A soft round spot.
-static func _puff() -> Texture2D:
+static func puff() -> Texture2D:
 	if _puff_texture == null:
 		var fade := Gradient.new()
 		fade.set_color(0, Color(1, 1, 1, 0.75))

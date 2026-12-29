@@ -9,6 +9,13 @@ const FARM_SCENE := "res://scenes/farm.tscn"
 ## From the top of the barn and silo to the bottom of the backdrop, as a part of
 ## the backdrop's width. The logo goes in the sky above that.
 const FARM_HEIGHT := 1.255
+## The words painted on the buttons: where, how large, and what is behind them.
+const TITLES: Dictionary[String, Array] = {
+	"Store": ["Store", Rect2(0.12, 0.66, 0.76, 0.2), 36, Color("9b5d38")],
+	"Invasion": ["Invasion", Rect2(0.12, 0.66, 0.76, 0.2), 36, Color("9b5d38")],
+	"Play": ["Play", Rect2(0.2, 0.33, 0.58, 0.38), 104, Color("f4ab22")],
+	"HighScore": ["High Score", Rect2(0.24, 0.2, 0.7, 0.6), 36, Color("5b3a25")],
+}
 const LOGO_WIDTHS := Vector2(800, 1000)
 
 var _play_tween: Tween
@@ -35,6 +42,12 @@ func _ready() -> void:
 		button.pivot_offset = button.size / 2.0
 		button.button_down.connect(_squash.bind(button, 0.93))
 		button.button_up.connect(_squash.bind(button, 1.0))
+	for button: String in TITLES:
+		var about: Array = TITLES[button]
+		var picture: Control = _buttons.get_node(button)
+		var board := HudStyle.box(about[3], about[3], 0)
+		board.set_corner_radius_all(12)
+		picture.add_child(TitlePlate.new(about[0], about[1], picture.size, about[2], board))
 	_play.pressed.connect(_start_game)
 	_store.pressed.connect(func() -> void:
 		BottomMenu.opening = &"store"

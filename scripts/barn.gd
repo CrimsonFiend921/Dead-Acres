@@ -30,6 +30,10 @@ var silos := 0
 var crops: Dictionary[StringName, int] = {}
 
 
+func _init() -> void:
+	material = FarmSky.caps()
+
+
 static func texture(at_level := 0) -> Texture2D:
 	return LEVELS[at_level]["art"]
 

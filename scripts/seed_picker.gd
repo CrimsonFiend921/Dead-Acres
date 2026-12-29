@@ -1,5 +1,5 @@
 class_name SeedPicker
-extends GridContainer
+extends HFlowContainer
 ## The seed cards in the bottom menu. One seed is always selected. A card the
 ## player has no seeds for leads to the Store.
 
@@ -14,7 +14,8 @@ var _inventory: Inventory
 
 ## `crops` maps a crop id to its display name.
 func setup(crops: Dictionary[StringName, String]) -> void:
-	columns = CardTabs.COLUMNS
+	custom_minimum_size.x = CardTabs.WIDTH
+	last_wrap_alignment = LAST_WRAP_ALIGNMENT_CENTER
 	add_theme_constant_override("h_separation", CardTabs.GAP)
 	add_theme_constant_override("v_separation", CardTabs.GAP)
 	var group := ButtonGroup.new()
@@ -50,10 +51,10 @@ func refresh(inventory: Inventory, level: int) -> void:
 		_cards[id].set_enabled(true)
 
 
-## Room for the rows beyond the first two.
+## Room for the rows beyond the usual ones.
 func extra_height() -> float:
 	var shown := get_children().filter(func(card: Control) -> bool: return card.visible).size()
-	return maxi(0, ceili(float(shown) / columns) - 2) * CardTabs.ROW_HEIGHT
+	return maxi(0, ceili(float(shown) / CardTabs.COLUMNS) - CardTabs.MOST_ROWS) * CardTabs.ROW_HEIGHT
 
 
 static func packet(crop_id: StringName) -> Texture2D:

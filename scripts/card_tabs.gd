@@ -6,14 +6,11 @@ const WIDTH := 1008.0
 const TAB_HEIGHT := 80.0
 const COLUMNS := 3
 const GAP := 18
-## Two rows of cards, so the tabs stay put when a page has only one.
-const PAGE_HEIGHT := 318.0
-## More rows make the menu taller, up to this many. The rest scrolls.
+## This many rows fit, and the rest scrolls. Every page is this tall, so that
+## the tabs stay put.
 const MOST_ROWS := 3
 const ROW_HEIGHT := PictureCard.CARD_SIZE.y + GAP
-
-## Room for the rows beyond the first two, for every tab.
-var extra_height := 0.0
+const PAGE_HEIGHT := ROW_HEIGHT * MOST_ROWS - GAP
 
 var _tabs := HBoxContainer.new()
 var _group := ButtonGroup.new()
@@ -28,16 +25,22 @@ func _init() -> void:
 	add_child(_tabs)
 
 
+## Rows of cards. A last row that isn't full sits in the middle.
+static func rows_of_cards() -> HFlowContainer:
+	var rows := HFlowContainer.new()
+	rows.custom_minimum_size.x = WIDTH
+	rows.last_wrap_alignment = FlowContainer.LAST_WRAP_ALIGNMENT_CENTER
+	rows.add_theme_constant_override("h_separation", GAP)
+	rows.add_theme_constant_override("v_separation", GAP)
+	return rows
+
+
 ## Adds a tab with cards.
 func add_tab(tab: String, cards: Array[PictureCard]) -> void:
-	var page := GridContainer.new()
-	page.columns = COLUMNS
-	page.add_theme_constant_override("h_separation", GAP)
-	page.add_theme_constant_override("v_separation", GAP)
+	var page := rows_of_cards()
 	for card in cards:
 		page.add_child(card)
 	var rows := ceili(float(cards.size()) / COLUMNS)
-	extra_height = maxf(extra_height, (mini(rows, MOST_ROWS) - 2) * ROW_HEIGHT)
 	if rows <= MOST_ROWS:
 		add_page(tab, page)
 		return
@@ -57,8 +60,7 @@ func add_page(tab: String, page: Control) -> void:
 	_buttons[tab] = button
 	_tabs.add_child(button)
 	_pages[tab] = page
-	for other: Control in _pages.values():
-		other.custom_minimum_size.y = PAGE_HEIGHT + extra_height
+	page.custom_minimum_size.y = PAGE_HEIGHT
 	add_child(page)
 	if _pages.size() == 1:
 		show_tab(tab)

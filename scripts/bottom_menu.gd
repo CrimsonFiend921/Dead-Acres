@@ -3,10 +3,9 @@ extends Panel
 ## The menu that slides up from the bottom when the player taps an icon. It
 ## shows one page at a time and stays off screen the rest of the time.
 
-const HEIGHT := 520.0
+const HEIGHT := 788.0
 ## Menus that need more room than the others.
-const TALL: Dictionary[StringName, float] = {&"building": 620.0, &"store": 620.0,
-	&"zombies": 620.0, &"zompedia": 620.0, &"invasion": 950.0, &"closet": 620.0}
+const TALL: Dictionary[StringName, float] = {&"invasion": 950.0}
 const SLIDE_SECONDS := 0.2
 
 ## The menu to open as soon as the farm appears, or empty.
@@ -57,9 +56,6 @@ func open(menu: StringName) -> void:
 	current = menu
 	var raised := -offset_top / _height
 	_height = TALL.get(menu, HEIGHT)
-	var tabs := _pages[menu].get_child(0) as CardTabs
-	if tabs:
-		_height += tabs.extra_height
 	if menu == &"seeds":
 		_height += seeds.extra_height()
 	_set_raised(raised)

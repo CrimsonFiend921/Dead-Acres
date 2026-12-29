@@ -12,6 +12,9 @@ const TOP := 268.0
 const BOTTOM := 40.0
 const GAP := 16
 const PRESSED_SCALE := 0.9
+## Where the titles are painted, as a part of the picture.
+const TITLE_PART := Rect2(0.03, 0.755, 0.94, 0.245)
+const RIBBON := Color("2b2f45")
 
 ## Where the chosen crop goes on the front of the seed bag.
 const BAG_FRONT := Rect2(74, 85, 68, 68)
@@ -105,6 +108,9 @@ func _make_icon(menu: StringName) -> TextureButton:
 	button.button_down.connect(_squash.bind(button, PRESSED_SCALE))
 	button.button_up.connect(_squash.bind(button, 1.0))
 	button.pressed.connect(icon_pressed.emit.bind(menu))
+	var ribbon := HudStyle.box(RIBBON, HudStyle.CARD, 3)
+	ribbon.set_corner_radius_all(16)
+	button.add_child(TitlePlate.new(TITLES[menu], TITLE_PART, BUTTON_SIZE, 34, ribbon))
 	if menu == &"seeds":
 		_seed.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		_seed.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

@@ -56,6 +56,9 @@ const MAX_ZOOM := 1.5
 ## The farm with this much room beside it fills the width of the screen, so the
 ## view zooms out as the farm grows.
 const VIEW_MARGIN := 1.04
+## Screens taller than this shape show the farm up to this much larger.
+const USUAL_SHAPE := 16.0 / 9.0
+const CLOSEST := 1.16
 ## How much further out than that the player can zoom.
 const ZOOM_OUT := 0.8
 const ZOOM_SECONDS := 1.2
@@ -468,6 +471,7 @@ func _follow_weather(at_once := false) -> void:
 		Sound.play_ambience("rain" if weather == Weather.RAIN and _invasion == null else "")
 	elif weather == Weather.CLEAR:
 		_weather_button.hide()
+	_sky.dress(_ground, at_once)
 	if not Weather.is_wet():
 		return
 	for plot: Plot in plots.values():
@@ -1058,7 +1062,10 @@ func _fit_view() -> void:
 
 
 func _fitting_zoom() -> float:
-	return get_viewport_rect().size.x / (FarmMap.TILE.x * farm_size * VIEW_MARGIN)
+	var screen := get_viewport_rect().size
+	# Tall screens come closer, which leaves less empty grass above and below.
+	var closer := clampf(screen.y / screen.x / USUAL_SHAPE, 1.0, CLOSEST)
+	return screen.x / (FarmMap.TILE.x * farm_size * VIEW_MARGIN) * closer
 
 
 ## What the next farm size costs, or 0 once the farm is as big as it gets.

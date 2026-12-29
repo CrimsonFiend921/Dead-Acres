@@ -10,6 +10,11 @@ const BACKDROP_SPAN := 4.0
 const GRID_FILL: Array[Color] = [Color(0.8, 1.0, 0.7, 0.16), Color(0.8, 1.0, 0.7, 0.07)]
 const GRID_LINE := Color(0.9, 1.0, 0.8, 0.4)
 const HIGHLIGHT := Color(1, 1, 0.75, 0.3)
+const PUDDLES := 9
+const PUDDLE := Color(0.5, 0.72, 0.95, 0.34)
+const SHINE := Color(0.9, 0.97, 1.0, 0.4)
+const SNOW_PATCHES := 46
+const SNOW := Color(0.9, 0.95, 1.0, 0.5)
 const NO_CELL := Vector2i(-1, -1)
 
 var farm_size := 0:
@@ -21,6 +26,16 @@ var farm_size := 0:
 var backdrop_size := 1.0:
 	set(value):
 		backdrop_size = value
+		queue_redraw()
+
+## How wet it is and how much snow lies around, from 0 to 1.
+var puddles := 0.0:
+	set(value):
+		puddles = value
+		queue_redraw()
+var snow := 0.0:
+	set(value):
+		snow = value
 		queue_redraw()
 
 var shows_grid := false:
@@ -51,10 +66,40 @@ func backdrop_rect() -> Rect2:
 
 func _draw() -> void:
 	draw_texture_rect(BACKDROP, backdrop_rect(), false)
+	_draw_weather()
 	if shows_grid:
 		_draw_grid()
 	if highlighted != NO_CELL:
 		draw_colored_polygon(FarmMap.diamond(highlighted), HIGHLIGHT)
+
+
+## Puddles and snow around and under the farm, always at the same spots.
+func _draw_weather() -> void:
+	var luck := RandomNumberGenerator.new()
+	luck.seed = 9
+	var reach := farm_size + 5.0
+	if snow > 0.0:
+		var soft := Plot.puff()
+		for index in SNOW_PATCHES:
+			var at := FarmMap.to_world(Vector2(luck.randf(), luck.randf()) * reach * 1.5 - Vector2.ONE * (2.5 + reach * 0.25))
+			var size := Vector2(luck.randf_range(300, 620), luck.randf_range(120, 230))
+			draw_texture_rect(soft, Rect2(at - size / 2.0, size), false, Color(SNOW, SNOW.a * snow))
+	if puddles <= 0.0:
+		return
+	luck.seed = 4
+	for index in PUDDLES:
+		var at := FarmMap.to_world(Vector2(luck.randf(), luck.randf()) * reach - Vector2.ONE * 2.5)
+		var size := Vector2(luck.randf_range(70, 120), luck.randf_range(24, 38)) * (0.5 + 0.5 * puddles)
+		_draw_puddle(at, size, Color(PUDDLE, PUDDLE.a * puddles))
+		_draw_puddle(at + size * Vector2(0.55, 0.45), size * 0.6, Color(PUDDLE, PUDDLE.a * puddles))
+		draw_line(at + size * Vector2(-0.5, -0.35), at + size * Vector2(0.1, -0.5), Color(SHINE, SHINE.a * puddles), 5.0, true)
+
+
+func _draw_puddle(at: Vector2, size: Vector2, color: Color) -> void:
+	var edge := PackedVector2Array()
+	for index in 24:
+		edge.append(at + Vector2.from_angle(index * TAU / 24) * size)
+	draw_colored_polygon(edge, color)
 
 
 func _draw_grid() -> void:

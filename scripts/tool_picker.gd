@@ -18,7 +18,7 @@ var _remove := PictureCard.new("Remove", preload("res://assets/sprites/ui/close.
 
 
 func _init() -> void:
-	columns = CardTabs.COLUMNS
+	columns = 2
 	add_theme_constant_override("h_separation", CardTabs.GAP)
 	add_theme_constant_override("v_separation", CardTabs.GAP)
 	_move.pressed.connect(move_pressed.emit)

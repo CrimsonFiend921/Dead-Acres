@@ -13,11 +13,11 @@ const PETS_TAB := "Decor"
 ## How many seed packs one tap can buy.
 const PACKS: Array[int] = [1, 5, 10]
 
-## Chosen on the last card of the seeds.
+## Chosen with the button under the seeds.
 var packs := PACKS[0]
 
 var _cards: Dictionary[StringName, PictureCard] = {}
-var _packs := PictureCard.new("Packs", SeedPicker.packet(Prices.FREE_SEED))
+var _packs := HudStyle.button("", Vector2(780, 92), 34, HudStyle.SELECTED)
 var _land := PictureCard.new("More land", preload("res://assets/sprites/terrain/grass_tile.png"))
 
 
@@ -30,8 +30,15 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 	_packs.pressed.connect(func() -> void:
 		packs = PACKS[(PACKS.find(packs) + 1) % PACKS.size()]
 		packs_changed.emit())
-	seeds.append(_packs)
-	add_tab(SEEDS, seeds)
+	var rows := CardTabs.rows_of_cards()
+	for card in seeds:
+		rows.add_child(card)
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 28)
+	page.add_child(rows)
+	_packs.size_flags_horizontal = SIZE_SHRINK_CENTER
+	page.add_child(_packs)
+	add_page(SEEDS, page)
 	for tab in BuildPicker.TABS:
 		var cards: Array[PictureCard] = []
 		if tab == LAND_TAB:
@@ -75,7 +82,7 @@ func refresh(inventory: Inventory, level: int, land_price: int) -> void:
 		var count := Prices.pack_size(id) * bought
 		card.set_price(Prices.in_store(id) * bought, "" if count == 1 else ("%d for" if bought == 1 else "x%d") % count)
 		card.set_enabled(inventory.can_buy(id, bought))
-	_packs.set_note("%d at a time" % packs)
+	_packs.text = "Buy %d at a time. Tap to change" % packs
 	if land_price > 0:
 		_land.set_price(land_price)
 	else:
