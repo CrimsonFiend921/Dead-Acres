@@ -40,9 +40,6 @@ const BADGE_TOUCH := 34.0
 ## Crops lean this far to each side in the wind, at the top of a plant 100 high.
 const SWAY := preload("res://assets/shaders/sway.gdshader")
 const DUST_COLOR := Color("b98a5e")
-## The light behind a golden crop.
-const GLOW := Rect2(-150, -170, 300, 260)
-const GLOW_COLOR := Color(1.0, 0.85, 0.3, 0.9)
 const HARVEST_EFFECT := preload("res://assets/sprites/effects/harvest_sparkle.png")
 
 var state := State.EMPTY
@@ -99,6 +96,7 @@ var _peek := 0.0
 var _stages: Array[Texture2D] = []
 var _bounce: Tween
 var _sign := PlotSign.new()
+var _shine: GoldenShine
 ## The plant, apart from its soil so that only the plant sways.
 var _crop := Node2D.new()
 
@@ -289,6 +287,13 @@ func shines() -> bool:
 func _show_gold() -> void:
 	if _wind:
 		_crop.material = _golden_wind if shines() else _wind
+		if shines() and _shine == null:
+			_shine = GoldenShine.new()
+			add_child(_shine)
+			move_child(_shine, 0)
+		elif not shines() and _shine:
+			_shine.queue_free()
+			_shine = null
 	queue_redraw()
 
 
@@ -360,8 +365,6 @@ func _draw() -> void:
 		for grain in GRAINS:
 			draw_circle(grain, 6.5, HudStyle.TEXT)
 			draw_circle(grain, 4.5, GRAIN_COLOR)
-	if shines():
-		draw_texture_rect(puff(), GLOW, false, GLOW_COLOR)
 	if is_matched or is_lined_up:
 		var edge := FarmMap.diamond(Vector2.ZERO)
 		edge.append(edge[0])

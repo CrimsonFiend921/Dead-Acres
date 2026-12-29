@@ -97,7 +97,7 @@ func _make_row(level: int) -> Control:
 	var perk := Perks.at_level(level)
 	if not perk.is_empty():
 		things.add_child(_make_thing(Perks.PICTURES[perk], Perks.TEXTS[perk], PERK_WIDTH))
-		row.add_child(_make_thing(Perks.PICTURES[Perks.GOLD], "+%s" % HudStyle.number(Perks.gold(level)), GOLD_WIDTH))
+		row.add_child(_make_thing(HudStyle.COIN, "+%s" % HudStyle.number(Perks.gold(level)), GOLD_WIDTH))
 	if level > 1:
 		var brains := _make_thing(LevelPanel.BRAIN, "+%d" % Experience.brains(level), BRAINS_WIDTH)
 		row.add_child(brains)

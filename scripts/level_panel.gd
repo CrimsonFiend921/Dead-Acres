@@ -12,7 +12,7 @@ var _news := HudStyle.label("", 38)
 var _grid := GridContainer.new()
 var _brains := HBoxContainer.new()
 var _brain_text := HudStyle.label("", 38)
-var _coin := HudStyle.picture(Perks.PICTURES[Perks.GOLD], Vector2(56, 56))
+var _coin := HudStyle.picture(HudStyle.COIN, Vector2(56, 56))
 var _gold_text := HudStyle.label("", 38)
 var _next := HudStyle.paragraph("", 32, 700.0)
 
@@ -78,9 +78,9 @@ static func picture_of(id: StringName) -> Texture2D:
 		CropCare.ZOMB_GRO:
 			return CropCare.BAG
 		&"land_9", &"land_10":
-			return preload("res://assets/sprites/terrain/grass_tile.png")
+			return preload("res://assets/sprites/hud/reward_land.png")
 		Zombie.TRAINING:
-			return preload("res://assets/sprites/zombies/brutus_attack_1.png")
+			return preload("res://assets/sprites/hud/reward_training.png")
 		&"barn_3":
 			return Barn.texture(3)
 	return Structure.texture(id)

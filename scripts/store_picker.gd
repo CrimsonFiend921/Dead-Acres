@@ -27,7 +27,7 @@ var _level := 1
 var _land_price := 0
 var _land_level := 0
 var _packs := HudStyle.button("", Vector2(780, 92), 34, HudStyle.CARD)
-var _land := PictureCard.new("More land", preload("res://assets/sprites/terrain/grass_tile.png"))
+var _land := PictureCard.new("More land", preload("res://assets/sprites/hud/reward_land.png"))
 
 
 ## `crops` maps a crop id to its display name.

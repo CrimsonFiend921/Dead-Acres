@@ -23,11 +23,11 @@ const TEXTS: Dictionary[StringName, String] = {
 	CHEST: "A chest, and one more training",
 }
 const PICTURES: Dictionary[StringName, Texture2D] = {
-	GOLD: preload("res://assets/sprites/ui/gold_coin.png"),
-	ROOM: preload("res://assets/sprites/buildings/barn_monster.png"),
-	GROWTH: preload("res://assets/sprites/hud/timer.png"),
-	STRENGTH: preload("res://assets/sprites/zombies/brutus_attack_1.png"),
-	CHEST: preload("res://assets/sprites/menus/gift_daily_reward.png"),
+	GOLD: preload("res://assets/sprites/hud/reward_gold.png"),
+	ROOM: preload("res://assets/sprites/hud/reward_room.png"),
+	GROWTH: preload("res://assets/sprites/hud/reward_growth.png"),
+	STRENGTH: preload("res://assets/sprites/hud/reward_strength.png"),
+	CHEST: preload("res://assets/sprites/hud/reward_chest.png"),
 }
 ## Gold for reaching a level, for each of its number, and for a chest.
 const LEVEL_GOLD := 25

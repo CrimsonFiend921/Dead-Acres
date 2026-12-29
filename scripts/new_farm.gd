@@ -9,7 +9,7 @@ const XP_BONUS := 0.2
 const MOST_MOONS := 3
 ## Counted in Records, like everything else that stays.
 const MOONS := &"harvest_moons"
-const PICTURE := preload("res://assets/sprites/effects/moon_stars.png")
+const PICTURE := preload("res://assets/sprites/hud/harvest_moon.png")
 
 
 static func moons(records: Records) -> int:
