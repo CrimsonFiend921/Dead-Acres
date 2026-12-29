@@ -1,7 +1,7 @@
 class_name Guide
 extends PanelContainer
 ## The tutorial. It walks new players through every first step, from the barn to
-## the first invasion, with an arrow at what to tap. It also explains each menu
+## the first invasion, with a zombie hand at what to tap. It also explains each menu
 ## the first time it is opened. Settings can turn it off.
 
 signal turned_off

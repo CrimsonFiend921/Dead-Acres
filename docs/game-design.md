@@ -136,7 +136,7 @@ original. Nothing from the original game is reused.
   Missing a day loses nothing.
 - **Farm dog:** sold in the Store. Up to 3 times a day it barks at a spot, and a
   tap there digs up gold, seeds or, rarely, a brain.
-- **Tutorials:** a card and a bouncing arrow lead new players through every first
+- **Tutorials:** a card and a bouncing zombie hand lead new players through every first
   step, from the first barn to the first invasion. Steps already taken are skipped.
   Each menu, the barn, the order board and more explain themselves the first time
   they are opened, and the first dreaming zombie and the first charged zombie stop

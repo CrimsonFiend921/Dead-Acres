@@ -8,6 +8,9 @@ the bottom center. To replace one, keep that size and the file name. The game
 draws the chosen crop on the front of the blank bag in `seeds.png`, at
 `BAG_FRONT` in `scripts/menu_icons.gd`.
 
+`tutorial_hand.png` (214 x 480) points at what to tap in the tutorial. Its
+fingertip is at `FINGERTIP` in `scripts/pointer.gd`.
+
 `goals.png` is a stand-in made by Claude: a trophy over a banner that says Goals.
 
 `energy.svg` is a stand-in for the bolt on the energy bar. The bars themselves

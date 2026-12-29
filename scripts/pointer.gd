@@ -1,11 +1,11 @@
 class_name Pointer
 extends Control
-## A bouncing arrow that points down at what the player should tap next. A
-## stand-in drawn by code.
+## A bouncing zombie hand that points down at what the player should tap next.
 
-const COLOR := Color("ffd23f")
-const SHAPE: Array[Vector2] = [Vector2(0, 0), Vector2(-46, -52), Vector2(-20, -52), Vector2(-20, -104),
-	Vector2(20, -104), Vector2(20, -52), Vector2(46, -52)]
+const HAND := preload("res://assets/icons/tutorial_hand.png")
+const HAND_SIZE := Vector2(89, 200)
+## Where the fingertip is in the picture, at the size above.
+const FINGERTIP := Vector2(57, 200)
 const BOUNCE := 22.0
 const BOUNCES_PER_SECOND := 1.4
 
@@ -29,10 +29,4 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var beat := absf(sin(Time.get_ticks_msec() / 1000.0 * PI * BOUNCES_PER_SECOND))
-	var corners := PackedVector2Array(SHAPE)
-	for index in corners.size():
-		corners[index].y -= 8.0 + beat * BOUNCE
-	draw_colored_polygon(corners, COLOR)
-	corners.append(corners[0])
-	draw_polyline(corners, HudStyle.TEXT, 9.0, true)
-	draw_circle(corners[0], 4.5, HudStyle.TEXT)
+	draw_texture_rect(HAND, Rect2(-FINGERTIP - Vector2(0, 8.0 + beat * BOUNCE), HAND_SIZE), false)
