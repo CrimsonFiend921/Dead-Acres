@@ -23,11 +23,16 @@ const SOIL := preload("res://assets/sprites/terrain/dirt_plot_empty.png")
 const MATCH_COLOR := Color(1.0, 0.83, 0.25, 0.75)
 ## Unplowed soil is the same tile, dried out.
 const DRY_TINT := Color(1.5, 1.75, 1.9)
+## Watered soil is darker, and Zomb-Gro leaves green grains on it.
+const WET_TINT := Color(0.68, 0.7, 0.8)
+const GRAIN_COLOR := Color("a6e84f")
+const GRAINS: Array[Vector2] = [Vector2(-84, 2), Vector2(-52, 24), Vector2(-14, 40), Vector2(30, 36), Vector2(66, 16),
+	Vector2(92, -4), Vector2(-60, -14), Vector2(56, -20)]
 const DIRT_EFFECT := preload("res://assets/sprites/effects/dirt_particles.png")
 ## A new planting shows its seed packet this long before it sprouts.
 const PACKET_SECONDS := 2.0
 ## How long a tap shows the time a crop still needs.
-const PEEK_SECONDS := 4.0
+const PEEK_SECONDS := 5.0
 ## A finger this close to the ripe badge means the badge.
 const BADGE_TOUCH := 34.0
 ## Crops lean this far to each side in the wind, at the top of a plant 100 high.
@@ -56,8 +61,16 @@ var growth := 0.0:
 		if was_small != (growth < 0.5):
 			_crop.queue_redraw()
 
-## A helper watered this crop already.
-var is_watered := false
+## This crop had water already, from the player, a helper or the rain.
+var is_watered := false:
+	set(value):
+		is_watered = value
+		queue_redraw()
+## The player gave this crop a bag of Zomb-Gro.
+var is_fed := false:
+	set(value):
+		is_fed = value
+		queue_redraw()
 
 var pressed := false:
 	set(value):
@@ -153,7 +166,7 @@ func tap(seed_id: StringName) -> bool:
 			_pop(_stages[Stage.HARVESTED], CROP_SCALE * Sprites.crop_scale(crop_id), 130.0)
 			set_state(State.EMPTY)
 		_:
-			_peek = PEEK_SECONDS
+			peek()
 			wobble()
 			return false
 	wobble()
@@ -166,6 +179,58 @@ func water(part: float) -> void:
 	planted_at -= grow_seconds * part
 	_pop(HARVEST_EFFECT, EFFECT_SCALE, 60.0)
 	wobble()
+
+
+## The same for a bag of Zomb-Gro.
+func feed(part: float) -> void:
+	is_fed = true
+	planted_at -= grow_seconds * part
+	wobble()
+
+
+## Shows the time the crop still needs for a while.
+func peek() -> void:
+	_peek = PEEK_SECONDS
+
+
+func is_peeking() -> bool:
+	return is_growing() and _peek > 0.0
+
+
+## The top of the drawn crop, from the plot's center.
+func crop_top() -> float:
+	if crop_id.is_empty():
+		return 0.0
+	return CROP_BASE - _stages[Stage.MID].get_height() * CROP_SCALE * Sprites.crop_scale(crop_id)
+
+
+## Tips a picture over the crop, and drops fall out of it.
+func sprinkle(texture: Texture2D, drops: Color) -> void:
+	var tool := Sprite2D.new()
+	tool.texture = texture
+	tool.scale = Vector2.ONE * 0.62
+	tool.position = Vector2(66, crop_top() - 30.0)
+	tool.z_index = 3
+	add_child(tool)
+	var tip := tool.create_tween()
+	tip.tween_property(tool, "rotation", -0.5, 0.2).set_ease(Tween.EASE_OUT)
+	tip.tween_interval(0.5)
+	tip.tween_property(tool, "modulate:a", 0.0, 0.2)
+	tip.tween_callback(tool.queue_free)
+	for index in 12:
+		var drop := Sprite2D.new()
+		drop.texture = puff()
+		drop.modulate = drops
+		drop.scale = Vector2(0.12, 0.17)
+		drop.position = Vector2(randf_range(-46.0, 14.0), crop_top() - 10.0)
+		drop.z_index = 3
+		drop.hide()
+		add_child(drop)
+		var fall := drop.create_tween()
+		fall.tween_interval(0.12 + index * 0.045)
+		fall.tween_callback(drop.show)
+		fall.tween_property(drop, "position:y", randf_range(10.0, 40.0), 0.3).set_ease(Tween.EASE_IN)
+		fall.tween_callback(drop.queue_free)
 
 
 ## Takes an unripe crop out again. The plot stays plowed for the next seed.
@@ -183,6 +248,7 @@ func set_state(new_state: State, new_crop: StringName = crop_id) -> void:
 	if crop_id.is_empty():
 		is_matched = false
 		is_watered = false
+		is_fed = false
 	_stages = Sprites.crop_stages(crop_id) if crop_id else ([] as Array[Texture2D])
 	if state == State.READY:
 		_sign.show_ripe()
@@ -255,8 +321,12 @@ static func puff() -> Texture2D:
 func _draw() -> void:
 	if pressed:
 		draw_set_transform(Vector2(0, PRESSED_OFFSET))
-	var tint := DRY_TINT if state == State.EMPTY else Color.WHITE
+	var tint := DRY_TINT if state == State.EMPTY else WET_TINT if is_watered else Color.WHITE
 	draw_texture_rect(SOIL, soil_rect(), false, tint)
+	if is_fed:
+		for grain in GRAINS:
+			draw_circle(grain, 6.5, HudStyle.TEXT)
+			draw_circle(grain, 4.5, GRAIN_COLOR)
 	if is_matched:
 		var edge := FarmMap.diamond(Vector2.ZERO)
 		edge.append(edge[0])

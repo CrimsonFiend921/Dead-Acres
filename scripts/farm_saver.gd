@@ -47,7 +47,7 @@ func save_now() -> void:
 			"state": Plot.State.find_key(plot.state),
 			"crop": plot.crop_id, "planted_at": plot.planted_at,
 			"grow_seconds": plot.grow_seconds, "matched": plot.is_matched,
-			"watered": plot.is_watered,
+			"watered": plot.is_watered, "fed": plot.is_fed,
 		})
 	var saved_structures: Array[Dictionary] = []
 	for cell in farm.structures:
@@ -148,4 +148,5 @@ func _restore_plot(plot: Plot, saved: Dictionary) -> void:
 			plot.planted_at = minf(saved["planted_at"], Time.get_unix_time_from_system())
 			plot.is_matched = saved.get("matched", false)
 			plot.is_watered = saved.get("watered", false)
+			plot.is_fed = saved.get("fed", false)
 	plot.set_state(state, crop_id)

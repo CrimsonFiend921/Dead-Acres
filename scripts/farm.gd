@@ -168,6 +168,7 @@ var _saver := FarmSaver.new(self)
 var _view := FarmView.new(self)
 var _builder := FarmBuilder.new(self)
 var _keeper := ZombieKeeper.new(self)
+var _care := CropCare.new(self)
 
 @onready var _ground: Ground = $Ground
 @onready var _plots: Node2D = $World/Plots
@@ -200,6 +201,8 @@ func _ready() -> void:
 	_hud.add_child(_hint)
 	_hud.move_child(_hint, _actions.get_index())
 	_hint.sit_above(HINT_BOTTOM)
+	_hud.add_child(_care)
+	_hud.move_child(_care, _icons.get_index() + 1)
 	_hint.text = "Tap the grass to place a plot."
 	_seeds.setup(CROPS)
 	_seeds.seed_selected.connect(func(id: StringName) -> void:
@@ -264,6 +267,7 @@ func _ready() -> void:
 	_tools.remove_pressed.connect(_builder.start_removing)
 	_tools.harvest_pressed.connect(_harvest_all)
 	_tools.plant_pressed.connect(_plant_all)
+	_tools.water_pressed.connect(_care.water_all)
 	_level.mouse_filter = Control.MOUSE_FILTER_STOP
 	_level.tapped.connect(func() -> void: _levels_panel.open(experience))
 	_actions.confirmed.connect(_confirm)
@@ -366,7 +370,8 @@ func _toggle_menu(menu: StringName) -> void:
 	_open_grave = null
 	_show_inventory()
 	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty(),
-		plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()), _ripe_cells().size(), _bare_cells().size(), experience.level)
+		plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()), _ripe_cells().size(), _bare_cells().size(),
+		_care.dry_cells().size(), experience.level)
 	_menu.open(menu)
 
 
@@ -447,6 +452,8 @@ func _follow_daylight() -> void:
 		structure.glow(Daylight.darkness())
 	if Daylight.is_night() and experience.level >= 2:
 		_guide.suggest(&"night")
+	if experience.level >= Unlocks.level_of(CropCare.ZOMB_GRO):
+		_guide.suggest(CropCare.ZOMB_GRO)
 	energy.refill()
 	if is_node_ready():
 		_follow_weather()
@@ -510,6 +517,8 @@ func _buy(id: StringName) -> void:
 	if id == Prices.DOG:
 		_bring_dog()
 		_menu.say("Good boy! Watch where it barks.")
+	elif id == CropCare.ZOMB_GRO:
+		_menu.say("You have %d bags of Zomb-Gro! Tap a growing crop to use one." % inventory.amount(id))
 	elif CROPS.has(id):
 		_menu.say("You have %d %s seeds!" % [inventory.amount(id), CROPS[id].to_lower()])
 	else:
@@ -739,6 +748,7 @@ func _process(delta: float) -> void:
 	_hint.waits = _guide.is_leading() or is_covered or not _menu.current.is_empty()
 	_hint.stays = mode != Mode.WORK
 	_show_ripe_crops(delta)
+	_care.follow()
 
 
 ## Whoever stands in front of a ripe crop turns see-through.
@@ -1170,6 +1180,8 @@ func _work(cell: Vector2i, by_player := true) -> bool:
 		Plot.State.PLANTED, Plot.State.GROWING:
 			_hint.text = "%s ripe in %s. Dig it up with Tools." % [
 				crop_name, PlotSign.brief_time(plot.seconds_left())]
+			if by_player:
+				_care.open(cell)
 		Plot.State.READY:
 			records.add(&"crops_harvested")
 			if crop_id == &"pumpkin":

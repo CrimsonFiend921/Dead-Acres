@@ -32,6 +32,8 @@ const TIPS: Dictionary[StringName, String] = {
 	&"night": "It gets dark on your farm when it gets dark outside. Graves work faster until the morning.",
 	&"season": "Each season has its own crop in the Store. Around holidays, the Store and the Closet have something special too.",
 	&"reminders": "Want to know when your crops are ripe? Turn on reminders in Settings, and your phone tells you.",
+	&"watering": "Tap a growing crop, then the watering can over it. Each crop can be watered once, and ripens sooner.",
+	&"zomb_gro": "The Store now sells bags of Zomb-Gro, in the Farm tab. One bag saves a growing crop half of its time.",
 	&"looking": "Drag with one finger to look around, and spread two fingers to zoom in.",
 	&"swiping": "Swipe over several plots to plow, plant or harvest them all at once.",
 	&"dream": "",

@@ -73,6 +73,8 @@ func _teach_harvest() -> Dictionary:
 		Plot.State.READY:
 			return {"text": "Your %s is ripe! Tap it to harvest it." % Farm.CROPS[plot.crop_id].to_lower(),
 				"at": at + Vector2(0, -130) * farm._camera.zoom.x}
+	if farm._care.offers_water(plot):
+		return {"text": "This is how long it still needs. Tap the watering can to help it along!", "at": farm._care.water_spot()}
 	return {"text": "Your %s is growing. Tap it to see how long it still needs." % Farm.CROPS[plot.crop_id].to_lower(),
 		"at": at + Vector2(0, -40) * farm._camera.zoom.x}
 

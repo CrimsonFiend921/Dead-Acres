@@ -75,6 +75,8 @@ const STRUCTURES: Dictionary[StringName, int] = {
 	&"golden_shambo": 12000,
 }
 
+## Used up on the farm, and sold in packs like seeds.
+const SUPPLIES: Dictionary[StringName, int] = {&"zomb_gro": 75}
 const DOG := &"dog"
 ## Animals live on the farm as soon as they are bought, one of each kind.
 const PETS: Dictionary[StringName, int] = {DOG: 300}
@@ -87,9 +89,11 @@ const LAND: Array[int] = [100, 300, 800, 2500, 6000]
 static func in_store(id: StringName) -> int:
 	if PETS.has(id):
 		return PETS[id]
+	if SUPPLIES.has(id):
+		return SUPPLIES[id]
 	return SEED_PACKS[id] if SEED_PACKS.has(id) else STRUCTURES[id]
 
 
 ## How many of it one purchase gives.
 static func pack_size(id: StringName) -> int:
-	return SEED_PACK if SEED_PACKS.has(id) else 1
+	return SEED_PACK if SEED_PACKS.has(id) or SUPPLIES.has(id) else 1

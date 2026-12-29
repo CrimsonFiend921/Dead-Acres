@@ -182,6 +182,12 @@ original. Nothing from the original game is reused.
   after the other, until the barn is full.
 - **Plant all:** from level 15, a card in Tools that plows and plants every empty
   plot with the chosen seed, as far as the seeds go.
+- **Watering and Zomb-Gro:** a tap on a growing crop shows its time and two buttons
+  over it for as long. The watering can saves 15% of the crop's whole time, for free.
+  A bag of Zomb-Gro, from level 4 and 5 for 75 gold in the Store, saves half of it.
+  Each works once for every crop. Rain and Tommy use up the watering. Watered soil
+  is darker, and Zomb-Gro leaves green grains (`scripts/crop_care.gd`).
+- **Water all:** from level 9, a card in Tools that waters every dry crop.
 - **Levels page:** a tap on the level bar shows what each of the 20 levels opens and
   what comes next. The player's rank grows from Greenhorn to Legend of Dead Acres.
 - **Lights:** lamp posts, campfires, jack-o'-lanterns and kitchens glow in the dark.
@@ -258,6 +264,7 @@ Starting values, set in `scripts/prices.gd`.
 | Silo | 200 |
 | Lamp post | 150 |
 | Grave | 75 |
+| 5 bags of Zomb-Gro | 75 |
 | Well | 100 |
 | Order board, scarecrow | 50 |
 | Oak tree | 40 |
@@ -286,12 +293,12 @@ owns always work.
 | ----: | ------- |
 | 2 | Grave, Shambo, corn, well, order board, hay bale |
 | 3 | Tommy, tomato, scarecrow, oak tree |
-| 4 | Corny, silo, farm dog, dead tree |
+| 4 | Corny, silo, Zomb-Gro, farm dog, dead tree |
 | 5 | Punkin, potato |
 | 6 | Shroomy, house |
 | 7 | Pumpkin |
 | 8 | Brutus |
-| 9 | Lamp post |
+| 9 | Water all, lamp post |
 | 10 | Fountain |
 | 11 | Chili, hot chili |
 | 12 | Land for 9 x 9 |

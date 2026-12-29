@@ -7,6 +7,7 @@ signal dig_pressed
 signal remove_pressed
 signal harvest_pressed
 signal plant_pressed
+signal water_pressed
 
 const HARVEST_ALL := &"harvest_all"
 const HARVEST_TITLE := "Harvest all"
@@ -19,6 +20,7 @@ var _move := PictureCard.new("Move", preload("res://assets/sprites/ui/arrow.png"
 var _dig := PictureCard.new("Dig up", preload("res://assets/sprites/tools/shovel.png"))
 var _harvest := PictureCard.new(HARVEST_TITLE, HARVEST_PICTURE)
 var _plant := PictureCard.new(PLANT_TITLE, PLANT_PICTURE)
+var _water := PictureCard.new(CropCare.WATER_ALL_TITLE, CropCare.CAN)
 var _remove := PictureCard.new("Remove", preload("res://assets/sprites/ui/close.png"))
 
 
@@ -31,22 +33,25 @@ func _init() -> void:
 	_remove.pressed.connect(remove_pressed.emit)
 	_harvest.pressed.connect(harvest_pressed.emit)
 	_plant.pressed.connect(plant_pressed.emit)
-	for card: PictureCard in [_move, _dig, _remove, _harvest, _plant]:
+	_water.pressed.connect(water_pressed.emit)
+	for card: PictureCard in [_move, _dig, _remove, _harvest, _plant, _water]:
 		add_child(card)
 
 
 ## Greys out the tools that have nothing to do right now.
-func refresh(has_things: bool, has_growing_crops: bool, ripe: int, bare: int, level: int) -> void:
+func refresh(has_things: bool, has_growing_crops: bool, ripe: int, bare: int, dry: int, level: int) -> void:
 	_move.set_enabled(has_things)
 	_dig.set_enabled(has_growing_crops)
 	_remove.set_enabled(has_things)
-	if Unlocks.level_of(HARVEST_ALL) > level:
-		_harvest.set_locked(Unlocks.level_of(HARVEST_ALL))
-	else:
-		_harvest.set_note("%d ripe" % ripe)
-		_harvest.set_enabled(ripe > 0)
-	if Unlocks.level_of(PLANT_ALL) > level:
-		_plant.set_locked(Unlocks.level_of(PLANT_ALL))
-	else:
-		_plant.set_note("%d empty" % bare)
-		_plant.set_enabled(bare > 0)
+	_show_job(_harvest, HARVEST_ALL, level, "%d ripe" % ripe, ripe > 0)
+	_show_job(_plant, PLANT_ALL, level, "%d empty" % bare, bare > 0)
+	_show_job(_water, CropCare.WATER_ALL, level, "%d dry" % dry, dry > 0)
+
+
+## A tool that works the whole farm at once, from its level on.
+func _show_job(card: PictureCard, id: StringName, level: int, note: String, has_work: bool) -> void:
+	if Unlocks.level_of(id) > level:
+		card.set_locked(Unlocks.level_of(id))
+		return
+	card.set_note(note)
+	card.set_enabled(has_work)

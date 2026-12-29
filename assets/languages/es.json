@@ -543,5 +543,16 @@
 	"25% more health, 20% stronger": "25 % más de salud, 20 % más fuerte",
 	"+55% damage": "+55 % daño",
 	"+55% health": "+55 % salud",
-	"-45% harm": "-45 % heridas"
+	"-45% harm": "-45 % heridas",
+	"Water all": "Regar todo",
+	"Zomb-Gro": "Zomb-Gro",
+	"%d dry": "%d secas",
+	"%d crops watered!": "¡%d cultivos regados!",
+	"1 crop watered!": "¡1 cultivo regado!",
+	"Watered! Ripe in %s.": "¡Regado! Maduro en %s.",
+	"Zomb-Gro works! Ripe in %s.": "¡Zomb-Gro funciona! Maduro en %s.",
+	"You have %d bags of Zomb-Gro! Tap a growing crop to use one.": "¡Tienes %d bolsas de Zomb-Gro! Toca una planta que crece para usar una.",
+	"This is how long it still needs. Tap the watering can to help it along!": "Esto es lo que le falta. ¡Toca la regadera para ayudarla!",
+	"Tap a growing crop, then the watering can over it. Each crop can be watered once, and ripens sooner.": "Toca una planta que crece y luego la regadera que aparece encima. Cada planta se riega una vez y madura antes.",
+	"The Store now sells bags of Zomb-Gro, in the Farm tab. One bag saves a growing crop half of its time.": "La tienda ya vende bolsas de Zomb-Gro, en la pestaña Granja. Una bolsa le ahorra a una planta la mitad de su tiempo."
 }

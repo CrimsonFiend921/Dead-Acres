@@ -85,6 +85,6 @@ func restore(data: Dictionary) -> void:
 	brains = maxi(0, int(data.get("brains", 0)))
 	var owned: Dictionary = data.get("owned", {})
 	for id: String in owned:
-		if Prices.SEED_PACKS.has(id) or Prices.STRUCTURES.has(id) or Prices.PETS.has(id):
+		if Prices.SEED_PACKS.has(id) or Prices.STRUCTURES.has(id) or Prices.PETS.has(id) or Prices.SUPPLIES.has(id):
 			_amounts[StringName(id)] = maxi(0, int(owned[id]))
 	changed.emit()

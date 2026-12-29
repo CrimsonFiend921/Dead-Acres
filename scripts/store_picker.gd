@@ -54,6 +54,7 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 		if tab == LAND_TAB:
 			_land.pressed.connect(land_pressed.emit)
 			cards.append(_land)
+			cards.append(_make_card(CropCare.ZOMB_GRO, CropCare.ZOMB_GRO_TITLE, CropCare.BAG))
 		for id: StringName in BuildPicker.TABS[tab]:
 			if Prices.STRUCTURES.has(id) and Holidays.sells(id):
 				cards.append(_make_card(id, Structure.title(id), Structure.texture(id)))
@@ -69,7 +70,7 @@ func packs_of(id: StringName) -> int:
 
 ## Opens the tab that sells `id`.
 func show_item(id: StringName) -> void:
-	show_tab(SEEDS)
+	show_tab(LAND_TAB if Prices.SUPPLIES.has(id) else SEEDS)
 	for tab in BuildPicker.TABS:
 		if id in BuildPicker.TABS[tab]:
 			show_tab(tab)

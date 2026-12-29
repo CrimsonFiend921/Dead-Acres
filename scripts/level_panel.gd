@@ -43,6 +43,10 @@ static func name_of(id: StringName) -> String:
 			return ToolPicker.HARVEST_TITLE
 		ToolPicker.PLANT_ALL:
 			return ToolPicker.PLANT_TITLE
+		CropCare.WATER_ALL:
+			return CropCare.WATER_ALL_TITLE
+		CropCare.ZOMB_GRO:
+			return CropCare.ZOMB_GRO_TITLE
 		&"land_9", &"land_10":
 			return "More land"
 		&"barn_3":
@@ -62,6 +66,10 @@ static func picture_of(id: StringName) -> Texture2D:
 			return ToolPicker.HARVEST_PICTURE
 		ToolPicker.PLANT_ALL:
 			return ToolPicker.PLANT_PICTURE
+		CropCare.WATER_ALL:
+			return CropCare.CAN
+		CropCare.ZOMB_GRO:
+			return CropCare.BAG
 		&"land_9", &"land_10":
 			return preload("res://assets/sprites/terrain/grass_tile.png")
 		&"barn_3":
