@@ -88,6 +88,11 @@ original. Nothing from the original game is reused.
 - **Weather:** changes every two hours at most and follows from the time alone
   (`scripts/weather.gd`). Rain, and snow in winter, waters every growing crop once
   (10% sooner). Fog lets zombies rise 15% sooner. A sign at the top says so.
+- **Languages:** English and Spanish, chosen in Settings, starting with the phone's
+  language. The scripts stay in English and `scripts/phrases.gd` translates what the
+  labels show, with the phrases in `assets/languages/es.json`. A new text needs a
+  line there. `LANGUAGE_TO_TEST=es bash scripts/run_tests.sh` lists missing ones.
+  Titles that are part of the art (menu icons, intro buttons) stay in English.
 - **Reminders:** off until the player turns them on in Settings. When the game goes to
   the background, it plans up to four notifications: all crops ripe, first zombie,
   first dish, energy full. Nothing within 5 minutes, and nothing between 10 pm and

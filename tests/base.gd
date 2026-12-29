@@ -17,6 +17,10 @@ func start(d := {}) -> void:
 	if DisplayServer.get_name() == "headless":
 		root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	save_as(d)
+	await frames()
+	# LANGUAGE_TO_TEST=es plays in Spanish and lists what has no translation.
+	var language := OS.get_environment("LANGUAGE_TO_TEST")
+	Phrases.use(language if not language.is_empty() else "en")
 	change_scene_to_file("res://scenes/farm.tscn")
 	await frames(3)
 	farm = current_scene
@@ -33,6 +37,13 @@ func _init() -> void:
 	Weather.forced = Weather.CLEAR
 	Seasons.forced = &"summer"
 	Holidays.forced = Holidays.NONE
+
+
+func _finalize() -> void:
+	for text in Phrases.missing:
+		# Names stay the same in every language.
+		if text in ["Dead Acres", "Bob", "Big Bob"] or ZombieTypes.ALL.has(StringName(text.to_lower())): continue
+		print("NO TRANSLATION ", text)
 
 
 func frames(n := 1) -> void:

@@ -50,6 +50,18 @@ static func take_explain_again() -> bool:
 	return true
 
 
+## "en" or one of Phrases.LANGUAGES. Starts with the phone's language.
+static func language() -> String:
+	var phone := OS.get_locale_language()
+	return _load().get_value("play", "language", phone if Phrases.LANGUAGES.has(phone) else "en")
+
+
+static func set_language(chosen: String) -> void:
+	_load().set_value("play", "language", chosen)
+	_file.save(PATH)
+	Phrases.use(chosen)
+
+
 ## Off until the player wants them.
 static func has_reminders() -> bool:
 	return _load().get_value("play", "reminders", false)

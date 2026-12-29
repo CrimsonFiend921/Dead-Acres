@@ -6,6 +6,8 @@
 #
 #   bash scripts/run_tests.sh              all of them
 #   bash scripts/run_tests.sh harvest      only tests/harvest.gd
+#   LANGUAGE_TO_TEST=es bash scripts/run_tests.sh   in Spanish, where a text
+#                                          without a translation fails too
 
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -38,7 +40,7 @@ failed=0
 for name in "${NAMES[@]}"; do
   log="${LOGS}/${name}.log"
   passed="$(grep -c '^ok' "${log}")"
-  if grep -qE '^FAIL|SCRIPT ERROR|Parse Error|^exit 124' "${log}" || [ "${passed}" -eq 0 ]; then
+  if grep -qE '^FAIL|NO TRANSLATION|SCRIPT ERROR|Parse Error|^exit 124' "${log}" || [ "${passed}" -eq 0 ]; then
     failed=1
     echo "FAILED ${name}"
     tail -60 "${log}" | sed 's/^/    /'

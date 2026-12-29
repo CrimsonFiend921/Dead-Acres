@@ -50,7 +50,8 @@ static func schedule(list: Array[Dictionary]) -> void:
 	if java == null:
 		return
 	for number in mini(list.size(), MOST):
-		java.schedule(_context(), number, list[number]["in"], list[number]["title"], list[number]["text"])
+		java.schedule(_context(), number, list[number]["in"], 
+			TranslationServer.translate(list[number]["title"]), TranslationServer.translate(list[number]["text"]))
 
 
 ## The player is back, so there is nothing left to tell.

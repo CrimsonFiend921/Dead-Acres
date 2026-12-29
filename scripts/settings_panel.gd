@@ -18,6 +18,7 @@ var _tutorials := HudStyle.button("", Vector2(760, 92), 38)
 var _reminders := HudStyle.button("", Vector2(760, 92), 38)
 var _screen := HudStyle.button("", Vector2(760, 92), 38)
 var _text := HudStyle.button("", Vector2(760, 92), 38)
+var _language := HudStyle.button("Language: English", Vector2(760, 92), 38, HudStyle.PANEL)
 var _taps := 0
 
 
@@ -44,6 +45,13 @@ func _init() -> void:
 		GameSettings.set_large_text(not GameSettings.has_large_text())
 		_is_reopening = true
 		get_tree().reload_current_scene())
+	# The cards measure their texts, so this takes a reload too.
+	_language.pressed.connect(func() -> void:
+		var choices: Array = ["en"] + Phrases.LANGUAGES.keys()
+		GameSettings.set_language(choices[(choices.find(GameSettings.language()) + 1) % choices.size()])
+		_is_reopening = true
+		get_tree().reload_current_scene())
+	rows.add_child(_language)
 	rows.add_child(_vibration)
 	rows.add_child(_tutorials)
 	rows.add_child(_reminders)

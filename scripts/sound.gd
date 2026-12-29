@@ -21,6 +21,8 @@ var _fade: Tween
 
 
 func _ready() -> void:
+	# This is the first script to run.
+	Phrases.use(GameSettings.language())
 	process_mode = PROCESS_MODE_ALWAYS
 	for bus: String in ["Effects", "Music"]:
 		AudioServer.add_bus()
@@ -40,6 +42,10 @@ func _ready() -> void:
 
 
 ## Uses the volumes from the settings.
+func _exit_tree() -> void:
+	Phrases.remove_all()
+
+
 func apply_volumes() -> void:
 	for bus: String in ["Effects", "Music"]:
 		var volume := GameSettings.volume(bus)

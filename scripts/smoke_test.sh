@@ -77,6 +77,11 @@ if ! bash scripts/run_tests.sh; then
   echo "!! Play gate FAILED."
   exit 1
 fi
+echo "==> Play gate in Spanish"
+if ! LANGUAGE_TO_TEST=es bash scripts/run_tests.sh; then
+  echo "!! Play gate FAILED."
+  exit 1
+fi
 
 # --- APK gate -------------------------------------------------------------
 APK="build/game.apk"

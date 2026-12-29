@@ -38,7 +38,7 @@ static func text_size(normal: int) -> int:
 ## The same, but never so large that the text is wider than `width`.
 static func fitting_size(text: String, normal: int, width: float) -> int:
 	var wanted := text_size(normal)
-	var needed := ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, wanted).x
+	var needed := ThemeDB.fallback_font.get_string_size(TranslationServer.translate(text), HORIZONTAL_ALIGNMENT_LEFT, -1, wanted).x
 	return wanted if needed <= width else floori(wanted * width / needed)
 
 
