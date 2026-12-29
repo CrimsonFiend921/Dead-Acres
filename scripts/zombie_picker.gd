@@ -1,6 +1,7 @@
 class_name ZombiePicker
 extends CardTabs
-## The Zombies menu: the army, and the corpses to bury in graves.
+## The Zombies menu: the army, and the corpses to bury in graves. A tap chooses
+## one, and the Buy button buries it.
 
 signal zombie_pressed(zombie: Zombie)
 signal bury_pressed(type: StringName)
@@ -15,10 +16,12 @@ var _slots := GridContainer.new()
 var _cards: Dictionary[StringName, PictureCard] = {}
 var _refresh_in := 0.0
 var _army: Army
+var _gold := 0
 
 
 func _init() -> void:
 	super()
+	add_bar()
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", 6)
 	page.add_child(_count)
@@ -30,9 +33,9 @@ func _init() -> void:
 	add_page(ARMY, page)
 	var corpses: Array[PictureCard] = []
 	for type in ZombieTypes.ALL:
-		var card := PictureCard.new("Farmhand seed", preload("res://assets/standins/farmhand_seed.svg")) if type == ZombieTypes.FARMHAND \
+		var card := PictureCard.new("Farmhand seed", preload("res://assets/sprites/zombies/farmhand_seed.png")) if type == ZombieTypes.FARMHAND \
 				else PictureCard.new(ZombieTypes.title(type), ZombieTypes.portrait(type))
-		card.pressed.connect(bury_pressed.emit.bind(type))
+		make_choice(type, card)
 		_cards[type] = card
 		corpses.append(card)
 	add_tab(GRAVES, corpses)
@@ -40,6 +43,7 @@ func _init() -> void:
 
 func refresh(army: Army, gold: int, level: int) -> void:
 	_army = army
+	_gold = gold
 	for type in _cards:
 		if Unlocks.level_of(type) > level:
 			_cards[type].set_locked(Unlocks.level_of(type))
@@ -47,8 +51,22 @@ func refresh(army: Army, gold: int, level: int) -> void:
 		var about := ZombieTypes.ALL[type]
 		var price := ZombieTypes.price(type, army.seeds)
 		_cards[type].set_price(price, PlotSign.brief_time(int(about["seconds"])) + " ")
-		_cards[type].set_enabled(gold >= price)
+		_cards[type].set_pale(gold < price)
+	show_choice()
 	_show_army()
+
+
+func show_choice() -> void:
+	# There is nothing to buy beside the army.
+	bar.modulate.a = 1.0 if _cards.has(&"shambo") and _cards[&"shambo"].get_parent().visible else 0.0
+	if _army == null or not _cards.has(chosen) or _cards[chosen].disabled:
+		bar.explain("Tap one to see who it is and what it costs.")
+		return
+	bar.offer(ZombieTypes.ALL[chosen]["ability"], ZombieTypes.price(chosen, _army.seeds), _gold)
+
+
+func _buy(id: StringName) -> void:
+	bury_pressed.emit(id)
 
 
 ## Knocked out zombies count down.

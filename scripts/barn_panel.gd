@@ -78,7 +78,7 @@ func refresh(barn: Barn, gold: int, kept: Dictionary[StringName, int], level: in
 	_upgrade.visible = barn.can_upgrade()
 	if barn.can_upgrade():
 		var next: Dictionary = Barn.LEVELS[barn.level + 1]
-		_upgrade.text = "%s (%d crops, %d zombies): %d gold" % [
+		_upgrade.text = "Buy %s (%d crops, %d zombies): %d gold" % [
 			next["title"], next["capacity"], next["army"], next["price"]]
 		_upgrade.disabled = gold < next["price"]
 		if Unlocks.level_of_barn(barn.level + 1) > level:

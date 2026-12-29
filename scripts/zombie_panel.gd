@@ -130,7 +130,7 @@ func refresh(barn: Barn, brains: int) -> void:
 	if price == 0:
 		_train.text = "Fully trained"
 	else:
-		_train.text = "Train for %s gold\n+%d%% health and damage (%d of %d)" % [HudStyle.number(price),
+		_train.text = "Buy training for %s gold\n+%d%% health and damage (%d of %d)" % [HudStyle.number(price),
 			roundi(Zombie.TRAINING_BONUS * 100.0), _zombie.training, Zombie.training_limit]
 	var is_out := _zombie.is_out()
 	_wake.visible = is_out

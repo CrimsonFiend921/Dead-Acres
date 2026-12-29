@@ -5,7 +5,7 @@ func inside() -> Vector2: return farm._view.screen_spot(farm.structures[C].posit
 func _initialize() -> void:
 	await start({"farm_size": 6, "level": 7, "gold": 1000, "brains": 2, "barn": {"col": 0, "row": 0, "crops": {}}})
 	farm._toggle_menu(&"store"); farm._store.show_tab("Farm"); await wait(0.4); await shot("g_store")
-	await tap("Greenhouse")
+	await tap("Greenhouse"); await tap("Buy")
 	ok(farm.inventory.amount(&"greenhouse") == 1 and farm.inventory.gold == 200, "bought for 800 gold")
 	farm._menu.close(); await wait(0.3); farm._toggle_menu(&"building"); await wait(0.4); await shot("g_build")
 	ok(farm._building._cards[&"wheelbarrow"].get_global_rect().end.y < 1900, "every card fits")
@@ -14,7 +14,7 @@ func _initialize() -> void:
 	ok(farm.structures[C + Vector2i.ONE] == house, "it stands on 2 x 2 tiles")
 	await click(inside()); await wait(0.4); await shot("g_panel")
 	ok(farm._greenhouse_panel.visible, "a tap shows the four crops")
-	await tap("Grow"); await wait(0.6); await shot("g_grow")
+	await tap("Buy"); await wait(0.6); await shot("g_grow")
 	ok(house.making == &"strawberry" and farm.inventory.gold == 170 and house.seconds_left() in [1799, 1800], "strawberries in summer: " + farm._hint.text)
 	ok(not house._sign.visible, "no timer by itself")
 	await click(inside()); await wait(0.4); await shot("g_ask"); await tap("Use 1 brain"); await wait(0.6); await shot("g_ready")
@@ -36,5 +36,5 @@ func _initialize() -> void:
 	farm._toggle_edit(); farm._tap(C); farm._builder.delete(); ok("grapes" in farm._hint.text, farm._hint.text); farm._toggle_edit()
 	# No gold
 	house.take_out(); farm.inventory.gold = 10; farm.inventory.use(&"grapes"); await wait(0.3); await click(inside()); await wait(0.4)
-	ok(farm._greenhouse_panel.find_children("*", "Button", true, false).filter(func(b): return b.text == "Grow" and not b.disabled).is_empty(), "nothing to grow without gold or seeds")
+	ok(farm._greenhouse_panel.find_children("*", "Button", true, false).filter(func(b): return b.text in ["Grow", "Buy"] and not b.disabled).is_empty(), "nothing to grow without gold or seeds")
 	quit()

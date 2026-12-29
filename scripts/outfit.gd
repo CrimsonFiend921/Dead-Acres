@@ -142,6 +142,15 @@ func wear(id: StringName) -> void:
 	changed.emit()
 
 
+## A copy with one more thing on, to look at.
+func with(id: StringName) -> Outfit:
+	var copy := Outfit.new()
+	copy.person = person
+	copy.worn = worn.duplicate()
+	copy.worn[CLOTHES[id]["kind"]] = id
+	return copy
+
+
 func to_save() -> Dictionary:
 	return {"farmer": person, "clothes": _owned, "worn": worn}
 

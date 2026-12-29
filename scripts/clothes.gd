@@ -22,6 +22,12 @@ const HEADS: Dictionary[String, Vector3] = {
 	"man_walk_2": Vector3(95.8, 6.3, 0),
 	"man_walk_3": Vector3(99.4, 6.3, 0),
 	"man_walk_4": Vector3(100.4, 6.1, 0),
+	"man_dig_1": Vector3(173.1, 15.9, 9),
+	"man_dig_2": Vector3(179.4, 14.8, 9),
+	"man_plant_1": Vector3(176.8, 15.7, 8),
+	"man_plant_2": Vector3(191.1, 18.1, 10),
+	"man_joy_1": Vector3(178.9, 70.0, -7),
+	"man_joy_2": Vector3(156.6, 65.7, -14),
 	"woman_idle": Vector3(94.3, 8.3, 0),
 	"woman_jab_1": Vector3(87.5, 6.8, -7),
 	"woman_jab_2": Vector3(140.0, 8.3, 7),
@@ -29,6 +35,12 @@ const HEADS: Dictionary[String, Vector3] = {
 	"woman_walk_2": Vector3(93.8, 8.7, 0),
 	"woman_walk_3": Vector3(97.2, 8.3, 0),
 	"woman_walk_4": Vector3(99.2, 8.3, 0),
+	"woman_dig_1": Vector3(158.2, 17.7, 4),
+	"woman_dig_2": Vector3(151.1, 19.1, 1),
+	"woman_plant_1": Vector3(186.0, 18.6, 4),
+	"woman_plant_2": Vector3(190.7, 20.5, 8),
+	"woman_joy_1": Vector3(123.3, 73.6, -4),
+	"woman_joy_2": Vector3(160.9, 74.8, -11),
 }
 ## Size of one repeat of a pattern on the clothes.
 const FABRIC_CELL := 25.0

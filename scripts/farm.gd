@@ -166,6 +166,8 @@ var _dialog_tips: Dictionary[Dialog, StringName] = {}
 ## The battle that covers the farm, or null.
 var _invasion: Invasion
 var _photo_mode: PhotoMode
+## For tests: whether the farmer wanders off with nothing to do.
+var strolls := true
 ## Parts of a coin from harvest bonuses, until they make a whole one.
 var _bonus_change := 0.0
 ## The last level the player has seen the news about.
@@ -315,6 +317,7 @@ func _ready() -> void:
 	Experience.part = 1.0
 	_saver.load_save()
 	_farmer.position = _farmer_home()
+	_farmer.find_spot = _random_spot
 	_follow_weather(true)
 	_celebrated_level = experience.level
 	orders.fill_board(experience.level)
@@ -498,8 +501,8 @@ func _start_photo() -> void:
 
 ## Opens the Store where it sells `id`.
 func _open_store(id: StringName) -> void:
-	_store.show_item(id)
 	_menu.open(&"store")
+	_store.show_item(id)
 
 
 ## Shows the seed in use on its button on the farm.
@@ -519,6 +522,7 @@ func _show_inventory() -> void:
 	_show_seed()
 	_building.refresh(inventory, experience.level, _builder.find_spot(Vector2i.ONE) != Ground.NO_CELL, barn != null)
 	_store.refresh(inventory, experience.level, _land_price(), Unlocks.level_of_land(farm_size + 1))
+	_closet.refresh(outfit, inventory)
 
 
 ## Updates the menus and who strolls around the farm.
@@ -541,15 +545,18 @@ func _show_army() -> void:
 
 ## A spot on the farm without a building or a plot. On a full farm, one on the
 ## grass along its front.
-func _random_spot() -> Vector2:
+func _random_spot(luck: RandomNumberGenerator = null) -> Vector2:
+	if luck == null:
+		luck = RandomNumberGenerator.new()
+		luck.seed = randi()
 	var spot := Vector2.ZERO
 	for attempt in 8:
-		spot = Vector2(randf(), randf()) * (farm_size - 1)
+		spot = Vector2(luck.randf(), luck.randf()) * (farm_size - 1)
 		var cell := Vector2i(spot.round())
 		if not structures.has(cell) and not plots.has(cell) and not barn_cells.has_point(cell):
 			return FarmMap.to_world(spot)
-	spot = Vector2(farm_size + 0.2, randf() * farm_size)
-	return FarmMap.to_world(spot if randf() < 0.5 else Vector2(spot.y, spot.x))
+	spot = Vector2(farm_size + 0.2, luck.randf() * farm_size)
+	return FarmMap.to_world(spot if luck.randf() < 0.5 else Vector2(spot.y, spot.x))
 
 
 ## Where the farmer waits when the game opens: on free grass beside the barn.
@@ -799,13 +806,8 @@ func _celebrate_level() -> void:
 func _dress(id: StringName) -> void:
 	var about := Outfit.CLOTHES[id]
 	if not outfit.owns(id):
-		if about.has("gold") and not inventory.spend(about["gold"]):
-			_menu.say("You need %d gold for that." % about["gold"])
-			_show_outfit()
-			return
-		if about.has("brains") and not inventory.spend_brains(about["brains"]):
-			_menu.say("You need %d brains for that." % about["brains"])
-			_show_outfit()
+		# The Buy button stays grey without enough of it.
+		if about.has("gold") and not inventory.spend(about["gold"]) or about.has("brains") and not inventory.spend_brains(about["brains"]):
 			return
 		outfit.add(id)
 		Sound.play("coin")
@@ -828,7 +830,7 @@ func _change_hat(zombie: Zombie) -> void:
 
 
 func _show_outfit() -> void:
-	_closet.refresh(outfit)
+	_closet.refresh(outfit, inventory)
 	_farmer.wear(outfit)
 	_settings_panel.show_farmer(outfit.person_shown())
 
@@ -1019,6 +1021,7 @@ func _process(delta: float) -> void:
 		_announce_raid()
 		_celebrate_trophies()
 	_chores.follow(delta)
+	_farmer.may_stroll = strolls and mode == Mode.WORK and not _chores.is_busy() and not _photo_mode
 	_show_ripe_crops(delta)
 	_care.follow()
 
@@ -1057,7 +1060,7 @@ func _find_buried_cell() -> Vector2i:
 
 func _dig_up_find(cell: Vector2i) -> void:
 	dog.leave_spot(true)
-	_send_farmer(cell, &"plant")
+	_send_farmer(cell, &"dig")
 	Sound.play("gift")
 	var luck := randf()
 	if luck < FIND_BRAIN:
@@ -1400,7 +1403,7 @@ func _cook(recipe: StringName) -> void:
 	_open_kitchen.cook(recipe, Kitchen.MILL_TIME if _has(&"windmill") else 1.0)
 	_kitchen_panel.dismiss()
 	Sound.play("place")
-	_send_farmer(_open_kitchen.cells.position, &"plant")
+	_send_farmer(_open_kitchen.cells.position, &"idle")
 	_hint.text = "%s is ready in %s." % [Recipes.title(recipe), PlotSign.brief_time(_open_kitchen.seconds_left())]
 	_saver.save_soon()
 

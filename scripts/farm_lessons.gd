@@ -98,7 +98,7 @@ func _teach_graves() -> Dictionary:
 		if farm.inventory.amount(Grave.ID) > 0:
 			return _lead_to_building(Grave.ID, "", "Tap Grave to place it.", "You have a grave. Tap Building to place it.")
 		if farm._menu.current == &"store":
-			return {"text": "Zombies grow in graves. Tap Grave to buy one.", "at": farm._store.spot(Grave.ID), "in_menu": true}
+			return {"text": "Zombies grow in graves. Tap Grave, and then Buy.", "at": farm._store.spot_to_buy(Grave.ID), "in_menu": true}
 		if farm.inventory.gold < Prices.in_store(Grave.ID):
 			return {"text": "Time to grow zombies! A grave costs %d gold. Harvest and sell a few more crops." % Prices.in_store(Grave.ID)}
 		return {"text": "Time to grow zombies! They need a grave. Tap Store.", "at": farm._icons.spot(&"store")}
@@ -106,7 +106,7 @@ func _teach_graves() -> Dictionary:
 	var at := farm._view.screen_spot(grave.position + Vector2(0, -60))
 	if grave.is_empty():
 		if farm._menu.current == &"zombies":
-			return {"text": "Choose who to bury. Shambo is a good first zombie.", "at": farm._zombies.spot(&"shambo"), "in_menu": true}
+			return {"text": "Choose who to bury, and tap Buy. Shambo is a good first zombie.", "at": farm._zombies.spot_to_buy(&"shambo"), "in_menu": true}
 		return {"text": "Tap the grave to bury someone in it.", "at": at}
 	if grave.is_ready():
 		return {"text": "%s wants to get out! Tap the grave." % ZombieTypes.title(grave.type), "at": at}

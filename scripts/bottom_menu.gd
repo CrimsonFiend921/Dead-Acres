@@ -5,7 +5,7 @@ extends Panel
 
 const HEIGHT := 788.0
 ## Menus that need more room than the others.
-const TALL: Dictionary[StringName, float] = {&"invasion": 950.0, &"closet": 850.0}
+const TALL: Dictionary[StringName, float] = {&"invasion": 950.0, &"closet": 966.0, &"store": 908.0, &"zombies": 908.0}
 const SLIDE_SECONDS := 0.2
 const TITLE_SIZE := 52
 ## Between the Close button and as much room on the other side.
@@ -29,6 +29,7 @@ var _close := Button.new()
 var _title := HudStyle.label("", TITLE_SIZE)
 var _pages: Dictionary[StringName, Control] = {}
 var _slide: Tween
+var _mirror := Mirror.new()
 var _height := HEIGHT
 
 
@@ -51,12 +52,19 @@ func _ready() -> void:
 	_add_page(&"zompedia", zompedia)
 	_add_page(&"invasion", invasion)
 	_add_page(&"closet", closet)
+	_mirror.position = Vector2(24, -Mirror.SIZE.y - 16.0)
+	add_child(_mirror)
+	closet.tried_on.connect(_mirror.show_outfit)
 	_set_raised(0.0)
 	hide()
 
 
 func open(menu: StringName) -> void:
 	current = menu
+	_mirror.visible = menu == &"closet"
+	var tabs := _pages[menu].get_child(0) as CardTabs
+	if tabs and tabs.bar:
+		tabs.choose(&"")
 	var raised := -offset_top / _height
 	_height = TALL.get(menu, HEIGHT)
 	if menu == &"seeds":

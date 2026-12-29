@@ -9,7 +9,7 @@ func _initialize() -> void:
 	farm._store.show_tab("Farm")
 	await wait(0.4)
 	await shot("k_store")
-	await tap("Kitchen")
+	await tap("Kitchen"); await tap("Buy")
 	ok(farm.inventory.amount(&"kitchen") == 1 and farm.inventory.gold == 750, "bought")
 	farm._toggle_menu(&"building")
 	await wait(0.4)

@@ -61,7 +61,7 @@ func _make_row(season: StringName, inventory: Inventory) -> Control:
 		gold.add_child(HudStyle.label(str(Prices.in_store(crop_id)), 36))
 		cost.add_child(gold)
 	cost.add_child(HudStyle.label(PlotSign.brief_time(int(Greenhouse.GROW_SECONDS)), 32))
-	var grow := HudStyle.button("Grow", Vector2(170, 92), 38)
+	var grow := HudStyle.button("Grow" if inventory.amount(crop_id) >= Greenhouse.BATCH else "Buy", Vector2(170, 92), 38)
 	grow.disabled = not Greenhouse.can_grow(crop_id, inventory)
 	grow.pressed.connect(grow_pressed.emit.bind(crop_id))
 	row.add_child(grow)

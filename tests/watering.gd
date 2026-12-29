@@ -30,7 +30,7 @@ func _initialize() -> void:
 	ok(care._feed.visible and care._bags.text == "+", "no bags yet")
 	await click(care._feed.get_global_rect().get_center()); await wait(0.6); await shot("w_store")
 	ok(farm._menu.current == &"store" and farm._store.is_visible_in_tree(), "the empty bag opens the Store")
-	await tap("Zomb-Gro"); await wait(0.3); await shot("w_bought")
+	await tap("Zomb-Gro"); await tap("Buy"); await wait(0.3); await shot("w_bought")
 	ok(farm.inventory.amount(&"zomb_gro") == 5 and farm.inventory.gold == 125, "5 bags for 75 gold")
 	farm._menu.close(); await wait(0.5); await click(at(C)); await wait(0.3)
 	await click(care._feed.get_global_rect().get_center()); await wait(0.35); await shot("w_feed"); await wait(0.6)

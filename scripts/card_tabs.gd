@@ -16,11 +16,16 @@ const PEEK := 62.0
 
 ## Whether the pages are a bit taller for that. Set it before adding any.
 var peeks := false
+## For menus that sell things, see add_bar(). The card chosen last, or empty.
+var chosen: StringName = &""
+var bar: BuyBar
 
 var _tabs := HBoxContainer.new()
 var _group := ButtonGroup.new()
 var _buttons: Dictionary[String, Button] = {}
 var _pages: Dictionary[String, Control] = {}
+var _choices: Dictionary[StringName, PictureCard] = {}
+var _choice := ButtonGroup.new()
 
 
 func _init() -> void:
@@ -67,10 +72,51 @@ func add_page(tab: String, page: Control) -> void:
 	_pages[tab] = page
 	page.custom_minimum_size.y = PAGE_HEIGHT + (PEEK if peeks else 0.0)
 	add_child(page)
+	if bar:
+		move_child(bar, -1)
 	if _pages.size() == 1:
 		show_tab(tab)
 	else:
 		page.hide()
+
+
+## Puts a row with a Buy button under the pages.
+func add_bar() -> void:
+	bar = BuyBar.new()
+	bar.pressed.connect(func() -> void:
+		if not chosen.is_empty():
+			_buy(chosen))
+	add_child(bar)
+
+
+## A tap on this card chooses `id`, and the Buy button buys it.
+func make_choice(id: StringName, card: PictureCard) -> void:
+	_choices[id] = card
+	card.toggle_mode = true
+	card.button_group = _choice
+	card.pressed.connect(choose.bind(id))
+
+
+func choose(id: StringName) -> void:
+	chosen = id
+	for other in _choices:
+		_choices[other].set_pressed_no_signal(other == id)
+	show_choice()
+
+
+## Shows the chosen thing and its price next to the Buy button. Every menu that
+## sells things has its own.
+func show_choice() -> void:
+	pass
+
+
+func _buy(_id: StringName) -> void:
+	pass
+
+
+## Where to tap to buy this: its card, and then the Buy button.
+func spot_to_buy(id: StringName) -> Rect2:
+	return bar.spot() if chosen == id else spot_of(_choices[id])
 
 
 ## Where to tap for this card: the card itself, or its tab while another is open.
@@ -87,6 +133,8 @@ func show_tab(tab: String) -> void:
 	_buttons[tab].button_pressed = true
 	for other in _pages:
 		_pages[other].visible = other == tab
+	if bar:
+		choose(&"")
 
 
 func _make_button(tab: String) -> Button:

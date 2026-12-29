@@ -57,8 +57,8 @@ const HEADS: Dictionary[String, Vector2] = {
 	"farmhand_walk_2": Vector2(67, 11),
 	"farmhand_walk_3": Vector2(63, 11),
 	"farmhand_walk_4": Vector2(62, 11),
-	"farmhand_attack_1": Vector2(103, 11),
-	"farmhand_attack_2": Vector2(99, 11),
+	"farmhand_attack_1": Vector2(64, 11),
+	"farmhand_attack_2": Vector2(89, 11),
 }
 
 var _wearer: AnimatedSprite2D

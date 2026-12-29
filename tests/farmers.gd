@@ -19,7 +19,7 @@ func _initialize() -> void:
 	ok(panel().visible and not farm._daily_panel.visible, "an old farm asks too"); await tap("Man"); await wait(0.4)
 	if farm._daily_panel.visible: farm._daily_panel.dismiss()
 	await wait(0.3); ok(farm.outfit.worn[&"hat"] == &"hat_farm" and farm.outfit.worn[&"shirt"] == &"shirt_farm", "in the clothes of the new farmer")
-	await click(at(Vector2i(3, 3))); await wait(0.9); await shot("f_plow"); ok(farm._farmer.animation == &"plant", "works with the fork")
+	await click(at(Vector2i(3, 3))); await wait(0.9); await shot("f_plow"); ok(farm._farmer.animation == &"dig", "works with the fork")
 	for id in [&"hat_cowboy", &"shirt_blue"]: farm.inventory.gold = 900; farm._dress(id)
 	farm._farmer.work_at(farm._farmer.position, &"celebrate"); await wait(0.15); await shot("f_hop"); await wait(1); ok(farm._farmer.animation == &"idle", "hops for joy and rests")
 	var look := 0

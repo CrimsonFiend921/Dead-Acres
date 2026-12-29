@@ -6,7 +6,7 @@ func _initialize() -> void:
 	var plots := [{"col": 3, "row": 3, "state": "EMPTY", "crop": "", "planted_at": 0.0}, {"col": 4, "row": 3, "state": "READY", "crop": "carrot", "planted_at": 0.0}]
 	await start({"farm_size": 7, "guide_done": true, "gold": 9000, "level": 10, "barn": {"col": 0, "row": 0, "crops": {}}, "plots": plots, "structures": graves})
 	farm._toggle_menu(&"zombies"); farm._zombies.show_tab("Bury"); await wait(0.4)
-	await shot("h_menu"); await tap("Farmhand seed"); await wait(0.4)
+	await shot("h_menu"); await tap("Farmhand seed"); await tap("Buy"); await wait(0.4)
 	ok(farm.inventory.gold == 8500, "the first seed costs 500"); farm._keeper.bury(&"farmhand"); farm._keeper.bury(&"farmhand")
 	ok(farm.inventory.gold == 8500 - 750 - 1130 and farm.army.seeds == 3, "the next ones 750 and 1130")
 	var there: Array = farm.structures.values().filter(func(s): return s is Grave)

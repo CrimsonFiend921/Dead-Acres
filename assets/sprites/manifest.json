@@ -244,10 +244,10 @@
     },
     "man_plant": {
       "frames": [
-        "farmer/man_jab_1.png",
-        "farmer/man_jab_2.png"
+        "farmer/man_plant_1.png",
+        "farmer/man_plant_2.png"
       ],
-      "fps": 4,
+      "fps": 3,
       "loop": true
     },
     "man_jab": {
@@ -277,10 +277,10 @@
     },
     "woman_plant": {
       "frames": [
-        "farmer/woman_jab_1.png",
-        "farmer/woman_jab_2.png"
+        "farmer/woman_plant_1.png",
+        "farmer/woman_plant_2.png"
       ],
-      "fps": 4,
+      "fps": 3,
       "loop": true
     },
     "woman_jab": {
@@ -322,6 +322,51 @@
         "zombies/farmhand_walk_4.png"
       ],
       "fps": 8,
+      "loop": true
+    },
+    "man_dig": {
+      "frames": [
+        "farmer/man_dig_1.png",
+        "farmer/man_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "man_pick": {
+      "frames": [
+        "farmer/man_plant_2.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "man_celebrate": {
+      "frames": [
+        "farmer/man_joy_1.png",
+        "farmer/man_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "woman_dig": {
+      "frames": [
+        "farmer/woman_dig_1.png",
+        "farmer/woman_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "woman_pick": {
+      "frames": [
+        "farmer/woman_plant_2.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "woman_celebrate": {
+      "frames": [
+        "farmer/woman_joy_2.png"
+      ],
+      "fps": 5,
       "loop": true
     }
   },
@@ -1390,13 +1435,13 @@
       "category": "zombies"
     },
     "zombies/farmhand_attack_1.png": {
-      "width": 215,
-      "height": 186,
+      "width": 179,
+      "height": 193,
       "category": "zombies"
     },
     "zombies/farmhand_attack_2.png": {
-      "width": 233,
-      "height": 189,
+      "width": 216,
+      "height": 188,
       "category": "zombies"
     },
     "zombies/farmhand_walk_1.png": {
@@ -1420,18 +1465,18 @@
       "category": "zombies"
     },
     "zombies/farmhand_grave.png": {
-      "width": 221,
-      "height": 120,
+      "width": 209,
+      "height": 151,
       "category": "zombies"
     },
     "zombies/farmhand_emerge_1.png": {
-      "width": 221,
-      "height": 150,
+      "width": 211,
+      "height": 124,
       "category": "zombies"
     },
     "zombies/farmhand_emerge_2.png": {
-      "width": 221,
-      "height": 192,
+      "width": 220,
+      "height": 178,
       "category": "zombies"
     },
     "zombies/portrait_farmhand.png": {
@@ -1608,6 +1653,71 @@
       "width": 586,
       "height": 590,
       "category": "buildings"
+    },
+    "farmer/man_dig_1.png": {
+      "width": 335,
+      "height": 369,
+      "category": "farmer"
+    },
+    "farmer/man_dig_2.png": {
+      "width": 364,
+      "height": 360,
+      "category": "farmer"
+    },
+    "farmer/man_plant_1.png": {
+      "width": 300,
+      "height": 320,
+      "category": "farmer"
+    },
+    "farmer/man_plant_2.png": {
+      "width": 335,
+      "height": 330,
+      "category": "farmer"
+    },
+    "farmer/man_joy_1.png": {
+      "width": 325,
+      "height": 396,
+      "category": "farmer"
+    },
+    "farmer/man_joy_2.png": {
+      "width": 310,
+      "height": 384,
+      "category": "farmer"
+    },
+    "farmer/woman_dig_1.png": {
+      "width": 315,
+      "height": 379,
+      "category": "farmer"
+    },
+    "farmer/woman_dig_2.png": {
+      "width": 364,
+      "height": 379,
+      "category": "farmer"
+    },
+    "farmer/woman_plant_1.png": {
+      "width": 325,
+      "height": 330,
+      "category": "farmer"
+    },
+    "farmer/woman_plant_2.png": {
+      "width": 325,
+      "height": 327,
+      "category": "farmer"
+    },
+    "farmer/woman_joy_1.png": {
+      "width": 325,
+      "height": 404,
+      "category": "farmer"
+    },
+    "farmer/woman_joy_2.png": {
+      "width": 305,
+      "height": 411,
+      "category": "farmer"
+    },
+    "zombies/farmhand_seed.png": {
+      "width": 326,
+      "height": 400,
+      "category": "zombies"
     }
   },
   "feet": {
@@ -1908,12 +2018,12 @@
       198
     ],
     "zombies/farmhand_attack_1.png": [
-      72.0,
-      185
+      61,
+      191
     ],
     "zombies/farmhand_attack_2.png": [
-      72.5,
-      187
+      56,
+      186
     ],
     "zombies/farmhand_walk_1.png": [
       63.5,
@@ -1932,16 +2042,64 @@
       196
     ],
     "zombies/farmhand_grave.png": [
-      110.5,
-      108
+      104,
+      139
     ],
     "zombies/farmhand_emerge_1.png": [
-      110.5,
-      138
+      105,
+      112
     ],
     "zombies/farmhand_emerge_2.png": [
-      110.5,
-      180
+      110,
+      166
+    ],
+    "farmer/man_dig_1.png": [
+      98,
+      331
+    ],
+    "farmer/man_dig_2.png": [
+      138,
+      341
+    ],
+    "farmer/man_plant_1.png": [
+      103,
+      284
+    ],
+    "farmer/man_plant_2.png": [
+      108,
+      288
+    ],
+    "farmer/man_joy_1.png": [
+      197,
+      376
+    ],
+    "farmer/man_joy_2.png": [
+      187,
+      386
+    ],
+    "farmer/woman_dig_1.png": [
+      103,
+      359
+    ],
+    "farmer/woman_dig_2.png": [
+      118,
+      358
+    ],
+    "farmer/woman_plant_1.png": [
+      108,
+      292
+    ],
+    "farmer/woman_plant_2.png": [
+      108,
+      296
+    ],
+    "farmer/woman_joy_1.png": [
+      143,
+      389
+    ],
+    "farmer/woman_joy_2.png": [
+      143,
+      407
     ]
   }
 }

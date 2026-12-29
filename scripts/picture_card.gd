@@ -60,6 +60,12 @@ func set_enabled(enabled: bool) -> void:
 	_note.modulate.a = alpha
 
 
+## Paler, but it still can be tapped.
+func set_pale(pale: bool) -> void:
+	set_enabled(true)
+	_note.modulate.a = 0.5 if pale else 1.0
+
+
 func tint_picture(color: Color) -> void:
 	_picture.modulate = color
 

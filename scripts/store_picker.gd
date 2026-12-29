@@ -1,7 +1,8 @@
 class_name StorePicker
 extends CardTabs
-## The Store menu: seeds and everything for the farm that costs gold. What the
-## player buys waits in the Seeds or Building menu.
+## The Store menu: seeds and everything for the farm that costs gold. A tap
+## chooses something, and the Buy button buys it. It then waits in the Seeds or
+## Building menu.
 
 signal buy_pressed(id: StringName)
 signal land_pressed
@@ -9,8 +10,9 @@ signal packs_changed
 
 const SEEDS := "Seeds"
 const LAND_TAB := "Farm"
+const LAND := &"land"
 const PETS_TAB := "Decor"
-## How many seed packs one tap can buy.
+## How many seed packs the Buy button can buy.
 const PACKS: Array[int] = [1, 5, 10]
 
 ## Two rows of seeds and the edge of the next one.
@@ -20,12 +22,17 @@ const SEEDS_HEIGHT := CardTabs.PAGE_HEIGHT - 116.0
 var packs := PACKS[0]
 
 var _cards: Dictionary[StringName, PictureCard] = {}
-var _packs := HudStyle.button("", Vector2(780, 92), 34, HudStyle.SELECTED)
+var _inventory: Inventory
+var _level := 1
+var _land_price := 0
+var _land_level := 0
+var _packs := HudStyle.button("", Vector2(780, 92), 34, HudStyle.CARD)
 var _land := PictureCard.new("More land", preload("res://assets/sprites/terrain/grass_tile.png"))
 
 
 ## `crops` maps a crop id to its display name.
 func setup(crops: Dictionary[StringName, String]) -> void:
+	add_bar()
 	var seeds: Array[PictureCard] = []
 	for id in crops:
 		if Prices.SEED_PACKS.has(id) and Seasons.sells(id):
@@ -52,7 +59,7 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 	for tab in BuildPicker.TABS:
 		var cards: Array[PictureCard] = []
 		if tab == LAND_TAB:
-			_land.pressed.connect(land_pressed.emit)
+			make_choice(LAND, _land)
 			cards.append(_land)
 			cards.append(_make_card(CropCare.ZOMB_GRO, CropCare.ZOMB_GRO_TITLE, CropCare.BAG))
 		for id: StringName in BuildPicker.TABS[tab]:
@@ -63,22 +70,28 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 		add_tab(tab, cards)
 
 
-## How many packs of `id` the next tap buys.
+## How many packs of `id` one press buys.
 func packs_of(id: StringName) -> int:
 	return packs if Prices.SEED_PACKS.has(id) else 1
 
 
-## Opens the tab that sells `id`.
+## Opens the tab that sells `id`, and chooses it.
 func show_item(id: StringName) -> void:
 	show_tab(LAND_TAB if Prices.SUPPLIES.has(id) else SEEDS)
 	for tab in BuildPicker.TABS:
 		if id in BuildPicker.TABS[tab]:
 			show_tab(tab)
+	if _cards.has(id) and not _cards[id].disabled:
+		choose(id)
 
 
-## Shows how many the player owns, and greys out what costs too much.
+## Shows how many the player owns, and what costs too much is paler.
 ## `land_price` is what the next farm size costs, or 0 if there is none.
 func refresh(inventory: Inventory, level: int, land_price: int, land_level: int) -> void:
+	_inventory = inventory
+	_level = level
+	_land_price = land_price
+	_land_level = land_level
 	for id in _cards:
 		var card := _cards[id]
 		if Prices.PETS.has(id) and inventory.amount(id) > 0:
@@ -92,20 +105,41 @@ func refresh(inventory: Inventory, level: int, land_price: int, land_level: int)
 		var bought := packs_of(id)
 		var count := Prices.pack_size(id) * bought
 		card.set_price(Prices.in_store(id) * bought, "" if count == 1 else ("%d for" if bought == 1 else "x%d") % count)
-		card.set_enabled(inventory.can_buy(id, bought))
-	_packs.text = "Buy %d at a time. Tap to change" % packs
+		card.set_pale(not inventory.can_buy(id, bought))
+	_packs.text = "Packs at a time: %d. Tap to change" % packs
 	if land_price > 0:
 		_land.set_price(land_price)
+		_land.set_pale(inventory.gold < land_price)
 	else:
 		_land.set_note("Biggest size")
-	_land.set_enabled(land_price > 0 and inventory.gold >= land_price)
+		_land.set_enabled(false)
 	if land_price > 0 and land_level > level:
 		_land.set_locked(land_level)
+	show_choice()
+
+
+func show_choice() -> void:
+	var card: PictureCard = _land if chosen == LAND else _cards.get(chosen)
+	if card == null or card.disabled or _inventory == null:
+		bar.explain("Tap something to see what it costs.")
+	elif chosen == LAND:
+		bar.offer(card.text, _land_price, _inventory.gold)
+	else:
+		var bought := packs_of(chosen)
+		var count := Prices.pack_size(chosen) * bought
+		bar.offer(card.text if count == 1 else "%s x%d" % [card.text, count], Prices.in_store(chosen) * bought, _inventory.gold)
+
+
+func _buy(id: StringName) -> void:
+	if id == LAND:
+		land_pressed.emit()
+	else:
+		buy_pressed.emit(id)
 
 
 func _make_card(id: StringName, title: String, texture: Texture2D) -> PictureCard:
 	var card := PictureCard.new(title, texture)
-	card.pressed.connect(buy_pressed.emit.bind(id))
+	make_choice(id, card)
 	_cards[id] = card
 	return card
 

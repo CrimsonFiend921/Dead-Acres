@@ -13,7 +13,7 @@ func _initialize() -> void:
 		"structures": [{"id":"grave","col":2,"row":4,"flipped":false},{"id":"grave","col":4,"row":1,"flipped":false},{"id":"grave","col":5,"row":1,"flipped":false},{"id":"grave","col":6,"row":1,"flipped":true},{"id":"grave","col":6,"row":3,"flipped":true}]})
 	farm._level_panel.hide()
 	await click(at(Vector2i(2,4))); await wait(0.4); await shot("s3_bury")
-	await tap("Tommy"); await frames(3)
+	await tap("Tommy"); await tap("Buy"); await frames(3)
 	var g: Grave = farm.structures[Vector2i(2,4)]
 	ok(g.type == &"tommy" and farm.inventory.gold == 1960, "buried")
 	farm._keeper.bury(&"brutus"); farm._keeper.bury(&"shroomy"); farm._keeper.bury(&"punkin")

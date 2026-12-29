@@ -449,7 +449,7 @@ func dig_up(cell: Vector2i) -> void:
 	if crop_id != Prices.FREE_SEED:
 		farm.inventory.add(crop_id)
 	farm.crops_planted = maxi(0, farm.crops_planted - 1)
-	farm._send_farmer(cell, &"plant")
+	farm._send_farmer(cell, &"dig")
 	farm._marker.clear()
 	farm._ask("", HudStyle.GO, true, false, true)
 	farm._hint.text = "%s seed saved! Ready to plant again." % Farm.CROPS[crop_id]

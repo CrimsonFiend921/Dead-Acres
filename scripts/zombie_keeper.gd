@@ -59,7 +59,7 @@ func bury(type: StringName) -> void:
 	grave.bury(type, _find_mutation(grave.cells.position), seconds)
 	farm._open_grave = null
 	farm._menu.close()
-	farm._send_farmer(grave.cells.position, &"plant")
+	farm._send_farmer(grave.cells.position, &"dig")
 	farm._hint.text = "%s rises in %s." % [ZombieTypes.title(type), PlotSign.brief_time(grave.seconds_left())]
 	if Daylight.is_night():
 		farm._hint.text += " Graves work faster at night!"

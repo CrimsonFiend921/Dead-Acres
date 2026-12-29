@@ -50,6 +50,12 @@ original. Nothing from the original game is reused.
 - **One plot at a time:** taps and swipes line up plots, which get a white edge. The
   farmer walks to one after the other and plows, plants or harvests it, about a second
   each. The line waits while the player edits or fights (`scripts/chores.gd`).
+- **Strolling:** with nothing to do the farmer rests 4 to 9 seconds, then walks
+  slowly to another spot on the farm. Any job, edit or fight ends the walk.
+- **Buying:** one tap never spends gold or brains. In the Store, the Closet and the
+  Zombies menu a tap chooses a card, and the Buy button below names it and its
+  price (`scripts/buy_bar.gd`). Clothes are tried on by the farmer above the menu
+  first. Buttons elsewhere that spend something say what and how much.
 - **Seeds run out:** planting uses up a seed of the chosen kind. After the last one
   nothing can be planted until the player switches to another kind or buys more.
   Carrot seeds never run out. Every crop sells for more than its seed costs and gives XP.

@@ -146,7 +146,7 @@ func _give_bag() -> void:
 
 
 func _finish(cell: Vector2i, sound: String) -> void:
-	farm._send_farmer(cell, &"plant")
+	farm._send_farmer(cell, &"pick")
 	Sound.play(sound)
 	farm._saver.save_soon()
 

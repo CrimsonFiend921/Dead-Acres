@@ -1,9 +1,12 @@
 class_name ClosetPicker
 extends CardTabs
-## The Closet menu: clothes and tools for the farmer. A tap buys something, and
-## puts on what the player owns.
+## The Closet menu: clothes and tools for the farmer. A tap puts on what the
+## player owns. Everything else the farmer only tries on, until the player
+## presses Buy.
 
 signal pressed(id: StringName)
+## The farmer tries something on, or wears only their own clothes again.
+signal tried_on(outfit: Outfit)
 
 ## Grey pictures, shown in the color of the clothes.
 const PICTURES: Dictionary[StringName, Texture2D] = {
@@ -14,34 +17,35 @@ const PICTURES: Dictionary[StringName, Texture2D] = {
 }
 
 var _cards: Dictionary[StringName, PictureCard] = {}
+var _outfit: Outfit
+var _inventory: Inventory
 
 
 func _init() -> void:
 	super()
 	peeks = true
+	add_bar()
 	for kind in Outfit.KINDS:
 		var cards: Array[PictureCard] = []
-		var group := ButtonGroup.new()
 		for id in Outfit.of_kind(kind):
 			var about := Outfit.CLOTHES[id]
 			var card := PictureCard.new(about["title"], about.get("art", about.get("picture", PICTURES[kind])))
 			if about.has("color"):
 				card.tint_picture(about["color"])
 				card.paint_picture(Outfit.fabric(id, PICTURES[kind].get_width() / 7.0))
-			card.toggle_mode = true
-			card.button_group = group
-			card.pressed.connect(pressed.emit.bind(id))
+			make_choice(id, card)
 			_cards[id] = card
 			cards.append(card)
 		add_tab(Outfit.KINDS[kind], cards)
 
 
-func refresh(outfit: Outfit) -> void:
+func refresh(outfit: Outfit, inventory: Inventory) -> void:
+	_outfit = outfit
+	_inventory = inventory
 	for id in _cards:
 		var card := _cards[id]
 		var about := Outfit.CLOTHES[id]
 		card.visible = outfit.owns(id) or Holidays.sells(id)
-		card.set_pressed_no_signal(outfit.is_worn(id))
 		if outfit.is_worn(id):
 			card.set_note("Wearing")
 		elif outfit.owns(id):
@@ -50,3 +54,31 @@ func refresh(outfit: Outfit) -> void:
 			card.set_price(about["gold"])
 		else:
 			card.set_note("%d brains" % about["brains"])
+	show_choice()
+
+
+func choose(id: StringName) -> void:
+	super(id)
+	if not id.is_empty() and _outfit.owns(id):
+		pressed.emit(id)
+
+
+func show_choice() -> void:
+	if _outfit == null:
+		return
+	var is_offer := not chosen.is_empty() and not _outfit.owns(chosen)
+	for id in _cards:
+		# What the farmer wears stands out until something is tried on.
+		_cards[id].set_pressed_no_signal(id == chosen if is_offer else _outfit.is_worn(id))
+	tried_on.emit(_outfit.with(chosen) if is_offer else _outfit)
+	if not is_offer:
+		bar.explain("Tap something to try it on.")
+		return
+	var about := Outfit.CLOTHES[chosen]
+	var in_brains: bool = about.has("brains")
+	bar.offer("Trying on: %s" % about["title"], about["brains"] if in_brains else about["gold"],
+		_inventory.brains if in_brains else _inventory.gold, in_brains)
+
+
+func _buy(id: StringName) -> void:
+	pressed.emit(id)

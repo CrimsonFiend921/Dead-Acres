@@ -5,6 +5,10 @@ extends RefCounted
 
 ## How long one plot takes, on top of the walk to it.
 const WORK_SECONDS := 0.7
+## What the farmer looks like at work, by the state the plot is in before.
+const POSES: Dictionary[int, StringName] = {
+	Plot.State.EMPTY: &"dig", Plot.State.PLOWED: &"plant", Plot.State.READY: &"pick",
+}
 ## Nothing to line up: the plot is growing, or its harvest is already in the line.
 const BUSY := -1
 
@@ -79,7 +83,7 @@ func follow(delta: float) -> void:
 		return
 	if not _is_started:
 		_is_started = true
-		_seconds_left = WORK_SECONDS + farm._farmer.work_at(job["plot"].position + Farm.WORK_SPOT, &"plant")
+		_seconds_left = WORK_SECONDS + farm._farmer.work_at(job["plot"].position + Farm.WORK_SPOT, POSES[job["from"]])
 		return
 	_seconds_left -= delta
 	if _seconds_left <= 0.0:
