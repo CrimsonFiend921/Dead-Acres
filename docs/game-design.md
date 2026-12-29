@@ -154,6 +154,12 @@ original. Nothing from the original game is reused.
   second and third end with a boss, whose hits splash.
 - **Stars:** a zombie earns stars after 1, 3, 6, 10 and 15 invasions won, also
   when it was knocked out in one. Each star adds 8% health and damage.
+- **Sentry fence:** a 2 x 2 pen with lanterns, from level 14. Every 8 hours a nosy
+  neighbor runs from it and drops 15 gold for each of the player's levels, and
+  every fifth one a brain too. A coin over the fence shows it, and a tap collects it.
+  A farm without one loses nothing (`scripts/sentry_fence.gd`).
+- **Wheelbarrow:** from level 12. While it stands on the farm, every fifth crop
+  harvested from a plot brings one more, if the barn has room.
 - **Training:** from level 11 a zombie can be trained with gold, up to 10 times. Each
   training adds 5% health and damage for good. The first costs 400 gold and every next
   one 1.4 times as much, about 27,000 gold for all ten. Most players will reach
@@ -290,6 +296,8 @@ Starting values, set in `scripts/prices.gd`.
 | Land: 6 x 6 to 10 x 10 | 100, 300, 800, 5000, 15000 |
 | Gold Shambo | 50000 |
 | Windmill | 12000 |
+| Sentry fence | 5000 |
+| Wheelbarrow | 4000 |
 | Fountain | 2000 |
 | Fancy bush | 3000 |
 | House | 400 |
@@ -336,9 +344,9 @@ owns always work.
 | 9 | Water all, lamp post |
 | 10 | Fountain |
 | 11 | Chili, hot chili, zombie training |
-| 12 | Land for 9 x 9 |
+| 12 | Land for 9 x 9, wheelbarrow |
 | 13 | Eggplant, eggplant bake |
-| 14 | Monster barn |
+| 14 | Monster barn, sentry fence |
 | 15 | Plant all |
 | 16 | Land for 10 x 10 |
 | 17 | Garlic, garlic bread |

@@ -14,7 +14,7 @@ const TITLES: Dictionary[StringName, String] = {
 
 ## Only counted for the goals, not shown on that screen.
 const FOR_GOALS: Array[StringName] = [&"pumpkins_harvested", &"mutants_grown", &"bosses_beaten",
-	&"unhurt_wins", &"shambo_wins", &"moves_used", &"presents_opened"]
+	&"unhurt_wins", &"shambo_wins", &"moves_used", &"presents_opened", &"neighbors_scared"]
 
 var _counts: Dictionary[StringName, int] = {}
 ## Invasions won on each neighbor's farm.

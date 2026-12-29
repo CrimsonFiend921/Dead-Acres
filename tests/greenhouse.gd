@@ -8,7 +8,7 @@ func _initialize() -> void:
 	await tap("Greenhouse")
 	ok(farm.inventory.amount(&"greenhouse") == 1 and farm.inventory.gold == 200, "bought for 800 gold")
 	farm._menu.close(); await wait(0.3); farm._toggle_menu(&"building"); await wait(0.4); await shot("g_build")
-	ok(farm._building._cards[&"windmill"].get_global_rect().end.y < 1900, "every card fits")
+	ok(farm._building._cards[&"wheelbarrow"].get_global_rect().end.y < 1900, "every card fits")
 	await tap("Greenhouse"); await wait(0.4); farm._builder.move_preview(C); await shot("g_place"); await tap("Place"); await wait(0.6)
 	var house = farm.structures[C]
 	ok(farm.structures[C + Vector2i.ONE] == house, "it stands on 2 x 2 tiles")

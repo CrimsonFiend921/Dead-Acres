@@ -5,6 +5,9 @@ extends RefCounted
 ## Where the farmer stands at a building of 2 x 2 cells, from its center.
 const BUILDING_SPOT := Vector2(-40, 170)
 
+## A second one of these on the farm does nothing more.
+const ONE_IS_ENOUGH: Array[StringName] = [&"windmill", &"wheelbarrow"]
+
 var farm: Farm
 
 ## The player is asked whether to delete what is picked up.
@@ -176,6 +179,8 @@ func _count_silos() -> void:
 func place_structure(cells: Rect2i) -> void:
 	add_structure(farm.placing, cells, _is_flipped)
 	farm.inventory.use(farm.placing)
+	if farm.placing in [SentryFence.ID, &"wheelbarrow"]:
+		farm._guide.suggest(farm.placing)
 	Sound.play("place")
 	var spot := Farm.WORK_SPOT if cells.size == Vector2i.ONE else BUILDING_SPOT
 	farm._farmer.work_at(FarmMap.center_of(cells) + spot, &"celebrate")
@@ -187,7 +192,7 @@ func place_structure(cells: Rect2i) -> void:
 	if left == 0 or next == Ground.NO_CELL or cells.size != Vector2i.ONE:
 		farm._stop()
 		farm._hint.text = "%s placed!" % Structure.title(farm.placing)
-		if left == 0 and farm.placing not in Trophies.METALS:
+		if left == 0 and farm.placing not in Trophies.METALS and farm.placing not in ONE_IS_ENOUGH:
 			farm._hint.text += " Buy more in the Store."
 		return
 	farm._placed_in_a_row += 1
@@ -203,6 +208,8 @@ func add_structure(id: StringName, cells: Rect2i, is_flipped: bool) -> void:
 			structure = Kitchen.new(cells, is_flipped)
 		Greenhouse.ID:
 			structure = Greenhouse.new(cells, is_flipped)
+		SentryFence.ID:
+			structure = SentryFence.new(cells, is_flipped)
 		_:
 			structure = Structure.new(id, cells, is_flipped)
 	farm._plots.add_child(structure)
@@ -380,6 +387,8 @@ func _what_is_lost() -> String:
 		return "" if crop.is_empty() else "Delete this plot and its %s?" % crop.to_lower()
 	if thing is Grave and not thing.is_empty():
 		return "Delete the grave? You lose the %s in it." % ZombieTypes.title(thing.type)
+	if thing is SentryFence and not thing.is_ready():
+		return ""
 	if thing is Workshop and not thing.is_empty():
 		return "Delete the %s? You lose the %s in it." % [
 			Structure.title(thing.id).to_lower(), thing.product_title().to_lower()]

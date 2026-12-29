@@ -14,6 +14,8 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"greenhouse": {"title": "Greenhouse", "art": "buildings/greenhouse.png", "span": Vector2i(2, 2), "scale": Vector2(1.1, 1.1), "base": 126.0},
 	&"grave": {"title": "Grave", "art": "terrain/grave_plot_fresh.png", "scale": Vector2(1.103, 1.103), "base": 78.0},
 	&"order_board": {"title": "Order board", "art": "buildings/order_board.png", "scale": Vector2(0.6, 0.6), "base": 33.0},
+	&"sentry_fence": {"title": "Sentry fence", "art": "buildings/sentry_fence.png", "span": Vector2i(2, 2), "scale": Vector2(1.1, 1.1), "base": 128.0},
+	&"wheelbarrow": {"title": "Wheelbarrow", "art": "buildings/wheelbarrow.png", "scale": Vector2(0.62, 0.62), "base": 46.0},
 	&"fence": {"title": "Fence", "art": "decorations/fence_straight.png", "scale": Vector2(0.966, 1.155), "base": 47.0},
 	&"corner": {"title": "Front corner", "art": "decorations/fence_corner.png", "scale": Vector2(0.788, 0.856), "base": 7.0},
 	&"corner_back": {"title": "Back corner", "art": "decorations/fence_corner_back.png", "scale": Vector2(0.4, 0.4), "base": 36.0},
@@ -48,6 +50,7 @@ const LIGHTS: Dictionary[StringName, Array] = {
 	&"lamp_post": [Vector2(44, -128), 420.0],
 	&"campfire": [Vector2(0, -20), 380.0],
 	&"jack_o_lantern": [Vector2(0, -14), 280.0],
+	&"sentry_fence": [Vector2(0, -60), 560.0],
 	&"kitchen": [Vector2(-44, -22), 180.0],
 	&"greenhouse": [Vector2(0, -40), 460.0],
 }
@@ -58,11 +61,12 @@ const JOBS: Dictionary[StringName, String] = {
 	&"well": "Crops you plant around it grow 25% faster.",
 	&"scarecrow": "Harvests around it pay 20% extra gold.",
 	&"windmill": "It grinds the flour, so your kitchens cook 25% faster.",
+	&"wheelbarrow": "It carries bigger harvests: every fifth crop you pick brings one more.",
 	&"silo": "It makes room for 50 more crops in your barn.",
 }
 
 ## Buildings that do something when they are tapped.
-const TAPPABLE: Array[StringName] = [&"grave", &"order_board", &"kitchen", &"greenhouse"]
+const TAPPABLE: Array[StringName] = [&"grave", &"order_board", &"kitchen", &"greenhouse", &"sentry_fence"]
 
 var id: StringName
 var cells: Rect2i

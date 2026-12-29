@@ -27,6 +27,8 @@ const TIPS: Dictionary[StringName, String] = {
 	&"kitchen": "A kitchen turns crops from your barn into dishes that sell for much more. It cooks one at a time.",
 	&"greenhouse": "Seasons don't matter in a greenhouse. It grows 5 seasonal crops at once, any time of the year.",
 	&"zombie": "Feed it before an invasion, or let it help on the farm. Every invasion it wins brings it closer to a star.",
+	&"sentry_fence": "Your sentry fence is on guard. Nosy neighbors run from it and drop gold. Look for the coin over it!",
+	&"wheelbarrow": "With a wheelbarrow on your farm, every fifth crop you harvest brings one more, as long as your barn has room.",
 	&"training": "New: train your zombies with gold. Every training makes a zombie tougher and stronger, for good.",
 	&"goals": "Reach these goals as you play, and collect gold and brains for them here.",
 	&"trophies": "Big milestones win you a trophy. Tap one that you have won to put it on your farm.",

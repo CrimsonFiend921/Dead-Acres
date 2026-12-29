@@ -66,6 +66,8 @@ const FIND_SEEDS := 0.3
 const FIND_COINS := Vector2i(10, 40)
 ## Between two crops when the player harvests everything at once.
 const HARVEST_WAVE := 0.07
+## With a wheelbarrow, one crop in so many brings another.
+const WHEELBARROW_EVERY := 5
 ## Someone this close in front of a crop hides it.
 const IN_FRONT := Vector2(100, 160)
 const SEE_THROUGH := 0.4
@@ -1173,8 +1175,31 @@ func _visit(structure: Structure) -> void:
 	if structure is Greenhouse:
 		_visit_greenhouse(structure)
 		return
+	if structure is SentryFence:
+		_visit_sentry(structure)
+		return
 	_hint.text = "%s. %s" % [Structure.title(structure.id),
 		Structure.JOBS.get(structure.id, "Tap the pencil at the top to edit it.")]
+
+
+## Picks up what the last visitor dropped, or tells when the next one may come.
+func _visit_sentry(sentry: SentryFence) -> void:
+	sentry.wobble()
+	if not sentry.is_ready():
+		_hint.text = "All quiet. The next nosy neighbor may turn up in %s." % PlotSign.brief_time(sentry.seconds_left())
+		return
+	sentry.collect()
+	records.add(&"neighbors_scared")
+	var gold := SentryFence.GOLD_PER_LEVEL * experience.level
+	var who: StringName = Rival.ALL.keys().pick_random()
+	_hint.text = "%s ran from your sentry fence and dropped %d gold!" % [Rival.ALL[who]["short"], gold]
+	if records.count(&"neighbors_scared") % SentryFence.BRAIN_EVERY == 0:
+		inventory.add_brains(1)
+		_hint.text = "%s ran from your sentry fence and dropped %d gold and a brain!" % [Rival.ALL[who]["short"], gold]
+	_earn_gold(gold, _view.screen_spot(sentry.position))
+	Sound.buzz()
+	_float("+%d" % gold, sentry.position, true)
+	_saver.save_soon()
 
 
 func _visit_kitchen(kitchen: Kitchen) -> void:
@@ -1380,11 +1405,14 @@ func _work(cell: Vector2i, by_player := true) -> bool:
 			records.add(&"crops_harvested")
 			if crop_id == &"pumpkin":
 				records.add(&"pumpkins_harvested")
+			var brings_more := _has(&"wheelbarrow") and records.count(&"crops_harvested") % WHEELBARROW_EVERY == 0 and barn.store(crop_id)
 			var coins := _pay_bonus(crop_id, bonus, plot.position)
 			var earned := Experience.CROPS[crop_id]
 			_float("+%d XP" % earned, plot.position)
 			if coins > 0:
 				_float("+%d" % coins, plot.position, true, 1)
+			if brings_more:
+				_float("+1 %s" % crop_name, plot.position, false, 2)
 			if by_player:
 				Sound.buzz()
 			if _gain_xp(earned):
@@ -1393,6 +1421,8 @@ func _work(cell: Vector2i, by_player := true) -> bool:
 				_hint.text = "%s stored! +%d XP. Barn: %d / %d" % [crop_name, earned, barn.stored(), barn.capacity()]
 				if coins > 0:
 					_hint.text += "\n+%d bonus gold" % coins
+				if brings_more:
+					_hint.text += "\nOne more from the wheelbarrow!"
 	if not by_player:
 		_hint.text = hint
 	_saver.save_soon()

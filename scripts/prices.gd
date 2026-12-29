@@ -71,6 +71,8 @@ const STRUCTURES: Dictionary[StringName, int] = {
 	&"lit_tree": 100,
 	&"lamp_post": 150,
 	&"fountain": 2000,
+	&"wheelbarrow": 4000,
+	&"sentry_fence": 5000,
 	&"windmill": 12000,
 	&"topiary": 3000,
 	&"golden_shambo": 50000,
