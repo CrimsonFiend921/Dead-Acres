@@ -68,7 +68,7 @@ var _next_hand := 0
 var _yard := RivalYard.new()
 var _field := Node2D.new()
 var _counts := HudStyle.label("", 44)
-var _hint := HudStyle.label("Tap zombies that dream of brains or have a bolt!", 42)
+var _hint := Message.new()
 var _is_night := Daylight.is_night()
 
 
@@ -94,20 +94,16 @@ func _ready() -> void:
 	top.offset_top = 70
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title := HudStyle.label(Rival.title(rival), 60)
-	for text: Label in [title, _counts, _hint]:
+	for text: Label in [title, _counts]:
 		HudStyle.outline(text, 18)
 	top.add_child(title)
 	top.add_child(_counts)
 	add_child(top)
 	add_child(_hint)
 	add_child(_pointer)
-	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hint.offset_left = 30
-	_hint.offset_right = -30
-	_hint.offset_top = -210
-	_hint.offset_bottom = -150
-	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_hint.sit_above(150)
+	_hint.stays = true
+	_hint.text = "Tap zombies that dream of brains or have a bolt!"
 	var retreat := HudStyle.button("Retreat", Vector2(280, 96), 38, HudStyle.CARD)
 	retreat.pressed.connect(retreat_now)
 	var speed := HudStyle.button("", Vector2(180, 96), 38, HudStyle.CARD)

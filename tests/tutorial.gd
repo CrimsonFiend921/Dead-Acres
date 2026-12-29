@@ -1,6 +1,9 @@
 extends "res://tests/base.gd"
 # A new player who only does what the arrow says.
 var last := ""
+func target() -> Vector2:
+	var r: Rect2 = farm._guide.pointer.target
+	return r.get_center() + (Vector2(0, 14) if r.size == Vector2.ZERO else Vector2.ZERO)
 func say() -> void:
 	var t: String = farm._guide._text.text if farm._guide.visible else "-"
 	if t != last: print("  > ", t, "  @", farm._guide.pointer.position if farm._guide.pointer.visible else "")
@@ -12,15 +15,15 @@ func follow(until: Callable, name: String, limit := 40) -> void:
 		if farm._barn_panel.visible: await shot("g_barnpanel"); await tap("Sell all"); await wait(0.2); farm._barn_panel.dismiss(); continue
 		for d in farm._hud.get_children(): if d is Dialog and d.visible: d.dismiss()
 		if farm._guide._got_it.visible and farm._guide.visible: await click(farm._guide._got_it.get_global_rect().get_center()); continue
-		if farm._guide.pointer.visible: await click(farm._guide.pointer.position + Vector2(0, 14))
+		if farm._guide.pointer.visible: await click(target())
 		for p in farm.plots.values(): if p.is_growing(): p.planted_at -= 16
 	print("mode ", farm.mode, " ", farm.placing, " ", farm._hint.text)
 	ok(false, name)
 func _initialize() -> void:
 	teaches = true
 	await start({}); await wait(0.3); await shot("g_1"); say()
-	await click(farm._guide.pointer.position + Vector2(0, 14)); await wait(0.5); await shot("g_2"); say()
-	await click(farm._guide.pointer.position + Vector2(0, 14)); await wait(0.5); await shot("g_3"); say()
+	await click(target()); await wait(0.5); await shot("g_2"); say()
+	await click(target()); await wait(0.5); await shot("g_3"); say()
 	await follow(func(): return farm.barn != null, "barn"); await wait(0.6); await shot("g_4")
 	await follow(func(): return farm.records.count(&"crops_harvested") > 0, "harvest"); await wait(0.5); await shot("g_5")
 	await follow(func(): return farm.records.count(&"gold_earned") > 0, "sold"); await wait(0.5); await shot("g_6")

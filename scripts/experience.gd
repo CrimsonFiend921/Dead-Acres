@@ -42,6 +42,11 @@ func progress() -> float:
 	return 1.0 if level == max_level else float(points) / TO_NEXT[level - 1]
 
 
+## "Level 3: 20 / 60", or only the level once there is nothing left to earn.
+func title() -> String:
+	return "Level %d" % level if level == max_level else "Level %d: %d / %d" % [level, points, TO_NEXT[level - 1]]
+
+
 func to_save() -> Dictionary:
 	return {"level": level, "xp": points}
 

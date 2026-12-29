@@ -34,10 +34,10 @@ func show_choice(confirm_text: String, color := HudStyle.GO, enabled := true,
 	show()
 
 
-func confirm_spot() -> Vector2:
+func confirm_spot() -> Rect2:
 	if not _confirm.is_visible_in_tree() or _confirm.disabled:
-		return Vector2.INF
-	return _confirm.get_global_rect().position + Vector2(_confirm.size.x / 2.0, 0)
+		return Pointer.NOWHERE
+	return _confirm.get_global_rect()
 
 
 func _add_button(color: Color, pressed_signal: Signal) -> Button:

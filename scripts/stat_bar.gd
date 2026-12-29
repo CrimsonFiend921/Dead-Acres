@@ -7,10 +7,11 @@ const HEIGHT := 78.0
 const TROUGH := Color("5a3826")
 const FRAME_WIDTH := 6
 ## The bar starts under the picture, which is taller than the bar.
-const BAR_LEFT := 40.0
+const BAR_LEFT := 46.0
 const BAR_INSET := 9.0
 const PICTURE_SIZE := Vector2(84, 84)
 const FILL_SECONDS := 0.35
+const TEXT_SIZE := 34
 
 @export var picture: Texture2D
 @export var color := Color.WHITE
@@ -21,7 +22,7 @@ var _filled := 0.0:
 		_filled = value
 		queue_redraw()
 
-var _text := HudStyle.label("", 34)
+var _text := HudStyle.label("", TEXT_SIZE)
 var _tween: Tween
 var _is_shown := false
 
@@ -37,11 +38,20 @@ func _ready() -> void:
 	var icon := HudStyle.picture(picture, PICTURE_SIZE)
 	add_child(icon)
 	icon.position.y = (HEIGHT - PICTURE_SIZE.y) / 2.0
+	resized.connect(_fit)
+
+
+## Makes the text smaller when the bar is short.
+func _fit() -> void:
+	var room := size.x - PICTURE_SIZE.x - 14.0
+	if room > 0.0:
+		_text.add_theme_font_size_override("font_size", HudStyle.fitting_size(_text.text, TEXT_SIZE, room))
 
 
 ## Slides the fill to its new place, except the first time.
 func show_value(text: String, filled: float) -> void:
 	_text.text = text
+	_fit()
 	if _tween:
 		_tween.kill()
 	if _is_shown:
@@ -60,7 +70,7 @@ func _draw() -> void:
 		return
 	var inside := bar.grow(-FRAME_WIDTH)
 	# The picture covers the left end, so the fill counts from its right edge.
-	var hidden := PICTURE_SIZE.x - inside.position.x - 10.0
+	var hidden := PICTURE_SIZE.x - inside.position.x + 2.0
 	inside.size.x = hidden + (inside.size.x - hidden) * _filled
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = color

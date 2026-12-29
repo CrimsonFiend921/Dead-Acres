@@ -73,9 +73,8 @@ func show_seed(crop_id: StringName) -> void:
 
 
 ## Where the arrow of the tutorial points for this icon.
-func spot(menu: StringName) -> Vector2:
-	var button := _buttons[menu]
-	return button.get_global_rect().position + Vector2(button.size.x / 2.0, 24)
+func spot(menu: StringName) -> Rect2:
+	return _buttons[menu].get_global_rect().grow(-24)
 
 
 ## Shows how many goals have a reward to collect.

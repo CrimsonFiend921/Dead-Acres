@@ -35,6 +35,7 @@ func _init(places: Callable, cells: Callable) -> void:
 	offset = -Sprites.FEET
 	scale = Vector2.ONE * SIZE
 	_sign.icon = preload("res://assets/sprites/ui/gift_box.png")
+	_sign.has_tip = true
 	add_child(_sign)
 
 

@@ -29,7 +29,7 @@ const PACKET_SECONDS := 2.0
 ## How long a tap shows the time a crop still needs.
 const PEEK_SECONDS := 4.0
 ## A finger this close to the ripe badge means the badge.
-const BADGE_TOUCH := 48.0
+const BADGE_TOUCH := 34.0
 ## Crops lean this far to each side in the wind, at the top of a plant 100 high.
 const SWAY := preload("res://assets/shaders/sway.gdshader")
 const DUST_COLOR := Color("b98a5e")
@@ -127,7 +127,7 @@ static func soil_rect() -> Rect2:
 ## Whether a spot, seen from the plot's center, is on its crop or ripe badge.
 ## Crops stand taller than their cell, and players tap the face.
 func is_crop_at(point: Vector2) -> bool:
-	if state == State.READY and point.distance_to(PlotSign.BADGE_CENTER) < BADGE_TOUCH:
+	if state == State.READY and point.distance_to(PlotSign.RIPE_CENTER) < BADGE_TOUCH:
 		return true
 	if crop_id.is_empty():
 		return false

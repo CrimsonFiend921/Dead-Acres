@@ -4,7 +4,11 @@ extends Node2D
 ## says it is ripe. Drawn above everything else on the farm, so a barn or a
 ## tree in front never hides it.
 
-## Small and high enough to leave the crop in view.
+## Beside the head of the crop, in the gap between it and the crops behind.
+const RIPE_CENTER := Vector2(70, -96)
+const RIPE_RADIUS := 21.0
+const RIPE_ICON_SCALE := 0.6
+## The badge with a tip stands over things that have nothing behind them.
 const BADGE_CENTER := Vector2(0, -192)
 const BADGE_RADIUS := 27.0
 const BADGE_TIP := 16.0
@@ -20,6 +24,8 @@ const TIME_OUTLINE := 14
 
 ## The picture on the badge.
 var icon: Texture2D = preload("res://assets/sprites/ui/check.png")
+
+var has_tip := false
 
 var _time := ""
 var _progress := 0.0
@@ -81,6 +87,12 @@ func _draw() -> void:
 
 
 func _draw_badge() -> void:
+	if not has_tip:
+		draw_circle(RIPE_CENTER, RIPE_RADIUS + 5.0, HudStyle.TEXT, true, -1.0, true)
+		draw_circle(RIPE_CENTER, RIPE_RADIUS, HudStyle.CARD, true, -1.0, true)
+		var small := icon.get_size() * RIPE_ICON_SCALE
+		draw_texture_rect(icon, Rect2(RIPE_CENTER - small / 2.0, small), false)
+		return
 	var tip := BADGE_CENTER + Vector2(0, BADGE_RADIUS + BADGE_TIP)
 	var side := Vector2(BADGE_RADIUS * 0.55, BADGE_RADIUS * 0.75)
 	for layer: Array in [[HudStyle.TEXT, 6.0], [HudStyle.CARD, 0.0]]:

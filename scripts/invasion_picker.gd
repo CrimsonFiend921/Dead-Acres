@@ -72,8 +72,8 @@ func refresh(army: Army, energy: Energy, records: Records) -> void:
 
 
 ## The button that starts the invasion.
-func go_spot() -> Vector2:
-	return _go.get_global_rect().position + Vector2(_go.size.x / 2.0, 0) if not _go.disabled else Vector2.INF
+func go_spot() -> Rect2:
+	return _go.get_global_rect() if not _go.disabled else Pointer.NOWHERE
 
 
 func _show() -> void:

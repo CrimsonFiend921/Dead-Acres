@@ -142,11 +142,11 @@ func is_leading() -> bool:
 	return visible and _tip.is_empty()
 
 
-func _say(text: String, at := Vector2.INF) -> void:
+func _say(text: String, at: Variant = Vector2.INF) -> void:
 	visible = not text.is_empty()
-	pointer.point_at(at if visible else Vector2.INF)
 	_got_it.visible = not _tip.is_empty()
 	_off.visible = _tip.is_empty()
 	if _text.text != text:
 		_text.text = text
 		reset_size()
+	pointer.point_at(at if visible else Vector2.INF)

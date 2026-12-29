@@ -66,7 +66,7 @@ const WATER_BOOST := 0.15
 ## Bonuses from Punkin and Shroomy as helpers.
 const GUARD_BONUS := 0.1
 const TENDED_TIME := 0.9
-const HINT_SIZE := 44
+const HINT_BOTTOM := 268.0
 const GUIDE_TOP := 268.0
 ## What the dog finds: mostly coins, sometimes seeds, rarely a brain.
 const FIND_BRAIN := 0.06
@@ -76,6 +76,9 @@ const FIND_COINS := Vector2i(10, 40)
 const REGROW_TIME := 0.25
 ## Between two crops when the player harvests everything at once.
 const HARVEST_WAVE := 0.07
+## Someone this close in front of a crop hides it.
+const IN_FRONT := Vector2(100, 160)
+const SEE_THROUGH := 0.4
 const LIGHT_CHECK_SECONDS := 20.0
 const INTRO_SCENE := "res://scenes/intro.tscn"
 ## Shifts the view so the farm is centered between the top and bottom icons.
@@ -158,6 +161,7 @@ var _goals_panel := GoalsPanel.new()
 var _told_goals: Array[StringName] = []
 var _daily_panel := DailyPanel.new()
 var _guide := Guide.new()
+var _hint := Message.new()
 ## The player saw a tip that isn't saved yet.
 var _is_tip_new := false
 ## Dialogs that explain themselves the first time, and their tips.
@@ -182,7 +186,6 @@ var _open_kitchen: Kitchen
 @onready var _farmer: Farmer = $World/Farmer
 @onready var _marker: Marker = $Marker
 @onready var _camera: Camera2D = $Camera
-@onready var _hint: Label = $HUD/Hint
 @onready var _actions: ActionBar = $HUD/Actions
 @onready var _icons: MenuIcons = $HUD/Icons
 @onready var _menu: BottomMenu = $HUD/Menu
@@ -206,7 +209,10 @@ var _open_kitchen: Kitchen
 
 func _ready() -> void:
 	get_tree().quit_on_go_back = false
-	_hint.add_theme_font_size_override("font_size", HudStyle.text_size(HINT_SIZE))
+	_hud.add_child(_hint)
+	_hud.move_child(_hint, _actions.get_index())
+	_hint.sit_above(HINT_BOTTOM)
+	_hint.text = "Tap the grass to place a plot."
 	_seeds.setup(CROPS)
 	_seeds.seed_selected.connect(func(id: StringName) -> void:
 		_menu.close()
@@ -280,8 +286,8 @@ func _ready() -> void:
 	_corner.add_child(_weather_button)
 	_hud.layer = 2
 	add_child(_sky)
-	_farmer.position = FarmMap.to_world(Vector2(1, 1))
 	_load_save()
+	_farmer.position = _farmer_home()
 	_follow_weather(true)
 	_celebrated_level = experience.level
 	orders.fill_board(experience.level)
@@ -408,15 +414,37 @@ func _show_army() -> void:
 			_walkers[zombie] = walker
 
 
-## A spot on the farm where no building stands, if there is one.
+## A spot on the farm without a building or a plot. On a full farm, one on the
+## grass along its front.
 func _random_spot() -> Vector2:
 	var spot := Vector2.ZERO
 	for attempt in 8:
 		spot = Vector2(randf(), randf()) * (farm_size - 1)
 		var cell := Vector2i(spot.round())
-		if not structures.has(cell) and not barn_cells.has_point(cell):
-			break
-	return FarmMap.to_world(spot)
+		if not structures.has(cell) and not plots.has(cell) and not barn_cells.has_point(cell):
+			return FarmMap.to_world(spot)
+	spot = Vector2(farm_size + 0.2, randf() * farm_size)
+	return FarmMap.to_world(spot if randf() < 0.5 else Vector2(spot.y, spot.x))
+
+
+## Where the farmer waits when the game opens: on free grass beside the barn.
+func _farmer_home() -> Vector2:
+	if barn == null:
+		return FarmMap.to_world(Vector2(1, 1))
+	var around := barn_cells.grow(1)
+	var home := Vector2(barn_cells.end.x + 0.2, barn_cells.position.y)
+	var nearest := INF
+	for col in range(around.position.x, around.end.x):
+		for row in range(around.position.y, around.end.y):
+			var cell := Vector2i(col, row)
+			if barn_cells.has_point(cell) or structures.has(cell) or plots.has(cell):
+				continue
+			# In front of the barn, where nothing hides the farmer.
+			var away := FarmMap.to_world(cell).distance_to(barn.position + Vector2(-320, 110))
+			if away < nearest:
+				nearest = away
+				home = cell
+	return FarmMap.to_world(home)
 
 
 func _follow_daylight() -> void:
@@ -468,7 +496,7 @@ func _plan_reminders() -> Array[Dictionary]:
 
 
 func _show_level() -> void:
-	_level.show_value("Level %d" % experience.level, experience.progress())
+	_level.show_value(experience.title(), experience.progress())
 
 
 func _show_energy() -> void:
@@ -685,21 +713,48 @@ func _add_guide() -> void:
 	_guide.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_guide.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_guide.position.y = GUIDE_TOP
+	_guide.pointer.keep_clear = _busy_places
 	_hud.add_child(_guide.pointer)
 	_hud.move_child(_guide.pointer, _guide.get_index() + 1)
 	for dialog: Dialog in _dialog_tips:
 		dialog.closed.connect(func() -> void: _guide.mark_seen(_dialog_tips[dialog]))
 
 
+## What the hand of the tutorial stays off.
+func _busy_places() -> Array[Rect2]:
+	var places: Array[Rect2] = [_guide.get_global_rect()]
+	for part: Control in [_level, _energy, _gold, _brains]:
+		places.append(part.get_global_rect())
+	if not _menu.current.is_empty():
+		places.append_array(_menu.head_rects())
+	return places
+
+
 ## Keeps the tutorial up to date with what is on the screen.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var is_covered := _hud.get_children().any(func(child: Node) -> bool: return child is Dialog and child.visible)
 	_guide.watch(_menu.current, is_covered or _invasion != null)
 	if _is_tip_new:
 		_is_tip_new = false
 		_save_soon()
 	# One instruction at a time.
-	_hint.visible = not _guide.is_leading()
+	_hint.waits = _guide.is_leading() or is_covered or not _menu.current.is_empty()
+	_hint.stays = mode != Mode.WORK
+	_show_ripe_crops(delta)
+
+
+## Whoever stands in front of a ripe crop turns see-through.
+func _show_ripe_crops(delta: float) -> void:
+	var ripe := plots.values().filter(func(plot: Plot) -> bool: return plot.state == Plot.State.READY)
+	var figures: Array[Node2D] = [_farmer]
+	figures.append_array(_walkers.values())
+	if dog:
+		figures.append(dog)
+	for figure in figures:
+		var is_in_front := ripe.any(func(plot: Plot) -> bool:
+			var away := figure.position - plot.position
+			return away.y > 0.0 and away.y < IN_FRONT.y and absf(away.x) < IN_FRONT.x)
+		figure.modulate.a = move_toward(figure.modulate.a, SEE_THROUGH if is_in_front else 1.0, delta * 4.0)
 
 
 ## The next thing a new player has to do, for the tutorial. See Guide.next_step.
@@ -768,7 +823,7 @@ func _teach_harvest() -> Dictionary:
 			return {"text": "The soil is ready. Tap it again to plant a %s." % CROPS[_seeds.selected].to_lower(), "at": at}
 		Plot.State.READY:
 			return {"text": "Your %s is ripe! Tap it to harvest it." % CROPS[plot.crop_id].to_lower(),
-				"at": at + Vector2(0, -200) * _camera.zoom.x}
+				"at": at + Vector2(0, -130) * _camera.zoom.x}
 	return {"text": "Your %s is growing. Tap it to see how long it still needs." % CROPS[plot.crop_id].to_lower(),
 		"at": at + Vector2(0, -40) * _camera.zoom.x}
 
@@ -1530,7 +1585,7 @@ func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 	if not down.is_empty():
 		news += "\nThe ones who were knocked out will be back soon."
 	army.changed.emit()
-	_results_panel.open("Victory!" if is_won else "Not this time", news, fighters, promoted)
+	_results_panel.open("Victory!" if is_won else "Not this time", news, line, fighters, promoted)
 	if is_won:
 		_gain_xp(Rival.xp(rival, wins))
 	_save_soon()

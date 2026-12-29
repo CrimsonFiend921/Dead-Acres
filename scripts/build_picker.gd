@@ -80,5 +80,5 @@ func _make_card(id: StringName) -> PictureCard:
 	return card
 
 
-func spot(id: StringName) -> Vector2:
+func spot(id: StringName) -> Rect2:
 	return spot_of(_cards[id])

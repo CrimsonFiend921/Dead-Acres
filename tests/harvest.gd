@@ -21,7 +21,7 @@ func _initialize() -> void:
 	await touch(at(c)); await wait(0.3)
 	ok(farm.records.count(&"crops_harvested") == 1, "new farm, tap the soil: " + farm._hint.text)
 	await touch(at(c)); await wait(.3); await touch(at(c)); await wait(0.3); await ripen(c)
-	await touch(at(c) + Vector2(0,-192) * farm._camera.zoom.x); await wait(0.3)
+	await touch(at(c) + PlotSign.RIPE_CENTER * farm._camera.zoom.x); await wait(0.3)
 	ok(farm.records.count(&"crops_harvested") == 2, "tap the green check: " + farm._hint.text.replace("\n"," ")); farm._stop()
 	if true:
 		await touch(at(c)); await wait(.3); await touch(at(c)); await wait(0.3); await ripen(c)

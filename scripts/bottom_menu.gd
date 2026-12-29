@@ -83,8 +83,14 @@ func close() -> void:
 	_slide.tween_callback(hide)
 
 
-func close_spot() -> Vector2:
-	return _close.get_global_rect().position + Vector2(_close.size.x / 2.0, 10)
+## The title and the Close button, which nothing should cover.
+func head_rects() -> Array[Rect2]:
+	var title := _title.get_global_rect()
+	return [title.grow_individual(-title.size.x / 3.0, 0, -title.size.x / 3.0, 0), _close.get_global_rect()]
+
+
+func close_spot() -> Rect2:
+	return _close.get_global_rect().grow(-10)
 
 
 func _slide_to(raised: float) -> void:

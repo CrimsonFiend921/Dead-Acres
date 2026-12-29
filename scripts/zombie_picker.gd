@@ -75,5 +75,5 @@ func _show_army() -> void:
 		_slots.get_child(index).visible = index < maxi(_army.capacity, _army.zombies.size())
 
 
-func spot(id: StringName) -> Vector2:
+func spot(id: StringName) -> Rect2:
 	return spot_of(_cards[id])
