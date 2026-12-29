@@ -13,6 +13,8 @@ var has_challenges := false
 var has_raids := false
 ## Leaves the screen that welcomes the player back open.
 var shows_news := false
+## Lets the farmer walk to each plot. Otherwise every job is done at once.
+var takes_time := false
 
 
 func save_as(d: Dictionary) -> void:
@@ -37,6 +39,7 @@ func start(d := {}) -> void:
 	farm = current_scene
 	GameSettings.set_tutorials(teaches); farm._guide.is_done = not teaches; farm._guide.refresh()
 	farm.golden_chance = 0.0
+	farm._chores.has_pace = takes_time
 	if not has_raids:
 		farm.raids.next_at = 1e11
 	if not has_challenges:

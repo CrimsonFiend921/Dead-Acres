@@ -378,7 +378,7 @@ func _has_work(type: StringName, plot: Plot) -> bool:
 		&"brutus":
 			return plot.state == Plot.State.EMPTY
 		&"corny":
-			return plot.state == Plot.State.PLOWED
+			return plot.state == Plot.State.PLOWED and farm.inventory.has_seed(farm._seeds.selected)
 		&"shambo":
 			return plot.state == Plot.State.READY and farm.barn != null and farm.barn.stored() < farm.barn.capacity()
 		&"tommy":

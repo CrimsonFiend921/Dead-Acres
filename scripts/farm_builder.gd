@@ -154,7 +154,7 @@ func place_barn(cells: Rect2i) -> void:
 	farm._hint.text = "Barn built! Tap it to sell what you harvest."
 	farm._saver.save_soon()
 	if farm.plots.has(cell) and farm.plots[cell].state == Plot.State.READY:
-		farm._work(cell)
+		farm._line_up(cell)
 
 
 func add_barn(cells: Rect2i, is_flipped := false) -> void:

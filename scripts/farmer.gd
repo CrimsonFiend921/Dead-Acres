@@ -31,8 +31,8 @@ func wear(outfit: Outfit) -> void:
 
 
 ## Walks to `target`, holds a pose ("idle", "plant" or "celebrate"), then idles.
-## A new errand replaces the one in progress.
-func work_at(target: Vector2, pose: StringName) -> void:
+## A new errand replaces the one in progress. Returns how long the walk takes.
+func work_at(target: Vector2, pose: StringName) -> float:
 	if _errand:
 		_errand.kill()
 	var distance := position.distance_to(target)
@@ -53,6 +53,7 @@ func work_at(target: Vector2, pose: StringName) -> void:
 	else:
 		_errand.tween_interval(POSE_SECONDS)
 	_errand.tween_callback(play.bind(&"idle"))
+	return distance / WALK_SPEED
 
 
 ## The frames face right. Mirrors them around the feet.

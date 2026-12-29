@@ -14,7 +14,7 @@ const REFRESH_SECONDS := 0.15
 ## the invasion itself, see Invasion.
 const TIPS: Dictionary[StringName, String] = {
 	&"menu": "Everything for your farm is in here now. The bag at the bottom left is a short way to your seeds.",
-	&"seeds": "Pick what you plant next. Carrots are free and never run out. The Store sells other seeds.",
+	&"seeds": "Pick what you plant next. Every plot uses up one seed, except carrots, which never run out. When seeds are gone, buy more in the Store or switch.",
 	&"building": "Place plots, your barn and what you bought in the Store. The pencil at the top moves, rotates and deletes them later.",
 	&"tools": "Dig up a growing crop to get its seed back. From level 6 you can harvest everything at once.",
 	&"store": "Spend your gold here. New seeds, buildings and decorations open up as you reach higher levels.",
@@ -50,7 +50,8 @@ const TIPS: Dictionary[StringName, String] = {
 	&"farmhand": "The Zombies menu now sells a rare seed. It grows a farmhand who plows, plants and harvests for you. Each seed costs more than the last.",
 	&"editing": "Tap a plot, building or decoration to pick it up. Then drag it, rotate it or delete it. Tap Done when you like your farm.",
 	&"looking": "Drag with one finger to look around, and spread two fingers to zoom in.",
-	&"swiping": "Swipe over several plots to plow, plant or harvest them all at once.",
+	&"swiping": "Swipe over several plots to line them up. The farmer plows, plants or harvests them one after the other.",
+	&"chores": "The farmer does one plot at a time. Plots with a white edge are next in line, and you can add more meanwhile.",
 	&"dream": "",
 	&"bolt": "",
 	&"land": "Your farm is filling up. You can buy more land in the Store.",

@@ -72,6 +72,8 @@ func _teach_harvest() -> Dictionary:
 	var plot: Plot = farm.plots.values().reduce(func(best: Plot, other: Plot) -> Plot:
 		return other if other.state > best.state else best)
 	var at := farm._view.screen_spot(plot.position + Vector2(0, -20))
+	if plot.is_lined_up:
+		return {"text": "The farmer is on the way. Every plot takes a moment."}
 	match plot.state:
 		Plot.State.EMPTY:
 			return {"text": "Tap the plot to plow it.", "at": at}

@@ -64,7 +64,7 @@ const GUIDE_TOP := 268.0
 const FIND_BRAIN := 0.06
 const FIND_SEEDS := 0.3
 const FIND_COINS := Vector2i(10, 40)
-## Between two crops when the player harvests everything at once.
+## Between two crops, when all of them are watered.
 const HARVEST_WAVE := 0.07
 ## The chance for a golden crop, and what it pays on top, compared with a plain one.
 const GOLDEN_CHANCE := 0.02
@@ -126,14 +126,9 @@ var _is_pressing := false
 var _is_dragging := false
 ## While the player drags a preview: the pressed cell within it.
 var _grab := Ground.NO_CELL
-## While the player swipes over plots: the job, which is the state of the first
-## plot, the chosen seed, how many plots are done, and the player's level before.
+## While the player swipes over plots: the job, which is the state of the first plot.
 var _is_swiping := false
 var _swipe_state := Plot.State.EMPTY
-var _swipe_seed: StringName = &""
-var _swipe_count := 0
-var _swipe_xp := 0
-var _swipe_level := 1
 ## The plot, barn or structure being moved. It follows the marker.
 var _moving: Node2D
 var _camera_tween: Tween
@@ -193,6 +188,7 @@ var _saver := FarmSaver.new(self)
 var _view := FarmView.new(self)
 var _builder := FarmBuilder.new(self)
 var _keeper := ZombieKeeper.new(self)
+var _chores := Chores.new(self)
 var _challenge_keeper := ChallengeKeeper.new(self)
 var _care := CropCare.new(self)
 
@@ -1022,6 +1018,7 @@ func _process(delta: float) -> void:
 	if not is_covered:
 		_announce_raid()
 		_celebrate_trophies()
+	_chores.follow(delta)
 	_show_ripe_crops(delta)
 	_care.follow()
 
@@ -1125,13 +1122,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_ground.highlighted = cell if is_working and _is_on_farm(cell) else Ground.NO_CELL
 		if is_working and plots.has(cell):
 			plots[cell].pressed = true
-			if plots[cell].state in SWIPEABLE:
+			if _chores.state_ahead(plots[cell]) != Chores.BUSY:
 				_is_swiping = true
-				_swipe_state = plots[cell].state
-				_swipe_seed = _seeds.selected
-				_swipe_count = 0
-				_swipe_xp = 0
-				_swipe_level = experience.level
+				_swipe_state = _chores.state_ahead(plots[cell]) as Plot.State
 	elif _is_pressing:
 		_is_pressing = false
 		_release_highlight()
@@ -1193,43 +1186,20 @@ func _drag(motion: InputEventMouseMotion) -> void:
 	_view.keep_in_view()
 
 
-## Does the swipe's job on every plot between two points on the screen. Plots
+## Lines up the swipe's job on every plot between two points on the screen. Plots
 ## in another state are left alone, so one swipe never plows and plants at once.
 func _swipe(from: Vector2, to: Vector2) -> void:
 	var steps := maxi(1, ceili(from.distance_to(to) / SWIPE_STEP))
 	for step in steps + 1:
 		var point := from.lerp(to, float(step) / steps)
 		var cell := _target_at(point) if _swipe_state == Plot.State.READY else _cell_at(point)
-		if not plots.has(cell) or plots[cell].state != _swipe_state:
+		if not plots.has(cell) or _chores.state_ahead(plots[cell]) != _swipe_state:
 			continue
-		# The chosen seed ran out. Planting another kind is up to the player.
-		if _swipe_state == Plot.State.PLOWED and _seeds.selected != _swipe_seed:
-			return
-		var crop_id := plots[cell].crop_id
-		if not _work(cell):
+		if not _line_up(cell):
 			_is_swiping = false
 			# Nothing left to do, but the view shouldn't jump either.
 			_is_pressing = false
 			return
-		_swipe_count += 1
-		if _swipe_state == Plot.State.READY:
-			_swipe_xp += Experience.CROPS[crop_id]
-		if _swipe_count > 1:
-			_show_swipe()
-
-
-func _show_swipe() -> void:
-	match _swipe_state:
-		Plot.State.EMPTY:
-			_hint.text = "%d plots plowed! Swipe again to plant." % _swipe_count
-		Plot.State.PLOWED when _seeds.selected == _swipe_seed:
-			_hint.text = "%s planted in %d plots!" % [CROPS[_swipe_seed], _swipe_count]
-		# Reaching a level is the bigger news, so that message stays.
-		Plot.State.READY when experience.level == _swipe_level:
-			_hint.text = "%d crops stored! +%d XP. Barn: %d / %d" % [
-				_swipe_count, _swipe_xp, barn.stored(), barn.capacity()]
-		Plot.State.READY:
-			_hint.text = "You reached level %d!" % experience.level
 
 
 func _release_highlight() -> void:
@@ -1290,7 +1260,7 @@ func _tap(cell: Vector2i) -> void:
 		Mode.DIG:
 			_builder.choose_digging(cell)
 		Mode.WORK when plots.has(cell):
-			_work(cell)
+			_line_up(cell)
 		Mode.WORK when barn_cells.has_point(cell):
 			_barn_panel.open(barn, inventory.gold, _kept_crops(), experience.level)
 		Mode.WORK when structures.has(cell):
@@ -1505,35 +1475,68 @@ func _confirm() -> void:
 			_builder.dig_up(_marker.cells.position)
 
 
-## Does the next job on a plot. Returns false if a ripe crop couldn't be stored.
-## Work by a helper leaves the farmer and the player's hint alone.
-func _work(cell: Vector2i, by_player := true) -> bool:
+## Sends the farmer to a plot, after the plots that are already in the line. Returns
+## false if nobody can do the job, such as planting without seeds.
+func _line_up(cell: Vector2i) -> bool:
+	var plot := plots[cell]
+	var ahead := _chores.state_ahead(plot)
+	if plot.is_growing():
+		return _work(cell)
+	if ahead == Chores.BUSY:
+		_hint.text = "The farmer is on the way to this plot."
+		return true
+	var has_room := barn != null and barn.stored() < barn.capacity()
+	if ahead == Plot.State.READY and not has_room or ahead == Plot.State.PLOWED and not _has_seed_left(_seeds.selected):
+		return _refuse(cell, ahead)
+	_chores.add(plot, _seeds.selected)
+	if _chores.size() > 1:
+		_hint.text = "Jobs waiting for the farmer: %d" % _chores.size()
+		_guide.suggest(&"chores")
+	return true
+
+
+## Says why a crop can't be harvested or planted.
+func _refuse(cell: Vector2i, state: int) -> bool:
+	plots[cell].wobble()
+	Sound.play("no")
+	if state == Plot.State.PLOWED:
+		_say_seeds_are_out(_seeds.selected)
+	elif barn:
+		_hint.text = "Your barn is full. Tap it to sell."
+	else:
+		_waiting_harvest = cell
+		_builder.start_placing(BuildPicker.BARN)
+		if _builder.is_free(_marker.cells):
+			_hint.text = "Your harvest needs a barn. It's free!\nDrag it where you want it, then tap Place."
+	return false
+
+
+## Does the next job on a plot. Returns false if it couldn't be done.
+## Work by a helper leaves the player's hint alone.
+func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> bool:
 	var plot := plots[cell]
 	var hint := _hint.text
 	var before := plot.state
 	var crop_id := plot.crop_id
 	var crop_name: String = CROPS.get(crop_id, "")
 	var is_golden := plot.shines()
-	if before == Plot.State.READY and not _store_crop(plot.crop_id):
-		plot.wobble()
+	var is_possible := true
+	if before == Plot.State.READY:
+		is_possible = barn != null and barn.store(crop_id)
+	elif before == Plot.State.PLOWED:
+		is_possible = inventory.has_seed(seed_id)
+	if not is_possible:
 		if by_player:
-			Sound.play("no")
-		if by_player and barn == null:
-			_waiting_harvest = cell
-			_builder.start_placing(BuildPicker.BARN)
-			if _builder.is_free(_marker.cells):
-				_hint.text = "Your harvest needs a barn. It's free!\nDrag it where you want it, then tap Place."
+			_refuse(cell, before)
 		return false
 	if before == Plot.State.PLOWED:
-		plot.grow_seconds = GROW_SECONDS[_seeds.selected]
+		plot.grow_seconds = GROW_SECONDS[seed_id]
 		if Neighbors.find_helper(structures, cell, &"well") != Ground.NO_CELL:
 			plot.grow_seconds *= Neighbors.WELL_TIME
 		plot.grow_seconds *= 1.0 - Perks.total(Perks.GROWTH, experience.level)
-		plot.grow_seconds *= Mastery.time(_seeds.selected, records)
+		plot.grow_seconds *= Mastery.time(seed_id, records)
 	var bonus := _harvest_bonus(cell)
-	plot.tap(_seeds.selected)
-	if by_player and before not in [Plot.State.PLANTED, Plot.State.GROWING]:
-		_send_farmer(cell, &"celebrate" if before == Plot.State.READY else &"plant")
+	plot.tap(seed_id)
 	Sound.play({Plot.State.EMPTY: "plow", Plot.State.PLOWED: "plant", Plot.State.READY: "harvest"}.get(before, "no"))
 	match before:
 		Plot.State.EMPTY:
@@ -1611,22 +1614,11 @@ func _ripe_cells() -> Array[Vector2i]:
 	return cells
 
 
-## One crop after the other, until the field is done or the barn is full.
 func _harvest_all() -> void:
 	_menu.close()
-	var count := 0
 	for cell in _ripe_cells():
-		# The player can start something else meanwhile.
-		if mode != Mode.WORK or _invasion:
+		if _chores.state_ahead(plots[cell]) == Plot.State.READY and not _line_up(cell):
 			return
-		if not plots.has(cell) or plots[cell].state != Plot.State.READY:
-			continue
-		if not _work(cell):
-			return
-		count += 1
-		await get_tree().create_timer(HARVEST_WAVE).timeout
-	if count > 1:
-		_hint.text = "%d crops harvested! Barn: %d / %d" % [count, barn.stored() if barn else 0, barn.capacity() if barn else 0]
 
 
 ## Plots without a crop, from the back of the farm to the front.
@@ -1641,22 +1633,10 @@ func _bare_cells() -> Array[Vector2i]:
 ## Plows and plants every bare plot with the chosen seed, until the seeds run out.
 func _plant_all() -> void:
 	_menu.close()
-	var count := 0
-	var seed_id := _seeds.selected
 	for cell in _bare_cells():
-		# The player can start something else meanwhile, or use the last seed.
-		if mode != Mode.WORK or _invasion or _seeds.selected != seed_id:
-			break
-		if not plots.has(cell):
-			continue
-		if plots[cell].state == Plot.State.EMPTY:
-			_work(cell)
-		if plots[cell].state == Plot.State.PLOWED:
-			_work(cell)
-			count += 1
-		await get_tree().create_timer(HARVEST_WAVE).timeout
-	if count > 1:
-		_hint.text = "%d plots planted: %s!" % [count, CROPS[seed_id]]
+		while _chores.state_ahead(plots[cell]) in [Plot.State.EMPTY, Plot.State.PLOWED]:
+			if not _line_up(cell):
+				return
 
 
 ## Remembers the bonus on every plot in a pair, so the order of harvesting
@@ -1691,14 +1671,20 @@ func _pay_bonus(crop_id: StringName, bonus: float, at: Vector2) -> int:
 	return coins
 
 
-## Goes back to the free seed after the last one of another kind.
+## The seeds stay chosen after the last one. Which kind comes next is up to the player.
 func _use_seed(crop_id: StringName) -> void:
 	inventory.use_seed(crop_id)
 	if not inventory.has_seed(crop_id):
-		_seeds.select(Prices.FREE_SEED)
-		_show_seed()
-		_hint.text = "Last %s seed planted. %s seeds are next." % [
-			CROPS[crop_id].to_lower(), CROPS[Prices.FREE_SEED]]
+		_say_seeds_are_out(crop_id)
+
+
+func _say_seeds_are_out(crop_id: StringName) -> void:
+	_hint.text = "No %s seeds left. Switch to another seed, or buy more in the Store." % CROPS[crop_id].to_lower()
+
+
+## Whether there is a seed that no plot in the line needs.
+func _has_seed_left(crop_id: StringName) -> bool:
+	return crop_id == Prices.FREE_SEED or inventory.amount(crop_id) > _chores.count_planting(crop_id)
 
 
 ## Puts a ripe crop in the barn, or tells the player why it has to wait.
@@ -1712,8 +1698,10 @@ func _store_crop(crop_id: StringName) -> bool:
 	return true
 
 
+## Not while there are plots in the line.
 func _send_farmer(cell: Vector2i, pose: StringName) -> void:
-	_farmer.work_at(FarmMap.to_world(cell) + WORK_SPOT, pose)
+	if not _chores.is_busy():
+		_farmer.work_at(FarmMap.to_world(cell) + WORK_SPOT, pose)
 
 
 func _expand() -> void:

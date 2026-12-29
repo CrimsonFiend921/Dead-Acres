@@ -3,6 +3,7 @@ extends "res://tests/base.gd"
 func panel() -> Node: return farm._farmer_panel
 func _initialize() -> void:
 	chooses = true
+	takes_time = true
 	await start({}); await wait(0.3); await shot("f_ask")
 	ok(panel().visible, "a new farm asks who runs it")
 	await tap("Woman"); await wait(0.4); await shot("f_woman")

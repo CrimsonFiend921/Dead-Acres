@@ -3,6 +3,7 @@ extends "res://tests/base.gd"
 
 
 func _initialize() -> void:
+	takes_time = true
 	var plots := []
 	for i in 9:
 		plots.append({"col": 2 + i % 3, "row": 2 + i / 3, "state": "READY" if i < 7 else "GROWING",
@@ -20,13 +21,14 @@ func _initialize() -> void:
 	await wait(0.4)
 	await shot("a_tools")
 	await tap("Harvest all")
-	await wait(1.0)
+	await wait(9.0)
 	ok(farm.barn.crops.get(&"corn", 0) == 7, "seven in the barn: %s" % farm.barn.crops)
 	ok(farm._ripe_cells().is_empty() and "7 crops" in farm._hint.text, farm._hint.text)
 	# A full barn stops it.
 	await start(save)
 	farm.barn.crops[&"carrot"] = farm.barn.capacity() - 3
-	await farm._harvest_all()
+	farm._harvest_all()
+	await wait(6.0)
 	ok(farm.barn.stored() == farm.barn.capacity() and farm._ripe_cells().size() == 4, "stops at a full barn")
 	farm._work(farm._ripe_cells()[0])
 	farm.plots.values()[0].set_state(Plot.State.EMPTY)

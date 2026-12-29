@@ -21,6 +21,8 @@ const CROP_BASE := 48.0
 const SOIL := preload("res://assets/sprites/terrain/dirt_plot_empty.png")
 ## Outlines plots with the bonus for matching neighbors.
 const MATCH_COLOR := Color(1.0, 0.83, 0.25, 0.75)
+## Outlines plots that wait for the farmer.
+const LINE_COLOR := Color(1.0, 0.97, 0.88, 0.95)
 ## Unplowed soil is the same tile, dried out.
 const DRY_TINT := Color(1.5, 1.75, 1.9)
 ## Watered soil is darker, and Zomb-Gro leaves green grains on it.
@@ -78,6 +80,12 @@ var is_golden := false:
 var is_fed := false:
 	set(value):
 		is_fed = value
+		queue_redraw()
+
+## The farmer is on the way to this plot.
+var is_lined_up := false:
+	set(value):
+		is_lined_up = value
 		queue_redraw()
 
 var pressed := false:
@@ -354,10 +362,11 @@ func _draw() -> void:
 			draw_circle(grain, 4.5, GRAIN_COLOR)
 	if shines():
 		draw_texture_rect(puff(), GLOW, false, GLOW_COLOR)
-	if is_matched:
+	if is_matched or is_lined_up:
 		var edge := FarmMap.diamond(Vector2.ZERO)
 		edge.append(edge[0])
-		draw_polyline(Transform2D(0.0, Vector2.ONE * 0.92, 0.0, Vector2.ZERO) * edge, MATCH_COLOR, 5.0, true)
+		draw_polyline(Transform2D(0.0, Vector2.ONE * 0.92, 0.0, Vector2.ZERO) * edge,
+			LINE_COLOR if is_lined_up else MATCH_COLOR, 9.0 if is_lined_up else 5.0, true)
 
 
 func _draw_crop() -> void:

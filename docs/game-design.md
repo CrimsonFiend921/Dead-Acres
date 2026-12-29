@@ -47,8 +47,14 @@ original. Nothing from the original game is reused.
   can switch any time. Both have long johns on under their clothes. The
   Closet's clothes are layers over them, made by `art/farmer-bases-hats/people.py`
   in the project's files, and a hat has a part in front of the head and one behind.
-- **Swiping:** a drag that starts on a plot with work to do plows, plants or
-  harvests every plot it crosses. The first plot decides the job, and plots in
+- **One plot at a time:** taps and swipes line up plots, which get a white edge. The
+  farmer walks to one after the other and plows, plants or harvests it, about a second
+  each. The line waits while the player edits or fights (`scripts/chores.gd`).
+- **Seeds run out:** planting uses up a seed of the chosen kind. After the last one
+  nothing can be planted until the player switches to another kind or buys more.
+  Carrot seeds never run out. Every crop sells for more than its seed costs and gives XP.
+- **Swiping:** a drag that starts on a plot with work to do lines up
+  every plot it crosses. The first plot decides the job, and plots in
   another state are left alone. Planting stops when the chosen seed runs out. A
   drag that starts anywhere else, or with two fingers, moves the view.
 - **Plot signs:** growing crops show the time left and a progress bar, and ripe
