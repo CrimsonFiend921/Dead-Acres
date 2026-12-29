@@ -21,6 +21,9 @@ const TRAINING_BONUS := 0.05
 const TRAINING_PRICE := 400
 const TRAINING_GROWTH := 1.4
 
+## What every zombie of the farm gains from the player's level, see Perks.
+static var farm_strength := 0.0
+
 var type: StringName
 ## Invasions won with this zombie in the line, also when it was knocked out.
 var wins := 0
@@ -86,7 +89,7 @@ func training_price() -> int:
 func stat(id: String) -> float:
 	var value: float = ZombieTypes.ALL[type][id]
 	if id in ["health", "damage"]:
-		value *= 1.0 + RANK_BONUS * rank() + TRAINING_BONUS * training
+		value *= 1.0 + RANK_BONUS * rank() + TRAINING_BONUS * training + farm_strength
 	if not mutation.is_empty():
 		value *= ZombieTypes.MUTATIONS[mutation].get(id, 1.0)
 	if not meal.is_empty():

@@ -33,6 +33,8 @@ var flipped := false:
 		flipped = value
 		queue_redraw()
 var silos := 0
+## From the player's level, see Perks.
+var extra_room := 0
 var crops: Dictionary[StringName, int] = {}
 
 
@@ -61,7 +63,7 @@ func can_upgrade() -> bool:
 
 
 func capacity() -> int:
-	return LEVELS[level]["capacity"] + silos * SILO_CAPACITY
+	return LEVELS[level]["capacity"] + silos * SILO_CAPACITY + extra_room
 
 
 func stored() -> int:

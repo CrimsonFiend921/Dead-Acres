@@ -165,6 +165,7 @@ func add_barn(cells: Rect2i, is_flipped := false) -> void:
 	farm.barn.flipped = is_flipped
 	farm.barn_cells = cells
 	farm._plots.add_child(farm.barn)
+	farm._apply_perks()
 	_count_silos()
 
 

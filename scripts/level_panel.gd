@@ -11,6 +11,8 @@ var _news := HudStyle.label("", 38)
 var _grid := GridContainer.new()
 var _brains := HBoxContainer.new()
 var _brain_text := HudStyle.label("", 38)
+var _coin := HudStyle.picture(Perks.PICTURES[Perks.GOLD], Vector2(56, 56))
+var _gold_text := HudStyle.label("", 38)
 var _next := HudStyle.paragraph("", 32, 700.0)
 
 
@@ -21,6 +23,8 @@ func _init() -> void:
 	_brains.alignment = BoxContainer.ALIGNMENT_CENTER
 	_brains.add_child(HudStyle.picture(BRAIN, Vector2(56, 56)))
 	_brains.add_child(_brain_text)
+	_brains.add_child(_coin)
+	_brains.add_child(_gold_text)
 	rows.add_child(_brains)
 	rows.add_child(_news)
 	_grid.columns = COLUMNS
@@ -86,7 +90,13 @@ func open(level: int, unlocked: Array[StringName]) -> void:
 	_rank.visible = Experience.RANKS.has(level)
 	_rank.text = Experience.rank(level)
 	_brain_text.text = "+%d" % Experience.brains(level)
+	_gold_text.text = "+%s" % HudStyle.number(Perks.gold(level))
+	_coin.visible = Perks.gold(level) > 0
+	_gold_text.visible = _coin.visible
+	var perk := Perks.at_level(level)
 	_news.text = "New in your game:" if not unlocked.is_empty() else "Your farm is the talk of the valley."
+	if not perk.is_empty():
+		_news.text = Perks.TEXTS[perk]
 	for old in _grid.get_children():
 		_grid.remove_child(old)
 		old.queue_free()
@@ -95,8 +105,13 @@ func open(level: int, unlocked: Array[StringName]) -> void:
 		thing.add_child(HudStyle.picture(picture_of(id), PICTURE_SIZE))
 		thing.add_child(HudStyle.label(name_of(id), 32))
 		_grid.add_child(thing)
+	if not perk.is_empty() and unlocked.is_empty():
+		_grid.add_child(HudStyle.picture(Perks.PICTURES[perk], PICTURE_SIZE))
 	var next := Unlocks.at_level(level + 1)
-	_next.visible = not next.is_empty()
+	var next_perk := Perks.at_level(level + 1) if level < Experience.MAX_LEVEL else &""
+	_next.visible = not next.is_empty() or not next_perk.is_empty()
+	if not next_perk.is_empty():
+		_next.text = "Next, at level %d: %s" % [level + 1, Perks.TEXTS[next_perk]]
 	if not next.is_empty():
 		_next.text = "Next, at level %d: %s" % [level + 1, name_of(next[0])]
 		if next.size() > 1:

@@ -575,6 +575,14 @@ func _plan_reminders() -> Array[Dictionary]:
 
 func _show_level() -> void:
 	_level.show_value(experience.title(), experience.progress())
+	_apply_perks()
+
+
+## The bonuses from the levels after 20.
+func _apply_perks() -> void:
+	Zombie.farm_strength = Perks.total(Perks.STRENGTH, experience.level)
+	if barn:
+		barn.extra_room = roundi(Perks.total(Perks.ROOM, experience.level))
 
 
 func _show_energy() -> void:
@@ -677,6 +685,7 @@ func _gain_xp(amount: int) -> bool:
 	var brains := 0
 	for level in range(before + 1, experience.level + 1):
 		brains += Experience.brains(level)
+		inventory.earn(Perks.gold(level))
 	inventory.add_brains(brains)
 	_celebrate_level.call_deferred()
 	return true
@@ -697,9 +706,9 @@ func _use_code(code: String) -> void:
 		inventory.make_gold_unlimited()
 	Sound.play("coin")
 	_settings_panel.answer_code("It worked! Enjoy.")
-	if reward.has("max_level") and experience.level < Experience.max_level:
-		# Everything from 19 levels wouldn't fit on the screen.
-		_celebrated_level = Experience.max_level - 1
+	if reward.has("max_level") and experience.level < Experience.MAX_LEVEL:
+		# Everything from so many levels wouldn't fit on the screen.
+		_celebrated_level = Experience.MAX_LEVEL - 1
 		_gain_xp(experience.missing())
 		_settings_panel.dismiss()
 	_saver.save_soon()
@@ -1383,6 +1392,7 @@ func _work(cell: Vector2i, by_player := true) -> bool:
 		plot.grow_seconds = GROW_SECONDS[_seeds.selected]
 		if Neighbors.find_helper(structures, cell, &"well") != Ground.NO_CELL:
 			plot.grow_seconds *= Neighbors.WELL_TIME
+		plot.grow_seconds *= 1.0 - Perks.total(Perks.GROWTH, experience.level)
 	var bonus := _harvest_bonus(cell)
 	plot.tap(_seeds.selected)
 	if by_player and before not in [Plot.State.PLANTED, Plot.State.GROWING]:
@@ -1496,7 +1506,9 @@ func _match_neighbors(cell: Vector2i) -> void:
 
 ## The part of a crop's price the player gets on top when harvesting here.
 func _harvest_bonus(cell: Vector2i) -> float:
-	var bonus := Neighbors.MATCH_BONUS if plots[cell].is_matched else 0.0
+	var bonus := Perks.total(Perks.GOLD, experience.level)
+	if plots[cell].is_matched:
+		bonus += Neighbors.MATCH_BONUS
 	if Neighbors.find_helper(structures, cell, &"scarecrow") != Ground.NO_CELL:
 		bonus += Neighbors.SCARECROW_BONUS
 	if army.has_helper(&"punkin"):

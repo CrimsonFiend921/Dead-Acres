@@ -9,12 +9,17 @@ const THING_WIDTH := 116.0
 const PICTURE_SIZE := Vector2(92, 92)
 ## The brains of a level get less room than what it unlocks.
 const BRAINS_WIDTH := 70.0
+const GOLD_WIDTH := 120.0
+const PERK_WIDTH := 400.0
+const TURN_SIZE := Vector2(250, 84)
 
 var _level := 1
 var _page := 0
 var _progress := HudStyle.label("", 36)
 var _list := VBoxContainer.new()
-var _turn := HudStyle.button("", Vector2(0, 80), 34, HudStyle.CARD)
+var _page_text := HudStyle.label("", 34)
+var _back := HudStyle.button("Back", TURN_SIZE, 34, HudStyle.CARD)
+var _turn := HudStyle.button("Next", TURN_SIZE, 34, HudStyle.CARD)
 
 
 func _init() -> void:
@@ -22,10 +27,15 @@ func _init() -> void:
 	rows.add_child(_progress)
 	_list.add_theme_constant_override("separation", 14)
 	rows.add_child(_list)
-	rows.add_child(_turn)
-	_turn.pressed.connect(func() -> void:
-		_page = (_page + 1) % _pages()
-		refresh())
+	var pages := HBoxContainer.new()
+	pages.alignment = BoxContainer.ALIGNMENT_CENTER
+	_page_text.custom_minimum_size.x = 180.0
+	pages.add_child(_back)
+	pages.add_child(_page_text)
+	pages.add_child(_turn)
+	rows.add_child(pages)
+	_back.pressed.connect(_turn_page.bind(-1))
+	_turn.pressed.connect(_turn_page.bind(1))
 
 
 ## Starts at the page with the next level on it.
@@ -33,22 +43,27 @@ func open(experience: Experience) -> void:
 	_level = experience.level
 	set_title(Experience.rank(_level))
 	_progress.text = experience.title()
-	_page = (mini(_level + 1, Experience.max_level) - 1) / PER_PAGE
+	_page = (mini(_level + 1, Experience.MAX_LEVEL) - 1) / PER_PAGE
 	refresh()
 	popup()
+
+
+func _turn_page(by: int) -> void:
+	_page = posmod(_page + by, _pages())
+	refresh()
 
 
 func refresh() -> void:
 	for old in _list.get_children():
 		_list.remove_child(old)
 		old.queue_free()
-	for level in range(_page * PER_PAGE + 1, mini((_page + 1) * PER_PAGE, Experience.max_level) + 1):
+	for level in range(_page * PER_PAGE + 1, mini((_page + 1) * PER_PAGE, Experience.MAX_LEVEL) + 1):
 		_list.add_child(_make_row(level))
-	_turn.text = "More levels (%d / %d)" % [_page + 1, _pages()]
+	_page_text.text = "%d / %d" % [_page + 1, _pages()]
 
 
 func _pages() -> int:
-	return ceili(float(Experience.max_level) / PER_PAGE)
+	return ceili(float(Experience.MAX_LEVEL) / PER_PAGE)
 
 
 func _make_row(level: int) -> Control:
@@ -79,6 +94,10 @@ func _make_row(level: int) -> Control:
 		unlocked = [&"carrot", &"sunflower", &"fence", &"flowers"]
 	for id in unlocked:
 		things.add_child(_make_thing(LevelPanel.picture_of(id), LevelPanel.name_of(id), minf(THING_WIDTH, 640.0 / unlocked.size())))
+	var perk := Perks.at_level(level)
+	if not perk.is_empty():
+		things.add_child(_make_thing(Perks.PICTURES[perk], Perks.TEXTS[perk], PERK_WIDTH))
+		row.add_child(_make_thing(Perks.PICTURES[Perks.GOLD], "+%s" % HudStyle.number(Perks.gold(level)), GOLD_WIDTH))
 	if level > 1:
 		var brains := _make_thing(LevelPanel.BRAIN, "+%d" % Experience.brains(level), BRAINS_WIDTH)
 		row.add_child(brains)

@@ -354,6 +354,13 @@ owns always work.
 | 19 | Fancy bush |
 | 20 | Gold Shambo |
 
+The last level is 100. From level 20 on, every level needs 500 XP more than the one
+before, up to 61,000. Each of them pays 25 gold for each of its number and a brain, and
+adds a small bonus for good, in turns (`scripts/perks.gd`): 2% more gold for harvests,
+room for 25 more crops, crops that grow 1% faster, and zombies 1% stronger. Every fifth
+level is a chest instead: 250 gold for each of its number, and 3 brains. At level 100
+that is 32% more gold, 400 more crops, 16% faster and 16% stronger.
+
 ### Goals
 
 Set in `scripts/goals.gd`. Each step is the number to reach, then what it pays.
