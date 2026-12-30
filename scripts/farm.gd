@@ -468,7 +468,7 @@ func _ready() -> void:
 	_guide.refresh()
 	Sound.play_music("farm")
 	_show_farm()
-	_view.fit_view()
+	_view.open_on(_farmer)
 	get_viewport().size_changed.connect(_fit_screen)
 	_fit_screen()
 	_stop()

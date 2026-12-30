@@ -78,7 +78,7 @@ func _initialize() -> void:
 	await start(save_of(32, {"army": army, "plots": field(32, "PLANTED", "garlic", now - 9000)}))
 	ok(farm.plots.size() == 1024 - 6, "%d plots" % farm.plots.size())
 	await frames(40); ok(farm.plots.values().all(func(plot: Plot) -> bool: return plot.state == Plot.State.GROWING), "all of them grow")
-	ok(farm._view.screen_spot(farm.barn.position).distance_to(farm.get_viewport_rect().size / 2.0) < 700, "starts at the barn"); await shot("lf_32")
+	ok(farm._view.screen_spot(farm.barn.position).distance_to(farm.get_viewport_rect().size / 2.0) < 700, "the barn is in sight"); await shot("lf_32")
 	print("frame ms growing ", await frame_time())
 	var view: float = farm._camera.zoom.x
 	farm._view.zoom_at(Vector2(540, 1200), 0.01); await frames(2); await shot("lf_32_all")

@@ -23,6 +23,8 @@ var shows_news := false
 var takes_time := false
 ## Lets the farmer wander off with nothing to do.
 var strolls := false
+## Keeps the view the game opens with.
+var opens_close := false
 
 
 func save_as(d: Dictionary) -> void:
@@ -52,6 +54,8 @@ func start(d := {}) -> void:
 	farm.golden_chance = 0.0
 	farm._chores.has_pace = takes_time
 	farm.strolls = strolls
+	# The whole farm in sight, so that every plot can be tapped.
+	if not teaches and not opens_close: farm._view.fit_view()
 	if not has_raids:
 		farm.raids.next_at = 1e11
 	if not has_challenges:

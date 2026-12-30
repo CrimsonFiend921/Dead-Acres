@@ -153,7 +153,8 @@ original. Nothing from the original game is reused.
   is free, so a player with no gold can always grow and sell carrots.
 - **Real-time growth timers** that keep ticking while the app is closed
   (save timestamps, compute on load). They run from half a minute to eight hours.
-- **Looking around:** one finger drags the view, two fingers move and zoom it.
+- **Looking around:** one finger drags the view, two fingers move and zoom it. The game opens close
+  to the farmer (`FarmView.OPENING`), and placing things keeps the view as close as it is.
   Everything keeps its size on the screen however much land there is, and the backdrop
   never stretches. A 32 x 32 farm fills it from side to side, and nobody can look past its edge. Home in the plank menu leads back to the intro screen.
 - **Two currencies:** gold (earned) and brains (premium, earned from

@@ -5,9 +5,21 @@ extends RefCounted
 
 var farm: Farm
 
+## The last thing on the farm that the hand pointed at.
+var _shown := Vector2.INF
+
 
 func _init(of: Farm) -> void:
 	farm = of
+
+
+## Where to point for something on the farm. The view moves there once if it is out of sight.
+func _spot(point: Vector2) -> Vector2:
+	if not _shown.is_equal_approx(point):
+		_shown = point
+		if farm._fingers.is_empty():
+			farm._view.bring_into_view(point)
+	return farm._view.screen_spot(point)
 
 
 ## The next thing a new player has to do, for the tutorial. See Guide.next_step.
@@ -24,7 +36,7 @@ func next_step() -> Dictionary:
 		return _teach_harvest()
 	if not has_sold:
 		return {"text": "Your harvest is in the barn. Tap the barn to see your crops and sell them.",
-			"at": farm._view.screen_spot(farm.barn.position + Vector2(0, -90))}
+			"at": _spot(farm.barn.position + Vector2(0, -90))}
 	if farm.records.count(&"zombies_grown") == 0:
 		if not farm._has(BuildPicker.SHOP) and farm._can_build_shop():
 			return _lead_to_building(BuildPicker.SHOP, "This is your shop. Drag it where you want it, then tap Place.",
@@ -70,11 +82,11 @@ func _teach_harvest() -> Dictionary:
 	if farm.plots.is_empty():
 		var spot := farm._builder.find_spot(Vector2i.ONE)
 		return {"text": "Now make a plot to grow crops on. Tap the grass.",
-			"at": farm._view.screen_spot(FarmMap.to_world(spot)) if spot != Ground.NO_CELL else Vector2.INF}
+			"at": _spot(FarmMap.to_world(spot)) if spot != Ground.NO_CELL else Vector2.INF}
 	# The plot that has come furthest.
 	var plot: Plot = farm.plots.values().reduce(func(best: Plot, other: Plot) -> Plot:
 		return other if other.state > best.state else best)
-	var at := farm._view.screen_spot(plot.position + Vector2(0, -20))
+	var at := _spot(plot.position + Vector2(0, -20))
 	if plot.is_lined_up:
 		return {"text": "The farmer is on the way. Every plot takes a moment."}
 	match plot.state:
@@ -84,17 +96,17 @@ func _teach_harvest() -> Dictionary:
 			return {"text": "The soil is ready. Tap it again to plant a %s." % Farm.CROPS[farm._seeds.selected].to_lower(), "at": at}
 		Plot.State.READY:
 			return {"text": "Your %s is ripe! Tap it to harvest it." % Farm.CROPS[plot.crop_id].to_lower(),
-				"at": farm._view.screen_spot(plot.position + plot.crop_middle())}
+				"at": _spot(plot.position + plot.crop_middle())}
 	if farm._care.offers_water(plot):
 		return {"text": "This is how long it still needs. Tap the watering can to help it along!", "at": farm._care.water_spot()}
 	return {"text": "Your %s is growing. Tap it to see how long it still needs." % Farm.CROPS[plot.crop_id].to_lower(),
-		"at": farm._view.screen_spot(plot.position + plot.crop_middle())}
+		"at": _spot(plot.position + plot.crop_middle())}
 
 
 func _shop_spot() -> Vector2:
 	for structure: Structure in farm.structures.values():
 		if structure.id == BuildPicker.SHOP:
-			return farm._view.screen_spot(structure.position + Vector2(0, -60))
+			return _spot(structure.position + Vector2(0, -60))
 	return Vector2.INF
 
 
@@ -113,7 +125,7 @@ func _teach_graves() -> Dictionary:
 			return {"text": "Time to grow zombies! A grave costs %d gold. Harvest and sell a few more crops." % Prices.in_store(Grave.ID)}
 		return {"text": "Time to grow zombies! They need a grave. Tap your shop.", "at": _shop_spot()}
 	var grave: Grave = graves[0]
-	var at := farm._view.screen_spot(grave.position + Vector2(0, -60))
+	var at := _spot(grave.position + Vector2(0, -60))
 	if grave.is_empty():
 		if farm._menu.current == &"zombies":
 			return {"text": "Choose who to bury, and tap Buy. Shambo is a good first zombie.", "at": farm._zombies.spot_to_buy(&"shambo"), "in_menu": true}
