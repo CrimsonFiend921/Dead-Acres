@@ -58,6 +58,8 @@ func _initialize() -> void:
 		var zombie := Zombie.new(&"tommy"); zombie.errand = &"woods"
 		var line_of := Errands.unpack(zombie, bag, find[0])
 		ok(bag.brains == 1 if find[1] == &"brains" else bag.amount(find[1]) > 0, "woods: %s" % line_of["text"])
+		# As the window shows it. In Spanish this finds a missing translation, whatever the luck was above.
+		root.tr(line_of["text"] + ".")
 	# And while the player is away.
 	var now := Time.get_unix_time_from_system()
 	var zombies := army(); zombies[2].merge({"errand": "seed_fair", "back_at": now - 600}, true); zombies[3].merge({"errand": "woods", "back_at": now + 20000}, true); zombies[4].merge({"errand": "moon", "back_at": now + 90000}, true)

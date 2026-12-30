@@ -791,7 +791,7 @@
 	"%s found %s gold": "%s encontró %s de oro",
 	"%s brought %d seeds: %s": "%s trajo %d semillas: %s",
 	"%s found a brain": "%s encontró un cerebro",
-	"%s found a garden gnome. It is under Building": "%s encontró un gnomo de jardín. Está en Edificios",
+	"%s found a garden gnome, now under Building": "%s encontró un gnomo de jardín, que ya está en Construir",
 	"%s found %d brain berry seeds": "%s encontró %d semillas de baya cerebro",
 	"Send to every place": "Enviar a todas partes",
 	"They are gone for 8 hours. Zombies with a job and those in the line for the invasion stay here.": "Se van 8 horas. Los zombis con trabajo y los de la fila para la invasión se quedan aquí.",

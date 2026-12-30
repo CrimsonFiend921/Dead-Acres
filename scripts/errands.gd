@@ -87,6 +87,6 @@ static func unpack(zombie: Zombie, inventory: Inventory, luck := randf(), names 
 		return {"picture": preload("res://assets/sprites/ui/brain_icon.png"), "text": "%s found a brain" % zombie.title()}
 	if luck < BRAIN_CHANCE + GNOME_CHANCE:
 		inventory.add(GNOME)
-		return {"picture": Structure.texture(GNOME), "text": "%s found a garden gnome. It is under Building" % zombie.title()}
+		return {"picture": Structure.texture(GNOME), "text": "%s found a garden gnome, now under Building" % zombie.title()}
 	inventory.add(&"brain_berry", RARE_SEEDS)
 	return {"picture": SeedPicker.packet(&"brain_berry"), "text": "%s found %d brain berry seeds" % [zombie.title(), RARE_SEEDS]}
