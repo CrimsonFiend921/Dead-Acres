@@ -15,6 +15,7 @@ const SOON := "Coming soon. It can't be bought yet."
 
 var _boosters: Boosters
 var _shortcuts: Shortcuts
+var _paid: PaidItems
 var _inventory: Inventory
 var _energy: Energy
 var _level := 1
@@ -22,7 +23,7 @@ var _cards: Dictionary[StringName, PictureCard] = {}
 var _about := HudStyle.paragraph("", 32, WIDTH)
 
 
-func setup() -> void:
+func setup(with_paid := PaidItems.can_be_bought()) -> void:
 	add_bar()
 	_about.custom_minimum_size.y = ABOUT_HEIGHT
 	_about.max_lines_visible = 2
@@ -37,12 +38,12 @@ func setup() -> void:
 		buttons.append(_make_card(id, Shortcuts.ALL[id]["title"], Shortcuts.picture.bind(id)))
 	add_tab(SHORTCUTS, buttons)
 	# Tabs with nothing to buy yet would only be in the way.
-	for tab: String in [PaidItems.LOOKS, PaidItems.BRAINS, PaidItems.GOLD] if PaidItems.can_be_bought() else []:
+	for tab: String in [PaidItems.LOOKS, PaidItems.BRAINS, PaidItems.GOLD] if with_paid else []:
 		var paid: Array[PictureCard] = []
 		for id in PaidItems.ALL:
 			if PaidItems.ALL[id]["tab"] == tab:
 				var card := _make_card(id, PaidItems.ALL[id]["title"], PaidItems.picture.bind(id))
-				card.set_note("Soon")
+				card.set_note(PaidItems.ALL[id].get("dollars", "Soon"))
 				paid.append(card)
 		add_tab(tab, paid)
 	# Two rows of cards are enough here.
@@ -50,7 +51,8 @@ func setup() -> void:
 		page.custom_minimum_size.y = 2 * ROW_HEIGHT - GAP
 
 
-func refresh(boosters: Boosters, inventory: Inventory, energy: Energy, shortcuts: Shortcuts, level: int) -> void:
+func refresh(boosters: Boosters, inventory: Inventory, energy: Energy, shortcuts: Shortcuts, paid: PaidItems, level: int) -> void:
+	_paid = paid
 	_shortcuts = shortcuts
 	_boosters = boosters
 	_inventory = inventory
@@ -85,8 +87,8 @@ func show_choice() -> void:
 	if chosen.is_empty() or _inventory == null:
 		bar.explain("Tap something to see what it does.")
 	elif PaidItems.ALL.has(chosen):
-		_say(PaidItems.ALL[chosen]["text"])
-		bar.explain(SOON)
+		_say(PaidItems.text(chosen))
+		bar.explain(SOON if _paid.is_left(chosen) else "You had this one today. It is back tomorrow.")
 	elif Shortcuts.ALL.has(chosen):
 		_offer_shortcut()
 	else:

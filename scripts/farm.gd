@@ -129,6 +129,7 @@ var extra_luck := 1.0
 var trophies := Trophies.new()
 var boosters := Boosters.new()
 var shortcuts := Shortcuts.new()
+var paid_items := PaidItems.new()
 var mixed_harvest := MixedHarvest.new()
 var endless_week := EndlessWeek.new()
 var army := Army.new()
@@ -662,7 +663,7 @@ func _show_inventory() -> void:
 	_building.refresh(inventory, experience.level, _builder.has_room(), barn != null, _has(BuildPicker.SHOP), farm_size)
 	_shop.refresh(inventory, experience.level, farm_size)
 	_show_upgrades()
-	_store.refresh(boosters, inventory, energy, shortcuts, experience.level)
+	_store.refresh(boosters, inventory, energy, shortcuts, paid_items, experience.level)
 	_closet.refresh(outfit, inventory)
 
 
@@ -868,7 +869,7 @@ func _apply_perks() -> void:
 func _show_energy() -> void:
 	_energy.show_value("Energy %d" % energy.amount, float(energy.amount) / energy.full)
 	_raid.refresh(army, energy, records)
-	_store.refresh(boosters, inventory, energy, shortcuts, experience.level)
+	_store.refresh(boosters, inventory, energy, shortcuts, paid_items, experience.level)
 
 
 ## Pays for a booster and starts it.
