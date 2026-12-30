@@ -48,6 +48,7 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"frog_pond": {"title": "Frog pond", "art": "decorations/frog_pond.png", "scale": Vector2(0.52, 0.52), "base": 52.0},
 	&"moon_lamp": {"title": "Moon lamp", "art": "decorations/moon_lamp.png", "scale": Vector2(0.55, 0.55), "base": 40.0},
 	&"victory_flag": {"title": "Victory flag", "art": "decorations/victory_flag.png", "scale": Vector2(0.55, 0.55), "base": 40.0},
+	&"garden_gnome": {"title": "Garden gnome", "art": "decorations/garden_gnome.png", "scale": Vector2(0.36, 0.36), "base": 46.0},
 	&"parcel_pile": {"title": "Parcel pile", "art": "decorations/parcel_pile.png", "scale": Vector2(0.5, 0.5), "base": 48.0},
 }
 
@@ -73,7 +74,7 @@ const LIGHT_COLOR := Color(1.0, 0.8, 0.42, 0.6)
 
 ## Won, never bought.
 const WON: Array[StringName] = [&"trophy_bronze", &"trophy_silver", &"trophy_gold",
-	&"prize_pumpkin", &"lucky_coin", &"frog_pond", &"moon_lamp", &"victory_flag", &"parcel_pile"]
+	&"prize_pumpkin", &"lucky_coin", &"frog_pond", &"moon_lamp", &"victory_flag", &"parcel_pile", &"garden_gnome"]
 
 ## What the buildings with a job do. The numbers are checked in tests/buying.gd.
 const JOBS: Dictionary[StringName, String] = {

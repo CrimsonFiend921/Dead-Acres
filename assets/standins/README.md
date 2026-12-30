@@ -11,6 +11,7 @@ larger with the same proportions. Then remove its line here.
 | `../sprites/crops/brain_berry_*.png` | About 280 x 280 | Four pictures of the brain berry, on the strawberry plant. The harvest is final |
 | `../sprites/crops/{beet,ghost_pepper}_*.png` | Like `garlic_*` and `chili_*` | Garlic and chili in other colors |
 | `../sprites/dishes/{beet_burger,ghost_curry}.png` | 256 x 256 | The bread with beet slices, and the chili bowl in pale blue |
+| `../sprites/decorations/garden_gnome.png` | About 210 x 330 | The garden gnome that zombies find on errands |
 | `../sprites/zombies/{sprig,rooty,cobb,beamer}_*.png` | About 260 x 240 | Poses made from one picture each. Good enough to keep |
 | `../icons/upgrade.png` | 256 x 256 | The Upgrade button: the game's own piece of land with a green arrow |
 | `../sprites/hud/upgrade_{boots,gloves,rake,tank,graves}.png` | 240 x 240 | Upgrades of the farmer and the zombies in the Upgrade menu |

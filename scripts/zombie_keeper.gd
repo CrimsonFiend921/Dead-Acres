@@ -148,7 +148,7 @@ func switch_job(zombie: Zombie) -> void:
 
 
 func wake(zombie: Zombie) -> void:
-	if not zombie.is_out() or not farm.inventory.spend_brains(1):
+	if not zombie.is_out() or not zombie.errand.is_empty() or not farm.inventory.spend_brains(1):
 		return
 	zombie.back_at = 0.0
 	Sound.play("wake")
@@ -194,6 +194,60 @@ func invade(line: Array[Zombie], rival := Rival.FIRST) -> void:
 		return
 	_fight(EndlessInvasion.new(line, farm.records.count(&"best_wave")) if is_endless
 		else Invasion.new(line, rival, farm.records.wins_at(rival), farm.records.rank_at(rival)))
+
+
+func show_errands() -> void:
+	farm._errands_panel.open(farm.army, _next_runner())
+	farm._errands_panel.set_tip(farm._guide.first_time(Errands.ID))
+	farm._guide.mark_seen(Errands.ID)
+
+
+func _next_runner() -> Zombie:
+	farm._raid.refresh(farm.army, farm.energy, farm.records)
+	return Errands.pick(farm.army, farm._raid.line())
+
+
+## Sends the best free zombie there. Returns whether somebody went.
+func send_errand(id: StringName) -> bool:
+	var zombie := _next_runner()
+	if zombie == null or Errands.runner(id, farm.army) or farm.experience.level < Unlocks.level_of(Errands.ID):
+		return false
+	Errands.send(zombie, id)
+	Sound.groan()
+	farm.army.changed.emit()
+	farm._errands_panel.refresh(farm.army, _next_runner())
+	farm._saver.save_soon()
+	return true
+
+
+func send_all_errands() -> void:
+	for id in Errands.ALL:
+		send_errand(id)
+
+
+## Everyone who came back hands over what they found. Every line has a "picture" and a "text".
+func unpack_errands() -> Array[Dictionary]:
+	var lines: Array[Dictionary] = []
+	for zombie in farm.army.zombies:
+		if Errands.is_back(zombie):
+			var line := Errands.unpack(zombie, farm.inventory, randf(), Farm.CROPS)
+			farm._earn_gold(line.get("gold", 0))
+			farm.records.add(&"errands_run")
+			lines.append(line)
+	if not lines.is_empty():
+		farm.army.changed.emit()
+		farm._saver.save_soon()
+	return lines
+
+
+## The same while the player is on the farm.
+func greet_errands() -> void:
+	if not farm.army.zombies.any(Errands.is_back):
+		return
+	var lines := unpack_errands()
+	farm._ask_panel.tell("Back from the errand!" if lines.size() == 1 else "Back from their errands!", lines[0]["picture"],
+		"\n".join(lines.map(func(line: Dictionary) -> String: return line["text"] + ".")))
+	Sound.play("gift")
 
 
 func show_teams() -> void:

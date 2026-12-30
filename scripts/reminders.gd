@@ -6,7 +6,7 @@ extends RefCounted
 const JAVA_CLASS := "com.crimsonfiend.deadacres.reminders.Reminder"
 const PERMISSION := "android.permission.POST_NOTIFICATIONS"
 ## Never more than this many at a time.
-const MOST := 4
+const MOST := 5
 ## Whatever is done sooner than this needs no reminder.
 const SOONEST := 5 * 60
 ## Nothing buzzes at night. What gets done then is told in the morning.
@@ -22,13 +22,14 @@ static func ask_permission() -> void:
 
 ## Makes the list of reminders. Each time is in seconds from now, and 0 if there
 ## is nothing to tell. Returns "title", "text" and "in" for each.
-static func plan(crops: int, zombies: int, dishes: int, energy: int, clock_seconds: int) -> Array[Dictionary]:
+static func plan(crops: int, zombies: int, dishes: int, energy: int, clock_seconds: int, errands := 0) -> Array[Dictionary]:
 	var list: Array[Dictionary] = []
 	for about: Array in [
 		[crops, "Your crops are ripe!", "Funny faces are waiting to be harvested."],
 		[zombies, "Something is moving in the graves...", "A new zombie is ready to rise."],
 		[dishes, "Mmm, that smells good!", "Your kitchen is done cooking."],
 		[energy, "Your zombies are rested", "They have full energy for an invasion."],
+		[errands, "Someone is back from an errand", "What is in the bag?"],
 	]:
 		if about[0] >= SOONEST:
 			list.append({"title": about[1], "text": about[2], "in": wait_for_day(about[0], clock_seconds)})

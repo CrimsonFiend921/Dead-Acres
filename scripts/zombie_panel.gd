@@ -136,6 +136,8 @@ func refresh(barn: Barn, brains: int) -> void:
 	_wake.visible = is_out
 	_wake.text = "Knocked out for %s. Wake now for 1 brain" % PlotSign.brief_time(_zombie.seconds_out())
 	_wake.disabled = brains < 1
+	if not _zombie.errand.is_empty():
+		_show_errand()
 	_job.visible = not is_out
 	_job.text = ("Helping: %s" if _zombie.is_helping else "Off duty. %s") % about["job"]
 	_job.add_theme_font_size_override("font_size", HudStyle.fitting_size(_job.text, 34, TEXT_WIDTH - 60.0))
@@ -157,6 +159,11 @@ func refresh(barn: Barn, brains: int) -> void:
 	_meal_list.visible = shown > 0 and _zombie.meal.is_empty()
 	_meal_list.custom_minimum_size.y = mini(ceili(shown / 3.0), 1 if is_out or not _zombie.mutation.is_empty() else 2) * (PictureCard.CARD_SIZE.y + 14)
 	_release.text = "Really? It won't come back" if _is_sure else "Let it go"
+
+
+func _show_errand() -> void:
+	_wake.text = "%s: back in %s" % [Errands.ALL[_zombie.errand]["title"], PlotSign.brief_time(_zombie.seconds_out())]
+	_wake.disabled = true
 
 
 func say_about_hats(text: String) -> void:
@@ -191,6 +198,9 @@ func _ask_release() -> void:
 func _process(_delta: float) -> void:
 	if visible and _wake.visible:
 		if _zombie.is_out():
-			_wake.text = "Knocked out for %s. Wake now for 1 brain" % PlotSign.brief_time(_zombie.seconds_out())
+			if not _zombie.errand.is_empty():
+				_show_errand()
+			else:
+				_wake.text = "Knocked out for %s. Wake now for 1 brain" % PlotSign.brief_time(_zombie.seconds_out())
 		else:
 			refresh(_barn, 0)

@@ -185,6 +185,7 @@ var _zombie_panel := ZombiePanel.new()
 var _ask_panel := AskPanel.new()
 var _results_panel := ResultsPanel.new()
 var _teams_panel := TeamsPanel.new()
+var _errands_panel := ErrandsPanel.new()
 var _soil_panel := SoilPanel.new()
 var _settings_panel := SettingsPanel.new()
 var _records_panel := RecordsPanel.new()
@@ -198,6 +199,8 @@ var _told_goals: Array[StringName] = []
 var _told_challenges := 0
 var _told_steps := 0
 var _daily_panel := DailyPanel.new()
+## What went on without the player has been told.
+var _is_welcomed := false
 var _homecoming := Homecoming.new(self)
 ## Nothing else pops up while the farm looks what went on.
 var _is_looking_around := false
@@ -326,6 +329,9 @@ func _ready() -> void:
 	army.changed.connect(_show_army)
 	_raid.invade_pressed.connect(_keeper.invade)
 	_raid.teams_pressed.connect(_keeper.show_teams)
+	_zombies.errands_pressed.connect(_keeper.show_errands)
+	_errands_panel.send_pressed.connect(_keeper.send_errand)
+	_errands_panel.send_all_pressed.connect(_keeper.send_all_errands)
 	_teams_panel.team_pressed.connect(_keeper.send_team)
 	_closet.pressed.connect(_dress)
 	outfit.changed.connect(_show_outfit)
@@ -349,7 +355,7 @@ func _ready() -> void:
 			if dialog.visible:
 				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
 	_settings_panel.closed.connect(_apply_tutorials)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _soil_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _errands_panel, _soil_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
 		_hud.add_child(dialog)
 	_add_guide()
 	inventory.changed.connect(_show_inventory)
@@ -433,7 +439,8 @@ func _ready() -> void:
 	if outfit.person.is_empty():
 		_farmer_panel.popup()
 	else:
-		_welcome_back()
+		await _welcome_back()
+	_is_welcomed = true
 
 
 ## Tells what went on while the player was away, before the present of the day.
@@ -719,6 +726,8 @@ func _follow_daylight() -> void:
 		_guide.suggest(&"knacks")
 	if experience.level >= Soil.level_of(Soil.RICH) and not plots.is_empty():
 		_guide.suggest(&"soil")
+	if experience.level >= Unlocks.level_of(Errands.ID) and not army.zombies.is_empty():
+		_guide.suggest(Errands.ID)
 	if experience.level >= Unlocks.level_of(ZombieTypes.FARMHAND):
 		_guide.suggest(ZombieTypes.FARMHAND)
 	if experience.level >= Unlocks.level_of(&"sprig"):
@@ -775,7 +784,11 @@ func _plan_reminders() -> Array[Dictionary]:
 			dishes = structure.seconds_left() if dishes == 0 else mini(dishes, structure.seconds_left())
 	var full := energy.seconds_until(energy.full) if energy.amount < energy.full and not army.zombies.is_empty() else 0
 	var now := Time.get_time_dict_from_system()
-	return Reminders.plan(crops, zombies, dishes, full, now["hour"] * 3600 + now["minute"] * 60 + now["second"])
+	var errands := 0
+	for zombie in army.zombies:
+		if not zombie.errand.is_empty() and zombie.is_out():
+			errands = zombie.seconds_out() if errands == 0 else mini(errands, zombie.seconds_out())
+	return Reminders.plan(crops, zombies, dishes, full, now["hour"] * 3600 + now["minute"] * 60 + now["second"], errands)
 
 
 func _show_level() -> void:
@@ -1253,6 +1266,8 @@ func _process(delta: float) -> void:
 	_hint.stays = mode != Mode.WORK
 	if not is_covered:
 		_announce_raid()
+		if _is_welcomed and not _is_busy() and not _ask_panel.visible:
+			_keeper.greet_errands()
 		_celebrate_trophies()
 	_follow_boosters()
 	_chores.follow(delta)

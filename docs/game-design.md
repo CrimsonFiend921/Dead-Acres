@@ -474,6 +474,7 @@ owns always work, and farms from before 0.57.0 keep all that they had reached.
 | 42, 54 | Better well, best well |
 | 44, 58 | Better kitchen, best kitchen |
 | 46 | Beet |
+| 60 | Zombie errands |
 | 46, 62 | Better greenhouse, best greenhouse |
 | 48, 66 | Better sentry, best sentry |
 | 70 | Ghost pepper |
@@ -507,7 +508,21 @@ Set in `scripts/goals.gd`. Each step is the number to reach, then what it pays.
 | Win with nobody knocked out | 1: 80 gold. 10: 300 gold, 2 brains. 30: 800 gold, 4 brains |
 | Win with only Shambos | 1: 100 gold, 1 brain. 5: 300 gold, 2 brains |
 | Use special moves | 10: 80 gold. 50: 250 gold, 1 brain. 250: 800 gold, 3 brains. 1500: 10000 gold, 8 brains |
+| Finish errands | 3: 5000 gold, 1 brain. 30: 20000 gold, 5 brains. 150: 60000 gold, 15 brains |
 | Open daily presents | 3: 60 gold. 14: 250 gold, 2 brains. 60: 1000 gold, 5 brains. 180: 15000 gold, 12 brains. 365: 50000 gold, 25 brains |
+
+### Zombie errands
+
+From level 60, zombies who have nothing to do can leave for 8 hours, one to each of three places
+(`scripts/errands.gd`). The game picks the free zombie with the most stars: nobody with a job, and
+nobody in the line for the next invasion. Every star adds 10% to gold and seeds. A brain doesn't
+bring them home sooner.
+
+| Place | Brings |
+| ----- | ------ |
+| Ghost town | Gold, as much as 15 of the best crop are worth |
+| Seed fair | 40 seeds of one of the three best crops |
+| Deep woods | A brain (50%), 2 brain berry seeds (35%) or a garden gnome (15%), a decoration nobody sells |
 
 ### Crop mastery and golden crops
 

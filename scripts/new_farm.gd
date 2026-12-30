@@ -60,5 +60,6 @@ static func save_of(farm: Farm) -> Dictionary:
 	var best := best_zombie(farm.army)
 	if best:
 		best.back_at = 0.0
+		best.errand = &""
 		data["army"] = [best.to_save()]
 	return data

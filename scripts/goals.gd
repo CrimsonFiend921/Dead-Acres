@@ -33,6 +33,8 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"steps": [[1, 100, 1], [5, 300, 2]]},
 	&"moves": {"text": "Use %d special moves", "record": &"moves_used", "from": &"grave",
 		"steps": [[10, 80, 0], [50, 250, 1], [250, 800, 3], [1500, 10000, 8]]},
+	&"errands": {"text": "Finish %d errands", "record": &"errands_run", "from": &"errands",
+		"steps": [[3, 5000, 1], [30, 20000, 5], [150, 60000, 15]]},
 	&"presents": {"text": "Open %d daily presents", "record": &"presents_opened",
 		"steps": [[3, 60, 0], [14, 250, 2], [60, 1000, 5], [180, 15000, 12], [365, 50000, 25]]},
 }

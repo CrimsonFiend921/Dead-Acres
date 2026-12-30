@@ -42,6 +42,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"brain_days": "The first three wins of a day bring brains. After that you still win gold and XP. Brains come back at midnight.",
 	&"ranks": "You beat this neighbor so often that you can raise the rank now. Tap Rank in the Invasion menu for stronger guards and more loot.",
 	&"teams": "Some zombies are stronger together. Send a whole team, and everyone in the line gets its bonus. Tap a team to put it first.",
+	&"errands": "New: zombies who have nothing to do can run errands. They leave for 8 hours and bring back gold, seeds or something rare. Zombies with more stars bring more.",
 	&"event": "Every week has an event, from Monday to Sunday. It makes one thing better, and its last reward is a decoration that nobody sells.",
 	&"mastery": "The more you harvest a crop, the more stars it gets. Every star makes it pay more and grow faster. See them all in Goals.",
 	&"golden": "Look, a golden crop! They are rare, and you get ten times the gold for one. Harvest it!",

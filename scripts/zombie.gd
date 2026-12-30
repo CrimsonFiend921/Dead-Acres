@@ -48,8 +48,10 @@ var hat: StringName = &"":
 		hat_changed.emit()
 ## Does its job on the farm between invasions.
 var is_helping := false
-## Knocked out in an invasion until this Unix time.
+## Knocked out in an invasion, or on an errand, until this Unix time.
 var back_at := 0.0
+## Where it went, from Errands, until it was greeted again. Or empty.
+var errand: StringName = &""
 ## Out on an invasion right now.
 var is_away := false
 
@@ -106,7 +108,7 @@ func stat(id: String) -> float:
 
 func to_save() -> Dictionary:
 	return {"type": type, "mutation": mutation, "meal": meal, "helping": is_helping,
-		"back_at": back_at, "name": name, "wins": wins, "hat": hat, "training": training, "nature": nature}
+		"back_at": back_at, "name": name, "wins": wins, "hat": hat, "training": training, "nature": nature, "errand": errand}
 
 
 ## Returns null for a zombie this version doesn't know.
@@ -125,7 +127,9 @@ static func from_save(saved: Dictionary) -> Zombie:
 	var known_nature: String = saved.get("nature", Natures.pick())
 	zombie.nature = StringName(known_nature) if Natures.ALL.has(known_nature) else &""
 	# A clock that was set back must not keep a zombie away for days.
-	var longest: float = ZombieTypes.ALL[zombie.type]["seconds"]
+	var gone_to: String = saved.get("errand", "")
+	zombie.errand = StringName(gone_to) if Errands.ALL.has(gone_to) else &""
+	var longest: float = Errands.SECONDS if not zombie.errand.is_empty() else ZombieTypes.ALL[zombie.type]["seconds"]
 	zombie.back_at = minf(saved["back_at"], Time.get_unix_time_from_system() + longest)
 	return zombie
 

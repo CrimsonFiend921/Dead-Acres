@@ -5,6 +5,7 @@ extends CardTabs
 
 signal zombie_pressed(zombie: Zombie)
 signal bury_pressed(type: StringName)
+signal errands_pressed
 
 const ARMY := "Army"
 const GRAVES := "Bury"
@@ -13,6 +14,7 @@ const SLOT_SIZE := Vector2(116, 128)
 
 var _count := HudStyle.label("", 34)
 var _slots := GridContainer.new()
+var _errands := HudStyle.button("Errands", Vector2(420, 84), 36, HudStyle.SELECTED)
 var _cards: Dictionary[StringName, PictureCard] = {}
 var _refresh_in := 0.0
 var _army: Army
@@ -30,6 +32,10 @@ func _init() -> void:
 	_slots.add_theme_constant_override("h_separation", 10)
 	_slots.add_theme_constant_override("v_separation", 6)
 	page.add_child(_slots)
+	_errands.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_errands.hide()
+	_errands.pressed.connect(errands_pressed.emit)
+	page.add_child(_errands)
 	add_page(ARMY, page)
 	var corpses: Array[PictureCard] = []
 	for type in ZombieTypes.ALL:
@@ -44,6 +50,7 @@ func _init() -> void:
 func refresh(army: Army, gold: int, level: int) -> void:
 	_army = army
 	_gold = gold
+	_errands.visible = level >= Unlocks.level_of(Errands.ID)
 	for type in _cards:
 		if Unlocks.level_of(type) > level:
 			_cards[type].set_locked(Unlocks.level_of(type))

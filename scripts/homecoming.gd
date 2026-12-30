@@ -30,8 +30,11 @@ func look_around(seconds: float) -> Array[Dictionary]:
 	if risen > 0:
 		_tell(lines, preload("res://assets/sprites/terrain/grave_plot_fresh.png"), "Zombies waiting in their graves: %d" % risen)
 	var now := Time.get_unix_time_from_system()
+	# Before the errands, because nobody knocked those out.
+	var errands := farm.army.zombies.filter(Errands.is_back)
+	lines.append_array(farm._keeper.unpack_errands())
 	var rested := farm.army.zombies.filter(func(zombie: Zombie) -> bool:
-		return zombie.back_at <= now and zombie.back_at > now - seconds)
+		return zombie not in errands and zombie.back_at <= now and zombie.back_at > now - seconds)
 	if not rested.is_empty():
 		_tell(lines, ZombieTypes.portrait(rested[0].type), "Back on their feet: %d" % rested.size())
 	for workshop: Workshop in _ready_ones(Workshop):
