@@ -8,7 +8,6 @@ larger with the same proportions. Then remove its line here.
 | --- | --- | --- |
 | `hats/cap.svg`, `party.svg`, `pumpkin.svg`, `top_hat.svg`, `crown.svg` | 440 x 400 | A hat, with the brim where the head is in the file now |
 | `hats/straw.png` | 440 x 410 | The straw hat of the first farmer, placed like the other hats |
-| `../sprites/paid/{golden_farmer,vampire_farmer}.png` | About 230 x 240 | Outfits in the Store that come later |
 | `../sprites/crops/brain_berry_*.png` | About 280 x 280 | Four pictures of the brain berry, on the strawberry plant. The harvest is final |
 | `../sprites/zombies/{sprig,rooty,cobb,beamer}_*.png` | About 260 x 240 | Poses made from one picture each. Good enough to keep |
 | `../intro/backdrop_wide.png` | As it is | The title screen on its side |
@@ -21,7 +20,7 @@ Drawn by code, so there is no file yet:
 
 | Where | Size to make | Shows |
 | --- | --- | --- |
-| `scripts/rival_yard.gd` | 2160 x 4800, ground from 36% down | The neighbor's farm behind an invasion, with clear grass in the middle for the fight |
+| `scripts/rival_yard.gd` | 1350 x 2400, wide 2400 x 1350, see `../backdrops/README.md` | Two neighbors' farms and the player's own behind a battle, and Old Pete's farm on its side |
 | Mutated zombies, `scripts/farm_zombie.gd` | Like `../sprites/zombies/*.png` | Now each zombie is tinted and wears the crop on its head |
 
 The woman's `joy_1` is not used, because her fork changes hands.

@@ -20,6 +20,8 @@ func _initialize() -> void:
 	await turn(true); await wait(0.5)
 	# A battle that turns twice.
 	farm._keeper.invade(farm.army.zombies.duplicate()); await wait(6); await shot("l_fight")
+	var yard = load("res://scripts/rival_yard.gd").new(); yard.rival = &"pete"; yard.size = Vector2(1080, 1920)
+	ok(yard.painted() != null, "Old Pete's farm is painted"); yard.free()
 	var inv = farm._invasion; var alive: int = inv.zombies.size(); var pete = inv.hands[0]; var health: float = pete.health
 	var apart: float = inv.zombies[0].position.x - pete.position.x
 	await turn(false); ok(absf(inv.zombies[0].position.x - pete.position.x - apart) < 40 and inv.zombies.size() >= alive and pete.health <= health, "the battle goes on upright")

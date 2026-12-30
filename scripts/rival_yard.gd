@@ -1,7 +1,11 @@
 class_name RivalYard
 extends Control
-## The neighbor's yard behind an invasion. A stand-in put together from the
-## asset pack until there is a painted backdrop: draw that in place of this.
+## The neighbor's yard behind an invasion. Jon's painted picture where there is one
+## for this neighbor and this side of the phone. Otherwise a stand-in put together
+## from the asset pack.
+
+## Named after the neighbor, and `_wide` for a phone on its side.
+const PAINTED := "res://assets/backdrops/yard_%s%s.webp"
 
 ## Where the ground starts, as a part of the screen's height.
 const HORIZON := 0.36
@@ -39,9 +43,17 @@ var barn_level := 0
 
 ## Held here, because at night the farm lets go of it.
 var _meadow: Texture2D
+var _picture: Texture2D
+var _picture_path := ""
 
 
 func _draw() -> void:
+	var picture := painted()
+	if picture:
+		# Fills the screen, and stays the same in the middle.
+		var shown := size / maxf(size.x / picture.get_width(), size.y / picture.get_height())
+		draw_texture_rect_region(picture, Rect2(Vector2.ZERO, size), Rect2((picture.get_size() - shown) / 2.0, shown))
+		return
 	if rival == Raid.HOME:
 		_draw_home()
 		return
@@ -71,6 +83,15 @@ func _draw() -> void:
 			_furnish_ranch(ground)
 		_:
 			_furnish_farm(ground)
+
+
+## The painted yard, or null.
+func painted() -> Texture2D:
+	var path := PAINTED % [rival, "_wide" if size.x > size.y else ""]
+	if path != _picture_path:
+		_picture_path = path
+		_picture = load(path) if ResourceLoader.exists(path) else null
+	return _picture
 
 
 ## The player's own meadow, with the barn behind the zombies.

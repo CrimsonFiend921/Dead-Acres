@@ -4,16 +4,21 @@ extends Node2D
 ## summer and leaves in autumn.
 
 const COUNT := 12
-const COLORS: Dictionary[StringName, Array] = {
-	&"spring": [Color("f7b7cf"), Color("fde3ec")],
-	&"summer": [Color("ffe66b"), Color("d9ff8a")],
-	&"autumn": [Color("e07b2c"), Color("c94f2b"), Color("e8b13a")],
+const ART := {
+	&"spring": [preload("res://assets/sprites/drift/petal_pink.png"), preload("res://assets/sprites/drift/petal_cream.png")],
+	&"summer": [preload("res://assets/sprites/drift/firefly.png")],
+	&"autumn": [preload("res://assets/sprites/drift/leaf_oak.png"), preload("res://assets/sprites/drift/leaf_maple.png"), preload("res://assets/sprites/drift/leaf_birch.png")],
 }
+## How long the longer side of a picture is on the screen.
+const SIZES: Dictionary[StringName, float] = {&"spring": 34.0, &"summer": 52.0, &"autumn": 46.0}
+## The middle of the firefly's tail, as a part of its picture from the middle.
+const TAIL := Vector2(-0.29, 0.19)
+const GLOW := Color("ffe66b")
 
 var season: StringName = &"":
 	set(value):
 		season = value
-		visible = COLORS.has(season)
+		visible = ART.has(season)
 		set_process(visible)
 
 var _age := 0.0
@@ -26,22 +31,25 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var screen := get_viewport_rect().size
-	var colors := COLORS[season]
+	var pictures: Array = ART[season]
 	for index in COUNT:
-		var color: Color = colors[index % colors.size()]
+		var art: Texture2D = pictures[index % pictures.size()]
+		var size := art.get_size() * SIZES[season] / maxf(art.get_width(), art.get_height())
 		var own := fposmod(index * 0.618, 1.0)
-		var sway := sin(_age * (0.6 + own) + index)
+		var turn := _age * (0.6 + own) + index
+		var sway := sin(turn)
 		if season == &"summer":
 			var spot := Vector2(fposmod(index * 0.377, 1.0) * screen.x + sway * 70.0,
 				lerpf(0.25, 0.75, own) * screen.y + cos(_age * 0.7 + index * 2.0) * 50.0)
 			var glow := maxf(0.0, sin(_age * 1.3 + index * 1.7))
-			draw_circle(spot, 14.0, Color(color, glow * 0.22))
-			draw_circle(spot, 5.0, Color(color, glow * 0.95))
+			# It looks where it flies.
+			draw_set_transform(spot, 0.0, Vector2(1.0 if cos(turn) > 0.0 else -1.0, 1.0))
+			draw_texture_rect(art, Rect2(-size / 2.0, size), false, Color(1, 1, 1, 0.55 + 0.45 * glow))
+			draw_circle(size * TAIL, 26.0, Color(GLOW, glow * 0.18))
+			draw_circle(size * TAIL, 15.0, Color(GLOW, glow * 0.3))
 			continue
 		var fall := fposmod(own + _age * (0.035 + 0.02 * own), 1.0)
 		var at := Vector2(fposmod(index * 0.377 + _age * 0.02, 1.0) * screen.x + sway * 60.0, fall * (screen.y + 80.0) - 40.0)
 		draw_set_transform(at, sway * 1.4 + index, Vector2(1.0, 0.35 + 0.5 * absf(sway)))
-		var size := 15.0 if season == &"autumn" else 10.0
-		draw_colored_polygon(PackedVector2Array([Vector2(-size, 0), Vector2(-size * 0.2, -size * 0.6),
-			Vector2(size, 0), Vector2(-size * 0.2, size * 0.6)]), Color(color, 0.85))
+		draw_texture_rect(art, Rect2(-size / 2.0, size), false)
 	draw_set_transform(Vector2.ZERO)

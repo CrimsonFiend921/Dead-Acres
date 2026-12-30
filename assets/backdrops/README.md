@@ -8,3 +8,8 @@ wide as the farm.
 `grassland_day.webp` (2048 x 2048) is Jon's picture of the same land by day. The
 clock of the phone decides which one shows, one fades into the other at dawn and
 dusk, and `scripts/daylight.gd` colors the light in between.
+
+`yard_pete.webp` (1350 x 2400) is Jon's picture of Old Pete's farm, behind the first
+invasion. Pictures for the others belong beside it: `yard_plum`, `yard_bristle` and
+`yard_home`, and each with `_wide` (2400 x 1350) for a phone on its side. Where one is
+missing, `scripts/rival_yard.gd` draws a stand-in.
