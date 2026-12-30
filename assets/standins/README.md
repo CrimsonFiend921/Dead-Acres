@@ -26,4 +26,4 @@ Drawn by code, so there is no file yet:
 The woman's `joy_1` is not used, because her fork changes hands.
 
 The neighbors' farmhands and bosses are the man and the woman in Closet clothes,
-see `worn` in `scripts/rival.gd`. Their yards are drawn by `scripts/rival_yard.gd`.
+see `worn` in `scripts/rival.gd`. Their farms are painted, see `../backdrops/README.md`.
