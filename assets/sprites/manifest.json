@@ -1438,6 +1438,234 @@
       ],
       "fps": 10,
       "loop": true
+    },
+    "calico_sit": {
+      "frames": [
+        "pets/calico_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "calico_bark": {
+      "frames": [
+        "pets/calico_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "calico_bite": {
+      "frames": [
+        "pets/calico_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "calico_nap": {
+      "frames": [
+        "pets/calico_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "calico_run": {
+      "frames": [
+        "pets/calico_run_2.png",
+        "pets/calico_run_3.png",
+        "pets/calico_run_4.png",
+        "pets/calico_run_3.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "gray_cat_sit": {
+      "frames": [
+        "pets/gray_cat_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "gray_cat_bark": {
+      "frames": [
+        "pets/gray_cat_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "gray_cat_bite": {
+      "frames": [
+        "pets/gray_cat_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "gray_cat_nap": {
+      "frames": [
+        "pets/gray_cat_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "gray_cat_run": {
+      "frames": [
+        "pets/gray_cat_run_2.png",
+        "pets/gray_cat_run_3.png",
+        "pets/gray_cat_run_4.png",
+        "pets/gray_cat_run_3.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "black_cat_sit": {
+      "frames": [
+        "pets/black_cat_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "black_cat_bark": {
+      "frames": [
+        "pets/black_cat_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "black_cat_bite": {
+      "frames": [
+        "pets/black_cat_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "black_cat_nap": {
+      "frames": [
+        "pets/black_cat_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "black_cat_run": {
+      "frames": [
+        "pets/black_cat_run_2.png",
+        "pets/black_cat_run_4.png",
+        "pets/black_cat_run_5.png",
+        "pets/black_cat_run_4.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "siamese_sit": {
+      "frames": [
+        "pets/siamese_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "siamese_bark": {
+      "frames": [
+        "pets/siamese_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "siamese_bite": {
+      "frames": [
+        "pets/siamese_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "siamese_nap": {
+      "frames": [
+        "pets/siamese_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "siamese_run": {
+      "frames": [
+        "pets/siamese_run_2.png",
+        "pets/siamese_run_3.png",
+        "pets/siamese_run_4.png",
+        "pets/siamese_run_3.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "zombie_cat_sit": {
+      "frames": [
+        "pets/zombie_cat_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "zombie_cat_bark": {
+      "frames": [
+        "pets/zombie_cat_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "zombie_cat_bite": {
+      "frames": [
+        "pets/zombie_cat_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "zombie_cat_nap": {
+      "frames": [
+        "pets/zombie_cat_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "zombie_cat_run": {
+      "frames": [
+        "pets/zombie_cat_run_2.png",
+        "pets/zombie_cat_run_3.png",
+        "pets/zombie_cat_run_4.png",
+        "pets/zombie_cat_run_3.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "ghost_cat_sit": {
+      "frames": [
+        "pets/ghost_cat_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "ghost_cat_bark": {
+      "frames": [
+        "pets/ghost_cat_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "ghost_cat_bite": {
+      "frames": [
+        "pets/ghost_cat_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "ghost_cat_nap": {
+      "frames": [
+        "pets/ghost_cat_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "ghost_cat_run": {
+      "frames": [
+        "pets/ghost_cat_run_2.png",
+        "pets/ghost_cat_run_3.png",
+        "pets/ghost_cat_run_4.png",
+        "pets/ghost_cat_run_3.png"
+      ],
+      "fps": 10,
+      "loop": true
     }
   },
   "crop_stages": {
@@ -4541,6 +4769,174 @@
     "pets/bulldog_run_5.png": [
       123,
       206
+    ],
+    "pets/gray_cat_sit.png": [
+      118,
+      301
+    ],
+    "pets/gray_cat_bark.png": [
+      156,
+      308
+    ],
+    "pets/gray_cat_bite.png": [
+      210,
+      269
+    ],
+    "pets/gray_cat_nap.png": [
+      141,
+      181
+    ],
+    "pets/gray_cat_run_2.png": [
+      164,
+      304
+    ],
+    "pets/gray_cat_run_3.png": [
+      164,
+      307
+    ],
+    "pets/gray_cat_run_4.png": [
+      164,
+      306
+    ],
+    "pets/calico_sit.png": [
+      108,
+      300
+    ],
+    "pets/calico_bark.png": [
+      158,
+      302
+    ],
+    "pets/calico_bite.png": [
+      199,
+      251
+    ],
+    "pets/calico_nap.png": [
+      141,
+      159
+    ],
+    "pets/calico_run_2.png": [
+      153,
+      275
+    ],
+    "pets/calico_run_3.png": [
+      151,
+      283
+    ],
+    "pets/calico_run_4.png": [
+      151,
+      279
+    ],
+    "pets/black_cat_sit.png": [
+      107,
+      299
+    ],
+    "pets/black_cat_bark.png": [
+      149,
+      299
+    ],
+    "pets/black_cat_bite.png": [
+      203,
+      253
+    ],
+    "pets/black_cat_nap.png": [
+      138,
+      145
+    ],
+    "pets/black_cat_run_2.png": [
+      162,
+      284
+    ],
+    "pets/black_cat_run_4.png": [
+      155,
+      287
+    ],
+    "pets/siamese_sit.png": [
+      105,
+      309
+    ],
+    "pets/siamese_bark.png": [
+      151,
+      299
+    ],
+    "pets/siamese_bite.png": [
+      205,
+      262
+    ],
+    "pets/siamese_nap.png": [
+      138,
+      145
+    ],
+    "pets/siamese_run_2.png": [
+      161,
+      283
+    ],
+    "pets/siamese_run_3.png": [
+      162,
+      288
+    ],
+    "pets/siamese_run_4.png": [
+      156,
+      282
+    ],
+    "pets/zombie_cat_sit.png": [
+      112,
+      307
+    ],
+    "pets/zombie_cat_bark.png": [
+      150,
+      294
+    ],
+    "pets/zombie_cat_bite.png": [
+      188,
+      252
+    ],
+    "pets/zombie_cat_nap.png": [
+      146,
+      145
+    ],
+    "pets/zombie_cat_run_2.png": [
+      163,
+      277
+    ],
+    "pets/zombie_cat_run_3.png": [
+      157,
+      273
+    ],
+    "pets/zombie_cat_run_4.png": [
+      156,
+      282
+    ],
+    "pets/ghost_cat_sit.png": [
+      109,
+      301
+    ],
+    "pets/ghost_cat_bark.png": [
+      213,
+      314
+    ],
+    "pets/ghost_cat_bite.png": [
+      271,
+      273
+    ],
+    "pets/ghost_cat_nap.png": [
+      145,
+      162
+    ],
+    "pets/ghost_cat_run_2.png": [
+      196,
+      315
+    ],
+    "pets/ghost_cat_run_3.png": [
+      198,
+      319
+    ],
+    "pets/ghost_cat_run_4.png": [
+      196,
+      319
+    ],
+    "pets/black_cat_run_5.png": [
+      151,
+      289
     ]
   }
 }
