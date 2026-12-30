@@ -10,9 +10,7 @@ larger with the same proportions. Then remove its line here.
 | `../sprites/crops/{beet,ghost_pepper}_*.png` | Like `garlic_*` and `chili_*` | Garlic and chili in other colors |
 | `../sprites/effects/barrel_lid.png` | About 180 x 200 | The shield of Captain Brack's guards |
 | `../sprites/zombies/{sprig,rooty,cobb,beamer}_*.png` | About 260 x 240 | Poses made from one picture each. Good enough to keep |
-| `../icons/upgrade.png` | 256 x 256 | The Upgrade button: the game's own piece of land with a green arrow |
-| `../sprites/terrain/{rich,golden}_plot_{dry,empty,wet}.png` | 283 x 147, or larger like all `dirt_plot_*.png` | Rich and golden soil before plowing, plowed and watered: the first soil in other colors |
-| `../sprites/buildings/{well,kitchen,greenhouse,sentry_fence}_{2,3}.png` | Like the first picture of each, or larger | The upgraded buildings: the first picture with blue or gold paint and a sign with stars. The game shows them as wide as the first one |
+| `../sprites/buildings/{well,greenhouse,sentry_fence}_{2,3}.png` | Like the first picture of each, or larger | The upgraded buildings: the first picture with blue or gold paint and a sign with stars. The game shows them as wide as the first one |
 | `../intro/backdrop_wide.png` | As it is | The title screen on its side |
 
 Clothes drawn as full farmer pictures, one set for each outfit, would look

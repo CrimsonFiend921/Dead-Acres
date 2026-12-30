@@ -55,6 +55,16 @@ func _initialize() -> void:
 	ok(farm._upgrades.bar._words.text == "5 of 19 plots" and "7500" in farm._upgrades.bar._buy.text, "some of them: " + farm._upgrades.bar._words.text)
 	await push(farm._upgrades.bar._buy)
 	ok(count(Soil.RICH) == 6 and farm.inventory.gold == 100 and farm.plots[Vector2i(4, 4)].soil == Soil.RICH, "the closest to the barn first")
+	# A few rich plots have a worm, no other soil has one.
+	var worms := [0, 0, 0]
+	var some := Plot.new()
+	for soil in 3:
+		some.soil = soil
+		for spot in 100:
+			some.cell = Vector2i(spot % 10, spot / 10)
+			worms[soil] += int(some.has_worm())
+	some.free()
+	ok(worms[0] == 0 and worms[1] in range(5, 15) and worms[2] == 0, "worms in a hundred plots: %s" % [worms])
 	farm._care.offer_soil(farm.plots[Vector2i(7, 8)]); await wait(0.4)
 	ok(farm._soil_panel._many.disabled, "not enough gold: " + farm._soil_panel._many.text)
 	farm._soil_panel.dismiss(); await wait(0.3)

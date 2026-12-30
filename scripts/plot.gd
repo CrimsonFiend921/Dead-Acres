@@ -22,6 +22,10 @@ const SOIL := preload("res://assets/sprites/terrain/dirt_plot_empty.png")
 ## All plots draw the same few pictures, in layers, so that the phone draws a whole field
 ## at once: the soil under everything, then the outlines, then what stands on it.
 const SOIL_LAYER := -2
+const WORM := preload("res://assets/sprites/terrain/rich_plot_worm.png")
+## Where its foot is in the picture of the soil, and its size there.
+const WORM_PLACE := Vector2(172, 43)
+const WORM_SCALE := 0.75
 const EDGE_LAYER := -1
 const EDGE := preload("res://assets/sprites/terrain/cell_edge.png")
 const WIDE_EDGE := preload("res://assets/sprites/terrain/cell_edge_wide.png")
@@ -399,6 +403,14 @@ func _draw_soil() -> void:
 	_soil.draw_texture_rect((Soil.DRY if state == State.EMPTY else Soil.WET if is_watered else Soil.PLOWED)[soil], place, false)
 	if is_fed:
 		_soil.draw_texture_rect(GRAINS, place, false)
+	if has_worm():
+		var worm := WORM.get_size() * WORM_SCALE
+		_soil.draw_texture_rect(WORM, Rect2(place.position + (WORM_PLACE - Vector2(worm.x / 2.0, worm.y)) * TILE_SCALE, worm * TILE_SCALE), false)
+
+
+## A worm lives in some of the rich plots, always the same ones.
+func has_worm() -> bool:
+	return soil == Soil.RICH and posmod(cell.x * 3 + cell.y * 5, 11) == 0
 
 
 ## The outline is only there for the plots that need one.
