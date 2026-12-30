@@ -49,7 +49,7 @@ func _initialize() -> void:
 	await shot("sw_coin")
 	farm._visit(sentry)
 	await wait(1.2)
-	ok(farm.inventory.gold == 11210 and not sentry.is_ready() and sentry.seconds_left() > 28000, farm._hint.text)
+	ok(farm.inventory.gold == 11000 + 8 * 112 and not sentry.is_ready() and sentry.seconds_left() > 28000, farm._hint.text)
 	await shot("sw_paid")
 	var brains: int = farm.inventory.brains
 	for i in 4:

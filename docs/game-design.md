@@ -86,7 +86,7 @@ original. Nothing from the original game is reused.
 - **Useful buildings:** a well makes crops planted on the 8 tiles around it grow
   25% faster. A scarecrow adds 20% gold to harvests around it. Each silo adds
   room for 50 crops to the barn.
-- **Order board:** once placed, it holds three orders for a mix of crops, paying
+- **Order board:** once placed, it holds three orders for a mix of the player's five best crops, paying
   1.5 times their price and half their XP again. Orders never run out of time,
   can be swapped for free, and a new one comes an hour after each is filled.
 - **Shop:** a free building that every farm gets one of. A tap on it sells seeds in packs of 5 (1, 5 or 10 packs at a time), houses, fences, plants, decorations, and
@@ -186,7 +186,7 @@ original. Nothing from the original game is reused.
 - **Stars:** a zombie earns stars after 1, 3, 6, 10 and 15 invasions won, also
   when it was knocked out in one. Each star adds 8% health and damage.
 - **Sentry fence:** a 2 x 2 pen with lanterns, from level 26. Every 8 hours a nosy
-  neighbor runs from it and drops 15 gold for each of the player's levels, and
+  neighbor runs from it and drops as much gold as 8 of the player's best crop are worth, and
   every fifth one a brain too. A coin over the fence shows it, and a tap collects it.
   A farm without one loses nothing (`scripts/sentry_fence.gd`).
 - **Wheelbarrow:** from level 22. While it stands on the farm, every fifth crop
@@ -222,8 +222,9 @@ original. Nothing from the original game is reused.
 - **Closet:** hats, shirts, overalls and tools for the farmer, bought with gold
   or brains. Clothes only change the looks. The straw hat, cream shirt, denim
   overalls and iron hoe are free.
-- **Daily present:** one for every day the player visits: 30 gold, corn seeds, 60
-  gold, tomato seeds, a brain, pumpkin seeds, 3 brains, and then over again.
+- **Daily present:** one for every day the player visits: gold, corn seeds, twice the
+  gold, tomato seeds, a brain, pumpkin seeds, 3 brains, and then over again. The gold is
+  worth 5 of the player's best crop, 30 at first, and the seeds get better with the levels.
   Missing a day loses nothing.
 - **Farm dog:** sold in the shop. Up to 3 times a day it barks at a spot, and a
   tap there digs up gold, seeds or, rarely, a brain.
@@ -245,8 +246,8 @@ original. Nothing from the original game is reused.
   Goals, picked from what the farm can do. Each pays gold and 1.5% of the XP to the
   next level, and all three together pay as much again and a brain. New ones come at
   midnight, and what wasn't collected is paid then (`scripts/challenges.gd`).
-- **Trophies:** twelve big milestones, each won once: four in bronze, four in silver and
-  four in gold. A trophy is also a decoration that the player can put on the farm. The
+- **Trophies:** eighteen big milestones, each won once: four in bronze, seven in silver and
+  seven in gold. A trophy is also a decoration that the player can put on the farm. The
   shelf is in the plank menu (`scripts/trophies.gd`).
 - **Harvest all:** from level 10, a card in Tools that harvests every ripe crop, one
   after the other, until the barn is full.
@@ -449,18 +450,18 @@ Set in `scripts/goals.gd`. Each step is the number to reach, then what it pays.
 
 | Goal | Steps |
 | ---- | ----- |
-| Harvest crops | 25: 40 gold. 100: 100 gold, 1 brain. 500: 300 gold, 2 brains. 2000: 1000 gold, 5 brains |
+| Harvest crops | 25: 40 gold. 100: 100 gold, 1 brain. 500: 300 gold, 2 brains. 2000: 1000 gold, 5 brains. 10000: 10000 gold, 10 brains. 30000: 50000 gold, 20 brains |
 | Harvest pumpkins | 10: 100 gold. 100: 400 gold, 2 brains. 500: 1200 gold, 5 brains |
-| Earn gold | 500: 1 brain. 2500: 2 brains. 10000: 4 brains. 50000: 10 brains |
-| Fill orders | 3: 60 gold. 15: 200 gold, 1 brain. 50: 600 gold, 3 brains |
-| Grow zombies | 3: 50 gold. 10: 150 gold, 1 brain. 30: 400 gold, 2 brains. 100: 1200 gold, 5 brains |
+| Earn gold | 500: 1 brain. 2500: 2 brains. 10000: 4 brains. 50000: 10 brains. 500000: 15 brains. 2000000: 20 brains. 5000000: 30 brains |
+| Fill orders | 3: 60 gold. 15: 200 gold, 1 brain. 50: 600 gold, 3 brains. 200: 10000 gold, 8 brains. 600: 40000 gold, 15 brains |
+| Grow zombies | 3: 50 gold. 10: 150 gold, 1 brain. 30: 400 gold, 2 brains. 100: 1200 gold, 5 brains. 250: 15000 gold, 10 brains |
 | Grow mutated zombies | 1: 50 gold, 1 brain. 5: 200 gold, 1 brain. 20: 600 gold, 3 brains |
-| Win invasions | 1: 50 gold. 10: 250 gold, 2 brains. 30: 700 gold, 3 brains. 100: 2000 gold, 8 brains |
-| Beat bosses | 1: 150 gold, 1 brain. 5: 400 gold, 2 brains. 25: 1500 gold, 5 brains |
+| Win invasions | 1: 50 gold. 10: 250 gold, 2 brains. 30: 700 gold, 3 brains. 100: 2000 gold, 8 brains. 300: 15000 gold, 12 brains. 800: 50000 gold, 20 brains |
+| Beat bosses | 1: 150 gold, 1 brain. 5: 400 gold, 2 brains. 25: 1500 gold, 5 brains. 150: 20000 gold, 12 brains |
 | Win with nobody knocked out | 1: 80 gold. 10: 300 gold, 2 brains. 30: 800 gold, 4 brains |
 | Win with only Shambos | 1: 100 gold, 1 brain. 5: 300 gold, 2 brains |
-| Use special moves | 10: 80 gold. 50: 250 gold, 1 brain. 250: 800 gold, 3 brains |
-| Open daily presents | 3: 60 gold. 14: 250 gold, 2 brains. 60: 1000 gold, 5 brains |
+| Use special moves | 10: 80 gold. 50: 250 gold, 1 brain. 250: 800 gold, 3 brains. 1500: 10000 gold, 8 brains |
+| Open daily presents | 3: 60 gold. 14: 250 gold, 2 brains. 60: 1000 gold, 5 brains. 180: 15000 gold, 12 brains. 365: 50000 gold, 25 brains |
 
 ### Crop mastery and golden crops
 
@@ -500,14 +501,31 @@ Old Pete's farm in numbers:
 
 A lost invasion pays 4 gold for every farmhand beaten.
 
+### What keeps the game going
+
+- **Growing rewards** (`scripts/rewards.gd`): presents, the sentry fence and prizes are
+  worth a number of the player's best crop. Loot from invasions and raids grows with the
+  square root of its price, to 2.3 times with garlic. Orders are twice as large from level 20, three times
+  from 30 and five times from 50. Their XP stays as it was.
+- **Brains for three wins a day** (`scripts/brain_days.gd`): later wins pay gold and XP.
+  Before, 2 brains for new energy brought home ten or more, without end.
+- **Ranks:** after 20 wins on a farm the player can raise it to rank 1, and three wins on the
+  highest rank open the next, up to rank 5. Guards are 1.25, 1.5, 1.75, 2 and 2.25 times as
+  strong, and each rank adds 25% gold and XP. In simulated battles Bristle's 1.5 times
+  falls to an army with 10 trainings each, and 2 times to one with 20.
+- **Crop of the day** (`scripts/crop_of_day.gd`): from level 4, one crop sells for twice as much every
+  day. It is one of the five after the two best ones, so older seeds are useful again.
+
 ### Endless invasion
 
 Opens after a win at Baron Bristle's (`scripts/endless_invasion.gd`). The first wave
-has 3 guards, twice as strong as Old Pete's first ones. Each wave adds 12% health and
-9% damage, and every second wave a guard, up to 8. Grandpa Plum and Baron Bristle take
+has 3 guards, twice as strong as Old Pete's first ones. Each wave adds 8% health and
+6% damage, and every second wave a guard, up to 8. Grandpa Plum and Baron Bristle take
 turns leading every fifth wave. Zombies get a quarter of their health back between
 waves. A beaten wave pays 20 gold plus 10 for its number, and XP 4 times its number.
 The bosses pay 1, 2, 3 brains and so on. The best wave is in High Score.
+Waves 10, 20, 30 and so on pay a prize the first time: 5 brains and 20 of the best crop's price for every
+ten waves. Simulated armies reach wave 8 at level 10, 22 at level 40 and 29 with all trainings.
 
 ### Raids
 

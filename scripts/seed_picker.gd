@@ -41,6 +41,7 @@ func refresh(inventory: Inventory, level: int) -> void:
 		_cards[id].visible = inventory.has_seed(id) or Seasons.sells(id) and not Prices.RARE.has(id)
 		if not _cards[id].visible:
 			continue
+		_cards[id].set_badge(CropOfDay.TIMES if id == Prices.special else 0)
 		if id == Prices.FREE_SEED:
 			_cards[id].set_note("Free")
 		elif inventory.has_seed(id):

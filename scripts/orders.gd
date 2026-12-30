@@ -12,6 +12,11 @@ const NEXT_SECONDS := 3600.0
 const PAY := 1.5
 ## Compared with the XP for harvesting them.
 const XP := 0.5
+## Orders ask for some of this many of the best crops.
+const KINDS := 5
+## From level 20 on they are twice as large, from 30 on three times, and so on.
+const LEVELS_PER_SIZE := 10.0
+const MOST_SIZE := 5
 const NEIGHBORS: Array[String] = [
 	"Granny Moss", "Old Pete", "Miss Pickle", "Cousin Gus", "The Hobbles", "Farmer Finch", "Aunt Bramble",
 ]
@@ -87,19 +92,26 @@ func restore(data: Dictionary) -> void:
 		})
 
 
+## How many times the usual amount the neighbors want.
+static func size_at(level: int) -> int:
+	return clampi(floori(level / LEVELS_PER_SIZE), 1, MOST_SIZE)
+
+
 func _make(level: int, opens_at: float) -> Dictionary:
-	var kinds: Array = Prices.CROPS.keys().filter(
-		func(id: StringName) -> bool: return Unlocks.level_of(id) <= level and Seasons.sells(id) and not Prices.RARE.has(id))
+	var kinds := Rewards.best_crops(true).slice(0, KINDS)
 	kinds.shuffle()
+	var size := size_at(level)
 	var wants: Dictionary[StringName, int] = {}
 	var gold := 0
 	var xp := 0
 	for id: StringName in kinds.slice(0, randi_range(1, 3 if level >= 6 else 2)):
 		# Fewer of the slow crops.
 		var most := 8 if Prices.CROPS[id] < 15 else 4
-		wants[id] = randi_range(2, most)
+		var few := randi_range(2, most)
+		wants[id] = few * size
 		gold += wants[id] * Prices.CROPS[id]
-		xp += wants[id] * Experience.CROPS[id]
+		# Only the gold grows with the size, so that nobody runs through the levels.
+		xp += few * Experience.CROPS[id]
 	var others := NEIGHBORS.filter(func(who: String) -> bool:
 		return not list.any(func(order: Dictionary) -> bool: return order["from"] == who))
 	return {

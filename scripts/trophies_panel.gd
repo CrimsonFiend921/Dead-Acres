@@ -8,9 +8,13 @@ const COLUMNS := 3
 const PLACE_SIZE := Vector2(296, 316)
 const CUP_SIZE := Vector2(180, 128)
 const SHELF_HEIGHT := 18.0
+const PER_PAGE := 9
 
 var _shelves := VBoxContainer.new()
 var _count := HudStyle.label("", 34)
+var _turn := HudStyle.button("", Vector2(0, 80), 34, HudStyle.CARD)
+var _page := 0
+var _farm: Farm
 
 
 func _init() -> void:
@@ -18,21 +22,37 @@ func _init() -> void:
 	rows.add_child(_count)
 	_shelves.add_theme_constant_override("separation", 14)
 	rows.add_child(_shelves)
+	_turn.pressed.connect(func() -> void:
+		_page = (_page + 1) % _pages()
+		_show_page())
+	rows.add_child(_turn)
 
 
 func open(farm: Farm) -> void:
+	_farm = farm
+	_page = 0
+	_show_page()
+	popup()
+
+
+static func _pages() -> int:
+	return ceili(float(Trophies.ALL.size()) / PER_PAGE)
+
+
+func _show_page() -> void:
+	var farm := _farm
+	_turn.text = "More trophies (%d / %d)" % [_page + 1, _pages()]
 	for old in _shelves.get_children():
 		_shelves.remove_child(old)
 		old.queue_free()
 	_count.text = "%d of %d won" % [farm.trophies.won.size(), Trophies.ALL.size()]
-	var ids := Trophies.ALL.keys()
+	var ids := Trophies.ALL.keys().slice(_page * PER_PAGE, (_page + 1) * PER_PAGE)
 	for from in range(0, ids.size(), COLUMNS):
 		var shelf := HBoxContainer.new()
 		shelf.add_theme_constant_override("separation", 10)
 		for id: StringName in ids.slice(from, from + COLUMNS):
 			shelf.add_child(_make_place(id, farm))
 		_shelves.add_child(shelf)
-	popup()
 
 
 func _make_place(id: StringName, farm: Farm) -> Button:
@@ -66,5 +86,5 @@ func _make_place(id: StringName, farm: Farm) -> Button:
 	parts.add_child(title)
 	parts.add_child(HudStyle.paragraph(about["text"], 24, room))
 	if not is_won:
-		parts.add_child(HudStyle.label("%d / %d" % [Trophies.count(id, farm), about["needs"]], 24))
+		parts.add_child(HudStyle.label("%s / %s" % [HudStyle.number(Trophies.count(id, farm)), HudStyle.number(about["needs"])], 24))
 	return place

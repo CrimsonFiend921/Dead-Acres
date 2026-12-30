@@ -45,10 +45,11 @@ static func save_of(farm: Farm) -> Dictionary:
 	farm.records.add(MOONS)
 	var data := {"guide_done": true, "tips_seen": farm._guide.seen, "grown": farm.army.grown, "mutated": farm.army.mutated}
 	for kept: Dictionary in [farm.records.to_save(), farm.goals.to_save(), farm.trophies.to_save(), farm.outfit.to_save(),
-			farm.daily.to_save(), farm.promo_codes.to_save(), farm.challenges.to_save()]:
+			farm.daily.to_save(), farm.promo_codes.to_save(), farm.challenges.to_save(), farm.brain_days.to_save()]:
 		data.merge(kept)
 	# The neighbors have to be beaten again, one after the other.
-	data["wins_at"] = {}
+	for beaten: String in ["wins_at", "rank_wins", "ranks"]:
+		data[beaten] = {}
 	var trophies: Dictionary[StringName, int] = {}
 	for id in farm.trophies.won:
 		var metal: StringName = Trophies.ALL[id]["metal"]

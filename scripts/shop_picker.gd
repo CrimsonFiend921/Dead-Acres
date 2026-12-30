@@ -136,8 +136,10 @@ static func about(id: StringName) -> String:
 	if USES.has(id):
 		return USES[id]
 	if Prices.SEED_PACKS.has(id):
-		return "Ripe in %s. Each one sells for %d gold." % [
-			PlotSign.brief_time(int(Farm.GROW_SECONDS[id])), Prices.CROPS[id]]
+		var time := PlotSign.brief_time(int(Farm.GROW_SECONDS[id]))
+		if id == Prices.special:
+			return "Ripe in %s. Crop of the day: each one sells for %d gold." % [time, Prices.CROPS[id] * CropOfDay.TIMES]
+		return "Ripe in %s. Each one sells for %d gold." % [time, Prices.CROPS[id]]
 	return Structure.about(id)
 
 

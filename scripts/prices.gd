@@ -84,6 +84,8 @@ const STRUCTURES: Dictionary[StringName, int] = {
 
 ## Above 1 while a booster for good prices is on, see Boosters.
 static var boost := 1.0
+## Sells for more today, see CropOfDay. Can be empty.
+static var special: StringName = &""
 
 ## Used up on the farm, and sold in packs like seeds.
 const SUPPLIES: Dictionary[StringName, int] = {&"zomb_gro": 75}
@@ -97,7 +99,7 @@ const LAND: Array[int] = [100, 300, 800, 5000, 15000]
 
 ## What one stored crop sells for right now.
 static func of_crop(id: StringName) -> int:
-	return roundi(CROPS[id] * boost)
+	return roundi(CROPS[id] * boost * (CropOfDay.TIMES if id == special else 1))
 
 
 ## What one purchase in the shop costs.

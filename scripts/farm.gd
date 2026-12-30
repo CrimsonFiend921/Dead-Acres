@@ -117,6 +117,8 @@ var boosters := Boosters.new()
 var army := Army.new()
 var outfit := Outfit.new()
 var daily := DailyReward.new()
+var brain_days := BrainDays.new()
+var crop_of_day := CropOfDay.new()
 var dog: Dog
 var plots: Dictionary[Vector2i, Plot] = {}
 var barn: Barn
@@ -352,6 +354,7 @@ func _ready() -> void:
 	add_child(_sky)
 	Experience.part = 1.0
 	_saver.load_save()
+	Rewards.level = experience.level
 	_farmer.position = _paths.free_near(_farmer_home())
 	_farmer.paths = _paths
 	_paths.changed.connect(func() -> void: _in_the_way = figures())
@@ -361,6 +364,7 @@ func _ready() -> void:
 	_show_army()
 	_show_outfit()
 	_show_level()
+	_raid.brain_days = brain_days
 	_show_energy()
 	_told_goals = goals.reached()
 	_win_trophies()
@@ -380,6 +384,7 @@ func _ready() -> void:
 	_stop()
 	_challenge_keeper.renew()
 	_event_keeper.renew()
+	_renew_crop_of_day()
 	if _guide.is_done and not _has(BuildPicker.SHOP) and barn:
 		_guide.suggest(&"shop_building")
 	if not BottomMenu.opening.is_empty():
@@ -673,7 +678,9 @@ func _follow_daylight() -> void:
 	energy.refill()
 	if is_node_ready():
 		_follow_weather()
-	get_tree().create_timer(LIGHT_CHECK_SECONDS).timeout.connect(_follow_daylight)
+	get_tree().create_timer(LIGHT_CHECK_SECONDS).timeout.connect(func() -> void:
+		_renew_crop_of_day()
+		_follow_daylight())
 
 
 func _follow_weather(at_once := false) -> void:
@@ -724,8 +731,24 @@ func _show_level() -> void:
 	_apply_perks()
 
 
+## Picks the crop that sells for more on a new day, and tells about it.
+func _renew_crop_of_day() -> void:
+	if crop_of_day.renew(experience.level):
+		_saver.save_soon()
+		if _guide.is_done and _invasion == null:
+			_hint.text = "Crop of the day: %s! It sells for twice as much today." % CROPS[crop_of_day.crop]
+			_guide.suggest(&"crop_of_day")
+	if Prices.special == crop_of_day.now():
+		return
+	Prices.special = crop_of_day.now()
+	_seeds.refresh(inventory, experience.level)
+	if _barn_panel.visible:
+		_barn_panel.refresh(barn, inventory.gold, _kept_crops(), experience.level)
+
+
 ## The bonuses from the levels, see Perks.
 func _apply_perks() -> void:
+	Rewards.level = experience.level
 	Zombie.training_limit = Zombie.MOST_TRAINING + int(Perks.total(Perks.CHEST, experience.level))
 	Zombie.farm_strength = Perks.total(Perks.STRENGTH, experience.level)
 	if barn:
@@ -1470,7 +1493,7 @@ func _visit_sentry(sentry: SentryFence) -> void:
 		return
 	sentry.collect()
 	records.add(&"neighbors_scared")
-	var gold := SentryFence.GOLD_PER_LEVEL * experience.level
+	var gold := Rewards.crops_worth(SentryFence.CROPS)
 	var who: StringName = Rival.ALL.keys().pick_random()
 	_hint.text = "%s ran from your sentry fence and dropped %d gold!" % [Rival.ALL[who]["short"], gold]
 	if records.count(&"neighbors_scared") % SentryFence.BRAIN_EVERY == 0:

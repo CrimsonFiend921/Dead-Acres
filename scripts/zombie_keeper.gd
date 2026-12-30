@@ -193,7 +193,7 @@ func invade(line: Array[Zombie], rival := Rival.FIRST) -> void:
 	if farm._invasion or not is_open or line.size() < InvasionPicker.FEWEST or not farm.energy.spend(line.size() * Energy.PER_ZOMBIE):
 		return
 	_fight(EndlessInvasion.new(line, farm.records.count(&"best_wave")) if is_endless
-		else Invasion.new(line, rival, farm.records.wins_at(rival)))
+		else Invasion.new(line, rival, farm.records.wins_at(rival), farm.records.rank_at(rival)))
 
 
 func show_teams() -> void:
@@ -295,18 +295,29 @@ func _end_invasion(battle: Invasion, is_won: bool, down: Array[Zombie], beaten: 
 	var wins := battle.wins
 	var closed := Rival.ALL.keys().filter(func(id: StringName) -> bool: return not Rival.is_open(id, farm.records))
 	var had_endless := EndlessInvasion.is_open(farm.records)
-	var gold := Rival.gold(rival, wins) if is_won else beaten * Rival.CONSOLATION
+	var usual := Rival.gold(rival, wins, battle.rank)
+	var gold := usual if is_won else beaten * Rival.CONSOLATION
 	var news := ""
 	var promoted: Array[Zombie] = []
 	if is_won:
 		promoted = _promote(line)
 		for zombie in line:
-			gold += roundi(Rival.gold(rival, wins) * Natures.effect(zombie.nature, "gold", 0.0))
+			gold += roundi(usual * Natures.effect(zombie.nature, "gold", 0.0))
 		if farm.event.is_on(WeeklyEvents.BATTLE):
 			gold = ceili(gold * WeeklyEvents.MORE_GOLD)
-		news = "You brought home %d gold and %s!" % [gold, Rival.brains_text(rival, wins)]
-		farm.inventory.add_brains(Rival.brains(rival, wins))
+		if farm.brain_days.use():
+			news = "You brought home %d gold and %s!" % [gold, Rival.brains_text(rival, wins)]
+			farm.inventory.add_brains(Rival.brains(rival, wins))
+			_tell_about_brains()
+		else:
+			news = "You brought home %d gold!\nBrains come back tomorrow." % gold
+		var open_rank := Rival.open_rank(rival, farm.records)
 		farm.records.add_win(rival)
+		farm.records.add_rank_win(rival, battle.rank)
+		farm.records.beat(&"best_rank", battle.rank)
+		if Rival.open_rank(rival, farm.records) > open_rank:
+			news += "\nRank %d is open at %s!" % [Rival.open_rank(rival, farm.records), Rival.title(rival)]
+			farm._guide.suggest(&"ranks")
 		if Rival.ALL[rival].has("boss"):
 			farm.records.add(&"bosses_beaten")
 		if down.is_empty():
@@ -328,29 +339,58 @@ func _end_invasion(battle: Invasion, is_won: bool, down: Array[Zombie], beaten: 
 	farm._results_panel.open("Victory!" if is_won else "Not this time", news, line, battle.zombies, promoted)
 	if is_won:
 		farm._hud.add_child(Confetti.new())
-		farm._gain_xp(farm._boosted_xp(Rival.xp(rival, wins)))
+		farm._gain_xp(farm._boosted_xp(Rival.xp(rival, wins, battle.rank)))
+
+
+## The first time that no more wins bring brains today.
+func _tell_about_brains() -> void:
+	if farm.brain_days.left() == 0:
+		farm._guide.suggest(&"brain_days")
 
 
 func _end_endless(battle: EndlessInvasion, down: Array[Zombie]) -> void:
 	var waves := battle.beaten_waves()
 	var gold := EndlessInvasion.gold(waves)
-	var brains := EndlessInvasion.brains(waves)
+	var earned := EndlessInvasion.brains(waves)
+	var is_paid := earned > 0 and farm.brain_days.use()
+	var brains := earned if is_paid else 0
+	if is_paid:
+		_tell_about_brains()
 	var is_record := waves > battle.best
 	farm.records.beat(&"best_wave", waves)
 	farm.inventory.add_brains(brains)
 	farm._earn_gold(gold)
 	# As good as a win once a boss was beaten.
-	var promoted: Array[Zombie] = _promote(battle.line) if brains > 0 else ([] as Array[Zombie])
+	var promoted: Array[Zombie] = _promote(battle.line) if earned > 0 else ([] as Array[Zombie])
 	var news := "Waves beaten: %d" % waves
 	if waves > 0:
 		news += "\nYou brought home %d gold!" % gold if brains == 0 else \
 			"\nYou brought home %d gold and %s!" % [gold, "a brain" if brains == 1 else "%d brains" % brains]
+	if earned > 0 and not is_paid:
+		news += "\nBrains come back tomorrow."
+	news += _pay_wave_prizes()
 	news += _bury(down)
 	farm._results_panel.open("A new record!" if is_record else "Endless invasion", news, battle.line, battle.zombies, promoted)
 	if is_record:
 		farm._hud.add_child(Confetti.new())
 	if waves > 0:
 		farm._gain_xp(farm._boosted_xp(EndlessInvasion.xp(waves)))
+
+
+## Every tenth wave pays a prize the first time. Returns what to say about it.
+func _pay_wave_prizes() -> String:
+	var count := EndlessInvasion.prizes(farm.records.count(&"best_wave"))
+	var gold := 0
+	var brains := 0
+	for prize in range(farm.records.count(&"wave_prizes") + 1, count + 1):
+		gold += Rewards.crops_worth(EndlessInvasion.PRIZE_CROPS * prize)
+		brains += EndlessInvasion.PRIZE_BRAINS * prize
+	if gold == 0:
+		return ""
+	farm.records.beat(&"wave_prizes", count)
+	farm.inventory.add_brains(brains)
+	farm._earn_gold(gold)
+	return "\nPrize for wave %d: %d gold and %d brains!" % [count * EndlessInvasion.PRIZE_EVERY, gold, brains]
 
 
 ## So close to home, the ones who were knocked out are up again at once.
