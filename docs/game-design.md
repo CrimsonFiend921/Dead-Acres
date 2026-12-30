@@ -229,6 +229,10 @@ original. Nothing from the original game is reused.
 - **Goals:** twelve goals with two to four steps each, such as harvesting 100
   pumpkins or winning with only Shambos, pay gold and brains. The Goals page
   collects them, and a green number on its icon shows how many wait.
+- **Collect all:** once several rewards wait on the Goals pages, one button collects them.
+- **Seeds:** the Seeds menu lists crops in the order they open up, with how long each grows and
+  what one seed earns after its price.
+- **Saved lines:** the Invasion menu keeps three lines of zombies to come back to.
 - **Names:** the player can give each zombie a name of up to 12 letters.
 - **Knocked out, not lost:** beaten zombies regrow in a quarter of their normal
   time, without needing a grave.

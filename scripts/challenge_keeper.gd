@@ -66,7 +66,7 @@ func _pay(pays: Dictionary) -> void:
 		farm.inventory.add_brains(pays["brains"])
 	farm._earn_gold(pays["gold"])
 	farm._gain_xp(farm._boosted_xp(pays["xp"]))
-	farm._hud.add_child(Confetti.new())
+	farm._throw_confetti()
 	farm._saver.save_soon()
 	if farm._goals_panel.visible:
 		farm._goals_panel.refresh()

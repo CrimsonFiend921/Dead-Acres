@@ -293,7 +293,7 @@ func _ready() -> void:
 	_hud.add_child(_care)
 	_hud.move_child(_care, _icons.get_index() + 1)
 	_hint.text = "Tap the grass to place a plot."
-	_seeds.setup(CROPS)
+	_seeds.setup(CROPS, GROW_SECONDS)
 	_seeds.seed_selected.connect(func(id: StringName) -> void:
 		_menu.close()
 		_show_seed()
@@ -346,6 +346,7 @@ func _ready() -> void:
 	_zompedia.mutation_pressed.connect(_keeper.describe_mutation)
 	army.changed.connect(_show_army)
 	_raid.invade_pressed.connect(_keeper.invade)
+	_raid.lines_changed.connect(_saver.save_soon)
 	_raid.teams_pressed.connect(_keeper.show_teams)
 	_zombies.errands_pressed.connect(_keeper.show_errands)
 	_moon_panel.chosen.connect(_confirm_new_farm)
@@ -367,6 +368,7 @@ func _ready() -> void:
 	_goals_panel.page_opened.connect(_explain_goals_page)
 	_goals_panel.bonus_pressed.connect(_challenge_keeper.collect_bonus)
 	_goals_panel.step_pressed.connect(_event_keeper.collect)
+	_goals_panel.all_pressed.connect(_collect_all)
 	_trophies_panel.place_pressed.connect(_place_trophy)
 	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _kitchen_panel: &"kitchen", _greenhouse_panel: &"greenhouse", _zombie_panel: &"zombie", _goals_panel: &"goals", _levels_panel: &"levels", _trophies_panel: &"trophies", _homecoming_panel: &"homecoming"}
 	for dialog: Dialog in _dialog_tips:
@@ -1182,6 +1184,29 @@ func _explain_goals_page(shown: StringName) -> void:
 	var id: StringName = {GoalsPanel.TODAY: &"challenges", GoalsPanel.EVENT: &"event"}.get(shown, &"mastery")
 	_goals_panel.set_tip(_guide.first_time(id))
 	_guide.mark_seen(id)
+
+
+## Everything that waits on any of the Goals pages, also several rounds of one goal.
+func _collect_all() -> void:
+	var gold := inventory.gold
+	var brains := inventory.brains
+	is_in_bulk = true
+	Sound.is_muted = true
+	for index in challenges.tasks.size():
+		_challenge_keeper.collect(index)
+	_challenge_keeper.collect_bonus()
+	while event.waiting() > 0:
+		_event_keeper.collect()
+	while not goals.reached().is_empty():
+		for id in goals.reached():
+			_collect_goal(id)
+	Sound.is_muted = false
+	is_in_bulk = false
+	Sound.play("gift")
+	_catch_up()
+	_goals_panel.refresh()
+	_goals_panel.say_collected(inventory.gold - gold, inventory.brains - brains)
+	_throw_confetti()
 
 
 func _collect_goal(id: StringName) -> void:

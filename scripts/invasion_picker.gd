@@ -4,6 +4,7 @@ extends VBoxContainer
 
 signal invade_pressed(line: Array[Zombie], rival: StringName)
 signal teams_pressed
+signal lines_changed
 
 ## Fewer zombies than this never leave the farm.
 const FEWEST := 3
@@ -22,6 +23,12 @@ var brain_days := BrainDays.new()
 
 var _army: Army
 var _records: Records
+## Lines to come back to, see `saved`.
+var _saved: Array[Array] = [[], [], []]
+var _line_buttons: Array[Button] = []
+var _save := HudStyle.button("Save line", Vector2(270, 72), 30, HudStyle.CARD)
+## The next tap on a line saves there.
+var _is_saving := false
 var _farms: Dictionary[StringName, Button] = {}
 var _energy: Energy
 var _about := HudStyle.label("", 34)
@@ -51,13 +58,32 @@ func _init() -> void:
 	add_child(farms)
 	add_child(_about)
 	add_child(_line)
+	var lines := HBoxContainer.new()
+	lines.alignment = BoxContainer.ALIGNMENT_CENTER
+	lines.add_theme_constant_override("separation", 12)
+	for index in _saved.size():
+		var button := HudStyle.button("Line %d" % (index + 1), Vector2(200, 72), 30, HudStyle.CARD)
+		button.pressed.connect(_use_line.bind(index))
+		lines.add_child(button)
+		_line_buttons.append(button)
+	lines.add_child(_save)
+	_save.pressed.connect(func() -> void:
+		_is_saving = not _is_saving
+		_show())
+	add_child(lines)
 	add_child(_tip)
 	_slots.columns = LineUp.MOST
 	_slots.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_slots.add_theme_constant_override("h_separation", 10)
 	_slots.add_theme_constant_override("v_separation", 8)
-	_slots.custom_minimum_size.y = SLOT_SIZE.y * 2 + 8
-	add_child(_slots)
+	# Two rows fit, and a larger army scrolls.
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone = 20
+	scroll.custom_minimum_size.y = SLOT_SIZE.y * 2 + 8
+	_slots.size_flags_horizontal = SIZE_SHRINK_CENTER | SIZE_EXPAND
+	scroll.add_child(_slots)
+	add_child(scroll)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 20)
@@ -79,6 +105,8 @@ func _init() -> void:
 func refresh(army: Army, energy: Energy, records: Records) -> void:
 	_records = records
 	_army = army
+	if not is_visible_in_tree():
+		_is_saving = false
 	_energy = energy
 	var kept: Array[Zombie] = []
 	for zombie in _line.zombies:
@@ -103,6 +131,42 @@ func put_first(team: Array[Zombie]) -> void:
 	_line.zombies.assign(team + others.slice(0, LineUp.MOST - team.size()))
 	_line.queue_redraw()
 	_show()
+
+
+## Goes back to a saved line, without those who can't go, or saves the one on the screen.
+func _use_line(index: int) -> void:
+	if _is_saving:
+		_is_saving = false
+		_saved[index] = _line.zombies.duplicate()
+		_show()
+		_tip.text = "Saved! Tap Line %d to send them again." % (index + 1)
+		lines_changed.emit()
+		return
+	var kept := _saved[index].filter(func(zombie: Zombie) -> bool: return zombie in _army.zombies)
+	var fit := kept.filter(func(zombie: Zombie) -> bool: return not zombie.is_out())
+	_is_arranged = true
+	var next: Array[Zombie] = []
+	next.assign(fit)
+	_line.zombies = next
+	_show()
+	if fit.size() < kept.size():
+		_tip.text = "%d of them can't go right now." % (kept.size() - fit.size())
+
+
+## Saved as places in the army, which is saved in the same order.
+func to_save(army: Array[Zombie]) -> Dictionary:
+	return {"lines": _saved.map(func(line: Array) -> Array:
+		return line.map(func(zombie: Zombie) -> int: return army.find(zombie)).filter(func(place: int) -> bool: return place >= 0))}
+
+
+func restore(data: Dictionary, army: Array[Zombie]) -> void:
+	var lines: Array = data.get("lines", [])
+	for index in _saved.size():
+		_saved[index] = []
+		if index < lines.size():
+			for place: float in lines[index]:
+				if place < army.size():
+					_saved[index].append(army[int(place)])
 
 
 ## The button that starts the invasion.
@@ -147,10 +211,19 @@ func _show() -> void:
 	_go.text = "Invade for %d energy" % cost if count > 0 else "Invade"
 	_go.add_theme_font_size_override("font_size", HudStyle.fitting_size(_go.text, 42, _go.custom_minimum_size.x - 40.0))
 	_go.disabled = count < FEWEST or _energy.amount < cost
+	for index in _saved.size():
+		var is_empty := not _saved[index].any(func(zombie: Zombie) -> bool: return zombie in _army.zombies)
+		_line_buttons[index].disabled = count == 0 if _is_saving else is_empty
+		HudStyle.style_button(_line_buttons[index], HudStyle.GO if _is_saving
+			else HudStyle.SELECTED if not is_empty and _saved[index] == _line.zombies else HudStyle.CARD)
+	_save.text = "Cancel" if _is_saving else "Save line"
+	_save.disabled = count == 0
 	var teams := Teams.in_line(_line.zombies)
 	_teams.text = "Teams" if teams.is_empty() else "Teams: %d" % teams.size()
 	HudStyle.style_button(_teams, HudStyle.CARD if teams.is_empty() else HudStyle.SELECTED)
-	if _army.zombies.size() < FEWEST:
+	if _is_saving:
+		_tip.text = "Tap a number to keep these zombies there."
+	elif _army.zombies.size() < FEWEST:
 		_tip.text = "You need at least %d zombies. Grow them in graves." % FEWEST
 	elif count < FEWEST:
 		_tip.text = "Tap at least %d zombies to send them." % FEWEST
@@ -163,6 +236,7 @@ func _show() -> void:
 		_tip.text = "Drag to change who goes first. Tap to add or leave."
 	while _slots.get_child_count() < _army.zombies.size():
 		var made := ZombieSlot.new(SLOT_SIZE)
+		made.mouse_filter = MOUSE_FILTER_PASS
 		made.pressed.connect(func() -> void: _switch(made.zombie))
 		_slots.add_child(made)
 	for index in _slots.get_child_count():

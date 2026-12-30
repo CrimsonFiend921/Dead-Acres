@@ -37,7 +37,7 @@ func collect() -> void:
 	if pays.has("prize"):
 		farm.inventory.add(pays["prize"])
 		farm._hint.text = "You won: %s! Place it from Building." % Structure.title(pays["prize"])
-	farm._hud.add_child(Confetti.new())
+	farm._throw_confetti()
 	farm._show_goals()
 	farm._saver.save_soon()
 	if farm._goals_panel.visible:

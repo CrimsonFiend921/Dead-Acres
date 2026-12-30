@@ -10,16 +10,21 @@ var selected := Prices.FREE_SEED
 
 var _cards: Dictionary[StringName, PictureCard] = {}
 var _inventory: Inventory
+var _grow_seconds: Dictionary[StringName, float] = {}
 
 
-## `crops` maps a crop id to its display name.
-func setup(crops: Dictionary[StringName, String]) -> void:
+## `crops` maps a crop id to its display name, and `grow_seconds` to how long it grows.
+func setup(crops: Dictionary[StringName, String], grow_seconds: Dictionary[StringName, float]) -> void:
+	_grow_seconds = grow_seconds
 	custom_minimum_size.x = CardTabs.WIDTH
 	last_wrap_alignment = LAST_WRAP_ALIGNMENT_CENTER
 	add_theme_constant_override("h_separation", CardTabs.GAP)
 	add_theme_constant_override("v_separation", CardTabs.GAP)
 	var group := ButtonGroup.new()
-	for id in crops:
+	# In the order they open up, and those of one level by their price.
+	var sorted := crops.keys()
+	sorted.sort_custom(func(a: StringName, b: StringName) -> bool: return _place(a) < _place(b))
+	for id: StringName in sorted:
 		var card := PictureCard.new(crops[id], packet.bind(id))
 		card.toggle_mode = true
 		card.button_group = group
@@ -51,7 +56,18 @@ func refresh(inventory: Inventory, level: int) -> void:
 			continue
 		else:
 			_cards[id].set_price(Prices.in_store(id), "%d for" % Prices.pack_size(id))
+		_cards[id].set_detail(describe(id))
 		_cards[id].set_enabled(true)
+
+
+static func _place(crop_id: StringName) -> int:
+	return Unlocks.LEVELS.get(crop_id, 1) * 10000 + Prices.CROPS[crop_id]
+
+
+## How long it grows, and what one seed earns.
+func describe(crop_id: StringName) -> String:
+	var cost := 0.0 if not Prices.SEED_PACKS.has(crop_id) else float(Prices.in_store(crop_id)) / Prices.pack_size(crop_id)
+	return "%s, +%d gold" % [PlotSign.brief_time(int(_grow_seconds[crop_id])), roundi(Prices.of_crop(crop_id) - cost)]
 
 
 ## Room for the rows beyond the usual ones.

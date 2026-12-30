@@ -116,6 +116,7 @@ func save_now() -> void:
 	data.merge(farm.trophies.to_save())
 	data.merge(farm.raids.to_save())
 	data.merge(farm.army.to_save())
+	data.merge(farm._raid.to_save(farm.army.zombies))
 	data.merge(farm.outfit.to_save())
 	data.merge(farm.daily.to_save())
 	if farm.dog:
@@ -185,6 +186,7 @@ func load_save() -> void:
 				farm.structures[cells.position].restore(saved)
 	# Last, because it looks at the barn and at what stands where.
 	farm.army.restore(data)
+	farm._raid.restore(data, farm.army.zombies)
 	farm.outfit.restore(data)
 	farm.daily.restore(data)
 	# Older versions also counted a skipped guide as done.

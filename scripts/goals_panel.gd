@@ -7,6 +7,7 @@ signal collect_pressed(id: StringName)
 signal challenge_pressed(index: int)
 signal bonus_pressed
 signal step_pressed
+signal all_pressed
 
 const ROW_SIZE := Vector2(900, 158)
 const BRAIN := preload("res://assets/sprites/ui/brain_icon.png")
@@ -47,6 +48,8 @@ var _tab_buttons: Dictionary[StringName, Button] = {}
 var _list := VBoxContainer.new()
 var _turn := HudStyle.button("", Vector2(0, 80), 34, HudStyle.CARD)
 var _until := HudStyle.label("", 34)
+## Once several things wait, on whatever page.
+var _all := HudStyle.button("Collect all", Vector2(340, 80), 36)
 
 
 func _init() -> void:
@@ -64,8 +67,14 @@ func _init() -> void:
 	rows.add_child(_list)
 	_until.custom_minimum_size.y = 80
 	_until.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	rows.add_child(_until)
-	rows.add_child(_turn)
+	var bottom := HBoxContainer.new()
+	bottom.add_theme_constant_override("separation", TAB_GAP)
+	for part: Control in [_until, _turn]:
+		part.size_flags_horizontal = SIZE_EXPAND_FILL
+		bottom.add_child(part)
+	bottom.add_child(_all)
+	_all.pressed.connect(all_pressed.emit)
+	rows.add_child(bottom)
 	_turn.pressed.connect(func() -> void:
 		_page = (_page + 1) % _pages()
 		refresh())
@@ -110,6 +119,7 @@ func refresh() -> void:
 	for old in _list.get_children():
 		_list.remove_child(old)
 		old.queue_free()
+	_all.visible = _goals.reached().size() + _challenges.waiting() + _event.waiting() > 1
 	_until.visible = shown in [TODAY, EVENT]
 	_turn.visible = shown not in [TODAY, EVENT] and _pages() > 1
 	_turn.text = ("More goals (%d / %d)" if shown == GOALS else "More crops (%d / %d)") % [_page + 1, _pages()]
@@ -129,6 +139,14 @@ func refresh() -> void:
 			false, _goals.is_reached(id), collect_pressed.emit.bind(id), _goals.extra_round(id)))
 
 
+## In place of the button that brought it.
+func say_collected(gold: int, brains: int) -> void:
+	_turn.hide()
+	_until.show()
+	_until.text = "Collected %s gold and %d brains!" % [HudStyle.number(gold), brains] if brains > 0 else "Collected %s gold!" % HudStyle.number(gold)
+	_fit_until()
+
+
 func _list_challenges() -> void:
 	for index in _challenges.tasks.size():
 		var task := _challenges.tasks[index]
@@ -138,6 +156,7 @@ func _list_challenges() -> void:
 		_challenges.is_bonus_paid, _challenges.is_bonus_waiting(), bonus_pressed.emit))
 	var now := Time.get_time_dict_from_system()
 	_until.text = "New challenges in %s" % PlotSign.brief_time(86400 - now["hour"] * 3600 - now["minute"] * 60 - now["second"])
+	_fit_until()
 
 
 ## The event with its prize on top, and its three steps below.
@@ -167,6 +186,12 @@ func _list_steps() -> void:
 		_list.add_child(_make_row(_event.title(step), mini(_event.count(), _event.needs(step)), _event.needs(step),
 			_event.reward(step, _has_prize), is_paid, _event.is_reached(step) and step == _event.paid, step_pressed.emit))
 	_until.text = "This event ends in %s" % WeeklyEvents.time_left()
+	_fit_until()
+
+
+## Smaller beside the button.
+func _fit_until() -> void:
+	_until.add_theme_font_size_override("font_size", HudStyle.fitting_size(_until.text, 34, (ROW_SIZE.x - 380.0) if _all.visible else ROW_SIZE.x))
 
 
 func _pages() -> int:

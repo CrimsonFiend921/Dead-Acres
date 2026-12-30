@@ -9,6 +9,9 @@ const PICTURE_RECT := Rect2(16, 11, 112, 128)
 const TEXT_LEFT := 136.0
 const NOTE_RECT := Rect2(TEXT_LEFT, 80, 180, 50)
 const NOTE_SIZE := 30
+## With a detail under it, the note moves up.
+const HIGH_NOTE_TOP := 58.0
+const DETAIL_RECT := Rect2(TEXT_LEFT, 100, 180, 36)
 const STYLES: Array[StringName] = [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]
 
 var _picture: LazyPicture
@@ -16,6 +19,7 @@ var _note := HBoxContainer.new()
 var _note_text := HudStyle.label("", NOTE_SIZE)
 var _coin := HudStyle.coin(38)
 var _price := HudStyle.label("", NOTE_SIZE)
+var _detail: Label
 var _badge := HudStyle.label("", 36)
 
 
@@ -56,6 +60,8 @@ func set_enabled(enabled: bool) -> void:
 	var alpha := 1.0 if enabled else 0.4
 	_picture.modulate.a = alpha
 	_note.modulate.a = alpha
+	if _detail:
+		_detail.modulate.a = alpha
 
 
 ## Paler, but it still can be tapped.
@@ -79,6 +85,20 @@ func set_note(note: String) -> void:
 	_note_text.add_theme_font_size_override("font_size", HudStyle.fitting_size(note, NOTE_SIZE, NOTE_RECT.size.x))
 	_coin.hide()
 	_price.hide()
+	_show_note()
+
+
+## A third, smaller line.
+func set_detail(detail: String) -> void:
+	if _detail == null:
+		_detail = HudStyle.label("", 24)
+		_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_detail.position = DETAIL_RECT.position
+		_detail.size = DETAIL_RECT.size
+		add_child(_detail)
+		_note.position.y = HIGH_NOTE_TOP
+	_detail.text = detail
+	_detail.add_theme_font_size_override("font_size", HudStyle.fitting_size(detail, 25, DETAIL_RECT.size.x))
 	_show_note()
 
 
@@ -106,7 +126,7 @@ func set_badge(count: int) -> void:
 func _show_note() -> void:
 	_note.show()
 	for style_name in STYLES:
-		get_theme_stylebox(style_name).content_margin_bottom = CARD_SIZE.y - NOTE_RECT.position.y
+		get_theme_stylebox(style_name).content_margin_bottom = CARD_SIZE.y - _note.position.y
 
 
 func _style(fill: Color, border: Color, border_width: int) -> StyleBoxFlat:

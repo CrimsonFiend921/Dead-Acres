@@ -9,7 +9,7 @@ signal moved
 
 const HEIGHT := 788.0
 ## Menus that need more room than the others.
-const TALL: Dictionary[StringName, float] = {&"invasion": 950.0, &"closet": 966.0, &"shop": 1016.0, &"store": 848.0, &"zombies": 908.0, &"upgrade": 1016.0}
+const TALL: Dictionary[StringName, float] = {&"invasion": 1036.0, &"closet": 966.0, &"shop": 1016.0, &"store": 848.0, &"zombies": 908.0, &"upgrade": 1016.0}
 ## On a phone on its side.
 const SIDE_WIDTH := 1080.0
 const SLIDE_SECONDS := 0.2
