@@ -1,22 +1,19 @@
 class_name Ground
 extends Node2D
-## The land under the farm: the backdrop, and a grid that only shows while the
+## The land under the farm: grass in tiles, and a grid that only shows while the
 ## player places or moves something.
 
-const NIGHT := "res://assets/backdrops/grassland_night.webp"
-const DAY := "res://assets/backdrops/grassland_day.webp"
-## How many cells wide the backdrop is. It never stretches: the largest farm fills it
-## from side to side, with a bit of grass left.
+const NIGHT := "res://assets/backdrops/grass_night.webp"
+const DAY := "res://assets/backdrops/grass_day.webp"
+## How much land one picture covers, in world units. It holds two by two tiles and repeats
+## without a seam, so the grass is as sharp on the largest farm as on the first one.
+const GRASS_SIZE := 2048.0
+## How many cells wide the land is: the largest farm, with a bit of grass left.
 const BACKDROP_CELLS := Land.MOST + 2.5
 const GRID_FILL: Array[Color] = [Color(0.8, 1.0, 0.7, 0.16), Color(0.8, 1.0, 0.7, 0.07)]
 const GRID_LINE := Color(0.9, 1.0, 0.8, 0.4)
 const HIGHLIGHT := Color(1, 1, 0.75, 0.3)
 const CELL := preload("res://assets/sprites/terrain/cell.png")
-## Fine grass over the backdrop keeps it sharp close up, in tiles this large.
-const DETAIL := 0.45
-const DETAIL_AT_NIGHT := 0.25
-const GRASS := preload("res://assets/backdrops/grass_detail.webp")
-const GRASS_TILE := 1000.0
 const PUDDLES := 9
 const PUDDLE := Color(0.5, 0.72, 0.95, 0.34)
 const SHINE := Color(0.9, 0.97, 1.0, 0.4)
@@ -48,13 +45,13 @@ var snow := 0.0:
 		snow = value
 		queue_redraw()
 
-## The light on the day backdrop.
+## The light on the grass by day.
 var light := Color.WHITE:
 	set(value):
 		light = value
 		queue_redraw()
 
-## How dark it is, from 0 by day to 1 at night. In between, both backdrops show.
+## How dark it is, from 0 by day to 1 at night. In between, both pictures show.
 var darkness := -1.0:
 	set(value):
 		darkness = value
@@ -97,11 +94,12 @@ static func _take(path: String) -> Texture2D:
 
 
 func _ready() -> void:
-	# The night backdrop is painted dark already, so the evening doesn't darken it.
+	# The night grass is painted dark already, so the evening doesn't darken it.
 	var painted := CanvasItemMaterial.new()
 	painted.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = painted
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	# Under the soil of the plots.
 	z_index = Plot.SOIL_LAYER - 1
 
@@ -114,17 +112,22 @@ func backdrop_rect() -> Rect2:
 
 func _draw() -> void:
 	if _day:
-		draw_texture_rect(_day, backdrop_rect(), false, light)
+		_lay(_day, light)
 	if _night:
-		draw_texture_rect(_night, backdrop_rect(), false, Color(1, 1, 1, darkness))
-	var land := backdrop_rect()
-	draw_texture_rect_region(GRASS, land, Rect2(Vector2.ZERO, land.size / GRASS_TILE * GRASS.get_size()),
-		Color(light if _day else Color.WHITE, lerpf(DETAIL, DETAIL_AT_NIGHT, maxf(darkness, 0.0))))
+		_lay(_night, Color(1, 1, 1, darkness))
 	_draw_weather()
 	if shows_grid:
 		_draw_grid()
 	if highlighted != NO_CELL:
 		draw_colored_polygon(FarmMap.diamond(highlighted), HIGHLIGHT)
+
+
+func _lay(grass: Texture2D, color: Color) -> void:
+	var land := backdrop_rect()
+	# Cut from the same spot of the world however large the farm is, so that the grass
+	# doesn't slide when the land grows.
+	var part := grass.get_width() / GRASS_SIZE
+	draw_texture_rect_region(grass, land, Rect2(land.position * part, land.size * part), color)
 
 
 ## Puddles and snow around and under the farm, always at the same spots.
