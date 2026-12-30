@@ -31,9 +31,17 @@ func _initialize() -> void:
 	ok(absf(stature.DRAWN["tommy"] * walker.scale.y / farmer - 0.98) < 0.02, "a zombie is about as tall as the farmer")
 
 	var stats := {"health": 1.0, "damage": 1.0, "speed": 1.0, "pause": 1.0, "reach": 1.0}
-	var guard: Node2D = fighters.farmhand(stats, false, [], &"man")
+	var guard: Node2D = fighters.farmhand(stats, [], &"man")
 	var zombie: Node2D = fighters.from_zombie(Zombie.new(&"tommy"), false)
 	ok(absf(stature.DRAWN["man"] * guard._size * 0.98 - stature.DRAWN["tommy"] * zombie._size) < 2.0, "guards and zombies meet eye to eye")
+	var thrower: Node2D = fighters.thrower(stats)
+	ok(thrower.is_thrower and thrower._sprite.sprite_frames == Sprites.character("thrower"), "the one with the colander throws")
+	thrower.free()
+	for id: StringName in load("res://scripts/rival.gd").ALL:
+		for side in ["", "_wide"]:
+			ok(ResourceLoader.exists("res://assets/backdrops/yard_%s%s.webp" % [id, side]), "the farm of %s%s is painted" % [id, side])
+	for crop: String in ["carrot", "sunflower", "corn", "tomato", "potato", "pumpkin"]:
+		ok(load("res://scripts/zombie_types.gd").CROP_HATS.has(StringName(crop)), "%s makes a hat" % crop)
 	guard.free()
 	zombie.free()
 	finish()

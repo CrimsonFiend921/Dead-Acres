@@ -558,6 +558,81 @@
       ],
       "fps": 6,
       "loop": false
+    },
+    "thrower_idle": {
+      "frames": [
+        "farmer/thrower_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "thrower_walk": {
+      "frames": [
+        "farmer/thrower_walk_1.png",
+        "farmer/thrower_walk_2.png",
+        "farmer/thrower_walk_3.png",
+        "farmer/thrower_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "thrower_jab": {
+      "frames": [
+        "farmer/thrower_jab_1.png",
+        "farmer/thrower_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "plum_idle": {
+      "frames": [
+        "farmer/plum_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "plum_walk": {
+      "frames": [
+        "farmer/plum_walk_1.png",
+        "farmer/plum_walk_2.png",
+        "farmer/plum_walk_3.png",
+        "farmer/plum_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "plum_jab": {
+      "frames": [
+        "farmer/plum_jab_1.png",
+        "farmer/plum_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "bristle_idle": {
+      "frames": [
+        "farmer/bristle_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "bristle_walk": {
+      "frames": [
+        "farmer/bristle_walk_1.png",
+        "farmer/bristle_walk_2.png",
+        "farmer/bristle_walk_3.png",
+        "farmer/bristle_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "bristle_jab": {
+      "frames": [
+        "farmer/bristle_jab_1.png",
+        "farmer/bristle_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
     }
   },
   "crop_stages": {
@@ -2151,28 +2226,28 @@
       "category": "zombies"
     },
     "crops/brain_berry_seed_packet.png": {
-      "width": 160,
+      "width": 161,
       "height": 190,
       "category": "crops"
     },
     "crops/brain_berry_sprout.png": {
       "width": 207,
-      "height": 199,
+      "height": 193,
       "category": "crops"
     },
     "crops/brain_berry_mid.png": {
-      "width": 228,
-      "height": 244,
+      "width": 215,
+      "height": 296,
       "category": "crops"
     },
     "crops/brain_berry_mature.png": {
-      "width": 288,
-      "height": 275,
+      "width": 220,
+      "height": 296,
       "category": "crops"
     },
     "crops/brain_berry_harvested.png": {
-      "width": 209,
-      "height": 180,
+      "width": 210,
+      "height": 216,
       "category": "crops"
     },
     "terrain/dirt_plot_dry.png": {
@@ -2329,6 +2404,111 @@
       "width": 216,
       "height": 209,
       "category": "crops"
+    },
+    "farmer/thrower_idle.png": {
+      "width": 178,
+      "height": 338,
+      "category": "farmer"
+    },
+    "farmer/thrower_walk_1.png": {
+      "width": 170,
+      "height": 337,
+      "category": "farmer"
+    },
+    "farmer/thrower_walk_2.png": {
+      "width": 163,
+      "height": 339,
+      "category": "farmer"
+    },
+    "farmer/thrower_walk_3.png": {
+      "width": 177,
+      "height": 337,
+      "category": "farmer"
+    },
+    "farmer/thrower_walk_4.png": {
+      "width": 171,
+      "height": 337,
+      "category": "farmer"
+    },
+    "farmer/thrower_jab_1.png": {
+      "width": 286,
+      "height": 328,
+      "category": "farmer"
+    },
+    "farmer/thrower_jab_2.png": {
+      "width": 254,
+      "height": 321,
+      "category": "farmer"
+    },
+    "farmer/plum_idle.png": {
+      "width": 207,
+      "height": 323,
+      "category": "farmer"
+    },
+    "farmer/plum_walk_1.png": {
+      "width": 216,
+      "height": 318,
+      "category": "farmer"
+    },
+    "farmer/plum_walk_2.png": {
+      "width": 212,
+      "height": 325,
+      "category": "farmer"
+    },
+    "farmer/plum_walk_3.png": {
+      "width": 221,
+      "height": 315,
+      "category": "farmer"
+    },
+    "farmer/plum_walk_4.png": {
+      "width": 213,
+      "height": 322,
+      "category": "farmer"
+    },
+    "farmer/plum_jab_1.png": {
+      "width": 226,
+      "height": 341,
+      "category": "farmer"
+    },
+    "farmer/plum_jab_2.png": {
+      "width": 302,
+      "height": 308,
+      "category": "farmer"
+    },
+    "farmer/bristle_idle.png": {
+      "width": 246,
+      "height": 336,
+      "category": "farmer"
+    },
+    "farmer/bristle_walk_1.png": {
+      "width": 296,
+      "height": 333,
+      "category": "farmer"
+    },
+    "farmer/bristle_walk_2.png": {
+      "width": 295,
+      "height": 336,
+      "category": "farmer"
+    },
+    "farmer/bristle_walk_3.png": {
+      "width": 296,
+      "height": 333,
+      "category": "farmer"
+    },
+    "farmer/bristle_walk_4.png": {
+      "width": 295,
+      "height": 335,
+      "category": "farmer"
+    },
+    "farmer/bristle_jab_1.png": {
+      "width": 340,
+      "height": 323,
+      "category": "farmer"
+    },
+    "farmer/bristle_jab_2.png": {
+      "width": 363,
+      "height": 322,
+      "category": "farmer"
     }
   },
   "feet": {
@@ -2919,6 +3099,90 @@
     "farmer/guard_jab_2.png": [
       100,
       312
+    ],
+    "farmer/thrower_idle.png": [
+      69,
+      335
+    ],
+    "farmer/thrower_walk_1.png": [
+      79,
+      334
+    ],
+    "farmer/thrower_walk_2.png": [
+      64,
+      336
+    ],
+    "farmer/thrower_walk_3.png": [
+      83,
+      334
+    ],
+    "farmer/thrower_walk_4.png": [
+      80,
+      334
+    ],
+    "farmer/thrower_jab_1.png": [
+      151,
+      325
+    ],
+    "farmer/thrower_jab_2.png": [
+      97,
+      318
+    ],
+    "farmer/plum_idle.png": [
+      104,
+      320
+    ],
+    "farmer/plum_walk_1.png": [
+      108,
+      315
+    ],
+    "farmer/plum_walk_2.png": [
+      101,
+      322
+    ],
+    "farmer/plum_walk_3.png": [
+      112,
+      312
+    ],
+    "farmer/plum_walk_4.png": [
+      100,
+      319
+    ],
+    "farmer/plum_jab_1.png": [
+      128,
+      338
+    ],
+    "farmer/plum_jab_2.png": [
+      99,
+      305
+    ],
+    "farmer/bristle_idle.png": [
+      104,
+      333
+    ],
+    "farmer/bristle_walk_1.png": [
+      117,
+      330
+    ],
+    "farmer/bristle_walk_2.png": [
+      116,
+      333
+    ],
+    "farmer/bristle_walk_3.png": [
+      117,
+      330
+    ],
+    "farmer/bristle_walk_4.png": [
+      107,
+      332
+    ],
+    "farmer/bristle_jab_1.png": [
+      238,
+      320
+    ],
+    "farmer/bristle_jab_2.png": [
+      97,
+      319
     ]
   }
 }

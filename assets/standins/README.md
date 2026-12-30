@@ -6,7 +6,6 @@ larger with the same proportions. Then remove its line here.
 
 | File | Size | Shows |
 | --- | --- | --- |
-| `../sprites/crops/brain_berry_*.png` | About 280 x 280 | Four pictures of the brain berry, on the strawberry plant. The harvest is final |
 | `../sprites/zombies/{sprig,rooty,cobb,beamer}_*.png` | About 260 x 240 | Poses made from one picture each. Good enough to keep |
 | `../intro/backdrop_wide.png` | As it is | The title screen on its side |
 
@@ -17,11 +16,9 @@ Drawn by code, so there is no file yet:
 
 | Where | Size to make | Shows |
 | --- | --- | --- |
-| `scripts/rival_yard.gd` | 2400 x 1350, see `../backdrops/README.md` | The three neighbors' farms for a phone on its side |
-| `scripts/rival_yard.gd` | 2160 x 4800 and 2400 x 1350 | Captain Brack's swamp, `yard_brack.webp` and `yard_brack_wide.webp` |
-| Mutated zombies, `scripts/farm_zombie.gd` | Like `../sprites/zombies/*.png` | Now each zombie is tinted and wears the crop on its head |
+| Mutated zombies, `scripts/farm_zombie.gd` | Like `../sprites/zombies/*.png` | Now each zombie is tinted and wears a hat of its crop, only the brain berry still sits on the head as it is |
 
 The woman's `joy_1` is not used, because her fork changes hands.
 
-The neighbors' farmhands and bosses are the man and the woman in Closet clothes,
+The neighbors' bosses and some of the guards are the man and the woman in Closet clothes,
 see `worn` in `scripts/rival.gd`. Their farms are painted, see `../backdrops/README.md`.

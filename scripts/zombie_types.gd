@@ -95,8 +95,20 @@ const MUTATIONS: Dictionary[StringName, Dictionary] = {
 	&"brain_berry": {"title": "Brainy", "text": "25% more health, faster and stronger", "health": 1.25, "speed": 1.25, "damage": 1.25, "tint": Color("ffa8dc")},
 }
 ## What a changed zombie wears, set on its head like the hats in Outfit.CLOTHES. The
-## other crops sit on its head as they are.
+## brain berry sits on its head as it is.
 const CROP_HATS: Dictionary[StringName, Dictionary] = {
+	&"carrot": {"art": preload("res://assets/sprites/hats/crop_carrot.png"),
+		"front": preload("res://assets/sprites/hats/crop_carrot_front.png"), "seat": Vector2(215, 235), "size": 1.3},
+	&"sunflower": {"art": preload("res://assets/sprites/hats/crop_sunflower.png"),
+		"front": preload("res://assets/sprites/hats/crop_sunflower_front.png"), "seat": Vector2(210, 140), "size": 1.2},
+	&"corn": {"art": preload("res://assets/sprites/hats/crop_corn.png"),
+		"front": preload("res://assets/sprites/hats/crop_corn_front.png"), "seat": Vector2(195, 195), "size": 1.2},
+	&"tomato": {"art": preload("res://assets/sprites/hats/crop_tomato.png"),
+		"front": preload("res://assets/sprites/hats/crop_tomato_front.png"), "seat": Vector2(175, 170), "size": 1.0},
+	&"potato": {"art": preload("res://assets/sprites/hats/crop_potato.png"),
+		"front": preload("res://assets/sprites/hats/crop_potato_front.png"), "seat": Vector2(175, 165), "size": 1.0},
+	&"pumpkin": {"art": preload("res://assets/sprites/hats/crop_pumpkin.png"),
+		"front": preload("res://assets/sprites/hats/crop_pumpkin_front.png"), "seat": Vector2(170, 165), "size": 1.0},
 	&"strawberry": {"art": preload("res://assets/sprites/hats/crop_strawberry.png"),
 		"front": preload("res://assets/sprites/hats/crop_strawberry_front.png"), "seat": Vector2(186, 198), "size": 0.95},
 	&"melon": {"art": preload("res://assets/sprites/hats/crop_melon.png"),

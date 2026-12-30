@@ -133,11 +133,16 @@ func join(teams: Array[StringName]) -> void:
 
 
 ## Someone who guards the farm, a man or a woman in the clothes of that farm.
-static func farmhand(stats: Dictionary, throws: bool, worn: Array, who: StringName) -> Fighter:
+static func farmhand(stats: Dictionary, worn: Array, who: StringName) -> Fighter:
 	var fighter := Fighter.new(String(who), stats)
-	fighter.is_thrower = throws
-	# The ones who throw stand out by their hats.
-	fighter._dress([&"hat_straw" if throws else &"hat_farm"] + worn)
+	fighter._dress([&"hat_farm"] + worn)
+	return fighter
+
+
+## The one with a colander on the head and a basket of tomatoes, who throws them.
+static func thrower(stats: Dictionary) -> Fighter:
+	var fighter := Fighter.new("thrower", stats)
+	fighter.is_thrower = true
 	return fighter
 
 
@@ -146,13 +151,14 @@ static func bucket_guard(stats: Dictionary) -> Fighter:
 	return Fighter.new("guard", stats)
 
 
-## The owner of the farm: larger, with a hat and a name.
+## The owner of the farm: larger, with a name.
 static func boss(stats: Dictionary, about: Dictionary) -> Fighter:
-	var fighter := Fighter.new("man", stats, Stature.BOSS)
+	var fighter := Fighter.new(about.get("drawn", "man"), stats, Stature.BOSS)
 	fighter.title = about["title"]
 	fighter.splash = about["splash"]
 	fighter.thrown = about.get("thrown", &"tomato")
-	fighter._dress(about["worn"])
+	if about.has("worn"):
+		fighter._dress(about["worn"])
 	var name_tag := HudStyle.label(fighter.title, 34)
 	HudStyle.outline(name_tag, 12)
 	name_tag.position = Vector2(-160, 34)

@@ -6,7 +6,8 @@ extends RefCounted
 ## `needs` wins on the farm before it open the next one, and the player needs its level in Unlocks.
 ## `shields` hold off what is thrown, except from those who throw themselves. `hands` guard it at
 ## first, and `power` makes them stronger than the first farm's. Every
-## `thrower_every`th stays back and throws tomatoes. They wear what is `worn` there. The `boss` comes out last.
+## `thrower_every`th stays back and throws tomatoes. They wear what is `worn` there. The
+## `boss` comes out last, as `drawn`, or as the man in what is `worn`.
 const ALL: Dictionary[StringName, Dictionary] = {
 	&"pete": {"title": "Old Pete's farm", "short": "Old Pete",
 		"needs": 0, "hands": 3, "most_hands": 10, "power": 1.0, "thrower_every": 3,
@@ -14,13 +15,13 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"plum": {"title": "Grandpa Plum's orchard", "short": "Grandpa Plum",
 		"needs": 3, "hands": 5, "most_hands": 11, "power": 1.65, "thrower_every": 2,
 		"worn": [&"shirt_cream", &"overalls_purple"], "gold": 140, "gold_step": 25, "brains": 2, "xp": 35,
-		"boss": {"title": "Grandpa Plum", "health": 5.0, "damage": 1.7, "speed": 0.75, "pause": 2.0,
-			"reach": 3.4, "splash": 1.5, "worn": [&"hat_party", &"shirt_pink", &"overalls_purple"], "thrown": &"pumpkin"}},
+		"boss": {"title": "Grandpa Plum", "drawn": "plum", "health": 5.0, "damage": 1.7, "speed": 0.75, "pause": 2.0,
+			"reach": 3.4, "splash": 1.5, "thrown": &"pumpkin"}},
 	&"bristle": {"title": "Baron Bristle's ranch", "short": "Baron Bristle",
 		"needs": 3, "hands": 6, "most_hands": 12, "power": 1.75, "thrower_every": 4,
 		"worn": [&"shirt_black", &"overalls_red"], "gold": 260, "gold_step": 35, "brains": 3, "xp": 70,
-		"boss": {"title": "Baron Bristle", "health": 9.0, "damage": 2.4, "speed": 0.7, "pause": 1.8,
-			"reach": 1.4, "splash": 1.8, "worn": [&"hat_top", &"shirt_black", &"overalls_gold"]}},
+		"boss": {"title": "Baron Bristle", "drawn": "bristle", "health": 9.0, "damage": 2.4, "speed": 0.7, "pause": 1.8,
+			"reach": 1.4, "splash": 1.8}},
 	&"brack": {"title": "Captain Brack's swamp", "short": "Captain Brack",
 		"needs": 3, "hands": 6, "most_hands": 12, "power": 2.9, "thrower_every": 4, "shields": true,
 		"twist": "Their shields stop most of what is thrown from afar.",

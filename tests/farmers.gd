@@ -36,7 +36,7 @@ func _initialize() -> void:
 	var x := 0
 	for id in Rival.ALL:
 		for i in 4:
-			var f := Fighter.farmhand(Rival.HAND, i == 2, Rival.ALL[id]["worn"], Outfit.PEOPLE[i % 2]); farm.add_child(f); f.position = farm._camera.position + Vector2(-520 + i * 220, -400 + x * 420); f._sprite.play(["idle", "walk", "jab", "walk"][i]); f._sprite.pause()
+			var f := Fighter.farmhand(Rival.HAND, Rival.ALL[id]["worn"], Outfit.PEOPLE[i % 2]); farm.add_child(f); f.position = farm._camera.position + Vector2(-520 + i * 220, -400 + x * 420); f._sprite.play(["idle", "walk", "jab", "walk"][i]); f._sprite.pause()
 		if Rival.ALL[id].has("boss"):
 			var b := Fighter.boss(Rival.HAND, Rival.ALL[id]["boss"]); farm.add_child(b); b.position = farm._camera.position + Vector2(440, -400 + x * 420)
 		x += 1
