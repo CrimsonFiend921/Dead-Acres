@@ -23,13 +23,11 @@ const SOIL := preload("res://assets/sprites/terrain/dirt_plot_empty.png")
 const MATCH_COLOR := Color(1.0, 0.83, 0.25, 0.75)
 ## Outlines plots that wait for the farmer.
 const LINE_COLOR := Color(1.0, 0.97, 0.88, 0.95)
-## Unplowed soil is the same tile, dried out.
-const DRY_TINT := Color(1.5, 1.75, 1.9)
-## Watered soil is darker, and Zomb-Gro leaves green grains on it.
-const WET_TINT := Color(0.68, 0.7, 0.8)
-const GRAIN_COLOR := Color("a6e84f")
-const GRAINS: Array[Vector2] = [Vector2(-84, 2), Vector2(-52, 24), Vector2(-14, 40), Vector2(30, 36), Vector2(66, 16),
-	Vector2(92, -4), Vector2(-60, -14), Vector2(56, -20)]
+## Soil before plowing, and after the watering can. Both are as large as SOIL.
+const DRY_SOIL := preload("res://assets/sprites/terrain/dirt_plot_dry.png")
+const WET_SOIL := preload("res://assets/sprites/terrain/dirt_plot_wet.png")
+## What Zomb-Gro leaves on top of either.
+const GRAINS := preload("res://assets/sprites/terrain/dirt_plot_grains.png")
 const DIRT_EFFECT := preload("res://assets/sprites/effects/dirt_particles.png")
 ## A new planting shows its seed packet this long before it sprouts.
 const PACKET_SECONDS := 2.0
@@ -359,12 +357,9 @@ static func puff() -> Texture2D:
 func _draw() -> void:
 	if pressed:
 		draw_set_transform(Vector2(0, PRESSED_OFFSET))
-	var tint := DRY_TINT if state == State.EMPTY else WET_TINT if is_watered else Color.WHITE
-	draw_texture_rect(SOIL, soil_rect(), false, tint)
+	draw_texture_rect(DRY_SOIL if state == State.EMPTY else WET_SOIL if is_watered else SOIL, soil_rect(), false)
 	if is_fed:
-		for grain in GRAINS:
-			draw_circle(grain, 6.5, HudStyle.TEXT)
-			draw_circle(grain, 4.5, GRAIN_COLOR)
+		draw_texture_rect(GRAINS, soil_rect(), false)
 	if is_matched or is_lined_up:
 		var edge := FarmMap.diamond(Vector2.ZERO)
 		edge.append(edge[0])

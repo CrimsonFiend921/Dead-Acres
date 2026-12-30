@@ -18,6 +18,9 @@ const LATE_CROPS: Array[StringName] = [&"strawberry", &"melon", &"grapes", &"fro
 
 static var _manifest: Dictionary
 static var _characters: Dictionary[String, SpriteFrames] = {}
+## Every picture asked for so far. Something that only looks its picture up while it
+## draws doesn't hold on to it, and a picture nobody holds turns into a white box.
+static var _kept: Dictionary[String, Texture2D] = {}
 
 
 static func manifest() -> Dictionary:
@@ -28,7 +31,9 @@ static func manifest() -> Dictionary:
 
 ## `path` is within the asset pack, unless it is a full one.
 static func texture(path: String) -> Texture2D:
-	return load(path if path.begins_with("res://") else ROOT + path)
+	if not _kept.has(path):
+		_kept[path] = load(path if path.begins_with("res://") else ROOT + path)
+	return _kept[path]
 
 
 ## Sprites for one crop, in order: seed packet, sprout, mid, mature, harvested.

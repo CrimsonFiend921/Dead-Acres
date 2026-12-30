@@ -52,15 +52,15 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 }
 
 ## What shines in the dark: the middle of the light, from the center of the
-## footprint, and how far it reaches.
+## footprint, how far it reaches, and its color if it isn't LIGHT_COLOR.
 const LIGHTS: Dictionary[StringName, Array] = {
 	&"lamp_post": [Vector2(44, -128), 420.0],
-	&"moon_lamp": [Vector2(-4, -110), 420.0],
+	&"moon_lamp": [Vector2(44, -73), 420.0],
 	&"campfire": [Vector2(0, -20), 380.0],
 	&"jack_o_lantern": [Vector2(0, -14), 280.0],
 	&"sentry_fence": [Vector2(0, -60), 560.0],
 	&"kitchen": [Vector2(-44, -22), 180.0],
-	&"shop": [Vector2(26, -26), 220.0],
+	&"shop": [Vector2(-108, -28), 300.0, Color(0.55, 1.0, 0.35, 0.6)],
 	&"greenhouse": [Vector2(0, -40), 460.0],
 }
 ## The two halves of a gate between its posts, as parts of the picture's width.
@@ -178,7 +178,8 @@ func glow(darkness: float) -> void:
 		added.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		_light.material = added
 		add_child(_light)
-	_light.modulate = Color(LIGHT_COLOR, LIGHT_COLOR.a * darkness)
+	var color: Color = LIGHTS[id][2] if LIGHTS[id].size() > 2 else LIGHT_COLOR
+	_light.modulate = Color(color, color.a * darkness)
 	_light.visible = darkness > 0.0
 
 

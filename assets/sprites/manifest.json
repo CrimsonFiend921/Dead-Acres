@@ -2102,6 +2102,21 @@
       "width": 209,
       "height": 180,
       "category": "crops"
+    },
+    "terrain/dirt_plot_dry.png": {
+      "width": 283,
+      "height": 147,
+      "category": "terrain"
+    },
+    "terrain/dirt_plot_wet.png": {
+      "width": 283,
+      "height": 147,
+      "category": "terrain"
+    },
+    "terrain/dirt_plot_grains.png": {
+      "width": 283,
+      "height": 147,
+      "category": "terrain"
     }
   },
   "feet": {

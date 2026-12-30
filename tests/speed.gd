@@ -6,7 +6,9 @@ extends "res://tests/base.gd"
 func _initialize() -> void:
 	GameSettings.set_saves_battery(false)
 	var plots := [{"col": 1, "row": 3, "state": "READY", "crop": "carrot", "planted_at": 1.0, "grow_seconds": 60.0}]
-	await start({"farm_size": 6, "guide_done": true, "level": 6, "gold": 500, "plots": plots, "barn": {"col": 3, "row": 0, "level": 0, "crops": {}}})
+	await start({"farm_size": 6, "guide_done": true, "level": 6, "gold": 500, "plots": plots, "structures": [{"id": "kitchen", "col": 5, "row": 5, "flipped": false}], "barn": {"col": 3, "row": 0, "level": 0, "crops": {}}})
+	# Pictures that are only looked up to draw with stay loaded. Otherwise a building turns into a white box.
+	ok(ResourceLoader.has_cached("res://assets/sprites/buildings/kitchen.png"), "the kitchen keeps its picture with its menu closed")
 	var pace: Node = root.get_node("Pace")
 	pace.stay_awake(); await frames(2)
 	ok(Engine.max_fps == 60, "smooth after a touch: %d" % Engine.max_fps)

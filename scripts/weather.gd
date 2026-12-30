@@ -53,4 +53,4 @@ static func seconds_left() -> int:
 
 
 static func picture(weather: StringName) -> Texture2D:
-	return load("res://assets/sprites/weather/%s.png" % weather)
+	return Sprites.texture("weather/%s.png" % weather)

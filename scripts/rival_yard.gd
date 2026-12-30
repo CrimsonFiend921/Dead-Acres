@@ -37,6 +37,10 @@ var rival := Rival.FIRST
 var barn_level := 0
 
 
+## Held here, because at night the farm lets go of it.
+var _meadow: Texture2D
+
+
 func _draw() -> void:
 	if rival == Raid.HOME:
 		_draw_home()
@@ -71,7 +75,9 @@ func _draw() -> void:
 
 ## The player's own meadow, with the barn behind the zombies.
 func _draw_home() -> void:
-	var meadow: Texture2D = load(Ground.DAY)
+	if _meadow == null:
+		_meadow = load(Ground.DAY)
+	var meadow := _meadow
 	var middle := meadow.get_size() / 2.0
 	var part := size * minf(meadow.get_width() / size.x, meadow.get_height() / size.y) * HOME_ZOOM
 	draw_texture_rect_region(meadow, Rect2(Vector2.ZERO, size), Rect2(middle - part / 2.0, part))
