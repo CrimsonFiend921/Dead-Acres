@@ -12,7 +12,7 @@ var ready_at := 0.0
 
 ## Whether the time is in sight without a tap.
 var _shows_time := true
-var _bubble_center := Vector2(0, -205)
+var _bubble_center := Vector2(0, -242)
 var _sign := PlotSign.new()
 var _was_ready := false
 

@@ -5,10 +5,10 @@ extends Node2D
 ## tree in front never hides it.
 
 ## Beside the head of the crop, in the gap between it and the crops behind.
-const RIPE_CENTER := Vector2(70, -96)
+const RIPE_CENTER := Vector2(61, -70)
 const RIPE_SIZE := 58.0
 ## The badge with a tip stands over things that have nothing behind them.
-const BADGE_CENTER := Vector2(0, -210)
+const BADGE_CENTER := Vector2(0, -185)
 const BADGE_SIZE := 116.0
 const BADGE_TIP := 16.0
 const WOOD := Color("9a4f2e")

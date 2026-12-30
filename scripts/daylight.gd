@@ -25,13 +25,13 @@ const THINGS: Dictionary[float, Color] = {
 }
 const LAND: Dictionary[float, Color] = {
 	0.0: Color(0.6, 0.65, 0.9),
-	4.5: Color(0.95, 0.8, 1.0),
-	6.5: Color(1.05, 0.98, 1.05),
-	9.0: Color(1.06, 1.1, 1.1),
-	12.0: Color(1.1, 1.16, 1.15),
-	15.0: Color(1.08, 1.08, 1.0),
-	17.5: Color(1.15, 0.94, 0.72),
-	18.5: Color(1.0, 0.7, 0.66),
+	4.5: Color(0.81, 0.71, 1.12),
+	6.5: Color(0.89, 0.87, 1.18),
+	9.0: Color(0.9, 0.98, 1.23),
+	12.0: Color(0.94, 1.03, 1.29),
+	15.0: Color(0.92, 0.96, 1.12),
+	17.5: Color(0.98, 0.84, 0.81),
+	18.5: Color(0.85, 0.62, 0.74),
 	19.5: Color(0.6, 0.65, 0.9),
 	24.0: Color(0.6, 0.65, 0.9),
 }
@@ -65,8 +65,8 @@ static func color(at := Time.get_unix_time_from_system()) -> Color:
 	return _blend(THINGS, _hour(at))
 
 
-## The light on the day backdrop. It goes above 1, because the picture is painted
-## in a soft light that the noon sun makes a little brighter.
+## The light on the day backdrop. It holds back the yellow of the painting a little, so that
+## the ground stays grass and doesn't outshine what stands on it.
 static func land_color(at := Time.get_unix_time_from_system()) -> Color:
 	return _blend(LAND, _hour(at))
 

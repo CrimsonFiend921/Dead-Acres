@@ -12,11 +12,11 @@ enum Stage { SEED_PACKET, SPROUT, MID, MATURE, HARVESTED }
 
 const PRESSED_OFFSET := 8.0
 const TILE_SCALE := 1.95 * Sprites.SHARP
-const CROP_SCALE := 1.55
+const CROP_SCALE := 1.225
 const PACKET_SCALE := 1.2
 const EFFECT_SCALE := 2.6 * Sprites.SHARP
 ## Where the bottom of a crop sprite sits, below the tile center.
-const CROP_BASE := 48.0
+const CROP_BASE := 43.0
 
 const SOIL := preload("res://assets/sprites/terrain/dirt_plot_empty.png")
 ## All plots draw the same few pictures, in layers, so that the phone draws a whole field
@@ -191,7 +191,7 @@ func is_crop_at(point: Vector2) -> bool:
 	if crop_id.is_empty():
 		return false
 	var stage := Stage.MATURE if state == State.READY else Stage.MID
-	var drawn := _stages[stage].get_size() * CROP_SCALE * Sprites.crop_scale(crop_id)
+	var drawn := _size_of(stage)
 	return Rect2(Vector2(-drawn.x / 2.0, CROP_BASE - drawn.y), drawn).has_point(point)
 
 
@@ -250,7 +250,12 @@ func is_peeking() -> bool:
 func crop_top() -> float:
 	if crop_id.is_empty():
 		return 0.0
-	return CROP_BASE - _stages[Stage.MID].get_height() * CROP_SCALE * Sprites.crop_scale(crop_id)
+	return CROP_BASE - _size_of(Stage.MID).y
+
+
+## Where to tap the crop, for the hand that shows new players around.
+func crop_middle() -> Vector2:
+	return Vector2(0, CROP_BASE - _size_of(Stage.MATURE if state == State.READY else Stage.MID).y / 2.0)
 
 
 ## Tips a picture over the crop, and drops fall out of it.
@@ -440,7 +445,13 @@ func _draw_crop() -> void:
 			_draw_stage(Stage.MATURE, CROP_SCALE)
 
 
+## Tall plants are drawn smaller, so that they stay below the farmer's head.
+func _size_of(stage: Stage, stage_scale := CROP_SCALE) -> Vector2:
+	var drawn := _stages[stage].get_size() * stage_scale * Sprites.crop_scale(crop_id)
+	return drawn * minf(1.0, Stature.CROP / drawn.y)
+
+
 func _draw_stage(stage: Stage, stage_scale: float) -> void:
 	var sprite := _stages[stage]
-	var drawn := sprite.get_size() * stage_scale * Sprites.crop_scale(crop_id)
+	var drawn := _size_of(stage, stage_scale)
 	_crop.draw_texture_rect(sprite, Rect2(Vector2(-drawn.x / 2.0, CROP_BASE - drawn.y), drawn), false)

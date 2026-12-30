@@ -5,7 +5,7 @@ extends Node2D
 
 const SPAN := Vector2i(2, 2)
 ## How wide every barn is drawn, whatever the size of its picture.
-const WIDTH := 880.0 * Sprites.SHARP
+const WIDTH := 1030.0 * Sprites.SHARP
 ## Where the bottom of the sprite sits, below the center of the footprint.
 const BASE := 128.0
 ## `capacity` is how many crops the barn holds and `army` how many zombies live

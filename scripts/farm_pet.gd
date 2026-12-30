@@ -52,7 +52,7 @@ func make_way() -> void:
 
 ## Whether this point of the farm is on the animal.
 func covers(point: Vector2) -> bool:
-	return Rect2(-60, -80, 120, 100).has_point(point - position)
+	return Rect2(-75, -105, 150, 130).has_point(point - position)
 
 
 func _may_leave() -> bool:

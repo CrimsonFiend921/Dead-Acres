@@ -2,28 +2,28 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://difx0a1neku6f"
-path="res://.godot/imported/grass_night.webp-3bc0d814f2b51e7ce8b36cbb70efea34.ctex"
+uid="uid://cx416chicep88"
+path="res://.godot/imported/grassland_night.webp-67b084203e7075d23cac8c593694a463.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backdrops/grass_night.webp"
-dest_files=["res://.godot/imported/grass_night.webp-3bc0d814f2b51e7ce8b36cbb70efea34.ctex"]
+source_file="res://assets/backdrops/grassland_night.webp"
+dest_files=["res://.godot/imported/grassland_night.webp-67b084203e7075d23cac8c593694a463.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

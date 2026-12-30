@@ -53,6 +53,10 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"parcel_pile": {"title": "Parcel pile", "art": "decorations/parcel_pile.png", "scale": Vector2(0.5, 0.5), "base": 48.0},
 }
 
+## Buildings are this much larger than in the CATALOG, to go with the farmer.
+const BUILDINGS: Array[StringName] = [&"farmhouse", &"silo", &"well", &"shop", &"kitchen", &"greenhouse", &"grave", &"order_board",
+	&"zombie_hotel", &"wheelbarrow", &"windmill"]
+const BUILDING_SIZE := 1.14
 ## What shines in the dark: the middle of the light, from the center of the
 ## footprint, how far it reaches, and its color if it isn't LIGHT_COLOR.
 const LIGHTS: Dictionary[StringName, Array] = {
@@ -177,11 +181,15 @@ func job() -> String:
 	return Upgrades.text(id, level) if level > 0 else JOBS.get(id, "Tap the pencil at the top to edit it.")
 
 
+static func grown(structure_id: StringName) -> float:
+	return BUILDING_SIZE if structure_id in BUILDINGS else 1.0
+
+
 ## A negative width mirrors the sprite in place. An upgraded building is as wide as
 ## the first one, however large its picture is.
 static func sprite_rect(structure_id: StringName, is_flipped: bool, at_level := 0) -> Rect2:
 	var art := texture(structure_id, at_level).get_size()
-	var size: Vector2 = art * (texture(structure_id).get_width() / art.x) * CATALOG[structure_id]["scale"]
+	var size: Vector2 = art * (texture(structure_id).get_width() / art.x) * CATALOG[structure_id]["scale"] * grown(structure_id)
 	var corner := Vector2(-size.x / 2.0, CATALOG[structure_id]["base"] - size.y)
 	return Rect2(corner, size * Vector2(-1 if is_flipped else 1, 1))
 
@@ -206,7 +214,7 @@ func glow(darkness: float) -> void:
 
 func _place_light() -> void:
 	if _light:
-		_light.position = LIGHTS[id][0] * Vector2(-1 if flipped else 1, 1)
+		_light.position = LIGHTS[id][0] * grown(id) * Vector2(-1 if flipped else 1, 1)
 
 
 ## A squash, as an answer to a tap.

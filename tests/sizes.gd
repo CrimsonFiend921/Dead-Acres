@@ -1,6 +1,6 @@
 extends "res://tests/base.gd"
 ## Everyone has the height it should have next to the farmer, and the farmer
-## fits through the barn door.
+## is about as tall as the barn door, a little taller so that the farmer is easy to see.
 
 ## The beam over the first barn's door, from the ground, as a part of the picture's width.
 const DOOR := 0.262
@@ -25,7 +25,7 @@ func _initialize() -> void:
 	await start({"guide_done": true, "farmer": "woman", "present_day": "2099-01-01", "level": 10,
 		"barn": {"col": 0, "row": 0, "crops": {}}, "army": [Zombie.new(&"tommy").to_save()]})
 	var farmer: float = stature.DRAWN["woman"] * absf(farm._farmer.scale.y)
-	ok(farmer <= DOOR * load("res://scripts/barn.gd").WIDTH, "the farmer fits under the beam of the barn door")
+	ok(farmer <= 1.25 * DOOR * load("res://scripts/barn.gd").WIDTH, "the farmer is not much taller than the barn door")
 	ok(farmer >= 0.85 * DOOR * load("res://scripts/barn.gd").WIDTH, "the farmer is not much smaller than the door")
 	var walker: Node2D = farm._walkers.values()[0]
 	ok(absf(stature.DRAWN["tommy"] * walker.scale.y / farmer - 0.98) < 0.02, "a zombie is about as tall as the farmer")
@@ -47,4 +47,7 @@ func _initialize() -> void:
 		ok(boss.is_empty() or stature.HEIGHTS.has(boss["drawn"]), "the boss of %s is drawn" % id)
 	guard.free()
 	zombie.free()
+	# With "nearest", every enlarged picture shows its pixels as hard squares.
+	ok(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter") == Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "pictures are enlarged smoothly")
+	ok(load(Ground.DAY).get_width() == 4096 and load(Ground.NIGHT).get_width() == 4096, "the grass keeps its full size")
 	finish()

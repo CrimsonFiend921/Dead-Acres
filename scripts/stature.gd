@@ -1,12 +1,14 @@
 class_name Stature
 extends RefCounted
-## How tall everyone is. The farmer is measured against the barn door, and
-## everyone else against the farmer.
+## How tall everyone is. The farmer is taller than any crop and about as tall as the
+## barn door, and everyone else is measured against the farmer. The owner picked these sizes.
 
-## The farmer on the farm, in world units: just under the beam of the barn door.
-const FARMER := 118.0
-## In an invasion everyone is nearer to the player, by the same amount.
-const IN_BATTLE := 1.5
+## The farmer on the farm, in world units.
+const FARMER := 160.0
+## In an invasion everyone is nearer to the player.
+const FARMER_IN_BATTLE := 177.0
+## No crop on a plot gets taller than this.
+const CROP := 148.0
 
 ## Next to the farmer. A drawing stands upright, from the feet to the top of the head.
 const HEIGHTS: Dictionary[String, float] = {
@@ -67,4 +69,4 @@ static func on_farm(character: String) -> float:
 
 
 static func in_battle(character: String) -> float:
-	return on_farm(character) * IN_BATTLE
+	return on_farm(character) * FARMER_IN_BATTLE / FARMER
