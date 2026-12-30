@@ -1,5 +1,5 @@
 class_name InvasionPicker
-extends VBoxContainer
+extends BoxContainer
 ## The Invasion menu: which neighbor to visit, who goes, and in which order.
 
 signal invade_pressed(line: Array[Zombie], rival: StringName)
@@ -9,13 +9,16 @@ signal lines_changed
 
 ## Fewer zombies than this never leave the farm.
 const FEWEST := 3
-const FARM_SIZE := Vector2(192, 92)
-const SLOT_SIZE := Vector2(116, 120)
-const GO_SIZE := Vector2(640, 104)
-const TEAMS_SIZE := Vector2(300, 104)
+const FARM_SIZE := Vector2(174, 92)
+const FARM_GAP := 10
+## Where the farms and what they bring go on a phone on its side.
+const ASIDE_WIDTH := 440.0
+const SLOT_SIZE := Vector2(104, 116)
+const GO_SIZE := Vector2(600, 104)
+const TEAMS_SIZE := Vector2(290, 104)
 ## Both are narrower beside the rank.
-const GO_BESIDE_RANK := 470.0
-const TEAMS_BESIDE_RANK := 240.0
+const GO_BESIDE_RANK := 440.0
+const TEAMS_BESIDE_RANK := 230.0
 
 ## The farm the player chose.
 var rival := Rival.FIRST
@@ -29,11 +32,15 @@ var _records: Records
 ## Lines to come back to, see `saved`.
 var _saved: Array[Array] = [[], [], []]
 var _line_buttons: Array[Button] = []
-var _save := HudStyle.button("Save line", Vector2(230, 72), 30, HudStyle.CARD)
+var _save := HudStyle.button("Save line", Vector2(200, 72), 30, HudStyle.CARD)
 ## Who of the pets comes along. Only there once the player has one.
-var _pets := HudStyle.button("", Vector2(250, 72), 30, HudStyle.CARD)
+var _pets := HudStyle.button("", Vector2(230, 72), 30, HudStyle.CARD)
 ## The next tap on a line saves there.
 var _is_saving := false
+## The farm to visit and what it brings, and who goes.
+var _goal := VBoxContainer.new()
+var _party := VBoxContainer.new()
+var _farm_row := GridContainer.new()
 var _farms: Dictionary[StringName, Button] = {}
 var _energy: Energy
 var _about := HudStyle.label("", 34)
@@ -49,10 +56,21 @@ var _is_arranged := false
 
 
 func _init() -> void:
+	vertical = true
 	add_theme_constant_override("separation", 14)
-	var farms := HBoxContainer.new()
-	farms.alignment = BoxContainer.ALIGNMENT_CENTER
-	farms.add_theme_constant_override("separation", 12)
+	for part: BoxContainer in [_goal, _party]:
+		part.add_theme_constant_override("separation", 14)
+		add_child(part)
+	_party.size_flags_horizontal = SIZE_EXPAND_FILL
+	for words: Label in [_about, _tip]:
+		Stall.back(words)
+		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var farms := _farm_row
+	farms.columns = Rival.ALL.size() + 1
+	farms.size_flags_horizontal = SIZE_SHRINK_CENTER
+	farms.add_theme_constant_override("h_separation", FARM_GAP)
+	farms.add_theme_constant_override("v_separation", FARM_GAP)
 	for id: StringName in Rival.ALL.keys() + [EndlessInvasion.ID]:
 		var farm := HudStyle.button("", FARM_SIZE, 30, HudStyle.CARD)
 		farm.pressed.connect(func() -> void:
@@ -60,14 +78,14 @@ func _init() -> void:
 			_show())
 		farms.add_child(farm)
 		_farms[id] = farm
-	add_child(farms)
-	add_child(_about)
-	add_child(_line)
+	_goal.add_child(farms)
+	_goal.add_child(_about)
+	_party.add_child(_line)
 	var lines := HBoxContainer.new()
 	lines.alignment = BoxContainer.ALIGNMENT_CENTER
 	lines.add_theme_constant_override("separation", 12)
 	for index in _saved.size():
-		var button := HudStyle.button("Line %d" % (index + 1), Vector2(150, 72), 30, HudStyle.CARD)
+		var button := HudStyle.button("Line %d" % (index + 1), Vector2(140, 72), 30, HudStyle.CARD)
 		button.pressed.connect(_use_line.bind(index))
 		lines.add_child(button)
 		_line_buttons.append(button)
@@ -78,20 +96,17 @@ func _init() -> void:
 	_pets.pressed.connect(pets_pressed.emit)
 	_pets.hide()
 	lines.add_child(_pets)
-	add_child(lines)
-	add_child(_tip)
+	_party.add_child(lines)
+	_party.add_child(_tip)
 	_slots.columns = LineUp.MOST
 	_slots.size_flags_horizontal = SIZE_SHRINK_CENTER
-	_slots.add_theme_constant_override("h_separation", 10)
+	_slots.add_theme_constant_override("h_separation", 8)
 	_slots.add_theme_constant_override("v_separation", 8)
 	# Two rows fit, and a larger army scrolls.
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.scroll_deadzone = 20
+	var scroll := CardTabs.make_scroll(_slots)
 	scroll.custom_minimum_size.y = SLOT_SIZE.y * 2 + 8
 	_slots.size_flags_horizontal = SIZE_SHRINK_CENTER | SIZE_EXPAND
-	scroll.add_child(_slots)
-	add_child(scroll)
+	_party.add_child(scroll)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 20)
@@ -101,12 +116,23 @@ func _init() -> void:
 	_rank.pressed.connect(func() -> void:
 		_records.next_rank(rival)
 		_show())
-	add_child(buttons)
+	_party.add_child(buttons)
 	_teams.pressed.connect(teams_pressed.emit)
 	_line.changed.connect(func() -> void:
 		_is_arranged = true
 		_show())
 	_go.pressed.connect(func() -> void: invade_pressed.emit(_line.zombies.duplicate(), rival))
+
+
+## On a phone on its side the farms go to the left of the zombies.
+func fit(_room: Vector2, is_wide: bool) -> void:
+	vertical = not is_wide
+	_farm_row.columns = 2 if is_wide else Rival.ALL.size() + 1
+	_goal.custom_minimum_size.x = ASIDE_WIDTH if is_wide else CardTabs.WIDTH
+	_about.custom_minimum_size.x = _goal.custom_minimum_size.x
+	_tip.custom_minimum_size.x = CardTabs.WIDTH
+	for farm: Button in _farms.values():
+		farm.custom_minimum_size.x = (ASIDE_WIDTH - FARM_GAP) / 2.0 if is_wide else FARM_SIZE.x
 
 
 ## The last line is kept, without the zombies that can't go.
@@ -132,7 +158,7 @@ func show_pets(pets: Pets, inventory: Inventory) -> void:
 	_pets.visible = Pets.KINDS.any(func(kind: StringName) -> bool: return inventory.amount(kind) > 0)
 	var team := pets.team(inventory)
 	_pets.text = "No pet" if team.is_empty() else "Dog and cat" if team.size() == 2 else "With dog" if team[0]["kind"] == Pets.DOG else "With cat"
-	_pets.add_theme_font_size_override("font_size", HudStyle.fitting_size(_pets.text, 30, 220))
+	_pets.add_theme_font_size_override("font_size", HudStyle.fitting_size(_pets.text, 30, 200))
 	HudStyle.style_button(_pets, HudStyle.CARD if team.is_empty() else HudStyle.SELECTED)
 
 
@@ -265,7 +291,7 @@ func _show() -> void:
 		if slot.visible:
 			slot.show_zombie(_army.zombies[index])
 			slot.disabled = slot.zombie.is_out()
-			slot.modulate.a = 0.35 if slot.zombie in _line.zombies else 1.0
+			slot.modulate.a = 0.5 if slot.zombie in _line.zombies else 1.0
 
 
 ## Who guards the chosen farm, and what a win brings.

@@ -31,7 +31,7 @@ func _ready() -> void:
 	_sign.offset_top = 90
 	_sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_sign)
-	var border := HudStyle.box(HudStyle.CARD, HudStyle.BORDER, 8)
+	var border := HudStyle.flat(HudStyle.CARD, HudStyle.BORDER, 8)
 	border.set_content_margin_all(FRAME)
 	_frame.add_theme_stylebox_override("panel", border)
 	_frame.set_anchors_and_offsets_preset(Control.PRESET_CENTER)

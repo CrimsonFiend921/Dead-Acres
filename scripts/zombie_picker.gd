@@ -9,8 +9,7 @@ signal errands_pressed
 
 const ARMY := "Army"
 const GRAVES := "Bury"
-const SLOTS_ACROSS := 8
-const SLOT_SIZE := Vector2(116, 128)
+const SLOT_SIZE := Vector2(140, 158)
 
 var _count := HudStyle.label("", 34)
 var _slots := GridContainer.new()
@@ -25,13 +24,15 @@ func _init() -> void:
 	super()
 	add_bar()
 	var page := VBoxContainer.new()
-	page.add_theme_constant_override("separation", 6)
+	page.add_theme_constant_override("separation", 14)
+	Stall.back(_count)
 	page.add_child(_count)
-	_slots.columns = SLOTS_ACROSS
-	_slots.size_flags_horizontal = SIZE_SHRINK_CENTER
-	_slots.add_theme_constant_override("h_separation", 10)
-	_slots.add_theme_constant_override("v_separation", 6)
-	page.add_child(_slots)
+	_slots.size_flags_horizontal = SIZE_SHRINK_CENTER | SIZE_EXPAND
+	_slots.add_theme_constant_override("h_separation", 8)
+	_slots.add_theme_constant_override("v_separation", 8)
+	var list := CardTabs.make_scroll(_slots)
+	list.size_flags_vertical = SIZE_EXPAND_FILL
+	page.add_child(list)
 	_errands.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_errands.hide()
 	_errands.pressed.connect(errands_pressed.emit)
@@ -66,9 +67,16 @@ func refresh(army: Army, gold: int, level: int) -> void:
 		_refresh_in = 0.0
 
 
+## The army has no bar under it, so it gets that room too.
+func fit(room: Vector2, is_wide: bool) -> void:
+	super(room, is_wide)
+	_slots.columns = floori((custom_minimum_size.x - (TAB_WIDTH + SPACE if is_wide else 0.0) + 8.0) / (SLOT_SIZE.x + 8.0))
+	_pages[ARMY].custom_minimum_size.y += BuyBar.HEIGHT + SPACE
+
+
 func show_choice() -> void:
 	# There is nothing to buy beside the army.
-	bar.modulate.a = 1.0 if _cards.has(&"shambo") and _cards[&"shambo"].get_parent().visible else 0.0
+	bar.visible = _pages.has(GRAVES) and _pages[GRAVES].visible
 	if _army == null or not _cards.has(chosen) or _cards[chosen].disabled:
 		bar.explain("Tap one to see who it is and what it costs.")
 		return
@@ -95,6 +103,7 @@ func _show_army() -> void:
 	for index in maxi(_army.capacity, _army.zombies.size()):
 		if index == _slots.get_child_count():
 			var made := ZombieSlot.new(SLOT_SIZE)
+			made.mouse_filter = MOUSE_FILTER_PASS
 			made.pressed.connect(func() -> void:
 				if made.zombie:
 					zombie_pressed.emit(made.zombie))

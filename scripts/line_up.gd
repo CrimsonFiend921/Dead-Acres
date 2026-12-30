@@ -6,7 +6,7 @@ extends Control
 signal changed
 
 const MOST := 8
-const SLOT := Vector2(120, 132)
+const SLOT := Vector2(108, 122)
 const GAP := 6.0
 const TAP_SLOP := 20.0
 
@@ -61,7 +61,7 @@ func _draw() -> void:
 	for index in MOST:
 		var slot := Rect2(Vector2(index * (SLOT.x + GAP), 0), SLOT)
 		var is_filled := index < zombies.size()
-		draw_style_box(HudStyle.box(HudStyle.SELECTED if is_filled else Color(HudStyle.CARD, 0.5), HudStyle.BORDER, 5), slot)
+		draw_style_box(HudStyle.box(HudStyle.SELECTED if is_filled else Color(HudStyle.PANEL, 0.7), HudStyle.BORDER, 5), slot)
 		if is_filled and not (index == _dragged and _has_moved):
 			_draw_zombie(zombies[index], slot.position)
 		var corner := slot.position + Vector2(12, 34)
@@ -73,7 +73,7 @@ func _draw() -> void:
 
 func _draw_zombie(zombie: Zombie, corner: Vector2) -> void:
 	var art := ZombieTypes.portrait(zombie.type)
-	draw_texture_rect(art, Rect2(corner + Vector2(10, 14), Vector2(100, 108)), false)
+	draw_texture_rect(art, Rect2(corner + Vector2(6, 12), Vector2(96, 102)), false)
 	if not zombie.meal.is_empty():
 		var meal := Sprites.crop(zombie.meal)
-		draw_texture_rect(meal, Rect2(corner + Vector2(74, 4), Vector2(42, 42)), false)
+		draw_texture_rect(meal, Rect2(corner + Vector2(64, 4), Vector2(42, 42)), false)

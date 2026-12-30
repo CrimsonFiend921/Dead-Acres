@@ -16,15 +16,10 @@ const USES: Dictionary[StringName, String] = {
 	Prices.DOG: "Up to 3 times a day, it barks where gold, seeds or a brain are buried.",
 	Pets.CAT: "It hisses at the guards in an invasion, so that they hit weaker.",
 }
-## Room for two lines about what is chosen.
-const ABOUT_HEIGHT := 88.0
 ## How many seed packs the Buy button can buy. A large farm has hundreds of plots, so
 ## it can buy even more at a time.
 const PACKS: Array[int] = [1, 5, 10, 50, 100]
 const USUAL_PACKS := 3
-
-## Two rows of seeds and the edge of the next one.
-const SEEDS_HEIGHT := CardTabs.PAGE_HEIGHT - 116.0
 
 ## Chosen with the button under the seeds.
 var packs := PACKS[0]
@@ -33,17 +28,18 @@ var _cards: Dictionary[StringName, PictureCard] = {}
 var _inventory: Inventory
 var _level := 1
 var _most_packs := USUAL_PACKS
-var _about := HudStyle.paragraph("", 32, WIDTH)
-var _packs := HudStyle.button("", Vector2(780, 92), 34, HudStyle.CARD)
+var _packs := HudStyle.button("", Vector2(300, 66), 30, HudStyle.CARD)
 
 
 ## `crops` maps a crop id to its display name.
 func setup(crops: Dictionary[StringName, String]) -> void:
 	add_bar()
-	_about.custom_minimum_size.y = ABOUT_HEIGHT
-	_about.max_lines_visible = 2
-	_about.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	add_child(_about)
+	for style_name in ["normal", "hover", "pressed"]:
+		_packs.get_theme_stylebox(style_name).content_margin_right = 24
+	_packs.icon = preload("res://assets/sprites/ui/arrow.png")
+	_packs.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_packs.add_theme_constant_override("icon_max_width", 34)
+	bar.add_extra(_packs)
 	var seeds: Array[PictureCard] = []
 	for id in crops:
 		if Prices.SEED_PACKS.has(id) and Seasons.sells(id):
@@ -51,22 +47,7 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 	_packs.pressed.connect(func() -> void:
 		packs = PACKS[(PACKS.find(packs) + 1) % _most_packs]
 		packs_changed.emit())
-	var rows := CardTabs.rows_of_cards()
-	for card in seeds:
-		card.mouse_filter = MOUSE_FILTER_PASS
-		rows.add_child(card)
-	# The button under the seeds stays in sight.
-	var list := ScrollContainer.new()
-	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	list.scroll_deadzone = 20
-	list.custom_minimum_size.y = SEEDS_HEIGHT
-	list.add_child(rows)
-	var page := VBoxContainer.new()
-	page.add_theme_constant_override("separation", 28)
-	page.add_child(list)
-	_packs.size_flags_horizontal = SIZE_SHRINK_CENTER
-	page.add_child(_packs)
-	add_page(SEEDS, page)
+	add_tab(SEEDS, seeds)
 	for tab in BuildPicker.TABS:
 		var cards: Array[PictureCard] = []
 		if tab == FARM_TAB:
@@ -116,7 +97,7 @@ func refresh(inventory: Inventory, level: int, farm_size: int) -> void:
 		var count := Prices.pack_size(id) * bought
 		card.set_price(Prices.in_store(id) * bought, "" if count == 1 else ("%d for" if bought == 1 else "x%d") % count)
 		card.set_pale(not inventory.can_buy(id, bought))
-	_packs.text = "Packs at a time: %d. Tap to change" % packs
+	_packs.text = "Packs: %d" % packs
 	show_choice()
 
 
@@ -133,22 +114,16 @@ static func about(id: StringName) -> String:
 
 
 func show_choice() -> void:
-	# Stays right above the Buy button.
-	move_child(_about, -2)
+	_packs.visible = Prices.SEED_PACKS.has(chosen)
 	var card: PictureCard = _cards.get(chosen)
 	var nothing := card == null or card.disabled or _inventory == null
-	_say("" if nothing else about(chosen))
+	bar.say("" if nothing else about(chosen))
 	if nothing:
 		bar.explain("Tap something to see what it does and what it costs.")
 	else:
 		var bought := packs_of(chosen)
 		var count := Prices.pack_size(chosen) * bought
 		bar.offer(card.text if count == 1 else "%s x%d" % [card.text, count], Prices.in_store(chosen) * bought, _inventory.gold)
-
-
-func _say(words: String) -> void:
-	_about.text = words
-	_about.add_theme_font_size_override("font_size", HudStyle.fitting_size(words, 32, WIDTH * 1.75))
 
 
 func _buy(id: StringName) -> void:

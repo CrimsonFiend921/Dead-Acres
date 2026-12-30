@@ -173,7 +173,7 @@ func refresh(barn: Barn, brains: int) -> void:
 	if shown == 0 and _zombie.meal.is_empty():
 		_feed_title.text = "Harvest something and you can feed it here before an invasion."
 	_meal_list.visible = shown > 0 and _zombie.meal.is_empty()
-	_meal_list.custom_minimum_size.y = mini(ceili(shown / 3.0), 1 if is_out or not _zombie.mutation.is_empty() else 2) * (PictureCard.CARD_SIZE.y + 14)
+	_meal_list.custom_minimum_size.y = minf(ceilf(shown / 3.0), 1.0 if is_out or not _zombie.mutation.is_empty() else 1.4) * (PictureCard.CARD_SIZE.y + 14)
 	_release.text = "Really? It won't come back" if _is_sure else "Let it go"
 
 

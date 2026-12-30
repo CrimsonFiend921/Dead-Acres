@@ -200,7 +200,7 @@ func show_reached_goals(count: int) -> void:
 
 func _add_panel() -> void:
 	var style := HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 10)
-	style.set_content_margin_all(28)
+	style.set_content_margin_all(48)
 	_panel.add_theme_stylebox_override("panel", style)
 	var parts := VBoxContainer.new()
 	parts.add_theme_constant_override("separation", 24)

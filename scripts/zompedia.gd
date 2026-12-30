@@ -37,7 +37,7 @@ func refresh(army: Army) -> void:
 		_show(_zombies[type], ZombieTypes.title(type), army.grown.get(type, 0))
 	for type in _collections:
 		var is_known: bool = army.grown.get(type, 0) > 0
-		_collections[type].text = ZombieTypes.title(type) if is_known else "???"
+		_collections[type].rename(ZombieTypes.title(type) if is_known else "???")
 		_collections[type].set_note("%d of %d" % [army.found(type).size(), ZombieTypes.MUTATIONS.size()])
 		_collections[type].set_enabled(is_known)
 	for crop in _mutations:
@@ -45,6 +45,6 @@ func refresh(army: Army) -> void:
 
 
 func _show(card: PictureCard, title: String, count: int) -> void:
-	card.text = title if count > 0 else "???"
+	card.rename(title if count > 0 else "???")
 	card.set_note("%d grown" % count if count > 0 else "Not found")
 	card.tint_picture(Color.WHITE if count > 0 else UNKNOWN)

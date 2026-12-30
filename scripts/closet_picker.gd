@@ -31,7 +31,6 @@ var _pets: Pets
 
 func _init() -> void:
 	super()
-	peeks = true
 	add_bar()
 	for kind in Outfit.KINDS:
 		var cards: Array[PictureCard] = []

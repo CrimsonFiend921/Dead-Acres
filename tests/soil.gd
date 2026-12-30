@@ -52,7 +52,7 @@ func _initialize() -> void:
 	farm.inventory.gold = 7600
 	farm._toggle_menu(&"upgrade"); farm._upgrades.show_tab("Soil"); await wait(0.4)
 	await push(farm._upgrades._cards[&"rich_soil"]); await shot("s_some")
-	ok(farm._upgrades.bar._words.text == "5 of 19 plots" and "7500" in farm._upgrades.bar._buy.text, "some of them: " + farm._upgrades.bar._words.text)
+	ok(farm._upgrades.bar._name.text == "5 of 19 plots" and "7500" in farm._upgrades.bar._buy.text, "some of them: " + farm._upgrades.bar._about.text)
 	await push(farm._upgrades.bar._buy)
 	ok(count(Soil.RICH) == 6 and farm.inventory.gold == 100 and farm.plots[Vector2i(4, 4)].soil == Soil.RICH, "the closest to the barn first")
 	# A few rich plots have a worm, no other soil has one.

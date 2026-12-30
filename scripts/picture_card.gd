@@ -1,73 +1,112 @@
 class_name PictureCard
 extends Button
-## A card in the bottom menu: a picture on the left and a name beside it, with
-## room for a price or a short note under the name.
+## A card in a menu: a picture with a name under it, and a plaque at the bottom with
+## a price or a short note. Orange is for sale, green belongs to the player, gray
+## can't be had right now, and gold is chosen.
 
-const CARD_SIZE := Vector2(324, 150)
-const PICTURE_RECT := Rect2(16, 11, 112, 128)
-## Left of the name and the note.
-const TEXT_LEFT := 136.0
-const NOTE_RECT := Rect2(TEXT_LEFT, 80, 180, 50)
-const NOTE_SIZE := 30
-## With a detail under it, the note moves up.
-const HIGH_NOTE_TOP := 58.0
-const DETAIL_RECT := Rect2(TEXT_LEFT, 100, 180, 36)
-const STYLES: Array[StringName] = [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]
+const CARD_SIZE := Vector2(296, 322)
+## The plaque looks out from under the card this far.
+const PLAQUE_BELOW := 20.0
+const PICTURE_RECT := Rect2(42, 38, 212, 152)
+const NAME_RECT := Rect2(28, 192, 240, 50)
+const NAME_SIZE := 34
+## With a detail under the name both move up, and the picture gets lower.
+const LOW_PICTURE := 126.0
+const HIGH_NAME_TOP := 164.0
+const DETAIL_RECT := Rect2(28, 208, 240, 36)
+const PLAQUE := Vector2(212, 72)
+const NOTE_SIZE := 34
+const BRAINS := " brains"
+## Notes about what the player has. "You have 3" and "2 grown" are such notes too.
+const OWNED: Array[String] = ["Yours", "Wearing", "Wear it", "Chosen", "Choose it", "Free", "Built", "Complete", "Your farm"]
+const UNKNOWN := "Not found"
+const STYLES: Array[StringName] = [&"normal", &"hover", &"disabled", &"pressed", &"hover_pressed"]
+const DIMMED := Color(0.5, 0.47, 0.47, 0.9)
 
 var _picture: LazyPicture
+var _name := HudStyle.label("", NAME_SIZE)
+var _plaque := PanelContainer.new()
 var _note := HBoxContainer.new()
 var _note_text := HudStyle.label("", NOTE_SIZE)
-var _coin := HudStyle.coin(38)
+var _coin := HudStyle.coin(42)
+var _brain := HudStyle.picture(preload("res://assets/sprites/ui/brain_icon.png"), Vector2(46, 42))
 var _price := HudStyle.label("", NOTE_SIZE)
 var _detail: Label
-var _badge := HudStyle.label("", 36)
+var _badge := HudStyle.label("", 38)
+var _lock := HudStyle.picture(preload("res://assets/sprites/ui/lock.png"), Vector2(64, 80))
+## What the note says about the card.
+var _look := &"card"
+var _is_pale := false
+## What it wears right now, to change only when it has to.
+var _worn := ""
 
 
 ## `texture` is a picture, or a Callable that gives one, see LazyPicture.
 func _init(title: String, texture: Variant) -> void:
-	text = title
 	custom_minimum_size = CARD_SIZE
-	focus_mode = Control.FOCUS_NONE
+	focus_mode = FOCUS_NONE
 	HudStyle.squash(self)
-	alignment = HORIZONTAL_ALIGNMENT_LEFT
-	add_theme_font_size_override("font_size", HudStyle.fitting_size(title, 34, NOTE_RECT.size.x - 10.0))
-	HudStyle.color_text(self)
-	for style_name in ["normal", "hover"]:
-		add_theme_stylebox_override(style_name, _style(HudStyle.CARD, HudStyle.BORDER, 6))
-	for style_name in ["pressed", "hover_pressed"]:
-		add_theme_stylebox_override(style_name, _style(HudStyle.SELECTED, HudStyle.TEXT, 10))
-	add_theme_stylebox_override("disabled", _style(Color(HudStyle.CARD, 0.5), Color(HudStyle.BORDER, 0.5), 6))
+	# The name has its own label. This one only tells the button's name.
+	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_disabled_color"]:
+		add_theme_color_override(color_name, Color.TRANSPARENT)
+	add_theme_font_size_override("font_size", 8)
+	clip_text = true
 	_picture = LazyPicture.new(texture)
 	_picture.position = PICTURE_RECT.position
 	_picture.size = PICTURE_RECT.size
 	add_child(_picture)
-	_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_note.position = NOTE_RECT.position
-	_note.size = NOTE_RECT.size
+	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	Stall.whiten(_name, 12)
+	add_child(_name)
+	rename(title)
+	_note.mouse_filter = MOUSE_FILTER_IGNORE
+	_note.alignment = BoxContainer.ALIGNMENT_CENTER
 	_note.add_theme_constant_override("separation", 6)
-	for part: Control in [_note_text, _coin, _price]:
+	for part: Control in [_note_text, _price, _coin, _brain]:
 		_note.add_child(part)
-	_note.hide()
-	add_child(_note)
-	HudStyle.outline(_badge, 12)
-	_badge.position = Vector2(20, 92)
+		if part is Label:
+			Stall.whiten(part)
+	_plaque.mouse_filter = MOUSE_FILTER_IGNORE
+	_plaque.position = Vector2((CARD_SIZE.x - PLAQUE.x) / 2.0, CARD_SIZE.y - PLAQUE.y)
+	_plaque.size = PLAQUE
+	_plaque.custom_minimum_size = PLAQUE
+	_plaque.add_child(_note)
+	_plaque.hide()
+	add_child(_plaque)
+	HudStyle.outline(_badge, 14)
+	_badge.position = Vector2(26, 24)
 	_badge.hide()
 	add_child(_badge)
+	_lock.position = Vector2(CARD_SIZE.x - 92, 24)
+	_lock.hide()
+	add_child(_lock)
+	_dress()
+
+
+func rename(title: String) -> void:
+	text = title
+	_name.text = title
+	_name.add_theme_font_size_override("font_size", HudStyle.fitting_size(title, NAME_SIZE, NAME_RECT.size.x - 12.0))
+	_name.position = Vector2(NAME_RECT.position.x, NAME_RECT.position.y if _detail == null else HIGH_NAME_TOP)
+	_name.size = NAME_RECT.size
 
 
 func set_enabled(enabled: bool) -> void:
 	disabled = not enabled
-	var alpha := 1.0 if enabled else 0.4
-	_picture.modulate.a = alpha
-	_note.modulate.a = alpha
+	_is_pale = false
+	_lock.hide()
+	_picture.modulate = Color.WHITE if enabled else DIMMED
+	_name.modulate.a = 1.0 if enabled else 0.75
 	if _detail:
-		_detail.modulate.a = alpha
+		_detail.modulate.a = _name.modulate.a
+	_dress()
 
 
-## Paler, but it still can be tapped.
+## Costs more than the player has, but it still can be tapped.
 func set_pale(pale: bool) -> void:
 	set_enabled(true)
-	_note.modulate.a = 0.5 if pale else 1.0
+	_is_pale = pale
+	_dress()
 
 
 ## Another picture on the same card, given like the first one.
@@ -76,41 +115,54 @@ func show_picture(texture: Variant) -> void:
 
 
 func tint_picture(color: Color) -> void:
-	_picture.modulate = color
+	_picture.self_modulate = color
 
 
 func paint_picture(painted: Material) -> void:
 	_picture.material = painted
 
 
-## Writes a few words under the name.
+## Writes a few words on the plaque. An amount of brains gets their picture.
 func set_note(note: String) -> void:
+	_look = &"card_owned" if note in OWNED or note.begins_with("You have ") or note.ends_with(" grown") \
+			else &"card_locked" if note == UNKNOWN else &"card"
+	_brain.visible = note.ends_with(BRAINS)
+	note = note.trim_suffix(BRAINS)
 	_note_text.text = note
 	_note_text.visible = not note.is_empty()
-	_note_text.add_theme_font_size_override("font_size", HudStyle.fitting_size(note, NOTE_SIZE, NOTE_RECT.size.x))
+	_note_text.add_theme_font_size_override("font_size", HudStyle.fitting_size(note, NOTE_SIZE, PLAQUE.x - 44.0))
 	_coin.hide()
 	_price.hide()
-	_show_note()
+	_plaque.show()
+	_dress()
 
 
-## A third, smaller line.
+## A smaller line under the name.
 func set_detail(detail: String) -> void:
 	if _detail == null:
-		_detail = HudStyle.label("", 24)
-		_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_detail = HudStyle.label("", 25)
 		_detail.position = DETAIL_RECT.position
 		_detail.size = DETAIL_RECT.size
+		Stall.whiten(_detail, 9)
 		add_child(_detail)
-		_note.position.y = HIGH_NOTE_TOP
+		_picture.size.y = LOW_PICTURE
+		_name.position.y = HIGH_NAME_TOP
 	_detail.text = detail
-	_detail.add_theme_font_size_override("font_size", HudStyle.fitting_size(detail, 25, DETAIL_RECT.size.x))
-	_show_note()
+	_detail.add_theme_font_size_override("font_size", HudStyle.fitting_size(detail, 27, DETAIL_RECT.size.x - 10.0))
 
 
-## Shows a price under the name, after an optional word or two.
+## Shows a price on the plaque, after an optional word or two.
 func set_price(price: int, before := "") -> void:
 	set_note(before)
 	_price.text = HudStyle.number(price)
+	var room := PLAQUE.x - 84.0
+	if not before.is_empty():
+		var needed := HudStyle.text_width(before, NOTE_SIZE) + HudStyle.text_width(_price.text, NOTE_SIZE) + 6.0
+		var smaller := mini(NOTE_SIZE, floori(NOTE_SIZE * room / needed))
+		_note_text.add_theme_font_size_override("font_size", smaller)
+		_price.add_theme_font_size_override("font_size", smaller)
+	else:
+		_price.add_theme_font_size_override("font_size", HudStyle.fitting_size(_price.text, NOTE_SIZE, room))
 	_coin.show()
 	_price.show()
 
@@ -119,6 +171,7 @@ func set_price(price: int, before := "") -> void:
 func set_locked(level: int) -> void:
 	set_note("Level %d" % level)
 	set_enabled(false)
+	_lock.show()
 
 
 ## Shows how many the player owns on the picture, or nothing for zero.
@@ -127,15 +180,14 @@ func set_badge(count: int) -> void:
 	_badge.visible = count > 0
 
 
-## Moves the name up to make room.
-func _show_note() -> void:
-	_note.show()
+func _dress() -> void:
+	var look := &"card_locked" if disabled else _look
+	var plaque := &"button_off" if disabled or _is_pale or _look == &"card_locked" else &"button_go" if _look == &"card_owned" else &"button"
+	if _worn == look + plaque:
+		return
+	_worn = look + plaque
 	for style_name in STYLES:
-		get_theme_stylebox(style_name).content_margin_bottom = CARD_SIZE.y - _note.position.y
-
-
-func _style(fill: Color, border: Color, border_width: int) -> StyleBoxFlat:
-	var style := HudStyle.box(fill, border, border_width)
-	# Leave room for the picture left of the name.
-	style.content_margin_left = TEXT_LEFT
-	return style
+		var style := Stall.box(&"card_chosen" if style_name in [&"pressed", &"hover_pressed"] else look, 0, 0)
+		style.expand_margin_bottom = -PLAQUE_BELOW
+		add_theme_stylebox_override(style_name, style)
+	_plaque.add_theme_stylebox_override("panel", Stall.box(plaque, 4, 4))

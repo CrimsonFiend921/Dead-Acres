@@ -27,7 +27,7 @@ func _initialize() -> void:
 		farm._menu.close(); await wait(0.3); farm._toggle_menu(m); await wait(0.5); await fits(farm._menu, "menu_" + m)
 		var page: Control = farm._menu._pages[m].get_child(0)
 		ok(page.size.x <= farm._menu._pages[m].size.x and page.size.y <= farm._menu._pages[m].size.y, "%s is %s in %s" % [m, page.size, farm._menu._pages[m].size])
-		ok(farm._gold.get_global_rect().end.x <= farm._menu.get_global_rect().position.x and farm._level.size.x > 200, "the gold shows beside it")
+		ok(not farm._gold.get_global_rect().intersects(farm._menu.stand_rect()) and farm._level.size.x > 200, "the gold shows beside it")
 	farm._menu.close(); for id in [&"double_xp", &"good_prices", &"fast_crops", &"quick_hands"]: farm.boosters.start(id)
 	await wait(0.7); ok(not farm._icons.clock.get_global_rect().intersects(farm._icons._planks.get_global_rect()) and farm._icons.clock.get_child_count() == 4, "four boosters fit above the planks"); await fits(farm._icons.clock, "boosters")
 	# Turning with a menu open, then buying.

@@ -44,7 +44,7 @@ func show_chosen(person: StringName) -> void:
 	for id in _buttons:
 		_buttons[id].set_pressed_no_signal(id == person)
 		for style: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
-			(_buttons[id].get_theme_stylebox(style) as StyleBoxFlat).bg_color = HudStyle.GO if id == person else HudStyle.PANEL
+			(_buttons[id].get_theme_stylebox(style) as StyleBoxTexture).texture = Stall.ART[&"plank_gold" if id == person else &"plank_tan"]
 
 
 func _picture(person: StringName, is_low: bool) -> Texture2D:

@@ -470,7 +470,6 @@ func _ready() -> void:
 	_show_farm()
 	_view.fit_view()
 	get_viewport().size_changed.connect(_fit_screen)
-	_menu.moved.connect(_fit_hud)
 	_fit_screen()
 	_stop()
 	_challenge_keeper.renew()
@@ -1005,11 +1004,11 @@ func _fit_screen() -> void:
 	_fit_hud()
 
 
-## The bars at the top stay clear of the camera hole, and of a menu on the right.
+## The bars at the top stay clear of the camera hole.
 func _fit_hud() -> void:
 	var is_wide := Shape.is_wide(self)
 	var insets := Shape.insets(self)
-	var right := maxf(insets.y, _menu.covered())
+	var right := insets.y
 	var bar: Control = _gold.get_parent()
 	bar.offset_left = TOP_EDGE.x + insets.x
 	bar.offset_right = -TOP_EDGE.y - right
@@ -1025,7 +1024,6 @@ func _fit_hud() -> void:
 	_actions.offset_top = -lift - ActionBar.BUTTON_SIZE.y
 	_hint.sit_above(SIDE_HINT_BOTTOM if is_wide else HINT_BOTTOM)
 	_guide.top = SIDE_GUIDE_TOP if is_wide else GUIDE_TOP
-	_guide.aside = _menu.covered() / 2.0
 	_guide.sit()
 
 

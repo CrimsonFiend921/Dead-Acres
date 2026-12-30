@@ -35,6 +35,11 @@ func _init() -> void:
 		add_child(card)
 
 
+## Lays the cards out for this much room.
+func fit(room: Vector2, _is_wide: bool) -> void:
+	columns = mini(CardTabs.across(room.x), get_child_count())
+
+
 ## Greys out the tools that have nothing to do right now.
 func refresh(has_things: bool, has_growing_crops: bool, ripe: int, bare: int, dry: int, level: int) -> void:
 	_move.set_enabled(has_things)

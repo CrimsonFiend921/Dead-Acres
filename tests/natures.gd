@@ -18,6 +18,6 @@ func _initialize() -> void:
 	GameSettings.set_tutorials(true)
 	farm._keeper.show_zombie(farm.army.zombies[1]); await wait(0.5)
 	ok("Dreamy" in farm._zombie_panel._about.text and farm._zombie_panel.has_tip(), "in the panel, with a tip")
-	ok(farm._zombie_panel._panel.size.y < 1900, "fits: %s" % farm._zombie_panel._panel.size)
+	ok(farm._zombie_panel._panel.get_global_rect().size.y < 1900, "fits: %s" % farm._zombie_panel._panel.get_global_rect())
 	await shot("na_panel")
 	finish()

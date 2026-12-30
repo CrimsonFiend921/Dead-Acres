@@ -1,4 +1,5 @@
 {
+	"Packs: %d": "Paquetes: %d",
 	"Credits": "Créditos",
 	"Made with": "Hecho con",
 	"The music was shortened so that it repeats smoothly.": "La música se acortó para que se repita sin cortes.",
@@ -350,7 +351,6 @@
 	"Your farm will be gone. Tap again": "Perderás tu granja. Toca otra vez",
 	"Last chance! Tap to delete the farm": "¡Última ocasión! Toca para borrarla",
 	"Yours": "Tuyo",
-	"Packs at a time: %d. Tap to change": "Paquetes por compra: %d. Toca para cambiar",
 	"More land": "Más terreno",
 	"House": "Casa",
 	"Silo": "Silo",

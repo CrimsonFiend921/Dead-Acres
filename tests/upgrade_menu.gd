@@ -42,7 +42,7 @@ func _initialize() -> void:
 	var slow: float = await harvest_time()
 	farm.experience.level = 30; Rewards.level = 30
 	await show("Farmer")
-	await buy(&"boots"); ok(farm.knacks.step(&"boots") == 1 and farm._farmer.walk_pace == 1.2 and farm.inventory.gold >= 999500, "boots: " + farm._menu._title.text)
+	await buy(&"boots"); ok(farm.knacks.step(&"boots") == 1 and farm._farmer.walk_pace == 1.2 and farm.inventory.gold >= 999500, "boots: " + farm._menu._stall.title.text)
 	await shot("um_boots"); await buy(&"boots"); await buy(&"boots")
 	ok(farm.knacks.step(&"boots") == 3 and farm._upgrades._cards[&"boots"].disabled, "the fourth step waits for level 44")
 	farm._learn(&"boots"); ok(farm.knacks.step(&"boots") == 3, "and can't be bought")

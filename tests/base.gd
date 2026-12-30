@@ -156,7 +156,17 @@ func find_button(text: String, from: Node = root) -> BaseButton:
 	return null
 
 
+## As a player would, before tapping something further down a list.
+func scroll_to(part: Control) -> void:
+	var list := part.get_parent()
+	while list and not list is ScrollContainer: list = list.get_parent()
+	if list and not list.get_global_rect().encloses(part.get_global_rect()):
+		list.ensure_control_visible(part)
+		await frames(2)
+
+
 func tap(text: String) -> void:
 	var b := find_button(text)
 	if b == null: print("FAIL no button ", text); return
+	await scroll_to(b)
 	await click(b.get_global_rect().get_center())

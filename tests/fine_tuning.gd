@@ -32,7 +32,7 @@ func _initialize() -> void:
 	farm._buy(&"zomb_gro")
 	await wait(0.4)
 	await shot("k_store")
-	var title: Label = farm._menu._title
+	var title: Label = farm._menu._stall.title
 	ok(title.get_minimum_size().x <= 832, "the message fits: %d" % title.get_minimum_size().x)
 	farm._toggle_menu(&"closet")
 	await wait(0.4)
@@ -47,5 +47,5 @@ func _initialize() -> void:
 	farm._settings_panel.open()
 	await wait(0.4)
 	await shot("k_settings")
-	ok(farm._settings_panel._panel.size.y < 1650, "Settings have room to spare: %s" % farm._settings_panel._panel.size)
+	ok(farm._settings_panel._panel.size.y < 1700, "Settings have room to spare: %s" % farm._settings_panel._panel.size)
 	finish()

@@ -1,21 +1,27 @@
 class_name BottomMenu
-extends Panel
-## The menu that slides up from the bottom when the player taps an icon, or in
-## from the right while the phone is on its side. It shows one page at a time and
-## stays off screen the rest of the time.
+extends Control
+## The farm stand that slides up from the bottom when the player taps an icon. It
+## shows one page at a time and stays off screen the rest of the time.
 
-## How much of the right side it covers has changed.
-signal moved
-
-const HEIGHT := 788.0
-## Menus that need more room than the others.
-const TALL: Dictionary[StringName, float] = {&"invasion": 1036.0, &"closet": 966.0, &"shop": 1016.0, &"store": 848.0, &"zombies": 908.0, &"upgrade": 1016.0}
-## On a phone on its side.
-const SIDE_WIDTH := 1080.0
+## As wide as the stand gets, on a phone held upright and on one on its side.
+const WIDEST := 1080.0
+const WIDEST_SIDE := 1800.0
+## From the edge of the stand to what is in it, on a phone on its side.
+const SIDE_PADDING := 112.0
+## Kept free above it, for the bars at the top.
+const HEADROOM := 250.0
+const SIDE_HEADROOM := 14.0
+## Kept free beside it on a phone on its side, for the gold and for the mirror.
+const GOLD_ROOM := 340.0
+const MIRROR_ROOM := Mirror.SIZE.x + 40.0
+const EDGE := 12.0
+## Between the page and the stone base.
+const FOOT := 22.0
+const CLOSE_SIZE := 100.0
+## The middle of the Close button, on the end of the beam: from the right and from the top,
+## as parts of the height of the roof.
+const CLOSE_AT := Vector2(0.24, 0.4)
 const SLIDE_SECONDS := 0.2
-const TITLE_SIZE := 52
-## Between the Close button and as much room on the other side.
-const TITLE_WIDTH := 830.0
 
 ## The menu to open as soon as the farm appears, or empty.
 static var opening: StringName = &""
@@ -34,26 +40,24 @@ var upgrade := UpgradePicker.new()
 var current: StringName = &""
 
 var _close := Button.new()
-var _title := HudStyle.label("", TITLE_SIZE)
 var _pages: Dictionary[StringName, Control] = {}
 var _slide: Tween
+var _stall := Stall.new()
 var _mirror := Mirror.new()
-var _height := HEIGHT
 ## Between off screen (0) and fully open (1).
 var _raised := 0.0
 var _is_wide := false
-var _style := HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 10)
+## The most height there is for a page.
+var _room := 0.0
 
 
 func _ready() -> void:
 	# Before the pages come in, so that their pictures wait.
 	hide()
-	add_theme_stylebox_override("panel", _style)
-	_title.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
-	_title.offset_top = 20
-	add_child(_title)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_stall)
 	_add_close_button()
-	_add_page(&"seeds", seeds)
+	_add_page(&"seeds", CardTabs.make_scroll(seeds))
 	_add_page(&"building", building)
 	_add_page(&"tools", tools)
 	_add_page(&"shop", shop)
@@ -71,24 +75,21 @@ func _ready() -> void:
 func open(menu: StringName) -> void:
 	current = menu
 	_mirror.visible = menu == &"closet"
-	var tabs := _pages[menu].get_child(0) as CardTabs
+	var tabs := _content(menu) as CardTabs
 	if tabs and tabs.bar:
 		tabs.choose(&"")
-	_height = TALL.get(menu, HEIGHT)
-	if menu == &"seeds":
-		_height += seeds.extra_height()
-	_set_raised(_raised)
-	say(MenuIcons.TITLES[menu])
+	_stall.menu = menu
 	for id in _pages:
 		_pages[id].visible = id == menu
 	show()
+	_fit()
+	say(MenuIcons.TITLES[menu])
 	_slide_to(1.0)
 
 
 ## Shows a message in place of the title until another menu opens.
 func say(message: String) -> void:
-	_title.add_theme_font_size_override("font_size", HudStyle.fitting_size(message, TITLE_SIZE, TITLE_WIDTH))
-	_title.text = message
+	_stall.say(message)
 
 
 func close() -> void:
@@ -101,12 +102,16 @@ func close() -> void:
 
 ## The title and the Close button, which nothing should cover.
 func head_rects() -> Array[Rect2]:
-	var title := _title.get_global_rect()
-	return [title.grow_individual(-title.size.x / 3.0, 0, -title.size.x / 3.0, 0), _close.get_global_rect()]
+	return [_stall.title.get_global_rect(), _close.get_global_rect()]
 
 
 func close_spot() -> Rect2:
 	return _close.get_global_rect().grow(-10)
+
+
+## Where the stand is on the screen.
+func stand_rect() -> Rect2:
+	return _stall.get_global_rect()
 
 
 func _slide_to(raised: float) -> void:
@@ -120,37 +125,62 @@ func _slide_to(raised: float) -> void:
 ## Places the menu between off screen (0) and fully open (1).
 func _set_raised(raised: float) -> void:
 	_raised = raised
-	if _is_wide:
-		var width := _side_width()
-		offset_left = -width * raised
-		offset_right = offset_left + width
-	else:
-		offset_top = -_height * raised
-		offset_bottom = offset_top + _height
-	moved.emit()
+	offset_top = size.y * (1.0 - raised)
+	offset_bottom = offset_top
 
 
-## The part of the screen on the right that it covers.
-func covered() -> float:
-	return _side_width() * _raised if _is_wide else 0.0
-
-
-func _side_width() -> float:
-	return SIDE_WIDTH + Shape.insets(self).y
-
-
-## Goes to the bottom of a phone held upright, and to the right of one on its side.
+## The phone turned.
 func fit_screen() -> void:
 	_is_wide = Shape.is_wide(self)
-	set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE if _is_wide else PRESET_BOTTOM_WIDE)
-	_style.corner_radius_bottom_left = _style.corner_radius_top_left if _is_wide else 0
-	_style.corner_radius_bottom_right = 0
-	_style.corner_radius_top_right = 0 if _is_wide else _style.corner_radius_top_left
-	_style.border_width_bottom = 10 if _is_wide else 0
-	_style.border_width_right = 0 if _is_wide else 10
-	_mirror.position = Vector2(-Mirror.SIZE.x - 16.0, get_viewport_rect().size.y - Mirror.SIZE.y - 24.0) if _is_wide \
-			else Vector2(24, -Mirror.SIZE.y - 16.0)
+	_fit()
+
+
+## Builds the stand around the page that is open, as large as that needs.
+func _fit() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var screen := get_viewport_rect().size
+	_stall.is_wide = _is_wide
+	var room := Vector2(CardTabs.WIDTH, 0.0)
+	if _is_wide:
+		var insets := Shape.insets(self)
+		var left := insets.x + (MIRROR_ROOM if _mirror.visible else EDGE)
+		var free := screen.x - left - insets.y - GOLD_ROOM
+		_stall.size.x = minf(free, WIDEST_SIDE)
+		# In the middle of the screen, unless something is in the way there.
+		_stall.position.x = clampf((screen.x - _stall.size.x) / 2.0, left, left + free - _stall.size.x)
+		room.x = _stall.size.x - SIDE_PADDING * 2.0
+	else:
+		_stall.size.x = minf(screen.x, WIDEST)
+		_stall.position.x = (screen.x - _stall.size.x) / 2.0
+	var head := _stall.roof_height() + Stall.ROOF_GAP
+	var foot := Stall.BASE_HEIGHT + FOOT
+	room.y = screen.y - head - foot - (SIDE_HEADROOM if _is_wide else HEADROOM)
+	_room = room.y
+	var content := _content(current)
+	var needed := room.y
+	if content:
+		content.call(&"fit", room, _is_wide)
+		if not _is_wide:
+			needed = minf(_pages[current].get_combined_minimum_size().y, room.y)
+	_stall.size.y = head + needed + foot
+	_stall.position.y = screen.y - _stall.size.y
+	_stall.fit_title()
+	_stall.queue_redraw()
+	for page: Control in _pages.values():
+		page.position = _stall.position + Vector2(0, head)
+		page.size = Vector2(_stall.size.x, needed)
+	_close.size = Vector2.ONE * CLOSE_SIZE
+	_close.position = _stall.position + Vector2(_stall.size.x, _stall.roof_height() * CLOSE_AT.y) + Vector2(_stall.roof_height() * -CLOSE_AT.x, 0) - _close.size / 2.0
+	_mirror.position = Vector2(_stall.position.x - Mirror.SIZE.x - 14.0, screen.y - Mirror.SIZE.y - 190.0) if _is_wide \
+			else _stall.position + Vector2(24, -Mirror.SIZE.y - 34.0)
 	_set_raised(_raised)
+
+
+## What a page holds, or null.
+func _content(menu: StringName) -> Control:
+	if not _pages.has(menu):
+		return null
+	return seeds if menu == &"seeds" else _pages[menu].get_child(0)
 
 
 func _add_close_button() -> void:
@@ -162,20 +192,19 @@ func _add_close_button() -> void:
 	for style_name in ["normal", "hover", "pressed"]:
 		button.add_theme_stylebox_override(style_name, StyleBoxEmpty.new())
 	add_child(button)
-	button.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
-	button.offset_left = -110
-	button.offset_top = 20
-	button.offset_right = -28
-	button.offset_bottom = 102
 	button.pressed.connect(close)
 
 
 func _add_page(menu: StringName, content: Control) -> void:
 	var page := CenterContainer.new()
-	page.mouse_filter = MOUSE_FILTER_IGNORE
+	# A tap beside the cards must not reach the farm.
+	page.mouse_filter = MOUSE_FILTER_STOP
 	page.add_child(content)
 	add_child(page)
-	page.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	page.offset_top = 110
-	page.offset_bottom = -56
 	_pages[menu] = page
+	# Labels only know how many lines they take once they are laid out. The stand
+	# follows, and a page that was too tall for a moment gets its height back.
+	page.minimum_size_changed.connect(func() -> void:
+		var least := minf(page.get_combined_minimum_size().y, _room)
+		if current == menu and (page.size.y > _room + 1.0 or not _is_wide and absf(least - page.size.y) > 1.0):
+			_fit.call_deferred())

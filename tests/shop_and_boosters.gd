@@ -12,7 +12,7 @@ func _initialize() -> void:
 	ok(shops() == 1 and farm.inventory.gold == 5000 and not "Buy more" in farm._hint.text, "built for free: " + farm._hint.text)
 	var shop = farm.structures.values().filter(func(s): return s.id == &"shop")[0]
 	await click(at(shop.cells.position)); await wait(0.5); await shot("s_open")
-	ok(farm._menu.current == &"shop" and farm._menu._title.text == "Shop", "a tap opens it")
+	ok(farm._menu.current == &"shop" and farm._menu._stall.title.text == "Shop", "a tap opens it")
 	await close()
 	farm._toggle_menu(&"building"); await wait(0.4); await shot("s_building")
 	ok(farm._building._cards[&"shop"].disabled and farm._building._cards[&"shop"]._note_text.text == "Built", "one is enough"); await close()

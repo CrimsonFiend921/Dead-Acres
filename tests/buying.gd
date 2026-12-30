@@ -44,7 +44,7 @@ func _initialize() -> void:
 	for id: StringName in farm._shop._cards:
 		farm._shop.show_item(id); await process_frame
 		if not farm._shop._cards[id].disabled:
-			ok(farm._shop._about.text == words.call(id) and farm._shop._about.get_line_count() <= 2, "described %s" % id)
+			ok(farm._shop.bar._about.text.ends_with(words.call(id)) and farm._shop.bar.size.y <= BuyBar.HEIGHT, "described %s" % id)
 		if id in [&"sentry_fence", &"well", &"gate"]:
 			await wait(0.1); await shot("b_about_%s" % id)
 	farm._menu.close(); await wait(0.4)

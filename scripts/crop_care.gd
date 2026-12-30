@@ -232,7 +232,9 @@ func _show_done(button: Button, is_done: bool) -> void:
 static func _make_button(texture: Texture2D) -> Button:
 	var button := HudStyle.button("", Vector2(BUTTON_SIZE, BUTTON_SIZE), 30, HudStyle.CARD)
 	for style_name in ["normal", "hover", "pressed", "disabled"]:
-		(button.get_theme_stylebox(style_name) as StyleBoxFlat).set_corner_radius_all(roundi(BUTTON_SIZE / 2.0))
+		var round := HudStyle.flat(HudStyle.CARD, HudStyle.TEXT if style_name == "pressed" else HudStyle.BORDER, 6)
+		round.set_corner_radius_all(roundi(BUTTON_SIZE / 2.0))
+		button.add_theme_stylebox_override(style_name, round)
 	var picture := HudStyle.picture(texture, Vector2.ZERO)
 	button.add_child(picture)
 	picture.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, roundi(PICTURE_MARGIN))

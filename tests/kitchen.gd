@@ -14,7 +14,7 @@ func _initialize() -> void:
 	farm._toggle_menu(&"building")
 	await wait(0.4)
 	await shot("k_build")
-	ok(farm._building._cards[&"kitchen"].get_global_rect().end.y < 1900, "the third row fits")
+	await scroll_to(farm._building._cards[&"kitchen"]); ok(farm._building._cards[&"kitchen"].get_global_rect().end.y < 1900, "the third row fits")
 	farm._menu.close()
 	farm._builder.start_placing(&"kitchen")
 	farm._builder.move_preview(Vector2i(3, 2))

@@ -31,7 +31,7 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_label.mouse_filter = MOUSE_FILTER_IGNORE
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var style := HudStyle.box(HudStyle.CARD, HudStyle.BORDER, 5)
+	var style := Stall.box(&"board")
 	style.content_margin_left = 28
 	style.content_margin_right = 28
 	style.content_margin_top = 10

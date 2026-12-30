@@ -93,7 +93,6 @@ var next_step := Callable()
 var pointer := Pointer.new()
 ## How far down it is, and how far from the middle to the left.
 var top := 0.0
-var aside := 0.0
 
 var _text := HudStyle.paragraph("", 34, TEXT_WIDTH)
 var _got_it := HudStyle.button("Got it", Vector2(220, 72), 32)
@@ -106,7 +105,7 @@ var _refresh_in := 0.0
 
 
 func _init() -> void:
-	var style := HudStyle.box(HudStyle.CARD, HudStyle.BORDER, 6)
+	var style := Stall.box(&"board")
 	style.set_content_margin_all(18)
 	add_theme_stylebox_override("panel", style)
 	mouse_filter = MOUSE_FILTER_STOP
@@ -194,8 +193,8 @@ func is_leading() -> bool:
 func sit() -> void:
 	set_anchors_preset(PRESET_CENTER_TOP)
 	grow_horizontal = GROW_DIRECTION_BOTH
-	offset_left = -aside
-	offset_right = -aside
+	offset_left = 0.0
+	offset_right = 0.0
 	offset_top = top
 	offset_bottom = top
 

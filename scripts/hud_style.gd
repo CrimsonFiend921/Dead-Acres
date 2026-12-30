@@ -13,10 +13,30 @@ const FADED_TEXT := Color("3b241780")
 ## How much larger the text gets with the setting for it.
 const LARGE := 1.18
 const PRESSED_SCALE := 0.95
+## Boxes with a border this wide are windows.
+const FRAME_WIDTH := 10
+const PIECES: Dictionary[Color, StringName] = {CARD: &"slip_light", PANEL: &"slip", SELECTED: &"slip_gold"}
+## What buttons in these colors are made of. The colored ones have white letters.
+const BUTTONS: Dictionary[Color, StringName] = {
+	CARD: &"plank_light", PANEL: &"plank_tan", SELECTED: &"plank_gold", GO: &"button_go", STOP: &"button"}
 const COIN := preload("res://assets/sprites/ui/gold_coin.png")
 
 
-static func box(fill: Color, border: Color, border_width: int) -> StyleBoxFlat:
+## A panel out of the pieces of the farm stand. A wide border makes it a window in a
+## frame, and the usual colors are boards of light, plain and golden wood.
+static func box(fill: Color, border: Color, border_width: int) -> StyleBox:
+	var solid := Color(fill, 1.0)
+	if border_width >= FRAME_WIDTH:
+		return Stall.box(&"frame", border_width, border_width)
+	if not PIECES.has(solid):
+		return flat(fill, border, border_width)
+	var style := Stall.box(PIECES[solid], border_width, border_width)
+	style.modulate_color.a = fill.a
+	return style
+
+
+## A plain panel in one color, for what must not look like wood.
+static func flat(fill: Color, border: Color, border_width: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
 	style.border_color = border
@@ -29,11 +49,16 @@ static func color_text(button: Button) -> void:
 	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		button.add_theme_color_override(color_name, TEXT)
 	button.add_theme_color_override("font_disabled_color", FADED_TEXT)
+	button.add_theme_constant_override("outline_size", 0)
 
 
 ## The size for a text that is normally this large. Settings can make all of them larger.
 static func text_size(normal: int) -> int:
 	return roundi(normal * LARGE) if GameSettings.has_large_text() else normal
+
+
+static func text_width(text: String, letters: int) -> float:
+	return ThemeDB.fallback_font.get_string_size(TranslationServer.translate(text), HORIZONTAL_ALIGNMENT_LEFT, -1, text_size(letters)).x
 
 
 ## The same, but never so large that the text is wider than `width`.
@@ -123,7 +148,17 @@ static func squash(button: Control) -> void:
 
 
 static func style_button(button: Button, color: Color) -> void:
-	for style_name in ["normal", "hover"]:
-		button.add_theme_stylebox_override(style_name, box(color, BORDER, 6))
-	button.add_theme_stylebox_override("pressed", box(color.darkened(0.12), TEXT, 8))
-	button.add_theme_stylebox_override("disabled", box(Color(color, 0.5), Color(BORDER, 0.5), 6))
+	var piece := BUTTONS[color]
+	var is_colored := String(piece).begins_with("button")
+	if is_colored:
+		Stall.whiten(button)
+	else:
+		color_text(button)
+	for style_name in ["normal", "hover", "pressed", "disabled"]:
+		var is_off: bool = style_name == "disabled"
+		var style := Stall.box(&"button_off" if is_off and is_colored else piece)
+		if style_name == "pressed":
+			style.modulate_color = Color(0.86, 0.84, 0.82)
+		elif is_off and not is_colored:
+			style.modulate_color = Color(0.88, 0.85, 0.81)
+		button.add_theme_stylebox_override(style_name, style)

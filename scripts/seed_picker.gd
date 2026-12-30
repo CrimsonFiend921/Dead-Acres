@@ -6,6 +6,9 @@ extends HFlowContainer
 signal seed_selected(crop_id: StringName)
 signal shop_wanted(crop_id: StringName)
 
+## Three rows on a phone held upright.
+const TALLEST := 3 * CardTabs.ROW_HEIGHT - CardTabs.GAP
+
 var selected := Prices.FREE_SEED
 
 var _cards: Dictionary[StringName, PictureCard] = {}
@@ -26,6 +29,7 @@ func setup(crops: Dictionary[StringName, String], grow_seconds: Dictionary[Strin
 	sorted.sort_custom(func(a: StringName, b: StringName) -> bool: return _place(a) < _place(b))
 	for id: StringName in sorted:
 		var card := PictureCard.new(crops[id], packet.bind(id))
+		card.mouse_filter = MOUSE_FILTER_PASS
 		card.toggle_mode = true
 		card.button_group = group
 		card.pressed.connect(_choose.bind(id))
@@ -70,10 +74,11 @@ func describe(crop_id: StringName) -> String:
 	return "%s, +%d gold" % [PlotSign.brief_time(int(_grow_seconds[crop_id])), roundi(Prices.of_crop(crop_id) - cost)]
 
 
-## Room for the rows beyond the usual ones.
-func extra_height() -> float:
-	var shown := get_children().filter(func(card: Control) -> bool: return card.visible).size()
-	return maxi(0, ceili(float(shown) / CardTabs.COLUMNS) - CardTabs.MOST_ROWS) * CardTabs.ROW_HEIGHT
+## Lays the cards out for this much room. The list around them scrolls.
+func fit(room: Vector2, _is_wide: bool) -> void:
+	var columns := CardTabs.across(room.x)
+	custom_minimum_size.x = CardTabs.width_of(columns)
+	(get_parent() as Control).custom_minimum_size = Vector2(custom_minimum_size.x, minf(CardTabs.height_of(self, columns), minf(room.y, TALLEST)))
 
 
 static func packet(crop_id: StringName) -> Texture2D:

@@ -301,8 +301,8 @@ func _make_bar(count: int, needed: int) -> Control:
 	bar.value = count
 	bar.show_percentage = false
 	bar.mouse_filter = MOUSE_FILTER_IGNORE
-	var trough := HudStyle.box(StatBar.TROUGH, HudStyle.BORDER, 4)
-	var fill := HudStyle.box(HudStyle.GO, HudStyle.BORDER, 4)
+	var trough := HudStyle.flat(StatBar.TROUGH, HudStyle.BORDER, 4)
+	var fill := HudStyle.flat(HudStyle.GO, HudStyle.BORDER, 4)
 	for style: StyleBoxFlat in [trough, fill]:
 		style.set_corner_radius_all(20)
 	bar.add_theme_stylebox_override("background", trough)

@@ -114,7 +114,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("2")
 
-[node name="Menu" type="Panel" parent="HUD"]
+[node name="Menu" type="Control" parent="HUD"]
 script = ExtResource("8")
 
 [node name="BarnPanel" type="ColorRect" parent="HUD"]

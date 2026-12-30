@@ -18,7 +18,7 @@ func _initialize() -> void:
 	farm._menu.get_parent().add_child(store); store.position = Vector2(20, 500); store.refresh(farm.boosters, farm.inventory, farm.energy, farm.shortcuts, farm.paid_items, farm.pets, 40)
 	for tab in ["Brains", "Gold"]:
 		store._buttons[tab].pressed.emit(); await wait(0.2); store.chosen = &"brains_large" if tab == "Brains" else &"gold_large"; store.show_choice(); await wait(0.2); await shot("p_" + tab.to_lower())
-		ok(find_button("Buy") == null, "can't be bought: %s" % store._about.text)
+		ok(find_button("Buy") == null, "can't be bought: %s" % store.bar._about.text)
 	# Once a day each.
 	var paid = farm.paid_items; paid.count_buy(&"gold_large"); paid.count_buy(&"brains_large")
 	ok(not paid.is_left(&"gold_large") and paid.is_left(&"gold_small") and paid.is_left(&"brains_large"), "each gold pack once a day")
