@@ -8,7 +8,7 @@ larger with the same proportions. Then remove its line here.
 | --- | --- | --- |
 | `hats/cap.svg`, `party.svg`, `pumpkin.svg`, `top_hat.svg`, `crown.svg` | 440 x 400 | A hat, with the brim where the head is in the file now |
 | `hats/straw.png` | 440 x 410 | The straw hat of the first farmer, placed like the other hats |
-| `../sprites/paid/{golden_farmer,vampire_farmer,ghost_carousel,flying_saucer}.png` | About 230 x 240 | Looks in the Store that come later |
+| `../sprites/paid/{golden_farmer,vampire_farmer}.png` | About 230 x 240 | Outfits in the Store that come later |
 | `../sprites/crops/brain_berry_*.png` | About 280 x 280 | Four pictures of the brain berry, on the strawberry plant. The harvest is final |
 | `../sprites/zombies/{sprig,rooty,cobb,beamer}_*.png` | About 260 x 240 | Poses made from one picture each. Good enough to keep |
 | `../intro/backdrop_wide.png` | As it is | The title screen on its side |
