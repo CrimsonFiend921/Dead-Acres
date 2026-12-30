@@ -17,6 +17,15 @@ const KINDS := 5
 ## From level 20 on they are twice as large, from 30 on three times, and so on.
 const LEVELS_PER_SIZE := 10.0
 const MOST_SIZE := 5
+## The order of the day: one large order for many kinds of crops, only until midnight.
+const DAILY_LEVEL := 8
+const DAILY_KINDS := 5
+const DAILY_PAY := 3.0
+const DAILY_BRAINS := 2
+## It asks for this part of what the plots grow in one go, as far as this part of the barn holds.
+const DAILY_PLOTS := 0.6
+const DAILY_BARN := 0.5
+const DAILY_LEAST := 10
 const NEIGHBORS: Array[String] = [
 	"Granny Moss", "Old Pete", "Miss Pickle", "Cousin Gus", "The Hobbles", "Farmer Finch", "Aunt Bramble",
 ]
@@ -24,6 +33,8 @@ const NEIGHBORS: Array[String] = [
 ## Each one holds "from", "wants" (crop id to amount), "gold", "xp" and
 ## "opens_at", the Unix time from which the player can see it.
 var list: Array[Dictionary] = []
+## The order of the day like the others, with "day" and "is_done" too. Empty without one.
+var daily: Dictionary = {}
 
 
 ## Fills empty places on the board, so a new farm starts with three orders.
@@ -39,6 +50,39 @@ func is_open(index: int) -> bool:
 
 func seconds_left(index: int) -> int:
 	return maxi(0, ceili(list[index]["opens_at"] - Time.get_unix_time_from_system()))
+
+
+## Makes the order for a new day, and returns whether it did. Turning the clock back gives none.
+func renew_daily(level: int, plots: int, capacity: int) -> bool:
+	if not Unlocks.has(level, DAILY_LEVEL) or DailyReward.today() <= daily.get("day", ""):
+		return false
+	var kinds := Rewards.best_crops(true)
+	if kinds.size() < DAILY_KINDS:
+		return false
+	kinds.shuffle()
+	var total := maxf(DAILY_LEAST, minf(plots * DAILY_PLOTS, capacity * DAILY_BARN))
+	var each := ceili(total / DAILY_KINDS)
+	var wants: Dictionary[StringName, int] = {}
+	var gold := 0
+	var xp := 0
+	for id: StringName in kinds.slice(0, DAILY_KINDS):
+		wants[id] = each
+		gold += each * Prices.CROPS[id]
+		# Like the others, only the gold grows with the farm.
+		xp += mini(each, 10) * Experience.CROPS[id]
+	daily = {"day": DailyReward.today(), "is_done": false, "from": NEIGHBORS.pick_random(), "wants": wants,
+		"gold": ceili(gold * DAILY_PAY), "xp": ceili(xp * XP), "opens_at": 0.0}
+	changed.emit()
+	return true
+
+
+func has_daily() -> bool:
+	return daily.get("day", "") == DailyReward.today() and not daily["is_done"]
+
+
+func finish_daily() -> void:
+	daily["is_done"] = true
+	changed.emit()
 
 
 static func can_fill(order: Dictionary, barn: Barn) -> bool:
@@ -57,6 +101,9 @@ func wanted() -> Dictionary[StringName, int]:
 		if is_open(index):
 			for id: StringName in list[index]["wants"]:
 				total[id] = total.get(id, 0) + list[index]["wants"][id]
+	if has_daily():
+		for id: StringName in daily["wants"]:
+			total[id] = total.get(id, 0) + daily["wants"][id]
 	return total
 
 
@@ -72,11 +119,20 @@ func swap(index: int, level: int) -> void:
 
 
 func to_save() -> Dictionary:
-	return {"orders": list}
+	return {"orders": list, "order_of_day": daily}
 
 
 func restore(data: Dictionary) -> void:
 	list.clear()
+	daily = data.get("order_of_day", {}).duplicate()
+	if not daily.is_empty():
+		var asked: Dictionary[StringName, int] = {}
+		for id: String in daily["wants"]:
+			if Prices.CROPS.has(id):
+				asked[StringName(id)] = int(daily["wants"][id])
+		daily["wants"] = asked
+		daily["gold"] = int(daily["gold"])
+		daily["xp"] = int(daily["xp"])
 	for saved: Dictionary in data.get("orders", []):
 		var wants: Dictionary[StringName, int] = {}
 		for id: String in saved["wants"]:

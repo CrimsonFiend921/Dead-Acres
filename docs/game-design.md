@@ -89,6 +89,9 @@ original. Nothing from the original game is reused.
 - **Order board:** once placed, it holds three orders for a mix of the player's five best crops, paying
   1.5 times their price and half their XP again. Orders never run out of time,
   can be swapped for free, and a new one comes an hour after each is filled.
+- **Order of the day:** from level 8 the order board also has one large order every day, until
+  midnight, for five kinds of crops at once. It asks for about 60% of what the plots hold, but
+  never more than half of the barn, and pays three times the price of the crops and 2 brains.
 - **Shop:** a free building that every farm gets one of. A tap on it sells seeds in packs of 5 (1, 5 or 10 packs at a time, or up to 100 on a farm larger than 10 x 10), houses, fences, plants and
   decorations. Seeds go to the Seeds menu and things to place go to the Building
   menu. The tutorial has new players put it up after their first sale, and whatever leads
@@ -641,9 +644,9 @@ XP of an invasion there and one brain. Nothing is ever lost.
 
 ### Personalities
 
-Every zombie rises with one of nine, for good (`scripts/natures.gd`): Brave, Lazy,
+Every zombie rises with one of nine (`scripts/natures.gd`): Brave, Lazy,
 Quick, Hungry, Grumpy, Dreamy, Busy, Lucky and Tough. Older zombies get one when the
-farm is opened.
+farm is opened. For 15 brains a zombie draws one of the other eight.
 
 ### From level 1 to 100
 

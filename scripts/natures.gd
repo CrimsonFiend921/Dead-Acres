@@ -1,6 +1,6 @@
 class_name Natures
 extends RefCounted
-## The personality a zombie rises from the grave with. It never changes. The numbers
+## The personality a zombie rises from the grave with. For a few brains it draws another. The numbers
 ## work like those of a mutation, and the others are looked up where they matter.
 
 const ALL: Dictionary[StringName, Dictionary] = {
@@ -16,8 +16,13 @@ const ALL: Dictionary[StringName, Dictionary] = {
 }
 
 
-static func pick() -> StringName:
-	return ALL.keys().pick_random()
+## What another one costs, in brains.
+const PRICE := 15
+
+
+## Never the one it has.
+static func pick(but: StringName = &"") -> StringName:
+	return ALL.keys().filter(func(id: StringName) -> bool: return id != but).pick_random()
 
 
 ## What a nature does to this, or `otherwise` if it has nothing to do with it.

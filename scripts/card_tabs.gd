@@ -45,13 +45,13 @@ static func rows_of_cards() -> HFlowContainer:
 	return rows
 
 
-## Adds a tab with cards.
-func add_tab(tab: String, cards: Array[PictureCard]) -> void:
+## Adds a tab with cards. `scrolls` is for a page that gets more of them later.
+func add_tab(tab: String, cards: Array[PictureCard], scrolls := false) -> void:
 	var page := rows_of_cards()
 	for card in cards:
 		page.add_child(card)
 	var rows := ceili(float(cards.size()) / COLUMNS)
-	if rows <= MOST_ROWS:
+	if rows <= MOST_ROWS and not scrolls:
 		add_page(tab, page)
 		return
 	for card in cards:

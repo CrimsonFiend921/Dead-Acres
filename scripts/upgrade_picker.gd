@@ -4,7 +4,7 @@ extends CardTabs
 ## chooses something, and the Buy button buys it.
 
 ## `id` is a size of the land, a soil, an upgrade in Upgrades, a barn or one of the Knacks,
-## by the names they have in Unlocks. `count` is only for soil: how many plots.
+## by the names they have in Unlocks, or TRAIN with the place of a zombie in the army. `count` is only for soil: how many plots.
 signal bought(id: StringName, count: int)
 
 const LAND_TAB := "Land"
@@ -12,6 +12,7 @@ const SOIL_TAB := "Soil"
 const FARMER_TAB := "Farmer"
 const BUILDINGS_TAB := "Buildings"
 const ZOMBIES_TAB := "Zombies"
+const TRAIN := "train_"
 const LAND_PICTURE := preload("res://assets/sprites/hud/reward_land.png")
 const ABOUT_HEIGHT := 88.0
 
@@ -27,10 +28,15 @@ class Standing:
 	var buildings: Dictionary[StringName, int] = {}
 	## Or -1 without one.
 	var barn_level := -1
+	## The whole army, or nobody while there is no training yet.
+	var zombies: Array[Zombie] = []
 
 
 var _now := Standing.new()
 var _cards: Dictionary[StringName, PictureCard] = {}
+## One for every zombie, in the order of the army.
+var _trainees: Array[PictureCard] = []
+var _trained: Array[Zombie] = []
 var _about := HudStyle.paragraph("", 32, WIDTH)
 
 
@@ -69,7 +75,7 @@ func _add_cards(tab: String, ids: Array, make: Callable) -> void:
 		_cards[id] = make.call(id)
 		make_choice(id, _cards[id])
 		cards.append(_cards[id])
-	add_tab(tab, cards)
+	add_tab(tab, cards, tab == ZOMBIES_TAB)
 
 
 ## Shows what comes next for everything.
@@ -104,10 +110,55 @@ func refresh(now: Standing) -> void:
 		if id in Soil.IDS and _level_of(id) <= now.level and _ready_plots(id) == 0:
 			_cards[id].set_note("1 plot" if _has_plots(id) == 1 else "%d plots" % _has_plots(id))
 			_cards[id].set_enabled(false)
-	if has_grown or not chosen.is_empty() and (_cards[chosen].disabled or not _cards[chosen].visible):
+	_show_trainees()
+	if _is_training(chosen):
+		choose(chosen if _trainee(chosen) and _trainee(chosen).training_price() > 0 else &"")
+	elif has_grown or not chosen.is_empty() and (_cards[chosen].disabled or not _cards[chosen].visible):
 		choose(&"")
 	else:
 		show_choice()
+
+
+## Everybody in the army can be trained here, one after the other.
+func _show_trainees() -> void:
+	if _trained != _now.zombies:
+		for card in _trainees:
+			_cards_page().remove_child(card)
+			card.queue_free()
+		_trainees.clear()
+		for id: StringName in _choices.keys().filter(_is_training):
+			_choices.erase(id)
+		_trained = _now.zombies.duplicate()
+		for index in _trained.size():
+			var card := PictureCard.new(_trained[index].title(), ZombieTypes.portrait.bind(_trained[index].type))
+			card.mouse_filter = MOUSE_FILTER_PASS
+			make_choice(StringName(TRAIN + str(index)), card)
+			_cards_page().add_child(card)
+			_trainees.append(card)
+	for index in _trained.size():
+		var price := _trained[index].training_price()
+		_trainees[index].text = _trained[index].title()
+		_trainees[index].set_badge(_trained[index].training)
+		_trainees[index].set_enabled(price > 0)
+		if price > 0:
+			_trainees[index].set_price(price)
+			_trainees[index].set_pale(_now.gold < price)
+		else:
+			_trainees[index].set_note("Complete")
+
+
+func _cards_page() -> Node:
+	return _cards[Knacks.ZOMBIES[0]].get_parent()
+
+
+static func _is_training(id: StringName) -> bool:
+	return String(id).begins_with(TRAIN)
+
+
+## The zombie a training is for, or null once it is gone.
+func _trainee(id: StringName) -> Zombie:
+	var index := int(String(id).trim_prefix(TRAIN))
+	return _trained[index] if index < _trained.size() else null
 
 
 func _show_offer(id: StringName) -> void:
@@ -132,7 +183,12 @@ func show_choice() -> void:
 	if chosen.is_empty():
 		bar.explain(_explain())
 		return
-	if Land.is_land(chosen):
+	if _is_training(chosen):
+		var zombie := _trainee(chosen)
+		_say("%s: training %d of %d.\nEach adds %d%% health and damage." % [zombie.title(), zombie.training + 1,
+			Zombie.training_limit, roundi(Zombie.TRAINING_BONUS * 100.0)])
+		bar.offer("Training", zombie.training_price(), _now.gold)
+	elif Land.is_land(chosen):
 		_say(Land.about(_now.farm_size, _size_of(chosen)))
 		bar.offer(Land.title(_size_of(chosen)), _price_of(chosen), _now.gold)
 	elif chosen in Soil.IDS:

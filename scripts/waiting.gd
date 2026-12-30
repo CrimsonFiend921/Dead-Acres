@@ -34,6 +34,7 @@ func lines() -> Array[Dictionary]:
 	if farm._has(&"order_board"):
 		var orders := range(farm.orders.list.size()).filter(func(index: int) -> bool:
 			return farm.orders.is_open(index) and Orders.can_fill(farm.orders.list[index], farm.barn)).size()
+		orders += int(farm.orders.has_daily() and Orders.can_fill(farm.orders.daily, farm.barn))
 		if orders > 0:
 			_add(list, Structure.texture(&"order_board"), "Orders you can fill: %d" % orders, func() -> void: farm._order_panel.open(farm.orders, farm.barn))
 	var rewards := farm.goals.reached().size() + farm.challenges.waiting() + farm.event.waiting()

@@ -316,6 +316,7 @@ func _ready() -> void:
 	_barn_panel.sold_everything.connect(_sell_everything)
 	_barn_panel.upgrade_pressed.connect(_upgrade_barn)
 	_order_panel.fill_pressed.connect(_fill_order)
+	_order_panel.daily_pressed.connect(_fill_daily_order)
 	_order_panel.swap_pressed.connect(func(index: int) -> void:
 		orders.swap(index, experience.level)
 		_order_panel.refresh(barn)
@@ -334,6 +335,7 @@ func _ready() -> void:
 	_zombie_panel.wake_pressed.connect(_keeper.wake)
 	_zombie_panel.release_pressed.connect(_keeper.release)
 	_zombie_panel.hat_pressed.connect(_change_hat)
+	_zombie_panel.nature_pressed.connect(_keeper.change_nature)
 	_zombie_panel.train_pressed.connect(_keeper.train)
 	_zombie_panel.name_given.connect(func() -> void:
 		army.changed.emit()
@@ -830,6 +832,9 @@ func _renew_crop_of_day() -> void:
 		if _guide.is_done and _invasion == null:
 			_hint.text = "Crop of the day: %s! It sells for twice as much today." % CROPS[crop_of_day.crop]
 			_guide.suggest(&"crop_of_day")
+	if _has(&"order_board") and barn and orders.renew_daily(experience.level, plots.size(), barn.capacity()):
+		_guide.suggest(&"order_of_day")
+		_saver.save_soon()
 	if Prices.special == crop_of_day.now():
 		return
 	Prices.special = crop_of_day.now()
@@ -1016,10 +1021,26 @@ func _upgrade_barn() -> void:
 	_saver.save_soon()
 
 
+## Pays like the others, with brains on top.
+func _fill_daily_order() -> void:
+	if not orders.has_daily() or not Orders.can_fill(orders.daily, barn):
+		return
+	inventory.add_brains(Orders.DAILY_BRAINS)
+	var order := orders.daily
+	orders.finish_daily()
+	_deliver(order)
+	_throw_confetti()
+
+
 func _fill_order(index: int) -> void:
 	var order := orders.list[index]
 	if not Orders.can_fill(order, barn):
 		return
+	orders.finish(index, experience.level)
+	_deliver(order)
+
+
+func _deliver(order: Dictionary) -> void:
 	for id: StringName in order["wants"]:
 		barn.take(id, order["wants"][id])
 	var pay: int = order["gold"]
@@ -1029,7 +1050,6 @@ func _fill_order(index: int) -> void:
 	records.add(&"orders_filled")
 	var xp := _boosted_xp(order["xp"])
 	_hint.text = "%s says thanks! +%d gold, +%d XP" % [order["from"], pay, xp]
-	orders.finish(index, experience.level)
 	_order_panel.refresh(barn)
 	_gain_xp(xp)
 	_saver.save_soon()
@@ -2137,6 +2157,8 @@ func _show_upgrades() -> void:
 	now.soils = _care.soils()
 	now.knacks = knacks
 	now.barn_level = barn.level if barn else -1
+	if experience.level >= Unlocks.level_of(Zombie.TRAINING):
+		now.zombies = army.zombies.duplicate()
 	for cell in structures:
 		var structure := structures[cell]
 		if cell == structure.cells.position and Upgrades.ALL.has(structure.id) and structure.level < Upgrades.TOP:
@@ -2147,7 +2169,11 @@ func _show_upgrades() -> void:
 
 ## Buys something in the Upgrade menu.
 func _improve(id: StringName, count: int) -> void:
-	if Land.is_land(id):
+	if UpgradePicker._is_training(id):
+		var zombie := _upgrades._trainee(id)
+		if zombie in army.zombies:
+			_keeper.train(zombie)
+	elif Land.is_land(id):
 		_expand()
 	elif id in Soil.IDS:
 		_care.improve_whole_farm(Soil.IDS.find(id), count)

@@ -125,7 +125,20 @@ func train(zombie: Zombie) -> void:
 		return
 	zombie.training += 1
 	Sound.play("wake")
+	if farm._zombie_panel.visible:
+		refresh_panel()
+	farm.army.changed.emit()
+	farm._saver.save_soon()
+
+
+## Draws another personality for some brains.
+func change_nature(zombie: Zombie) -> void:
+	if not farm.inventory.spend_brains(Natures.PRICE):
+		return
+	zombie.nature = Natures.pick(zombie.nature)
+	Sound.play("wake")
 	refresh_panel()
+	farm._show_inventory()
 	farm.army.changed.emit()
 	farm._saver.save_soon()
 

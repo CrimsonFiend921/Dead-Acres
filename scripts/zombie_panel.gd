@@ -8,6 +8,7 @@ signal job_pressed(zombie: Zombie)
 signal wake_pressed(zombie: Zombie)
 signal hat_pressed(zombie: Zombie)
 signal train_pressed(zombie: Zombie)
+signal nature_pressed(zombie: Zombie)
 signal release_pressed(zombie: Zombie)
 signal name_given
 
@@ -28,7 +29,9 @@ var _stars := StarRow.new(46)
 var _stats := HudStyle.label("", 36)
 var _about := HudStyle.paragraph("", 34, TEXT_WIDTH)
 var _job := HudStyle.button("", Vector2(TEXT_WIDTH, 96), 34)
-var _hat := HudStyle.button("", Vector2(TEXT_WIDTH, 96), 34, HudStyle.PANEL)
+var _hat := HudStyle.button("", Vector2(TEXT_WIDTH / 2.0 - 8.0, 104), 34, HudStyle.PANEL)
+var _nature := HudStyle.button("", Vector2(TEXT_WIDTH / 2.0 - 8.0, 104), 34, HudStyle.PANEL)
+var _is_sure_of_nature := false
 var _train := HudStyle.button("", Vector2(TEXT_WIDTH, 124), 34, HudStyle.SELECTED)
 var _wake := HudStyle.button("", Vector2(TEXT_WIDTH, 96), 36, HudStyle.SELECTED)
 var _feed_title := HudStyle.paragraph("", 32, TEXT_WIDTH)
@@ -69,7 +72,15 @@ func _init() -> void:
 	rows.add_child(_wake)
 	rows.add_child(_train)
 	rows.add_child(_job)
-	rows.add_child(_hat)
+	var pair := HBoxContainer.new()
+	pair.add_theme_constant_override("separation", 16)
+	for half: Button in [_hat, _nature]:
+		half.size_flags_horizontal = SIZE_EXPAND_FILL
+	pair.add_child(_hat)
+	pair.add_child(_nature)
+	rows.add_child(pair)
+	_nature.name = "Personality"
+	_nature.pressed.connect(_ask_nature)
 	rows.add_child(_feed_title)
 	_meals.columns = 3
 	_meals.add_theme_constant_override("h_separation", 6)
@@ -100,6 +111,7 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 func open(zombie: Zombie, barn: Barn, brains: int) -> void:
 	_zombie = zombie
 	_is_sure = false
+	_is_sure_of_nature = false
 	_name.text = zombie.name
 	refresh(barn, brains)
 	popup()
@@ -142,7 +154,11 @@ func refresh(barn: Barn, brains: int) -> void:
 	_job.text = ("Helping: %s" if _zombie.is_helping else "Off duty. %s") % about["job"]
 	_job.add_theme_font_size_override("font_size", HudStyle.fitting_size(_job.text, 34, TEXT_WIDTH - 60.0))
 	HudStyle.style_button(_job, HudStyle.GO if _zombie.is_helping else HudStyle.PANEL)
-	_hat.text = "Hat: %s. Tap to change" % (Outfit.CLOTHES[_zombie.hat]["title"].to_lower() if not _zombie.hat.is_empty() else "none")
+	_hat.text = "Hat: %s\nTap to change" % (Outfit.CLOTHES[_zombie.hat]["title"].to_lower() if not _zombie.hat.is_empty() else "none")
+	_hat.add_theme_font_size_override("font_size", 30)
+	_nature.add_theme_font_size_override("font_size", 30)
+	_nature.text = "Tap again to pay\n%d brains" % Natures.PRICE if _is_sure_of_nature else "New personality\n%d brains" % Natures.PRICE
+	_nature.disabled = brains < Natures.PRICE
 	if _zombie.meal.is_empty():
 		_feed_title.text = "Feed it a crop from the barn, for the next invasion:"
 	else:
@@ -183,6 +199,15 @@ func _rename() -> void:
 func dismiss() -> void:
 	_rename()
 	super()
+
+
+## The old one is gone for good, so it takes two taps.
+func _ask_nature() -> void:
+	_is_sure_of_nature = not _is_sure_of_nature
+	if _is_sure_of_nature:
+		_nature.text = "Tap again to pay\n%d brains" % Natures.PRICE
+	else:
+		nature_pressed.emit(_zombie)
 
 
 ## Letting go can't be undone, so it takes two taps.
