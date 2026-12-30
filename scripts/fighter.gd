@@ -20,6 +20,7 @@ const ANGER := 1.6
 ## Seconds of fighting until a zombie can use its special move.
 const CHARGE_SECONDS := 9.0
 const SHIELD := 0.5
+const GHOST_EVERY := 3
 ## The part of thrown things that gets past a shield.
 const PAST_SHIELD := 0.35
 const SHIELD_PICTURE := preload("res://assets/sprites/effects/barrel_lid.png")
@@ -62,6 +63,11 @@ var charge_rate := 1.0
 ## Seconds left of the pumpkin shield, and of sleeping in a spore cloud.
 var shield := 0.0
 var sleep := 0.0
+## Seconds in which it is too scared to hit hard.
+var scare := 0.0
+## Every so many hits go right through it, or 0.
+var misses_every := 0
+var _hits_taken := 0
 
 var _sprite := AnimatedSprite2D.new()
 var _bubble := Sprite2D.new()
@@ -105,6 +111,7 @@ static func from_zombie(of: Zombie, at_night: bool) -> Fighter:
 		stats["damage"] *= 1.5
 	var fighter := Fighter.new(of.type, 1.9, stats)
 	fighter.zombie = of
+	fighter.misses_every = GHOST_EVERY if of.type == &"wisp" else 0
 	fighter.armor = 0.67 if of.type == &"punkin" else 1.0
 	if not of.meal.is_empty():
 		fighter.armor *= ZombieTypes.MEALS[of.meal].get("armor", 1.0)
@@ -189,6 +196,7 @@ func act(delta: float, enemies: Array[Fighter]) -> void:
 	_hits_in -= delta
 	anger = maxf(0.0, anger - delta)
 	shield = maxf(0.0, shield - delta)
+	scare = maxf(0.0, scare - delta)
 	if sleep > 0.0:
 		sleep -= delta
 		_sprite.modulate = SLEEP_TINT if sleep > 0.0 else Color.WHITE
@@ -251,6 +259,9 @@ func wake() -> void:
 ## Returns how much health that cost.
 func take_damage(amount: float, is_thrown := false) -> float:
 	if is_down:
+		return 0.0
+	_hits_taken += 1
+	if misses_every > 0 and _hits_taken % misses_every == 0:
 		return 0.0
 	if is_thrown and has_shield:
 		amount *= PAST_SHIELD

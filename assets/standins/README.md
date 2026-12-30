@@ -31,6 +31,8 @@ Drawn by code, so there is no file yet:
 | `scripts/rival_yard.gd` | 2400 x 1350, see `../backdrops/README.md` | The three neighbors' farms for a phone on its side |
 | `scripts/rival_yard.gd` | 2160 x 4800 and 2400 x 1350 | Captain Brack's swamp, `yard_brack.webp` and `yard_brack_wide.webp` |
 | Mutated zombies, `scripts/farm_zombie.gd` | Like `../sprites/zombies/*.png` | Now each zombie is tinted and wears the crop on its head |
+| `../sprites/zombies/wisp_*.png`, `portrait_wisp.png` | About 260 x 240 | Wisp, poses made from one drawing |
+| `../sprites/buildings/zombie_hotel.png` | 640 x 776 | Zombie hotel on 3 x 3 fields |
 
 The woman's `joy_1` is not used, because her fork changes hands.
 

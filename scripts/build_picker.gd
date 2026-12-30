@@ -16,7 +16,7 @@ const SHOP := &"shop"
 ## These cost nothing, and a farm has only one barn and one shop.
 const FREE: Array[StringName] = [PLOT, FIELD, BARN, SHOP]
 const TABS: Dictionary[String, Array] = {
-	"Farm": [PLOT, FIELD, BARN, SHOP, &"grave", &"silo", &"well", &"order_board", &"kitchen", &"greenhouse", &"wheelbarrow", &"windmill"],
+	"Farm": [PLOT, FIELD, BARN, SHOP, &"grave", &"silo", &"well", &"order_board", &"kitchen", &"greenhouse", &"wheelbarrow", &"windmill", &"zombie_hotel"],
 	"Fences": [&"fence", &"gate", &"corner", &"corner_back", &"corner_side", SentryFence.ID],
 	"Plants": [&"flowers", &"bush", &"oak_tree", &"dead_tree", &"topiary"],
 	"Decor": [&"farmhouse", &"scarecrow", &"hay_bale", &"sign", &"rock",

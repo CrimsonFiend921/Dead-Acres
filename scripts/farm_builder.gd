@@ -5,7 +5,7 @@ extends RefCounted
 ## A second one of these on the farm does nothing more.
 ## Several plots at once, for large farms.
 const FIELD_SPAN := Vector2i(4, 4)
-const ONE_IS_ENOUGH: Array[StringName] = [&"windmill", &"wheelbarrow", SentryFence.ID]
+const ONE_IS_ENOUGH: Array[StringName] = [&"windmill", &"wheelbarrow", SentryFence.ID, Structure.HOTEL]
 
 var farm: Farm
 
@@ -240,7 +240,7 @@ func place_structure(cells: Rect2i) -> void:
 	add_structure(farm.placing, cells, _is_flipped)
 	farm.structures[cells.position].level = farm.inventory.take_level(farm.placing)
 	farm.inventory.use(farm.placing)
-	if farm.placing in [SentryFence.ID, &"wheelbarrow"]:
+	if farm.placing in [SentryFence.ID, &"wheelbarrow", Structure.HOTEL]:
 		farm._guide.suggest(farm.placing)
 	Sound.play("place")
 	farm._farmer.work_by(cells, &"celebrate")

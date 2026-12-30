@@ -500,6 +500,39 @@
       ],
       "fps": 6,
       "loop": false
+    },
+    "wisp_emerge": {
+      "frames": [
+        "zombies/wisp_emerge_1.png",
+        "zombies/wisp_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "wisp_idle": {
+      "frames": [
+        "zombies/wisp_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "wisp_walk": {
+      "frames": [
+        "zombies/wisp_walk_1.png",
+        "zombies/wisp_walk_2.png",
+        "zombies/wisp_walk_3.png",
+        "zombies/wisp_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "wisp_attack": {
+      "frames": [
+        "zombies/wisp_attack_1.png",
+        "zombies/wisp_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
     }
   },
   "crop_stages": {
@@ -2131,6 +2164,61 @@
       "width": 283,
       "height": 147,
       "category": "terrain"
+    },
+    "zombies/wisp_idle.png": {
+      "width": 138,
+      "height": 167,
+      "category": "zombies"
+    },
+    "zombies/wisp_walk_1.png": {
+      "width": 138,
+      "height": 159,
+      "category": "zombies"
+    },
+    "zombies/wisp_walk_2.png": {
+      "width": 145,
+      "height": 172,
+      "category": "zombies"
+    },
+    "zombies/wisp_walk_3.png": {
+      "width": 138,
+      "height": 162,
+      "category": "zombies"
+    },
+    "zombies/wisp_walk_4.png": {
+      "width": 134,
+      "height": 170,
+      "category": "zombies"
+    },
+    "zombies/wisp_attack_1.png": {
+      "width": 149,
+      "height": 145,
+      "category": "zombies"
+    },
+    "zombies/wisp_attack_2.png": {
+      "width": 151,
+      "height": 169,
+      "category": "zombies"
+    },
+    "zombies/wisp_emerge_1.png": {
+      "width": 157,
+      "height": 81,
+      "category": "zombies"
+    },
+    "zombies/wisp_emerge_2.png": {
+      "width": 151,
+      "height": 123,
+      "category": "zombies"
+    },
+    "zombies/wisp_grave.png": {
+      "width": 172,
+      "height": 59,
+      "category": "zombies"
+    },
+    "zombies/portrait_wisp.png": {
+      "width": 90,
+      "height": 190,
+      "category": "zombies"
     }
   },
   "feet": {
@@ -2657,6 +2745,42 @@
     "zombies/beamer_emerge_2.png": [
       81.0,
       131
+    ],
+    "zombies/wisp_idle.png": [
+      63.0,
+      164
+    ],
+    "zombies/wisp_walk_1.png": [
+      63.0,
+      156
+    ],
+    "zombies/wisp_walk_2.png": [
+      66.0,
+      169
+    ],
+    "zombies/wisp_walk_3.png": [
+      63.0,
+      159
+    ],
+    "zombies/wisp_walk_4.png": [
+      61.0,
+      167
+    ],
+    "zombies/wisp_attack_1.png": [
+      74.0,
+      142
+    ],
+    "zombies/wisp_attack_2.png": [
+      66.0,
+      166
+    ],
+    "zombies/wisp_emerge_1.png": [
+      71.0,
+      78
+    ],
+    "zombies/wisp_emerge_2.png": [
+      68.0,
+      120
     ]
   }
 }

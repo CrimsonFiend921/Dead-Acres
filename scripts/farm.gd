@@ -84,6 +84,8 @@ const HARVEST_WAVE := 0.07
 ## The chance for a golden crop, and what it pays on top, compared with a plain one.
 const GOLDEN_CHANCE := 0.02
 const GOLDEN_PRICE := 10
+## With Wisp on the field they come up more often.
+const WISP_LUCK := 1.5
 ## With a wheelbarrow, one crop in so many brings another.
 const WHEELBARROW_EVERY := 5
 ## Someone this close in front of a crop hides it.
@@ -186,6 +188,7 @@ var _ask_panel := AskPanel.new()
 var _results_panel := ResultsPanel.new()
 var _teams_panel := TeamsPanel.new()
 var _errands_panel := ErrandsPanel.new()
+var _moon_panel := MoonPanel.new()
 var _soil_panel := SoilPanel.new()
 var _settings_panel := SettingsPanel.new()
 var _records_panel := RecordsPanel.new()
@@ -330,6 +333,7 @@ func _ready() -> void:
 	_raid.invade_pressed.connect(_keeper.invade)
 	_raid.teams_pressed.connect(_keeper.show_teams)
 	_zombies.errands_pressed.connect(_keeper.show_errands)
+	_moon_panel.chosen.connect(_confirm_new_farm)
 	_errands_panel.send_pressed.connect(_keeper.send_errand)
 	_errands_panel.send_all_pressed.connect(_keeper.send_all_errands)
 	_teams_panel.team_pressed.connect(_keeper.send_team)
@@ -355,7 +359,7 @@ func _ready() -> void:
 			if dialog.visible:
 				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
 	_settings_panel.closed.connect(_apply_tutorials)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _errands_panel, _soil_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _errands_panel, _moon_panel, _soil_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
 		_hud.add_child(dialog)
 	_add_guide()
 	inventory.changed.connect(_show_inventory)
@@ -611,6 +615,7 @@ func _show_seed() -> void:
 
 ## Updates every place that shows gold or what the player owns.
 func _show_inventory() -> void:
+	army.capacity = Barn.LEVELS[barn_level]["army"] + (Structure.HOTEL_ROOM if _has(Structure.HOTEL) else 0)
 	_gold.show_amount(inventory.gold)
 	_brains.show_amount(inventory.brains)
 	# The menus catch up when they open, or when the farmer is done.
@@ -630,7 +635,6 @@ func _show_inventory() -> void:
 
 ## Updates the menus and who strolls around the farm.
 func _show_army() -> void:
-	army.capacity = Barn.LEVELS[barn_level]["army"]
 	_show_inventory()
 	_zompedia.refresh(army)
 	for zombie: Zombie in _walkers.keys():
@@ -817,7 +821,7 @@ func _renew_crop_of_day() -> void:
 func _apply_perks() -> void:
 	Rewards.level = experience.level
 	Zombie.training_limit = Zombie.MOST_TRAINING + int(Perks.total(Perks.CHEST, experience.level))
-	Zombie.farm_strength = Perks.total(Perks.STRENGTH, experience.level)
+	Zombie.farm_strength = Perks.total(Perks.STRENGTH, experience.level) + NewFarm.gift_bonus(NewFarm.STRENGTH, records)
 	if barn:
 		barn.extra_room = roundi(Perks.total(Perks.ROOM, experience.level))
 		barn.land_room = Land.room(farm_size)
@@ -1201,16 +1205,26 @@ func _tell_about_new_farm() -> void:
 			text + "At level %d you can begin again under a harvest moon. You are at level %d." % [Experience.MAX_LEVEL, experience.level])
 		return
 	_ask_panel.ask("New farm", NewFarm.PICTURE,
-		text + "You begin again at level 1, with an empty farm. Your trophies, clothes, records and crop mastery stay, and your best zombie comes along.",
+		text + "You begin again at level 1, with an empty farm. Your trophies, clothes, records and crop mastery stay, and your best zombie comes along. You also choose a gift from the moon.",
 		"Begin a new farm", func() -> void:
 			# The first question is still closing.
 			await get_tree().create_timer(0.2).timeout
-			_ask_panel.ask("Are you sure?", NewFarm.PICTURE, "Your buildings, land, gold, brains and the other zombies stay behind. This can't be undone.",
-				"Yes, leave this farm", _begin_new_farm, true, HudStyle.STOP))
+			if NewFarm.gifts_left(records).is_empty():
+				_confirm_new_farm(&"")
+			else:
+				_moon_panel.open(records))
 
 
-func _begin_new_farm() -> void:
-	var data := NewFarm.save_of(self)
+## `gift` is what the player wants from the moon, or empty if there is nothing left to choose.
+func _confirm_new_farm(gift: StringName) -> void:
+	_moon_panel.dismiss()
+	await get_tree().create_timer(0.2).timeout
+	_ask_panel.ask("Are you sure?", NewFarm.PICTURE, "Your buildings, land, gold, brains and the other zombies stay behind. This can't be undone.",
+		"Yes, leave this farm", _begin_new_farm.bind(gift), true, HudStyle.STOP)
+
+
+func _begin_new_farm(gift: StringName) -> void:
+	var data := NewFarm.save_of(self, gift)
 	_is_erased = true
 	SaveFile.write(data)
 	get_tree().reload_current_scene()
@@ -1844,6 +1858,7 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 		if well != Ground.NO_CELL:
 			plot.grow_seconds *= Neighbors.WELL_TIME[structures[well].level]
 		plot.grow_seconds *= 1.0 - Perks.total(Perks.GROWTH, experience.level)
+		plot.grow_seconds *= 1.0 - NewFarm.gift_bonus(NewFarm.GROWTH, records)
 		plot.grow_seconds *= Mastery.time(seed_id, records)
 		if army.has_helper(&"sprig"):
 			plot.grow_seconds *= SPRIG_TIME
@@ -1860,7 +1875,7 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 			_match_neighbors(cell)
 			_use_seed(plot.crop_id)
 			crops_planted += 1
-			plot.is_golden = randf() < golden_chance * Soil.GOLDEN_TIMES[plot.soil]
+			plot.is_golden = randf() < golden_chance * Soil.GOLDEN_TIMES[plot.soil] * (WISP_LUCK if army.has_helper(&"wisp") else 1.0)
 		Plot.State.PLANTED, Plot.State.GROWING:
 			_hint.text = "%s ripe in %s. Dig it up with Tools." % [
 				crop_name, PlotSign.brief_time(plot.seconds_left())]

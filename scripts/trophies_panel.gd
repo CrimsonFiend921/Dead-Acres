@@ -5,10 +5,10 @@ extends Dialog
 signal place_pressed(metal: StringName)
 
 const COLUMNS := 3
-const PLACE_SIZE := Vector2(296, 316)
-const CUP_SIZE := Vector2(180, 128)
+const PLACE_SIZE := Vector2(296, 296)
+const CUP_SIZE := Vector2(170, 112)
 const SHELF_HEIGHT := 18.0
-const PER_PAGE := 9
+const PER_PAGE := 12
 
 var _shelves := VBoxContainer.new()
 var _count := HudStyle.label("", 34)

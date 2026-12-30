@@ -82,6 +82,7 @@ const STRUCTURES: Dictionary[StringName, int] = {
 	&"wheelbarrow": 4000,
 	&"sentry_fence": 5000,
 	&"windmill": 12000,
+	&"zombie_hotel": 1500000,
 	&"topiary": 3000,
 	&"golden_shambo": 50000,
 }

@@ -40,6 +40,8 @@ const BITE := 4.0
 const BIG_POP := 1.2
 const AMBUSH := 2.0
 const DAZZLE_SECONDS := 2.0
+const SCARE_SECONDS := 6.0
+const SCARED := 0.5
 ## Parts of the health that Spring rain gives back, and of the harm that heals with every hit.
 const RAIN := 0.25
 const FRESH := 0.5
@@ -347,7 +349,8 @@ func _throw(by: Fighter, target: Fighter) -> void:
 func _land(by: Fighter, target: Fighter) -> void:
 	var was_down := target.is_down
 	var ambush := AMBUSH if by.zombie and by.zombie.type == &"rooty" and target.health == target.most_health else 1.0
-	by.dealt += target.take_damage(by.damage * ambush * randf_range(1.0 - LUCK, 1.0 + LUCK), by.is_far_off())
+	var scared := SCARED if by.scare > 0.0 else 1.0
+	by.dealt += target.take_damage(by.damage * ambush * scared * randf_range(1.0 - LUCK, 1.0 + LUCK), by.is_far_off())
 	if by.zombie and target.is_down and not was_down:
 		Sound.buzz()
 	Sound.play("fall" if target.is_down and not was_down else "hit", 0.15)
@@ -447,6 +450,9 @@ func use_move(by: Fighter) -> void:
 			for hand in hands:
 				if not hand.is_down:
 					hand.sleep = DAZZLE_SECONDS
+		&"wisp":
+			for hand in hands:
+				hand.scare = SCARE_SECONDS
 	by.charge = 0.0
 	moves_used += 1
 	Sound.play("level_up")

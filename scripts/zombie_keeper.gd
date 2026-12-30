@@ -327,8 +327,9 @@ func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 ## Returns what to say about them.
 func _bury(down: Array[Zombie]) -> String:
 	var now := Time.get_unix_time_from_system()
+	var rest := Structure.HOTEL_REST if farm._has(Structure.HOTEL) else 1.0
 	for zombie in down:
-		zombie.back_at = now + ZombieTypes.ALL[zombie.type]["seconds"] * REGROW_TIME * Natures.effect(zombie.nature, "rest")
+		zombie.back_at = now + ZombieTypes.ALL[zombie.type]["seconds"] * REGROW_TIME * rest * Natures.effect(zombie.nature, "rest")
 	return "" if down.is_empty() else "\nThe ones who were knocked out will be back soon."
 
 

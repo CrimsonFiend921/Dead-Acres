@@ -34,6 +34,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"sentry_fence": "Your sentry fence is on guard. Nosy neighbors run from it and drop gold. Look for the coin over it!",
 	&"upgrades": "New: you can upgrade your well, kitchen, greenhouse and sentry fence with gold. Tap one of them when it isn't busy.",
 	&"wheelbarrow": "With a wheelbarrow on your farm, every fifth crop you harvest brings one more, as long as your barn has room.",
+	&"zombie_hotel": "The zombie hotel is open. It has beds for 10 more zombies, and those who were knocked out get up in half the time.",
 	&"natures": "Every zombie has a personality of its own, such as Lazy, Brave or Hungry. Read here what it does.",
 	&"training": "New: train your zombies with gold. Every training makes a zombie tougher and stronger, for good.",
 	&"goals": "Reach these goals as you play, and collect gold and brains for them here.",

@@ -16,6 +16,7 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"grave": {"title": "Grave", "art": "terrain/grave_plot_fresh.png", "scale": Vector2(0.5635, 0.5635), "base": 78.0},
 	&"order_board": {"title": "Order board", "art": "buildings/order_board.png", "scale": Vector2(0.6, 0.6), "base": 33.0},
 	&"sentry_fence": {"title": "Sentry fence", "art": "buildings/sentry_fence.png", "span": Vector2i(2, 2), "scale": Vector2(1.1, 1.1), "base": 128.0},
+	&"zombie_hotel": {"title": "Zombie hotel", "art": "buildings/zombie_hotel.png", "span": Vector2i(3, 3), "scale": Vector2(1.16, 1.16), "base": 200.0},
 	&"wheelbarrow": {"title": "Wheelbarrow", "art": "buildings/wheelbarrow.png", "scale": Vector2(0.62, 0.62), "base": 46.0},
 	&"fence": {"title": "Fence", "art": "decorations/fence_straight.png", "scale": Vector2(0.966, 1.155), "base": 47.0},
 	&"corner": {"title": "Front corner", "art": "decorations/fence_corner.png", "scale": Vector2(0.788, 0.856), "base": 7.0},
@@ -63,12 +64,18 @@ const LIGHTS: Dictionary[StringName, Array] = {
 	&"kitchen": [Vector2(-44, -22), 180.0],
 	&"shop": [Vector2(-108, -28), 300.0, Color(0.55, 1.0, 0.35, 0.6)],
 	&"greenhouse": [Vector2(0, -40), 460.0],
+	&"zombie_hotel": [Vector2(-60, -190), 760.0],
 }
 ## The two halves of a gate between its posts, as parts of the picture's width.
 const GATE_LEAVES := [0.17, 0.5, 0.83]
 ## How narrow an open half looks.
 const GATE_SQUEEZE := 0.7
 const GATE_SECONDS := 0.15
+
+## The largest building: beds for more zombies, and the part of their time that the knocked out need there.
+const HOTEL := &"zombie_hotel"
+const HOTEL_ROOM := 10
+const HOTEL_REST := 0.5
 
 const LIGHT_COLOR := Color(1.0, 0.8, 0.42, 0.6)
 
@@ -82,6 +89,7 @@ const JOBS: Dictionary[StringName, String] = {
 	&"scarecrow": "Harvests around it pay 20% extra gold.",
 	&"windmill": "It grinds the flour, so your kitchens cook 25% faster.",
 	&"wheelbarrow": "It carries bigger harvests: every fifth crop you pick brings one more.",
+	&"zombie_hotel": "It has beds for 10 more zombies, and those who were knocked out get up in half the time.",
 	&"silo": "It makes room for 50 more crops in your barn.",
 }
 ## What the shop says about everything else that does something.

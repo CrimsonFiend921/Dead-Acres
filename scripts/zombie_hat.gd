@@ -6,7 +6,7 @@ extends Sprite2D
 ## Width of each kind's head, compared with the one the hats were drawn for.
 const SIZES: Dictionary[StringName, float] = {
 	&"shambo": 0.72, &"tommy": 0.85, &"corny": 0.5, &"punkin": 0.8, &"shroomy": 0.95, &"brutus": 0.72,
-	&"farmhand": 0.68, &"sprig": 0.85, &"rooty": 0.7, &"cobb": 0.6, &"beamer": 0.75,
+	&"farmhand": 0.68, &"sprig": 0.85, &"rooty": 0.7, &"cobb": 0.6, &"beamer": 0.75, &"wisp": 0.6,
 }
 ## Middle of the top of the head in each picture, in its pixels.
 const HEADS: Dictionary[String, Vector2] = {
@@ -87,6 +87,13 @@ const HEADS: Dictionary[String, Vector2] = {
 	"beamer_walk_4": Vector2(61, 10),
 	"beamer_attack_1": Vector2(56, 11),
 	"beamer_attack_2": Vector2(141, 12),
+	"wisp_idle": Vector2(53, 34),
+	"wisp_walk_1": Vector2(56, 34),
+	"wisp_walk_2": Vector2(79, 34),
+	"wisp_walk_3": Vector2(59, 34),
+	"wisp_walk_4": Vector2(41, 34),
+	"wisp_attack_1": Vector2(37, 36),
+	"wisp_attack_2": Vector2(116, 34),
 }
 
 var _wearer: AnimatedSprite2D

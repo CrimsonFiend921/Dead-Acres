@@ -85,15 +85,17 @@ const LEVELS: Dictionary[StringName, int] = {
 	&"ghost_pepper": 70,
 	&"land_22": 70,
 	&"land_24": 76,
+	&"wisp": 80,
 	&"land_26": 82,
 	&"land_28": 88,
+	&"zombie_hotel": 90,
 	&"land_30": 94,
 	&"land_32": 100,
 }
 
 
 ## New since then, so nobody had them.
-const SINCE: Array[StringName] = [&"sprig", &"rooty", &"cobb", &"beamer", &"brain_berry", &"beet", &"ghost_pepper",
+const SINCE: Array[StringName] = [&"sprig", &"rooty", &"cobb", &"beamer", &"wisp", &"zombie_hotel", &"brain_berry", &"beet", &"ghost_pepper",
 	&"errands", &"brack", &"rich_soil", &"golden_soil", &"boots", &"gloves", &"rake", &"tank", &"soft_graves",
 	&"land_12", &"land_14", &"land_16", &"land_18", &"land_20", &"land_22",
 	&"land_24", &"land_26", &"land_28", &"land_30", &"land_32",

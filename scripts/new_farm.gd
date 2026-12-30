@@ -9,6 +9,17 @@ const XP_BONUS := 0.2
 const MOST_MOONS := 3
 ## Counted in Records, like everything else that stays.
 const MOONS := &"harvest_moons"
+## Every moon also brings one gift of the player's choice, and each of them up to MOST_GIFTS
+## times. Counted in Records too. `step` is what one adds.
+const GOLD := &"moon_gold"
+const GROWTH := &"moon_growth"
+const STRENGTH := &"moon_strength"
+const GIFTS: Dictionary[StringName, Dictionary] = {
+	GOLD: {"title": "Golden moon", "text": "15% more gold for every harvest", "step": 0.15},
+	GROWTH: {"title": "Green moon", "text": "Crops grow 8% faster", "step": 0.08},
+	STRENGTH: {"title": "Wild moon", "text": "Zombies 10% tougher and stronger", "step": 0.1},
+}
+const MOST_GIFTS := 3
 const PICTURE := preload("res://assets/sprites/hud/harvest_moon.png")
 
 
@@ -18,7 +29,17 @@ static func moons(records: Records) -> int:
 
 ## Extra gold for every harvest.
 static func gold_bonus(records: Records) -> float:
-	return GOLD_BONUS * moons(records)
+	return GOLD_BONUS * moons(records) + gift_bonus(GOLD, records)
+
+
+## What all gifts of one kind add up to.
+static func gift_bonus(gift: StringName, records: Records) -> float:
+	return GIFTS[gift]["step"] * mini(records.count(gift), MOST_GIFTS)
+
+
+## The ones the player can still choose.
+static func gifts_left(records: Records) -> Array[StringName]:
+	return GIFTS.keys().filter(func(gift: StringName) -> bool: return records.count(gift) < MOST_GIFTS)
 
 
 ## The part of the usual XP that every level takes.
@@ -41,8 +62,10 @@ static func best_zombie(army: Army) -> Zombie:
 
 
 ## The save of the new farm: what stays, with one more moon.
-static func save_of(farm: Farm) -> Dictionary:
+static func save_of(farm: Farm, gift: StringName) -> Dictionary:
 	farm.records.add(MOONS)
+	if gift in gifts_left(farm.records):
+		farm.records.add(gift)
 	var data := {"guide_done": true, "tips_seen": farm._guide.seen, "grown": farm.army.grown, "mutated": farm.army.mutated}
 	for kept: Dictionary in [farm.records.to_save(), farm.goals.to_save(), farm.trophies.to_save(), farm.outfit.to_save(),
 			farm.daily.to_save(), farm.promo_codes.to_save(), farm.challenges.to_save(), farm.brain_days.to_save()]:

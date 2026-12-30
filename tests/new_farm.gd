@@ -12,15 +12,20 @@ func _initialize() -> void:
 	await shot("nf_early"); farm._ask_panel.dismiss(); await wait(0.3)
 	farm.experience.level = 100; farm._celebrated_level = 100
 	farm._settings_panel.open(); await wait(0.4); await tap("New farm with a bonus"); await wait(0.5); await shot("nf_ask")
-	await click(farm._ask_panel._action.get_global_rect().get_center()); await wait(0.6); await shot("nf_sure")
+	farm.records._counts[&"moon_gold"] = 3
+	await click(farm._ask_panel._action.get_global_rect().get_center()); await wait(0.6); await shot("nf_moon")
+	ok(farm._moon_panel.visible and farm._moon_panel._cards[&"moon_gold"].disabled, "a gift to choose, but no fourth golden moon")
+	await tap("Wild moon"); await wait(0.6); await shot("nf_sure")
 	await click(farm._ask_panel._action.get_global_rect().get_center()); await wait(1.0)
 	farm = current_scene
 	farm.golden_chance = 0.0
 	ok(farm.experience.level == 1 and farm.plots.is_empty() and farm.barn == null and farm.farm_size == 5, "a new farm, size %d" % farm.farm_size)
 	ok(farm.army.zombies.size() == 1 and farm.army.zombies[0].name == "Big Bob" and farm.army.zombies[0].training == 7, "Big Bob came along")
 	ok(farm.records.count(&"harvest_moons") == 1 and farm.records.crop_count(&"corn") == 900 and farm.records.wins_at(&"pete") == 0, "the records stay, the neighbors are fresh")
-	ok(farm.inventory.amount(&"trophy_gold") == 7 and farm.inventory.amount(&"trophy_bronze") == 4 and farm.inventory.gold < 1000, "the trophies too")
+	ok(farm.inventory.amount(&"trophy_gold") == 8 and farm.inventory.amount(&"trophy_bronze") == 4 and farm.inventory.gold < 1000, "the trophies too")
 	ok(farm.experience.to_next(30) == roundi(usual * 0.8 / 10) * 10, "levels take a fifth less XP: %d, not %d" % [farm.experience.to_next(30), usual])
+	ok(farm.records.count(&"moon_strength") == 1 and is_equal_approx(Zombie.farm_strength, 0.1), "zombies are 10% stronger")
+	ok(is_equal_approx(load("res://scripts/new_farm.gd").gold_bonus(farm.records), 0.2 + 0.45), "gold for the moon and for three golden ones")
 	ok(farm.outfit.person == &"woman", "the same farmer")
 	await wait(0.4); await shot("nf_new")
 	farm._saver.save_soon(); farm._saver.save_now()

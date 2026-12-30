@@ -359,8 +359,9 @@ Set in `scripts/zombie_types.gd`.
 | Rooty | 24 | 700 | 2 h | 130 | 24 | Hits an unhurt guard twice as hard | Every tenth harvest gives a seed back |
 | Cobb | 32 | 1000 | 3 h | 115 | 20 | Throws at two guards at once | Harvests and plants |
 | Beamer | 38 | 1500 | 4 h | 210 | 30 | 50% stronger by day | Harvests give 10% more XP |
+| Wisp | 80 | 5000 | 6 h | 200 | 34 | Every third hit goes right through it | Golden crops half again as often |
 
-Sprig, Rooty, Cobb and Beamer never leave their soil. They push it along.
+Sprig, Rooty, Cobb, Beamer and Wisp never leave their soil. They push it along.
 
 The farmhand grows from a seed. Each seed the player buys costs half as much again
 as the one before: 500, 750, 1130, 1690, 2530 and so on. His special move, the
@@ -411,6 +412,7 @@ Starting values, set in `scripts/prices.gd`.
 | Land: 6 x 6 to 10 x 10 | 100, 300, 800, 5000, 15000 |
 | Land: 12, 14, 16, 18, 20, 22 | 50000, 120000, 250000, 450000, 700000, 1000000 |
 | Land: 24, 26, 28, 30, 32 | 1400000, 1900000, 2500000, 3200000, 4000000 |
+| Zombie hotel | 1500000 |
 | Gold Shambo | 50000 |
 | Windmill | 12000 |
 | Sentry fence | 5000 |
@@ -479,6 +481,8 @@ owns always work, and farms from before 0.57.0 keep all that they had reached.
 | 46, 62 | Better greenhouse, best greenhouse |
 | 48, 66 | Better sentry, best sentry |
 | 70 | Ghost pepper |
+| 80 | Wisp |
+| 90 | Zombie hotel |
 | 40, 46, 52, 58, 64, 70 | Land for 12 x 12, 14, 16, 18, 20 and 22 |
 | 76, 82, 88, 94, 100 | Land for 24 x 24, 26, 28, 30 and 32 |
 
@@ -640,7 +644,16 @@ later, `scripts/photo_mode.gd`, `scripts/photos.gd`, `addons/reminders`).
 At level 100 the player can begin again (`scripts/new_farm.gd`). Trophies, clothes,
 records, goals and crop mastery stay, and the best zombie comes along. Every time gives a
 harvest moon: 20% more gold for every harvest and levels that take 20% less XP, up to
-three moons.
+three moons. Every moon, also a later one, also brings one gift of the player's choice
+(`scripts/moon_panel.gd`), each of them up to three times: 15% more gold for every
+harvest, crops that grow 8% faster, or zombies who are 10% tougher and stronger. The
+first moon wins a gold trophy.
+
+### Zombie hotel
+
+One to a farm, from level 90, on 3 x 3 fields. It has beds for 10 more zombies, and
+those who were knocked out get up in half the time. Taking it away sends nobody off, but
+no new zombie rises while the farm is over its limit.
 
 ### Welcome back
 

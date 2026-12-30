@@ -68,6 +68,11 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"ability": "Sunny side: hits half again as hard by day.",
 		"move": "Bright light", "move_text": "dazzles every guard for 2 seconds",
 		"job": "Cheers for you: harvests give 10% more XP."},
+	&"wisp": {"title": "Wisp", "price": 5000, "seconds": 6 * 60 * 60.0, "xp": 220,
+		"health": 200, "damage": 34, "speed": 1.2, "pause": 0.9, "reach": 1.2,
+		"ability": "Half a ghost: every third hit goes right through it.",
+		"move": "Haunt", "move_text": "scares all guards, who hit half as hard for 6 seconds",
+		"job": "Haunts the field: golden crops come up half again as often."},
 }
 
 ## What growing beside a crop can do to a zombie. The numbers multiply its own.
