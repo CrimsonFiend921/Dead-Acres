@@ -195,6 +195,6 @@ offers "Apply for production", which Google usually answers within a week.
 | --- | --- | --- |
 | `icon.png` | 512 x 512 | The app icon |
 | `feature_graphic.png` | 1024 x 500 | Jon's banner: the logo over the farm at sunset |
-| `screenshot-1` to `6` | 1080 x 1920 | The farm, ripe crops, an invasion, teams, an event, the farm at night |
+| `screenshot-1` to `6` | 1080 x 1920 | The farm, ripe crops, an invasion, teams, the menu, the farm at night |
 
 Take new screenshots when the stand-in art is replaced.
