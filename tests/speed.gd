@@ -37,12 +37,12 @@ func _initialize() -> void:
 
 	farm._settings_panel.open(); await wait(0.4); await shot("sp_settings")
 	ok(farm._settings_panel._panel.get_global_rect().size.y < 1900, "Settings fit the screen: %s" % farm._settings_panel._panel.size)
-	await tap("Save battery, with fewer effects: off"); await frames(2)
+	await tap("Save battery, with fewer effects"); await frames(2)
 	ok(GameSettings.saves_battery() and Engine.max_fps == 30, "calm even while touched")
 	await shot("sp_on")
 	farm._settings_panel.dismiss(); await wait(0.3)
 	ok(not farm._sky.visible, "nothing floats through the air")
-	farm._settings_panel.open(); await wait(0.4); await tap("Save battery, with fewer effects: on"); farm._settings_panel.dismiss(); await wait(0.3)
+	farm._settings_panel.open(); await wait(0.4); await tap("Save battery, with fewer effects"); farm._settings_panel.dismiss(); await wait(0.3)
 	ok(farm._sky.visible and not GameSettings.saves_battery(), "and back")
 
 	farm._go_home(); await frames(5)

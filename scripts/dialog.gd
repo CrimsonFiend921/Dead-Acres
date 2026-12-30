@@ -16,7 +16,7 @@ const PADDING := 64.0
 ## Less at the top, where the sign keeps its distance anyway.
 const PADDING_TOP := 58.0
 ## The signs for the title. In their pictures: `line` lies on the upper edge of the window,
-## the title goes on `board`, and the part in the `middle` can get wider. `head` sits in the
+## the title goes on `board`, and the part in the `middle` can get wider, unless it `is_fixed`. `head` sits in the
 ## middle, at this height, `feet` stand at the lower corners. `side` makes all of it smaller
 ## on a phone on its side.
 const SIGNS: Dictionary[StringName, Dictionary] = {
@@ -28,7 +28,7 @@ const SIGNS: Dictionary[StringName, Dictionary] = {
 	&"defeat": {"art": preload("res://assets/sprites/stall/sign_defeat.png"), "line": 215.0, "board": Rect2(119, 194, 425, 112), "middle": Vector2(290, 360), "side": 0.6,
 		"head": preload("res://assets/sprites/stall/head_defeat.png"), "head_at": 0.0,
 		"feet": [preload("res://assets/sprites/stall/foot_defeat_left.png"), preload("res://assets/sprites/stall/foot_defeat_right.png")]},
-	&"level": {"art": preload("res://assets/sprites/stall/sign_level.png"), "line": 244.0, "board": Rect2(115, 206, 357, 124), "middle": Vector2(293, 294), "side": 0.6},
+	&"level": {"art": preload("res://assets/sprites/stall/sign_level.png"), "line": 244.0, "board": Rect2(115, 206, 357, 124), "middle": Vector2(293, 294), "is_fixed": true, "side": 0.6},
 	&"present": {"art": preload("res://assets/sprites/stall/sign_present.png"), "line": 56.0, "board": Rect2(104, 12, 387, 124), "middle": Vector2(210, 390), "side": 0.6,
 		"head": preload("res://assets/sprites/stall/head_present.png"), "head_at": -178.0, "is_behind": true},
 }
@@ -178,6 +178,8 @@ func _fit_title() -> void:
 		words = words.to_upper()
 	var needed := ThemeDB.fallback_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x + 40.0
 	var more := clampf(needed - room, 0.0, maxf(_place.size.x + PADDING - wide, 0.0))
+	if sign_look.has("is_fixed"):
+		more = 0.0
 	letters = mini(letters, floori(letters * (room + more) / needed))
 	_title.add_theme_font_size_override("font_size", letters)
 	_title.add_theme_constant_override("outline_size", maxi(roundi(letters * 0.2), 8))

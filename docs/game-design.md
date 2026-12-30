@@ -33,12 +33,14 @@ original. Nothing from the original game is reused.
   Zompedia, Goals, High Score, Settings and Home. Most of them open a menu that slides
   up from the bottom. While the player places or removes something, Cancel and a
   confirm button take the buttons' place.
-- **Farm stand style:** every menu is a wooden farm stand after Jon's shop picture, with
-  a red roof, the title on its sign and a few things of its own (`Stall.THINGS`). Windows
-  have the same sign over a wooden frame, and buttons, cards and tabs are pieces of the
-  same art (`scripts/stall.gd`, `scripts/hud_style.gd`). Orange cards are for sale, green
-  ones owned, gray ones locked and the golden one is chosen. On a phone on its side the
-  tabs stand to the left of the cards.
+- **Barn style:** every menu is the front of an old barn from Jon's art, with a crow, a
+  roof, the title on a hanging sign, a round Close button and a few things of its own
+  (`Stall.THINGS`, `Stall.ORNAMENTS`). Windows are barn doors with the title on a sign
+  (`Dialog.SIGNS`), and victory, defeat, a new level and the present have signs of their
+  own. All pieces are in `assets/sprites/stall/` (`scripts/stall.gd`,
+  `scripts/hud_style.gd`). Orange cards are for sale, green ones owned, gray ones locked
+  and the golden one is chosen. On a phone on its side the tabs stand to the left of the
+  cards. Decorations never cover a text or a button.
 - **Farm grid:** the farm is open grass on one isometric tile grid, and
   everything standing on it was placed by the player. The grid only shows while
   something is being placed or edited. Tapping empty grass

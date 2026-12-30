@@ -201,7 +201,7 @@ static func write(sign: Label, place: Rect2, largest: float) -> void:
 	var is_title := sign.text.length() <= LONGEST_TITLE
 	sign.uppercase = is_title
 	sign.autowrap_mode = TextServer.AUTOWRAP_OFF if is_title else TextServer.AUTOWRAP_WORD_SMART
-	var room := place.size.x * (0.92 if is_title else 1.5)
+	var room := place.size.x * (0.84 if is_title else 1.5)
 	var letters := mini(HudStyle.fitting_size(sign.text, 100, room), roundi(largest if is_title else largest * 0.52))
 	sign.add_theme_font_size_override("font_size", letters)
 	sign.add_theme_constant_override("outline_size", maxi(roundi(letters * 0.2), 8))

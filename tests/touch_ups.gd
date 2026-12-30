@@ -31,6 +31,8 @@ func _initialize() -> void:
 	var fa := Fighter.from_zombie(a, false); var fb := Fighter.from_zombie(b, false); fa.dealt = 42; fb.dealt = 0
 	farm._results_panel.open("Victory!", "You brought home 140 gold and a brain!", [a, b, c] as Array[Zombie], [fa, fb] as Array[Fighter], [a] as Array[Zombie])
 	await wait(0.4); ok(farm._results_panel._grid.get_child_count() == 3, "everyone is in the results"); await shot("t_results"); fa.free(); fb.free()
+	ok(farm._results_panel._look == &"victory", "a sign for the victory"); farm._results_panel.set_look(&"defeat"); await frames(2)
+	ok(farm._results_panel._title.get_global_rect().size.x < farm._results_panel._panel.size.x and farm._results_panel._sign.visible, "and one for a defeat, inside the window")
 	farm._results_panel.dismiss(); ok(farm._results_panel._is_leaving, "window fades"); await wait(0.3); ok(not farm._results_panel.visible, "and is gone")
 	farm._settings_panel.open(); await frames(2); farm._settings_panel.dismiss(); farm._settings_panel.open(); await wait(0.4)
 	ok(farm._settings_panel.visible and farm._settings_panel.modulate.a == 1.0, "opened again while closing"); farm._settings_panel.dismiss(); await wait(0.3)
