@@ -19,7 +19,7 @@ func _initialize() -> void:
 	ok(farm.experience.level == 1 and farm.plots.is_empty() and farm.barn == null and farm.farm_size == 5, "a new farm, size %d" % farm.farm_size)
 	ok(farm.army.zombies.size() == 1 and farm.army.zombies[0].name == "Big Bob" and farm.army.zombies[0].training == 7, "Big Bob came along")
 	ok(farm.records.count(&"harvest_moons") == 1 and farm.records.crop_count(&"corn") == 900 and farm.records.wins_at(&"pete") == 0, "the records stay, the neighbors are fresh")
-	ok(farm.inventory.amount(&"trophy_gold") == 4 and farm.inventory.amount(&"trophy_bronze") == 4 and farm.inventory.gold < 1000, "the trophies too")
+	ok(farm.inventory.amount(&"trophy_gold") == 7 and farm.inventory.amount(&"trophy_bronze") == 4 and farm.inventory.gold < 1000, "the trophies too")
 	ok(farm.experience.to_next(30) == roundi(usual * 0.8 / 10) * 10, "levels take a fifth less XP: %d, not %d" % [farm.experience.to_next(30), usual])
 	ok(farm.outfit.person == &"woman", "the same farmer")
 	await wait(0.4); await shot("nf_new")

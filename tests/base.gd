@@ -11,6 +11,8 @@ var wins_trophies := false
 var has_challenges := false
 ## The event of the week, which changes what things pay. Set WeeklyEvents.forced for one of them.
 var has_events := false
+## The crop that sells for twice as much today, which is picked at random.
+var has_crop_of_day := false
 ## A raid by the neighbors, which comes with a question.
 var has_raids := false
 ## Leaves the screen that welcomes the player back open.
@@ -34,6 +36,7 @@ func start(d := {}) -> void:
 		root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	save_as(d)
 	if not has_events: load("res://scripts/weekly_events.gd").forced = &"none"
+	load("res://scripts/crop_of_day.gd").forced = &"" if has_crop_of_day else &"none"
 	await frames()
 	# LANGUAGE_TO_TEST=es plays in Spanish and lists what has no translation.
 	var language := OS.get_environment("LANGUAGE_TO_TEST")

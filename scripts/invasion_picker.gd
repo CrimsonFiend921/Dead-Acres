@@ -9,9 +9,16 @@ signal teams_pressed
 const FEWEST := 3
 const FARM_SIZE := Vector2(244, 92)
 const SLOT_SIZE := Vector2(116, 120)
+const GO_SIZE := Vector2(640, 104)
+const TEAMS_SIZE := Vector2(300, 104)
+## Both are narrower beside the rank.
+const GO_BESIDE_RANK := 470.0
+const TEAMS_BESIDE_RANK := 240.0
 
 ## The farm the player chose.
 var rival := Rival.FIRST
+## How many wins still bring brains today.
+var brain_days := BrainDays.new()
 
 var _army: Army
 var _records: Records
@@ -21,8 +28,10 @@ var _about := HudStyle.label("", 34)
 var _tip := HudStyle.label("", 30)
 var _line := LineUp.new()
 var _slots := GridContainer.new()
-var _go := HudStyle.button("", Vector2(640, 104), 42)
-var _teams := HudStyle.button("Teams", Vector2(300, 104), 36, HudStyle.CARD)
+var _go := HudStyle.button("", GO_SIZE, 42)
+## Only there once the chosen farm has more than one rank.
+var _rank := HudStyle.button("", Vector2(210, 104), 36, HudStyle.CARD)
+var _teams := HudStyle.button("Teams", TEAMS_SIZE, 36, HudStyle.CARD)
 ## The player arranged the line. Until then, new zombies join it by themselves.
 var _is_arranged := false
 
@@ -53,7 +62,11 @@ func _init() -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 20)
 	buttons.add_child(_teams)
+	buttons.add_child(_rank)
 	buttons.add_child(_go)
+	_rank.pressed.connect(func() -> void:
+		_records.next_rank(rival)
+		_show())
 	add_child(buttons)
 	_teams.pressed.connect(teams_pressed.emit)
 	_line.changed.connect(func() -> void:
@@ -115,9 +128,18 @@ func _show() -> void:
 		_about.text = "Wave after wave of guards. Your best: %d" % best if best > 0 else "Wave after wave of guards. How far can you get?"
 	else:
 		_about.text = _describe()
+	var left := brain_days.left()
+	_about.text += "\n" + ("Brains come back tomorrow." if left == 0 else "Brains for one more win today." if left == 1
+		else "Brains for %d more wins today." % left)
+	_rank.visible = Rival.open_rank(rival, _records) > 0
+	_rank.text = "Rank %d" % _records.rank_at(rival)
+	HudStyle.style_button(_rank, HudStyle.SELECTED if _records.rank_at(rival) > 0 else HudStyle.CARD)
+	_go.custom_minimum_size.x = GO_BESIDE_RANK if _rank.visible else GO_SIZE.x
+	_teams.custom_minimum_size.x = TEAMS_BESIDE_RANK if _rank.visible else TEAMS_SIZE.x
 	var count := _line.zombies.size()
 	var cost := count * Energy.PER_ZOMBIE
 	_go.text = "Invade for %d energy" % cost if count > 0 else "Invade"
+	_go.add_theme_font_size_override("font_size", HudStyle.fitting_size(_go.text, 42, _go.custom_minimum_size.x - 40.0))
 	_go.disabled = count < FEWEST or _energy.amount < cost
 	var teams := Teams.in_line(_line.zombies)
 	_teams.text = "Teams" if teams.is_empty() else "Teams: %d" % teams.size()
@@ -150,10 +172,12 @@ func _show() -> void:
 func _describe() -> String:
 	var wins := _records.wins_at(rival)
 	var guards := Rival.hands(rival, wins)
-	return "%s. Win %d gold and %s!" % [
+	var gold := Rival.gold(rival, wins, _records.rank_at(rival))
+	var loot := "%d gold" % gold if brain_days.left() == 0 else "%d gold and %s" % [gold, Rival.brains_text(rival, wins)]
+	return "%s. Win %s!" % [
 		"%s and %d guards" % [Rival.ALL[rival]["short"], guards - 1] if Rival.ALL[rival].has("boss")
 			else "%d guards" % guards,
-		Rival.gold(rival, wins), Rival.brains_text(rival, wins)]
+		loot]
 
 
 func _switch(zombie: Zombie) -> void:

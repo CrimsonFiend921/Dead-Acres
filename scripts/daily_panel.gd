@@ -34,7 +34,7 @@ func open(daily: DailyReward) -> void:
 
 
 func _make_day(index: int, today: int) -> Control:
-	var present := DailyReward.WEEK[index]
+	var present := DailyReward.present_at(index)
 	var card := PanelContainer.new()
 	card.custom_minimum_size = CARD
 	card.add_theme_stylebox_override("panel",
@@ -43,7 +43,7 @@ func _make_day(index: int, today: int) -> Control:
 	parts.alignment = BoxContainer.ALIGNMENT_CENTER
 	parts.add_child(HudStyle.label("Day %d" % (index + 1), 30))
 	parts.add_child(HudStyle.picture(DailyReward.picture(present), Vector2(92, 92)))
-	parts.add_child(HudStyle.label("x%d" % present["amount"], 32))
+	parts.add_child(HudStyle.label("x%s" % HudStyle.number(present["amount"]), 32))
 	card.add_child(parts)
 	card.modulate.a = 0.4 if index < today else 1.0
 	return card

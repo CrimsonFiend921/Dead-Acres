@@ -6,7 +6,8 @@ extends Workshop
 
 const ID := &"sentry_fence"
 const WATCH_SECONDS := 8 * 3600.0
-const GOLD_PER_LEVEL := 15
+## A visitor drops as much gold as this many of the player's best crop are worth.
+const CROPS := 8
 ## Every so many visitors, one drops a brain too.
 const BRAIN_EVERY := 5
 const GOLD := &"gold"

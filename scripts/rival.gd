@@ -30,6 +30,12 @@ const HEALTH_STEP := 0.14
 const DAMAGE_STEP := 0.09
 ## After this many wins it stays as hard as it is.
 const MOST_WINS := 20
+## After the last of those wins the player can raise the farm to a higher rank: how many
+## times as strong the guards are there. So many wins on one rank open the next.
+const RANKS: Array[float] = [1.0, 1.25, 1.5, 1.75, 2.0, 2.25]
+const RANK_WINS := 3
+## Gold and XP that every rank adds, as a part of the usual.
+const RANK_LOOT := 0.25
 ## Gold for getting some guards even in a lost invasion.
 const CONSOLATION := 4
 
@@ -53,6 +59,14 @@ static func title(id: StringName) -> String:
 	return ALL[id]["title"]
 
 
+## The highest rank the player can choose there.
+static func open_rank(id: StringName, records: Records) -> int:
+	if not ALL.has(id) or records.wins_at(id) < MOST_WINS:
+		return 0
+	@warning_ignore("integer_division")
+	return mini(1 + records.rank_wins(id) / RANK_WINS, RANKS.size() - 1)
+
+
 ## Everyone who guards the farm, the boss included.
 static func hands(id: StringName, wins: int) -> int:
 	@warning_ignore("integer_division")
@@ -69,7 +83,7 @@ static func is_thrower(id: StringName, index: int) -> bool:
 
 
 ## The stats of the one who comes out at `index`.
-static func stats(id: StringName, index: int, wins: int) -> Dictionary:
+static func stats(id: StringName, index: int, wins: int, rank := 0) -> Dictionary:
 	var result: Dictionary
 	if is_boss(id, index, wins):
 		result = HAND.duplicate()
@@ -80,8 +94,8 @@ static func stats(id: StringName, index: int, wins: int) -> Dictionary:
 			result[stat] = boss[stat]
 	else:
 		result = (THROWER if is_thrower(id, index) else HAND).duplicate()
-	result["health"] *= strength(id, wins).x
-	result["damage"] *= strength(id, wins).y
+	result["health"] *= strength(id, wins).x * RANKS[rank]
+	result["damage"] *= strength(id, wins).y * RANKS[rank]
 	return result
 
 
@@ -91,8 +105,8 @@ static func strength(id: StringName, wins: int) -> Vector2:
 	return Vector2(1.0 + HEALTH_STEP * grown, 1.0 + DAMAGE_STEP * grown) * float(ALL[id]["power"])
 
 
-static func gold(id: StringName, wins: int) -> int:
-	return ALL[id]["gold"] + ALL[id]["gold_step"] * mini(wins, MOST_WINS)
+static func gold(id: StringName, wins: int, rank := 0) -> int:
+	return roundi((ALL[id]["gold"] + ALL[id]["gold_step"] * mini(wins, MOST_WINS)) * Rewards.loot() * (1.0 + RANK_LOOT * rank))
 
 
 @warning_ignore("integer_division")
@@ -100,8 +114,8 @@ static func brains(id: StringName, wins: int) -> int:
 	return ALL[id]["brains"] + mini(wins, MOST_WINS) / 5
 
 
-static func xp(id: StringName, wins: int) -> int:
-	return ALL[id]["xp"] + 5 * mini(wins, MOST_WINS)
+static func xp(id: StringName, wins: int, rank := 0) -> int:
+	return roundi((ALL[id]["xp"] + 5 * mini(wins, MOST_WINS)) * (1.0 + RANK_LOOT * rank))
 
 
 static func brains_text(id: StringName, wins: int) -> String:

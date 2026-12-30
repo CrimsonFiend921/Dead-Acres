@@ -76,6 +76,8 @@ var learned: Array[StringName] = []
 ## Whose farm this is, and how often it was beaten before.
 var rival := Rival.FIRST
 var wins := 0
+## How much stronger the player made it, see Rival.RANKS.
+var rank := 0
 var zombies: Array[Fighter] = []
 var hands: Array[Fighter] = []
 var is_over := false
@@ -101,12 +103,13 @@ var _hint := Message.new()
 var _is_night := Daylight.is_night()
 
 
-func _init(marching: Array[Zombie], on_farm: StringName, won_before: int) -> void:
+func _init(marching: Array[Zombie], on_farm: StringName, won_before: int, at_rank := 0) -> void:
 	layer = 5
 	line = marching
 	teams = Teams.in_line(line)
 	rival = on_farm
 	wins = won_before
+	rank = at_rank
 	_yard.rival = rival
 
 
@@ -273,7 +276,7 @@ func _on_ground(at: Vector2) -> Vector2:
 ## What the other kinds of battles do in their own way: the title, how many guards
 ## come, what each of them is like, and what happens once all of them are beaten.
 func _headline() -> String:
-	return Rival.title(rival)
+	return Rival.title(rival) if rank == 0 else "%s, rank %d" % [Rival.title(rival), rank]
 
 
 func _guards() -> int:
@@ -281,7 +284,7 @@ func _guards() -> int:
 
 
 func _make_guard(index: int) -> Fighter:
-	return _dressed_guard(Rival.stats(rival, index, wins), index, Rival.is_boss(rival, index, wins))
+	return _dressed_guard(Rival.stats(rival, index, wins, rank), index, Rival.is_boss(rival, index, wins))
 
 
 func _dressed_guard(stats: Dictionary, index: int, is_boss: bool) -> Fighter:

@@ -12,8 +12,8 @@ const MORE_EVERY := 2
 const MOST_GUARDS := 8
 ## How strong the first wave is compared with Old Pete's guards, and what each one adds.
 const STRENGTH := 2.0
-const HEALTH_GROWTH := 1.12
-const DAMAGE_GROWTH := 1.09
+const HEALTH_GROWTH := 1.08
+const DAMAGE_GROWTH := 1.06
 ## The guards of a wave come quickly.
 const GUARD_SECONDS := 1.2
 ## The owner of a farm leads every fifth wave.
@@ -28,6 +28,11 @@ const WAITING_PLACE := 0.45
 const GOLD := 20
 const GOLD_STEP := 10
 const XP_STEP := 4
+## The first time the player beats wave 10, 20, 30 and so on, there is a prize: brains, and
+## as much gold as so many of the best crop are worth, for every ten waves.
+const PRIZE_EVERY := 10
+const PRIZE_BRAINS := 5
+const PRIZE_CROPS := 20
 
 var wave := 1
 ## The best wave of earlier times.
@@ -74,6 +79,12 @@ static func xp(waves: int) -> int:
 static func brains(waves: int) -> int:
 	var bosses := waves / BOSS_EVERY
 	return bosses * (bosses + 1) / 2
+
+
+## How many prizes the best wave so far has earned.
+@warning_ignore("integer_division")
+static func prizes(best_wave: int) -> int:
+	return best_wave / PRIZE_EVERY
 
 
 func beaten_waves() -> int:

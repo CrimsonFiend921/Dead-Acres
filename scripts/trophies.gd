@@ -22,6 +22,12 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"star_trainer": {"title": "Star Trainer", "text": "Get a zombie to five stars", "metal": GOLD, "counts": &"stars", "needs": 5},
 	&"land_owner": {"title": "Land Owner", "text": "Buy all the land", "metal": GOLD, "counts": &"land", "needs": 10},
 	&"legend": {"title": "Farm Legend", "text": "Reach level 20", "metal": GOLD, "counts": &"level", "needs": 20},
+	&"old_hand": {"title": "Old Hand", "text": "Reach level 50", "metal": SILVER, "counts": &"level", "needs": 50},
+	&"wave_breaker": {"title": "Wave Breaker", "text": "Beat 20 endless waves", "metal": SILVER, "counts": &"best_wave", "needs": 20},
+	&"courier": {"title": "Star Courier", "text": "Fill 250 orders", "metal": SILVER, "counts": &"orders_filled", "needs": 250},
+	&"millionaire": {"title": "Millionaire", "text": "Earn 1,000,000 gold", "metal": GOLD, "counts": &"gold_earned", "needs": 1000000},
+	&"top_rank": {"title": "Top Rank", "text": "Win an invasion at rank 5", "metal": GOLD, "counts": &"best_rank", "needs": 5},
+	&"immortal": {"title": "True Legend", "text": "Reach level 100", "metal": GOLD, "counts": &"level", "needs": 100},
 }
 
 var won: Array[StringName] = []

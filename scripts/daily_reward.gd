@@ -5,13 +5,15 @@ extends RefCounted
 
 const COIN := &"gold"
 const BRAIN := &"brains"
+## Gold is as much as `crops` of the player's best crop are worth, 30 and 60 gold at first.
+## Seeds are of the crop at place `best` among the player's best, but never worse than `id`.
 const WEEK: Array[Dictionary] = [
-	{"id": COIN, "amount": 30},
-	{"id": &"corn", "amount": 5},
-	{"id": COIN, "amount": 60},
-	{"id": &"tomato", "amount": 5},
+	{"id": COIN, "crops": 5},
+	{"id": &"corn", "amount": 5, "best": 2},
+	{"id": COIN, "crops": 10},
+	{"id": &"tomato", "amount": 5, "best": 1},
 	{"id": BRAIN, "amount": 1},
-	{"id": &"pumpkin", "amount": 5},
+	{"id": &"pumpkin", "amount": 5, "best": 0},
 	{"id": BRAIN, "amount": 3},
 ]
 
@@ -34,8 +36,21 @@ func index() -> int:
 	return opened % WEEK.size()
 
 
+## The "id" and "amount" of one of the week, for the player's level.
+static func present_at(place: int) -> Dictionary:
+	var about := WEEK[place]
+	if about["id"] == COIN:
+		return {"id": COIN, "amount": Rewards.crops_worth(about["crops"])}
+	var id: StringName = about["id"]
+	if about.has("best"):
+		var crops := Rewards.best_crops()
+		if crops.size() > about["best"] and Prices.CROPS[crops[about["best"]]] > Prices.CROPS[id]:
+			id = crops[about["best"]]
+	return {"id": id, "amount": about["amount"]}
+
+
 func claim(inventory: Inventory) -> Dictionary:
-	var present := WEEK[index()]
+	var present := present_at(index())
 	opened += 1
 	last_day = today()
 	match present["id"]:
