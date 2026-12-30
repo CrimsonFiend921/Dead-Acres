@@ -15,7 +15,7 @@ func _initialize() -> void:
 	farm._seeds.select(&"potato")
 	farm._work(Vector2i(4, 3))
 	var plot: Plot = farm.plots[Vector2i(4, 3)]
-	ok(is_equal_approx(plot.grow_seconds, 2700.0 * 0.85) and is_equal_approx(farm._harvest_bonus(Vector2i(4, 3)), 0.2), "five stars: 15% faster and 20% more gold")
+	ok(is_equal_approx(plot.grow_seconds, 2700.0 * 0.85) and is_equal_approx(farm._harvest_bonus(Vector2i(4, 3)), 0.2 + farm.mixed_harvest.bonus()), "five stars: 15% faster and 20% more gold")
 	farm._open_goals()
 	await wait(0.3)
 	await tap("Mastery")

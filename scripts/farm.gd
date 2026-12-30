@@ -97,6 +97,8 @@ const SEE_THROUGH_CHECK := 0.1
 const GROW_ROUND := 15
 const GROW_AT_ONCE := 60
 const LIGHT_CHECK_SECONDS := 20.0
+## How often the farm counts what waits for the player.
+const WAITING_SECONDS := 1.0
 const INTRO_SCENE := "res://scenes/intro.tscn"
 const CORNER_BUTTON_SIZE := 88.0
 ## Where "+2 XP" starts, above the middle of a plot.
@@ -124,6 +126,8 @@ var rare_chance := RARE_CHANCE
 var extra_luck := 1.0
 var trophies := Trophies.new()
 var boosters := Boosters.new()
+var shortcuts := Shortcuts.new()
+var mixed_harvest := MixedHarvest.new()
 var army := Army.new()
 var outfit := Outfit.new()
 var daily := DailyReward.new()
@@ -229,6 +233,10 @@ var _order_panel := OrderPanel.new()
 var _sky := FarmSky.new()
 ## Tells about the weather, unless it is clear.
 var _weather_button := HudStyle.icon_button(null, CORNER_BUTTON_SIZE)
+var _waiting_panel := WaitingPanel.new()
+## Shows how many things wait for the player, and lists them.
+var _waiting_button := HudStyle.button("", Vector2(CORNER_BUTTON_SIZE, CORNER_BUTTON_SIZE), 42)
+var _look_around_in := 0.0
 var _kitchen_panel := KitchenPanel.new()
 ## The kitchen the player tapped to cook something in.
 var _open_kitchen: Kitchen
@@ -244,6 +252,8 @@ var _keeper := ZombieKeeper.new(self)
 var _chores := Chores.new(self)
 var _challenge_keeper := ChallengeKeeper.new(self)
 var _event_keeper := EventKeeper.new(self)
+var _rounds := FieldRounds.new(self)
+var _waiting := Waiting.new(self)
 var _care := CropCare.new(self)
 
 @onready var _ground: Ground = $Ground
@@ -296,6 +306,9 @@ func _ready() -> void:
 	_shop.packs_changed.connect(_show_inventory)
 	_store.setup()
 	_store.booster_bought.connect(_boost)
+	_store.shortcut_bought.connect(_buy_shortcut)
+	_icons.field.pressed.connect(_rounds.start)
+	shortcuts.changed.connect(func() -> void: _icons.field.show_owned(shortcuts))
 	_icons.clock.boosters = boosters
 	boosters.changed.connect(_follow_boosters)
 	_barn_panel.setup(CROPS)
@@ -359,7 +372,7 @@ func _ready() -> void:
 			if dialog.visible:
 				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
 	_settings_panel.closed.connect(_apply_tutorials)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _errands_panel, _moon_panel, _soil_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _errands_panel, _waiting_panel, _moon_panel, _soil_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
 		_hud.add_child(dialog)
 	_add_guide()
 	inventory.changed.connect(_show_inventory)
@@ -386,6 +399,12 @@ func _ready() -> void:
 		_hint.text = "%s\nThe weather can change in %s." % [
 			Weather.TEXTS[_sky.weather], PlotSign.brief_time(Weather.seconds_left())])
 	_corner.add_child(_weather_button)
+	_waiting_button.name = "Waiting"
+	_waiting_button.hide()
+	_waiting_button.pressed.connect(func() -> void:
+		_guide.mark_seen(&"waiting")
+		_waiting_panel.open(_waiting.lines(), mixed_harvest.text() if mixed_harvest.count() > 0 else ""))
+	_corner.add_child(_waiting_button)
 	_hud.layer = 2
 	add_child(_sky)
 	Experience.part = 1.0
@@ -629,7 +648,7 @@ func _show_inventory() -> void:
 	_building.refresh(inventory, experience.level, _builder.has_room(), barn != null, _has(BuildPicker.SHOP), farm_size)
 	_shop.refresh(inventory, experience.level, farm_size)
 	_show_upgrades()
-	_store.refresh(boosters, inventory, energy, experience.level)
+	_store.refresh(boosters, inventory, energy, shortcuts, experience.level)
 	_closet.refresh(outfit, inventory)
 
 
@@ -728,6 +747,8 @@ func _follow_daylight() -> void:
 		_guide.suggest(CropCare.ZOMB_GRO)
 	if experience.level >= Unlocks.level_of(Knacks.BOOTS):
 		_guide.suggest(&"knacks")
+	if shortcuts.missing() > 0 and experience.level >= Shortcuts.level_of(Shortcuts.BUNDLE):
+		_guide.suggest(&"shortcuts")
 	if experience.level >= Soil.level_of(Soil.RICH) and not plots.is_empty():
 		_guide.suggest(&"soil")
 	if experience.level >= Unlocks.level_of(Errands.ID) and not army.zombies.is_empty():
@@ -830,12 +851,12 @@ func _apply_perks() -> void:
 func _show_energy() -> void:
 	_energy.show_value("Energy %d" % energy.amount, float(energy.amount) / energy.full)
 	_raid.refresh(army, energy, records)
-	_store.refresh(boosters, inventory, energy, experience.level)
+	_store.refresh(boosters, inventory, energy, shortcuts, experience.level)
 
 
 ## Pays for a booster and starts it.
 func _boost(id: StringName) -> void:
-	var price := Boosters.price(id, experience.level)
+	var price := boosters.price(id, experience.level)
 	if id == Boosters.ENERGY and energy.amount == energy.full or id != Boosters.ENERGY and not boosters.has_room(id):
 		return
 	if not (inventory.spend_brains(price) if Boosters.in_brains(id) else inventory.spend(price)):
@@ -846,7 +867,22 @@ func _boost(id: StringName) -> void:
 		_menu.say("Your zombies feel fresh again!")
 	else:
 		boosters.start(id)
+	boosters.count_buy(id)
+	if id != Boosters.ENERGY:
 		_menu.say("%s is on!" % Boosters.ALL[id]["title"])
+	_show_inventory()
+	_saver.save_soon()
+
+
+## Pays for a one-tap button on the farm.
+func _buy_shortcut(id: StringName) -> void:
+	if not shortcuts.is_for_sale(id, experience.level) or not inventory.spend_brains(shortcuts.price(id)):
+		return
+	shortcuts.give(id)
+	Sound.play("level_up")
+	_throw_confetti()
+	_guide.mark_seen(&"shortcuts")
+	_menu.say("It's yours for good! Look at the bottom of your farm.")
 	_show_inventory()
 	_saver.save_soon()
 
@@ -1287,11 +1323,25 @@ func _process(delta: float) -> void:
 		_celebrate_trophies()
 	_follow_boosters()
 	_chores.follow(delta)
+	_rounds.follow(delta)
+	_count_waiting(delta)
 	_farmer.may_stroll = strolls and mode == Mode.WORK and not _chores.is_busy() and not _photo_mode
 	_guide_figures()
 	_grow_plots(maxi(GROW_AT_ONCE, ceili(plots.size() / float(GROW_ROUND))))
 	_show_ripe_crops(delta)
 	_care.follow()
+
+
+func _count_waiting(delta: float) -> void:
+	_look_around_in -= delta
+	if _look_around_in > 0.0 or not _is_welcomed:
+		return
+	_look_around_in = WAITING_SECONDS
+	var count := _waiting.lines().size() if mode == Mode.WORK and _guide.is_done else 0
+	_waiting_button.text = str(count)
+	_waiting_button.visible = count > 0
+	if count > 2:
+		_guide.suggest(&"waiting")
 
 
 ## Whoever stands in front of a ripe crop, or of the time a crop still needs,
@@ -1911,6 +1961,10 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 					_hint.text += "\nOne more from the wheelbarrow!"
 				elif has_extra:
 					_hint.text += "\nOne more from the good soil!"
+			if experience.level >= MixedHarvest.FROM_LEVEL and mixed_harvest.add(crop_id, plots.size()) and mixed_harvest.count() > 1:
+				_hint.text = mixed_harvest.text()
+				hint = _hint.text
+				_guide.suggest(&"mixed_harvest")
 			_find_seeds(crop_id)
 			if Prices.RARE.has(crop_id):
 				inventory.add_brains(Prices.RARE[crop_id])
@@ -2011,7 +2065,7 @@ func _match_neighbors(cell: Vector2i) -> void:
 
 ## The part of a crop's price the player gets on top when harvesting here.
 func _harvest_bonus(cell: Vector2i) -> float:
-	var bonus := Perks.total(Perks.GOLD, experience.level) + Mastery.bonus(plots[cell].crop_id, records) + NewFarm.gold_bonus(records)
+	var bonus := Perks.total(Perks.GOLD, experience.level) + Mastery.bonus(plots[cell].crop_id, records) + NewFarm.gold_bonus(records) + mixed_harvest.bonus()
 	if plots[cell].is_matched:
 		bonus += Neighbors.MATCH_BONUS
 	if Neighbors.find_helper(structures, cell, &"scarecrow") != Ground.NO_CELL:

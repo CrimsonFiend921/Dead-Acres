@@ -5,13 +5,16 @@ extends CardTabs
 ## see ShopPicker.
 
 signal booster_bought(id: StringName)
+signal shortcut_bought(id: StringName)
 
 const BOOSTERS := "Boosters"
+const SHORTCUTS := "Shortcuts"
 ## Room for two lines about what is chosen.
 const ABOUT_HEIGHT := 88.0
 const SOON := "Coming soon. It can't be bought yet."
 
 var _boosters: Boosters
+var _shortcuts: Shortcuts
 var _inventory: Inventory
 var _energy: Energy
 var _level := 1
@@ -29,7 +32,12 @@ func setup() -> void:
 	for id in Boosters.ALL:
 		cards.append(_make_card(id, Boosters.ALL[id]["title"], Boosters.picture.bind(id)))
 	add_tab(BOOSTERS, cards)
-	for tab: String in [PaidItems.LOOKS, PaidItems.BRAINS, PaidItems.GOLD]:
+	var buttons: Array[PictureCard] = []
+	for id in Shortcuts.ALL:
+		buttons.append(_make_card(id, Shortcuts.ALL[id]["title"], Shortcuts.picture.bind(id)))
+	add_tab(SHORTCUTS, buttons)
+	# Tabs with nothing to buy yet would only be in the way.
+	for tab: String in [PaidItems.LOOKS, PaidItems.BRAINS, PaidItems.GOLD] if PaidItems.can_be_bought() else []:
 		var paid: Array[PictureCard] = []
 		for id in PaidItems.ALL:
 			if PaidItems.ALL[id]["tab"] == tab:
@@ -42,19 +50,31 @@ func setup() -> void:
 		page.custom_minimum_size.y = 2 * ROW_HEIGHT - GAP
 
 
-func refresh(boosters: Boosters, inventory: Inventory, energy: Energy, level: int) -> void:
+func refresh(boosters: Boosters, inventory: Inventory, energy: Energy, shortcuts: Shortcuts, level: int) -> void:
+	_shortcuts = shortcuts
 	_boosters = boosters
 	_inventory = inventory
 	_energy = energy
 	_level = level
 	for id in Boosters.ALL:
 		var card := _cards[id]
-		var price := Boosters.price(id, level)
+		var price := boosters.price(id, level)
 		if Boosters.in_brains(id):
 			card.set_note("%d brains" % price)
 		else:
 			card.set_price(price)
 		card.set_pale(_has(id) < price)
+	for id in Shortcuts.ALL:
+		var card := _cards[id]
+		if shortcuts.has(id):
+			card.set_note("Yours")
+			card.set_pale(false)
+		elif Shortcuts.level_of(id) > level:
+			card.set_locked(Shortcuts.level_of(id))
+		else:
+			card.set_enabled(true)
+			card.set_note("%s brains" % HudStyle.number(shortcuts.price(id)))
+			card.set_pale(inventory.brains < shortcuts.price(id))
 	show_choice()
 
 
@@ -67,8 +87,21 @@ func show_choice() -> void:
 	elif PaidItems.ALL.has(chosen):
 		_say(PaidItems.ALL[chosen]["text"])
 		bar.explain(SOON)
+	elif Shortcuts.ALL.has(chosen):
+		_offer_shortcut()
 	else:
 		_offer_booster()
+
+
+func _offer_shortcut() -> void:
+	var about := Shortcuts.ALL[chosen]
+	_say("%s\nSoon also for %s with Google Play." % [about["text"], about["dollars"]])
+	if _shortcuts.has(chosen):
+		bar.explain("This one is yours for good.")
+	elif not _shortcuts.is_for_sale(chosen, _level):
+		bar.explain("Only one is missing. Buy that one.")
+	else:
+		bar.offer(about["title"], _shortcuts.price(chosen), _inventory.brains, true)
 
 
 func _offer_booster() -> void:
@@ -79,7 +112,7 @@ func _offer_booster() -> void:
 	elif not _boosters.has_room(chosen):
 		bar.explain("This one is on for %s already. Come back later." % PlotSign.brief_time(ceili(_boosters.seconds_left(chosen))))
 	else:
-		bar.offer(about["title"], Boosters.price(chosen, _level), _has(chosen), Boosters.in_brains(chosen))
+		bar.offer(about["title"], _boosters.price(chosen, _level), _has(chosen), Boosters.in_brains(chosen))
 
 
 func _has(id: StringName) -> int:
@@ -95,6 +128,8 @@ func _say(words: String) -> void:
 func _buy(id: StringName) -> void:
 	if Boosters.ALL.has(id):
 		booster_bought.emit(id)
+	elif Shortcuts.ALL.has(id):
+		shortcut_bought.emit(id)
 
 
 func _make_card(id: StringName, title: String, texture: Variant) -> PictureCard:

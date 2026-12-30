@@ -83,6 +83,8 @@ var _panel := PanelContainer.new()
 var _store: TextureButton
 ## The boosters that help right now, under the Store.
 var clock := BoosterClock.new()
+## The one-tap buttons between the seeds and the planks.
+var field := FieldButtons.new()
 var _planks := _make_picture_button(PLANKS, PLANKS_SIZE)
 var _seed_button := HudStyle.button("", SEED_SIZE, 34, HudStyle.CARD)
 var _seed_bag := HudStyle.picture(null, SEED_SIZE - Vector2(32, 32))
@@ -108,6 +110,8 @@ func _ready() -> void:
 	_seed_count.position = Vector2(14, SEED_SIZE.y - 60)
 	_seed_button.add_child(_seed_count)
 	add_child(_seed_button)
+	field.name = "Field"
+	add_child(field)
 	_add_panel()
 	fit_screen()
 
@@ -129,6 +133,12 @@ func fit_screen() -> void:
 	_seed_button.size = SEED_SIZE
 	_seed_button.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT, PRESET_MODE_KEEP_SIZE)
 	_seed_button.position += Vector2(EDGE + insets.x, -bottom)
+	field.grow_vertical = GROW_DIRECTION_BEGIN
+	field.set_anchors_preset(PRESET_BOTTOM_LEFT)
+	field.offset_left = EDGE + insets.x + SEED_SIZE.x + GAP
+	field.offset_right = field.offset_left
+	field.offset_bottom = -bottom
+	field.offset_top = -bottom - FieldButtons.SIZE.y
 	_panel.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_MINSIZE)
 	_panel.position -= Vector2(EDGE + insets.y, bottom + PLANKS_SIZE.y + GAP)
 

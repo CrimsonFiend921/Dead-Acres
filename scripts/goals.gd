@@ -39,6 +39,11 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"steps": [[3, 60, 0], [14, 250, 2], [60, 1000, 5], [180, 15000, 12], [365, 50000, 25]]},
 }
 
+## The least gold for an extra round, in crops.
+const EXTRA_CROPS := 15
+## Nobody gets this far. It keeps a broken save from asking for a number too large.
+const MOST_EXTRA := 30
+
 var _records: Records
 ## Steps already collected for each goal.
 var _collected: Dictionary[StringName, int] = {}
@@ -52,15 +57,20 @@ func step(id: StringName) -> int:
 	return _collected.get(id, 0)
 
 
-func is_finished(id: StringName) -> bool:
-	return step(id) >= ALL[id]["steps"].size()
+## After the last step the number doubles again and again. 0 for the steps above.
+func extra_round(id: StringName) -> int:
+	return maxi(0, step(id) - ALL[id]["steps"].size() + 1)
 
 
-## The number, gold and brains of the step the player works on, or of the last
-## one if there are no more.
+## The number, gold and brains of the step the player works on. An extra round pays what
+## the last step did, or as much as some of the best crop is worth.
 func current(id: StringName) -> Array:
 	var steps: Array = ALL[id]["steps"]
-	return steps[mini(step(id), steps.size() - 1)]
+	var extra := extra_round(id)
+	if extra == 0:
+		return steps[step(id)]
+	var last: Array = steps[-1]
+	return [last[0] << extra, maxi(last[1], Rewards.crops_worth(EXTRA_CROPS)) if last[1] > 0 else 0, last[2]]
 
 
 func title(id: StringName) -> String:
@@ -78,7 +88,7 @@ func count(id: StringName) -> int:
 
 
 func is_reached(id: StringName) -> bool:
-	return not is_finished(id) and count(id) >= current(id)[0]
+	return count(id) >= current(id)[0]
 
 
 func reached() -> Array[StringName]:
@@ -87,7 +97,7 @@ func reached() -> Array[StringName]:
 	return ids
 
 
-## Reached goals come first, then those that are nearly there, and finished last.
+## Reached goals come first, then those that are nearly there.
 func sorted(level: int) -> Array[StringName]:
 	var ids: Array[StringName] = []
 	ids.assign(ALL.keys().filter(func(id: StringName) -> bool:
@@ -96,7 +106,7 @@ func sorted(level: int) -> Array[StringName]:
 	for index in ids.size():
 		var id := ids[index]
 		var done: float = float(count(id)) / current(id)[0]
-		places[id] = (-10.0 if is_finished(id) else done) - index * 0.0001
+		places[id] = done - index * 0.0001
 	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return places[a] > places[b])
 	return ids
 
@@ -118,4 +128,4 @@ func restore(data: Dictionary) -> void:
 	var saved: Dictionary = data.get("goals", {})
 	for id: String in saved:
 		if ALL.has(id):
-			_collected[StringName(id)] = clampi(int(saved[id]), 0, ALL[id]["steps"].size())
+			_collected[StringName(id)] = clampi(int(saved[id]), 0, ALL[id]["steps"].size() + MOST_EXTRA)

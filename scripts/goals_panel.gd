@@ -126,7 +126,7 @@ func refresh() -> void:
 	for id in _order.slice(_page * PER_PAGE, (_page + 1) * PER_PAGE):
 		var step := _goals.current(id)
 		_list.add_child(_make_row(_goals.title(id), _goals.count(id), step[0], {"gold": step[1], "brains": step[2]},
-			_goals.is_finished(id), _goals.is_reached(id), collect_pressed.emit.bind(id)))
+			false, _goals.is_reached(id), collect_pressed.emit.bind(id), _goals.extra_round(id)))
 
 
 func _list_challenges() -> void:
@@ -211,7 +211,7 @@ func _make_crop_row(id: StringName) -> Control:
 	return card
 
 
-func _make_row(text: String, count: int, needed: int, pays: Dictionary, is_finished: bool, is_reached: bool, collected: Callable) -> Control:
+func _make_row(text: String, count: int, needed: int, pays: Dictionary, is_finished: bool, is_reached: bool, collected: Callable, extra := 0) -> Control:
 	var card := PanelContainer.new()
 	card.custom_minimum_size = ROW_SIZE
 	var style := HudStyle.box(HudStyle.SELECTED if is_reached else HudStyle.PANEL, HudStyle.BORDER, 5)
@@ -228,6 +228,11 @@ func _make_row(text: String, count: int, needed: int, pays: Dictionary, is_finis
 	var title := HudStyle.label(text, 34 if text.length() < 32 else 30)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	words.add_child(title)
+	if extra > 0:
+		words.add_theme_constant_override("separation", 4)
+		var again := HudStyle.label("Extra round %d" % extra, 26)
+		again.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		words.add_child(again)
 	words.add_child(_make_bar(count, needed))
 	if is_finished:
 		var done := HudStyle.label("Done!", 38)

@@ -98,8 +98,18 @@ original. Nothing from the original game is reused.
   50% more cost 3 brains each, full energy 2 brains, crops that grow twice as fast 100
   gold and a farmer who is twice as quick 60 gold for each of the player's levels. More
   of one kind add up to 2 hours. Signs under the icon show the time left.
-- **Real money:** special looks, brains and gold have tabs in the Store that say "Soon"
-  (`scripts/paid_items.gd`). Nothing can be bought, and there is no payment code yet.
+  A second one of a kind on the same day costs twice as many brains, and every one after
+  that four times as many, so a day can't be bought. Boosters for gold keep their price.
+- **Shortcuts:** a tab in the Store with one-tap buttons for the farm (`scripts/shortcuts.gd`,
+  `scripts/field_buttons.gd`, `scripts/field_rounds.gd`). Harvest, plant and water cost 500
+  brains each from levels 10, 28 and 16, or 1,200 for all three, which is 20% less. They are
+  bought once and stay on a new farm. Google Play will sell them too, for $1.99 each or
+  $4.79 together, once there are payments. Who has all three gets one button, "Do the round",
+  that harvests, plants and waters. The cards in Tools do the same for free.
+- **What's waiting:** a green number at the top left counts what waits for the player, and
+  opens a list where every line leads to its place (`scripts/waiting.gd`).
+- **Real money:** special looks, brains and gold are planned (`scripts/paid_items.gd`). Their
+  tabs only show once something in them can be bought. Nothing can be bought, and there is no payment code yet.
   Boosters never cost real money, and everything that helps can be earned by playing.
 - **Building:** the Building menu holds everything the player can place. Plots,
   the barn and the shop are free, and the rest has to be bought first: a card the player
@@ -499,7 +509,9 @@ trainings for every zombie.
 
 ### Goals
 
-Set in `scripts/goals.gd`. Each step is the number to reach, then what it pays.
+Set in `scripts/goals.gd`. Each step is the number to reach, then what it pays. After the
+last step come extra rounds without an end: the number doubles every time, and each pays
+the brains of the last step and its gold, or 15 of the best crop if that is more.
 
 | Goal | Steps |
 | ---- | ----- |
@@ -541,6 +553,12 @@ is in Goals. Set in `scripts/mastery.gd`.
 One crop in 50 turns out golden. It shows only once it is ripe, and pays ten times
 its price on top of the crop itself (`GOLDEN_CHANCE` and `GOLDEN_PRICE` in
 `scripts/farm.gd`).
+
+### Mixed harvest
+
+From level 4, every different crop harvested on one day adds 3% gold to all harvests until
+midnight, up to 30% for ten crops (`scripts/mixed_harvest.gd`). A crop counts after one
+harvest for every 20 plots of the farm, and never needs more than 20.
 
 ### Invasion maps
 
