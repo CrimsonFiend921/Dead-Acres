@@ -89,8 +89,8 @@ original. Nothing from the original game is reused.
 - **Order board:** once placed, it holds three orders for a mix of the player's five best crops, paying
   1.5 times their price and half their XP again. Orders never run out of time,
   can be swapped for free, and a new one comes an hour after each is filled.
-- **Shop:** a free building that every farm gets one of. A tap on it sells seeds in packs of 5 (1, 5 or 10 packs at a time), houses, fences, plants, decorations, and
-  more land. Seeds go to the Seeds menu and things to place go to the Building
+- **Shop:** a free building that every farm gets one of. A tap on it sells seeds in packs of 5 (1, 5 or 10 packs at a time, or up to 100 on a farm larger than 10 x 10), houses, fences, plants and
+  decorations. Seeds go to the Seeds menu and things to place go to the Building
   menu. The tutorial has new players put it up after their first sale, and whatever leads
   to the shop starts with placing it if it isn't there. It can be moved, not deleted.
 - **Store:** the icon at the top right and the button on the intro screen. It sells
@@ -116,16 +116,21 @@ original. Nothing from the original game is reused.
   job may cross plots and jump a straight fence when there is no other way, and
   where walls leave no way at all, dives into the ground and comes up at the job.
   So no job ever gets stuck.
-- **Farm expansion:** the farm starts at 5 x 5 tiles. Buying land in the shop
-  adds one column and one row at a time, up to 12 x 12. The last
-  four steps need levels 22, 30, 50 and 70.
+- **Farm expansion:** the farm starts at 5 x 5 tiles. Land is bought in the Upgrade
+  menu behind the planks (`scripts/upgrade_picker.gd`, `scripts/land.gd`), one step after
+  the other. Up to 10 x 10 a step adds one column and one row, from there on two of each, up to 32 x 32
+  at level 100. Every step past 10 x 10 also gives the barn room for 50 more crops.
+- **Large farms:** past 12 x 12 the view shows a part of the farm, starting at the barn, and
+  the player drags or zooms out to the whole of it. The Building menu gets a Field, 4 x 4 plots at once.
+  The farmer hurries when the line is long: twice as fast with 40 more jobs, up to 12 times, so a full
+  32 x 32 is harvested in about two minutes. `tests/large_farm.gd` plays through all of it.
 - **Never stuck:** carrot seeds, plots and the barn are free, and removing things
   is free, so a player with no gold can always grow and sell carrots.
 - **Real-time growth timers** that keep ticking while the app is closed
   (save timestamps, compute on load). They run from half a minute to eight hours.
 - **Looking around:** one finger drags the view, two fingers move and zoom it.
   The backdrop is four times as wide as the farm, and the view shows the whole
-  farm, so buying land zooms out. Home in the plank menu leads back to the intro screen.
+  farm up to 12 x 12, so buying land zooms out. Home in the plank menu leads back to the intro screen.
 - **Two currencies:** gold (earned) and brains (premium, earned from
   invasions and daily rewards).
   Every new level also gives a brain, and every fifth level gives three. A brain finishes a grave or wakes a
@@ -375,7 +380,9 @@ Starting values, set in `scripts/prices.gd`.
 | Item | Gold |
 | ---- | ---: |
 | Shop | free |
-| Land: 6 x 6 to 12 x 12 | 100, 300, 800, 5000, 15000, 100000, 300000 |
+| Land: 6 x 6 to 10 x 10 | 100, 300, 800, 5000, 15000 |
+| Land: 12, 14, 16, 18, 20, 22 | 50000, 120000, 250000, 450000, 700000, 1000000 |
+| Land: 24, 26, 28, 30, 32 | 1400000, 1900000, 2500000, 3200000, 4000000 |
 | Gold Shambo | 50000 |
 | Windmill | 12000 |
 | Sentry fence | 5000 |
@@ -440,10 +447,13 @@ owns always work, and farms from before 0.57.0 keep all that they had reached.
 | 44, 58 | Better kitchen, best kitchen |
 | 46, 62 | Better greenhouse, best greenhouse |
 | 48, 66 | Better sentry, best sentry |
-| 50, 70 | Land for 11 x 11, land for 12 x 12 |
+| 40, 46, 52, 58, 64, 70 | Land for 12 x 12, 14, 16, 18, 20 and 22 |
+| 76, 82, 88, 94, 100 | Land for 24 x 24, 26, 28, 30 and 32 |
 
 The last level is 100. From level 20 on, every level needs 150 XP more than the one
-before, up to 33,000. Every second level gives a
+before. Farms get much larger from level 40 on, so from there it is 5,150 XP more each time, up to 328,000
+for the last one. By estimate, someone who plays 10 minutes three times a day gets to level 40 in 7 weeks and to
+level 100 in 5 months. Every second level gives a
 brain, and every tenth one 3. From level 22 on, every second level also pays 25 gold
 for each of its number, and adds a small bonus for good, in turns (`scripts/perks.gd`):
 more gold for harvests, more room in the barn, faster crops and stronger zombies.
@@ -535,7 +545,7 @@ its own, by tapping it, and keeps its level when it is deleted and placed again.
 | Greenhouse | 5 crops in 30 minutes | 10 crops, 10000 gold | 20 crops in 20 minutes, 40000 gold |
 | Sentry fence | 8 best crops' worth every 8 hours | 12 every 6 hours, 25000 gold | 24 every 6 hours, 150000 gold |
 
-One of each with every upgrade costs 410000 gold, and the last two land steps 400000.
+One of each with every upgrade costs 410000 gold, and all the land past 10 x 10 15.6 million.
 
 ### Endless invasion
 

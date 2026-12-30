@@ -25,8 +25,8 @@ func _initialize() -> void:
 	ok(farm.inventory.amount(&"tomato") == 2 * Prices.pack_size(&"tomato") and farm.inventory.gold == 800 - 2 * Prices.in_store(&"tomato"), "two packs")
 	farm.inventory.gold = 1000; farm.inventory.changed.emit()
 	farm._shop.show_tab("Farm"); await wait(0.1); ok(find_button("Buy") == null, "nothing chosen on a new tab")
-	await tap("More land"); await wait(0.1); await shot("b_land"); ok(farm.farm_size == 6, "land waits")
-	var price: int = farm._land_price(); farm.inventory.gold = price; farm.inventory.changed.emit()
+	farm._toggle_menu(&"upgrade"); await wait(0.4); await shot("b_land"); ok(farm.farm_size == 6 and farm._upgrades.chosen == &"land_7", "land waits")
+	farm.inventory.gold = Land.price(7); farm.inventory.changed.emit()
 	await tap("Buy"); await wait(0.4); ok(farm.farm_size == 7 and farm.inventory.gold == 0, "land bought %d %d" % [farm.farm_size, farm.inventory.gold])
 	# What everything does, with the game's own numbers.
 	var of := func(script: String, constant: String) -> Variant: return load("res://scripts/%s.gd" % script).get_script_constant_map()[constant]

@@ -415,17 +415,19 @@ func find_work(walker: FarmZombie) -> void:
 	if farm.mode != Farm.Mode.WORK or farm._is_pressing:
 		return
 	var type := walker.zombie.type
-	var cells := farm.plots.keys().filter(func(cell: Vector2i) -> bool: return _has_work(type, farm.plots[cell]))
-	if cells.is_empty():
+	var plot: Plot = null
+	var nearest := INF
+	for other: Plot in farm.plots.values():
+		var away := walker.position.distance_squared_to(other.position)
+		if away < nearest and _has_work(type, other):
+			nearest = away
+			plot = other
+	if plot == null:
 		return
-	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		return walker.position.distance_to(farm.plots[a].position) < walker.position.distance_to(farm.plots[b].position))
-	var plot := farm.plots[cells[0]]
-	walker.send_to_work(farm._paths.stand_by(Rect2i(cells[0], Vector2i.ONE), walker.position)[0], func() -> void:
-		var cell: Variant = farm.plots.find_key(plot)
+	walker.send_to_work(farm._paths.stand_by(Rect2i(plot.cell, Vector2i.ONE), walker.position)[0], func() -> void:
 		# The player may have been faster, or taken the plot away.
-		if cell != null and farm.mode == Farm.Mode.WORK and _has_work(type, plot):
-			_help(type, cell))
+		if is_instance_valid(plot) and farm.plots.get(plot.cell) == plot and farm.mode == Farm.Mode.WORK and _has_work(type, plot):
+			_help(type, plot.cell))
 
 
 func _has_work(type: StringName, plot: Plot) -> bool:

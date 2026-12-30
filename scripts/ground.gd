@@ -8,13 +8,24 @@ const DAY := "res://assets/backdrops/grassland_day.webp"
 ## How many times wider than the farm the backdrop is. Its bright middle is then
 ## about as large as the farm.
 const BACKDROP_SPAN := 4.0
+## On the largest farm it is only as wide as the screen needs, so that it blurs less.
+const LEAST_SPAN := 2.8
 const GRID_FILL: Array[Color] = [Color(0.8, 1.0, 0.7, 0.16), Color(0.8, 1.0, 0.7, 0.07)]
 const GRID_LINE := Color(0.9, 1.0, 0.8, 0.4)
 const HIGHLIGHT := Color(1, 1, 0.75, 0.3)
+const CELL := preload("res://assets/sprites/terrain/cell.png")
+## On a farm larger than this the backdrop is stretched so far that it blurs. Fine grass
+## then comes over it, in tiles this large.
+const SHARP_SIZE := 11.0
+const GRASS := preload("res://assets/backdrops/grass_detail.webp")
+const GRASS_TILE := 1500.0
 const PUDDLES := 9
 const PUDDLE := Color(0.5, 0.72, 0.95, 0.34)
 const SHINE := Color(0.9, 0.97, 1.0, 0.4)
 const SNOW_PATCHES := 46
+## The size of a farm they were counted for. Larger ones have more.
+const USUAL_SIZE := 10.0
+const MOST_PUDDLES := 40
 const SNOW := Color(0.9, 0.95, 1.0, 0.5)
 const NO_CELL := Vector2i(-1, -1)
 
@@ -92,11 +103,15 @@ func _ready() -> void:
 	var painted := CanvasItemMaterial.new()
 	painted.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = painted
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	# Under the soil of the plots.
+	z_index = Plot.SOIL_LAYER - 1
 
 
 ## Where the backdrop is. The view has to stay inside it.
 func backdrop_rect() -> Rect2:
-	var side := Vector2.ONE * FarmMap.TILE.x * backdrop_size * BACKDROP_SPAN
+	var span := remap(clampf(backdrop_size, Land.FIT_SIZE, Land.MOST), Land.FIT_SIZE, Land.MOST, BACKDROP_SPAN, LEAST_SPAN)
+	var side := Vector2.ONE * FarmMap.TILE.x * backdrop_size * span
 	return Rect2(FarmMap.middle(backdrop_size) - side / 2.0, side)
 
 
@@ -105,6 +120,11 @@ func _draw() -> void:
 		draw_texture_rect(_day, backdrop_rect(), false, light)
 	if _night:
 		draw_texture_rect(_night, backdrop_rect(), false, Color(1, 1, 1, darkness))
+	var blur := clampf((backdrop_size - SHARP_SIZE) / SHARP_SIZE, 0.0, 1.0)
+	if blur > 0.0:
+		var land := backdrop_rect()
+		draw_texture_rect_region(GRASS, land, Rect2(Vector2.ZERO, land.size / GRASS_TILE * GRASS.get_size()),
+			Color(light if _day else Color.WHITE, blur * lerpf(0.6, 0.3, maxf(darkness, 0.0))))
 	_draw_weather()
 	if shows_grid:
 		_draw_grid()
@@ -117,16 +137,17 @@ func _draw_weather() -> void:
 	var luck := RandomNumberGenerator.new()
 	luck.seed = 9
 	var reach := farm_size + 5.0
+	var more := maxf(1.0, pow(reach / (USUAL_SIZE + 5.0), 2.0))
 	if snow > 0.0:
 		var soft := Plot.puff()
-		for index in SNOW_PATCHES:
+		for index in roundi(SNOW_PATCHES * more):
 			var at := FarmMap.to_world(Vector2(luck.randf(), luck.randf()) * reach * 1.5 - Vector2.ONE * (2.5 + reach * 0.25))
 			var size := Vector2(luck.randf_range(300, 620), luck.randf_range(120, 230))
 			draw_texture_rect(soft, Rect2(at - size / 2.0, size), false, Color(SNOW, SNOW.a * snow))
 	if puddles <= 0.0:
 		return
 	luck.seed = 4
-	for index in PUDDLES:
+	for index in mini(roundi(PUDDLES * more), MOST_PUDDLES):
 		var at := FarmMap.to_world(Vector2(luck.randf(), luck.randf()) * reach - Vector2.ONE * 2.5)
 		var size := Vector2(luck.randf_range(70, 120), luck.randf_range(24, 38)) * (0.5 + 0.5 * puddles)
 		_draw_puddle(at, size, Color(PUDDLE, PUDDLE.a * puddles))
@@ -144,7 +165,7 @@ func _draw_puddle(at: Vector2, size: Vector2, color: Color) -> void:
 func _draw_grid() -> void:
 	for col in farm_size:
 		for row in farm_size:
-			draw_colored_polygon(FarmMap.diamond(Vector2(col, row)), GRID_FILL[(col + row) % 2])
+			draw_texture_rect(CELL, Rect2(FarmMap.to_world(Vector2(col, row)) - FarmMap.TILE / 2.0, FarmMap.TILE), false, GRID_FILL[(col + row) % 2])
 	var last := farm_size - 0.5
 	for line in farm_size + 1:
 		var at := line - 0.5

@@ -10,6 +10,7 @@ larger with the same proportions. Then remove its line here.
 | `hats/straw.png` | 440 x 410 | The straw hat of the first farmer, placed like the other hats |
 | `../sprites/crops/brain_berry_*.png` | About 280 x 280 | Four pictures of the brain berry, on the strawberry plant. The harvest is final |
 | `../sprites/zombies/{sprig,rooty,cobb,beamer}_*.png` | About 260 x 240 | Poses made from one picture each. Good enough to keep |
+| `../icons/upgrade.png` | 256 x 256 | The Upgrade button: the game's own piece of land with a green arrow |
 | `../sprites/buildings/{well,kitchen,greenhouse,sentry_fence}_{2,3}.png` | Like the first picture of each, or larger | The upgraded buildings: the first picture with blue or gold paint and a sign with stars. The game shows them as wide as the first one |
 | `../intro/backdrop_wide.png` | As it is | The title screen on its side |
 | `clothes/shirt.svg`, `overalls.svg`, `fork.svg` | 320 x 320 | Closet cards, in white and grey. The game colors them |

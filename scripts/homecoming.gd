@@ -54,6 +54,9 @@ func _ready_ones(kind: Script) -> Array:
 func _let_helpers_work() -> Array[Dictionary]:
 	var lines: Array[Dictionary] = []
 	Sound.is_muted = true
+	# A large farm has hundreds of these jobs.
+	farm.is_in_bulk = true
+	Plot.is_calm = true
 	for job in JOBS:
 		var worker: Zombie = null
 		for zombie in farm.army.zombies:
@@ -71,4 +74,7 @@ func _let_helpers_work() -> Array[Dictionary]:
 		if done > 0:
 			_tell(lines, ZombieTypes.portrait(worker.type), (NEWS[job] if done > 1 else NEWS[job].trim_suffix("s")) % [worker.title(), done])
 	Sound.is_muted = false
+	farm.is_in_bulk = false
+	Plot.is_calm = false
+	farm._catch_up()
 	return lines

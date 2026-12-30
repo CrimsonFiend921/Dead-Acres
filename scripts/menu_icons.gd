@@ -16,7 +16,7 @@ const SMALL: Dictionary[StringName, Texture2D] = {
 	&"trophies": preload("res://assets/sprites/decorations/trophy_gold.png"),
 	&"high_score": preload("res://assets/sprites/hud/high_score.png"),
 	&"photo": preload("res://assets/icons/camera.png"),
-	&"new_farm": preload("res://assets/sprites/hud/harvest_moon.png"),
+	&"upgrade": preload("res://assets/icons/upgrade.png"),
 	&"settings": preload("res://assets/sprites/menus/icon_settings.png"),
 	&"home": preload("res://assets/sprites/menus/icon_home.png"),
 }
@@ -57,7 +57,7 @@ const TITLES: Dictionary[StringName, String] = {
 	&"trophies": "Trophies",
 	&"high_score": "High Score",
 	&"photo": "Farm photo",
-	&"new_farm": "New farm",
+	&"upgrade": "Upgrade",
 	&"settings": "Settings",
 	&"home": "Home",
 }

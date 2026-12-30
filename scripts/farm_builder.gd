@@ -3,6 +3,8 @@ extends RefCounted
 ## Placing, moving, digging up and removing things on the farm.
 
 ## A second one of these on the farm does nothing more.
+## Several plots at once, for large farms.
+const FIELD_SPAN := Vector2i(4, 4)
 const ONE_IS_ENOUGH: Array[StringName] = [&"windmill", &"wheelbarrow", SentryFence.ID]
 
 var farm: Farm
@@ -35,6 +37,25 @@ func is_free(cells: Rect2i) -> bool:
 	return true
 
 
+## Whether what is in the player's hand can go here. A field leaves out what is taken.
+func can_place(cells: Rect2i) -> bool:
+	return is_free(cells) if farm.placing != BuildPicker.FIELD else not free_in(cells).is_empty()
+
+
+func free_in(cells: Rect2i) -> Array[Vector2i]:
+	var free: Array[Vector2i] = []
+	for col in range(cells.position.x, cells.end.x):
+		for row in range(cells.position.y, cells.end.y):
+			if is_free(Rect2i(col, row, 1, 1)):
+				free.append(Vector2i(col, row))
+	return free
+
+
+## Whether anything still fits on the farm, without looking at every cell.
+func has_room() -> bool:
+	return farm.plots.size() + farm.structures.size() + farm.barn_cells.get_area() < farm.farm_size * farm.farm_size
+
+
 ## The cells of whatever stands on `cell`, or an empty area.
 func cells_at(cell: Vector2i) -> Rect2i:
 	if farm.plots.has(cell):
@@ -51,12 +72,15 @@ func move_preview(cell: Vector2i) -> void:
 		return
 	var span := _span_of(farm.placing)
 	var cells := Rect2i(cell.clamp(Vector2i.ZERO, Vector2i.ONE * farm.farm_size - span), span)
-	var free := is_free(cells)
+	var free := can_place(cells)
 	var color := Marker.FREE if free else Marker.BLOCKED
 	var can_rotate := false
 	match farm.placing:
 		BuildPicker.PLOT:
 			farm._marker.mark(cells, color, Plot.SOIL, Plot.soil_rect())
+		BuildPicker.FIELD:
+			var size := FarmMap.TILE * Vector2(FIELD_SPAN)
+			farm._marker.mark(cells, color, BuildPicker.FIELD_PICTURE, Rect2(-size / 2.0, size))
 		BuildPicker.BARN:
 			can_rotate = true
 			farm._marker.mark(cells, color, Barn.texture(farm.barn_level), Barn.sprite_rect(farm.barn_level, _is_flipped))
@@ -69,6 +93,8 @@ func move_preview(cell: Vector2i) -> void:
 		farm._hint.text = "Something is in the way. Try another spot."
 	elif farm.placing == BuildPicker.PLOT:
 		farm._hint.text = "Tap again to place a plot here." + _describe_help(cells.position)
+	elif farm.placing == BuildPicker.FIELD:
+		farm._hint.text = "Tap Place for %d new plots. What stands here already stays." % free_in(cells).size()
 	elif farm._placed_in_a_row > 0:
 		farm._hint.text = "Placed! You have %d more, or tap Done." % farm.inventory.amount(farm.placing)
 	else:
@@ -115,6 +141,8 @@ func _span_of(id: StringName) -> Vector2i:
 			return Vector2i.ONE
 		BuildPicker.BARN:
 			return Barn.SPAN
+		BuildPicker.FIELD:
+			return FIELD_SPAN
 	return Structure.span(id)
 
 
@@ -122,9 +150,9 @@ func start_placing(id: StringName) -> void:
 	farm.mode = Farm.Mode.PLACE
 	farm.placing = id
 	_is_flipped = false
-	farm._view.center_view()
 	# With no room anywhere, the preview shows what is in the way.
-	move_preview(find_spot(_span_of(id)).max(Vector2i.ZERO))
+	move_preview((_find_field() if id == BuildPicker.FIELD else _find_near(_span_of(id))).max(Vector2i.ZERO))
+	farm._view.center_view(farm._marker.cells)
 
 
 ## Everything is drawn from one side, so turning it means mirroring it.
@@ -132,21 +160,48 @@ func rotate() -> void:
 	if farm._moving:
 		farm._moving.flipped = not farm._moving.flipped
 	_is_flipped = not _is_flipped
+	farm.layout += 1
 	move_preview(farm._marker.cells.position)
+
+
+## On a large farm, the free spot nearest to where the player looks.
+func _find_near(span: Vector2i) -> Vector2i:
+	if not farm._view.is_large():
+		return find_spot(span)
+	var middle := FarmMap.to_cell(farm._camera.position - FarmMap.center_of(Rect2i(Vector2i.ZERO, span)))
+	for reach in farm.farm_size:
+		for col in range(-reach, reach + 1):
+			for row in range(-reach, reach + 1):
+				var cell := middle + Vector2i(col, row)
+				if maxi(absi(col), absi(row)) == reach and is_free(Rect2i(cell, span)):
+					return cell
+	return find_spot(span)
+
+
+## Where the most new plots fit, in steps of a whole field.
+func _find_field() -> Vector2i:
+	var best := Vector2i.ZERO
+	var most := 0
+	for col in range(0, farm.farm_size, FIELD_SPAN.x):
+		for row in range(0, farm.farm_size, FIELD_SPAN.y):
+			var cell := Vector2i(col, row).min(Vector2i.ONE * farm.farm_size - FIELD_SPAN)
+			var count := free_in(Rect2i(cell, FIELD_SPAN)).size()
+			if count > most:
+				best = cell
+				most = count
+	return best
 
 
 ## The free spot of this size nearest to the back of the farm, where it hides
 ## the least. Returns Ground.NO_CELL if there is none.
 func find_spot(span: Vector2i) -> Vector2i:
-	var best := Ground.NO_CELL
-	var best_depth := INF
-	for col in farm.farm_size:
-		for row in farm.farm_size:
-			var cell := Vector2i(col, row)
-			if col + row < best_depth and is_free(Rect2i(cell, span)):
-				best = cell
-				best_depth = col + row
-	return best
+	if not has_room():
+		return Ground.NO_CELL
+	for depth in farm.farm_size * 2 - 1:
+		for col in range(maxi(0, depth - farm.farm_size + 1), mini(depth, farm.farm_size - 1) + 1):
+			if is_free(Rect2i(Vector2i(col, depth - col), span)):
+				return Vector2i(col, depth - col)
+	return Ground.NO_CELL
 
 
 func place_barn(cells: Rect2i) -> void:
@@ -192,7 +247,7 @@ func place_structure(cells: Rect2i) -> void:
 	farm._saver.save_soon()
 	var next := cells.position + (Vector2i.RIGHT if _is_flipped else Vector2i.DOWN)
 	if not is_free(Rect2i(next, Vector2i.ONE)):
-		next = find_spot(Vector2i.ONE)
+		next = _find_near(Vector2i.ONE)
 	var left := farm.inventory.amount(farm.placing)
 	if left == 0 or next == Ground.NO_CELL or cells.size != Vector2i.ONE:
 		farm._stop()
@@ -204,6 +259,8 @@ func place_structure(cells: Rect2i) -> void:
 		return
 	farm._placed_in_a_row += 1
 	move_preview(next)
+	if farm._view.is_large():
+		farm._view.center_view(farm._marker.cells)
 
 
 func add_structure(id: StringName, cells: Rect2i, is_flipped: bool) -> void:
@@ -229,13 +286,16 @@ func _cover(structure: Structure) -> void:
 	for col in range(cells.position.x, cells.end.x):
 		for row in range(cells.position.y, cells.end.y):
 			farm.structures[Vector2i(col, row)] = structure
-	_count_silos()
+	farm.layout += 1
+	if structure.id == &"silo":
+		_count_silos()
 
 
 func _lift_structure(structure: Structure) -> void:
 	for covered: Vector2i in farm.structures.keys():
 		if farm.structures[covered] == structure:
 			farm.structures.erase(covered)
+	farm.layout += 1
 	_count_silos()
 
 
@@ -248,12 +308,34 @@ func place_plot(cell: Vector2i) -> void:
 	farm._saver.save_soon()
 
 
+## Fills these cells with plots, and offers the ones beside them next.
+func place_field(cells: Rect2i) -> void:
+	var free := free_in(cells)
+	Sound.play("place")
+	for cell in free:
+		add_plot(cell).wobble()
+	farm._send_farmer(free[0], &"idle")
+	farm._saver.save_soon()
+	if not has_room():
+		farm._stop()
+		farm._hint.text = "New plots! Your farm is full now."
+		return
+	farm._placed_in_a_row += 1
+	var next := Rect2i(cells.position + Vector2i(0, FIELD_SPAN.y), FIELD_SPAN)
+	if free_in(next).size() < FIELD_SPAN.y:
+		next.position = _find_field()
+	move_preview(next.position)
+	farm._view.center_view(farm._marker.cells)
+
+
 func add_plot(cell: Vector2i) -> Plot:
 	var plot := Plot.new()
 	plot.name = "Plot_%d_%d" % [cell.x, cell.y]
+	plot.cell = cell
 	plot.position = FarmMap.to_world(cell)
 	farm._plots.add_child(plot)
 	farm.plots[cell] = plot
+	farm.layout += 1
 	return plot
 
 
@@ -346,6 +428,8 @@ func put_down() -> void:
 	if farm._moving is Plot:
 		farm.plots.erase(_moving_from.position)
 		farm.plots[cells.position] = farm._moving
+		farm._moving.cell = cells.position
+		farm.layout += 1
 	elif farm._moving is Structure:
 		_lift_structure(farm._moving)
 		farm._moving.cells = cells
@@ -364,6 +448,7 @@ func put_back() -> void:
 	if not farm._moving is Plot:
 		farm._moving.flipped = _moving_was_flipped
 	farm._moving = null
+	farm.layout += 1
 
 
 ## Cancel goes back one step: out of the question, or out of the change.
@@ -411,6 +496,7 @@ func remove() -> void:
 	var news := "Plot deleted."
 	if thing is Plot:
 		farm.plots.erase(_moving_from.position)
+		farm.layout += 1
 	elif thing is Structure:
 		_lift_structure(thing)
 		farm.inventory.keep_level(thing.id, thing.level)

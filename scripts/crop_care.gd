@@ -13,6 +13,7 @@ const CHECK := preload("res://assets/sprites/ui/check.png")
 ## How much of its whole time a crop skips.
 const WATER_BOOST := 0.15
 const FEED_BOOST := 0.5
+const MOST_WAVES := 60.0
 const WATER_DROPS := Color("7cc7f2")
 const FEED_DROPS := Color("9be04a")
 
@@ -120,12 +121,17 @@ func dry_cells() -> Array[Vector2i]:
 func water_all() -> void:
 	farm._menu.close()
 	var count := 0
-	for cell in dry_cells():
+	var cells := dry_cells()
+	# A few seconds, however large the farm is.
+	var at_once := maxi(1, ceili(cells.size() / MOST_WAVES))
+	for cell in cells:
 		# The player can start something else meanwhile.
 		if farm.mode != Farm.Mode.WORK or farm._invasion:
 			return
 		if water(cell):
 			count += 1
+			if count % at_once > 0:
+				continue
 			await farm.get_tree().create_timer(Farm.HARVEST_WAVE).timeout
 	if count > 0:
 		farm._hint.text = "%d crops watered!" % count if count > 1 else "1 crop watered!"

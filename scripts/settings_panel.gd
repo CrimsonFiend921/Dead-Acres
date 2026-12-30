@@ -6,6 +6,8 @@ extends Dialog
 signal started_over
 signal farmer_chosen(person: StringName)
 signal code_entered(code: String)
+## The player wants to begin again with a bonus, see NewFarm.
+signal new_farm_wanted
 
 ## The text size changed, and this panel should open again after a reload.
 static var _is_reopening := false
@@ -14,7 +16,8 @@ const STEP := 20
 const NAMES: Dictionary[String, String] = {"Effects": "Sounds", "Music": "Music"}
 
 var _levels: Dictionary[String, Label] = {}
-var _restart := HudStyle.button("", Vector2(760, 92), 34, HudStyle.STOP)
+var _restart := HudStyle.button("", Vector2(370, 104), 32, HudStyle.STOP)
+var _new_farm := _make_switch("New farm with a bonus")
 var _vibration := _make_switch()
 var _tutorials := _make_switch()
 var _reminders := _make_switch()
@@ -74,7 +77,18 @@ func _init() -> void:
 	rows.add_child(switches)
 	rows.add_child(_battery)
 	rows.add_child(_make_google_play())
-	rows.add_child(_restart)
+	_new_farm.pressed.connect(func() -> void:
+		dismiss()
+		new_farm_wanted.emit())
+	_new_farm.custom_minimum_size.y = 104.0
+	_new_farm.hide()
+	_restart.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_restart.size_flags_horizontal = SIZE_EXPAND_FILL
+	var farms := HBoxContainer.new()
+	farms.add_theme_constant_override("separation", 20)
+	farms.add_child(_new_farm)
+	farms.add_child(_restart)
+	rows.add_child(farms)
 	rows.add_child(HudStyle.label("Version %s" % ProjectSettings.get_setting("application/config/version"), 28))
 	_restart.pressed.connect(_ask_restart)
 
@@ -86,15 +100,17 @@ func _ready() -> void:
 		open()
 
 
-## Lets the player switch the farmer. Without a farm there is none to switch.
+## Lets the player switch the farmer. Without a farm there is
+## none to switch, and none to leave for a new one.
 func show_farmer(person: StringName) -> void:
 	_farmer.show_chosen(person)
 	_farmer.show()
+	_new_farm.show()
 
 
 func open() -> void:
 	_taps = 0
-	_restart.text = "Start a new farm"
+	_restart.text = "Delete this farm"
 	_code.text = ""
 	answer_code("Got a promo code? Type it here.")
 	_show()

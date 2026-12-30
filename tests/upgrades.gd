@@ -105,20 +105,9 @@ func _initialize() -> void:
 	farm._visit(sentry); await wait(1.2)
 	ok(farm.inventory.gold == gold + 24 * 165, "three times the gold: %d" % (farm.inventory.gold - gold))
 	ok(not other.is_ready() and other.seconds_left() > 28000, "a second fence waits for the next visitor")
-	# Land
-	gold = farm.inventory.gold
-	farm.experience.level = 49; farm._expand(); ok(farm.farm_size == 10, "11 x 11 waits for level 50")
-	farm.experience.level = 50; farm._expand(); ok(farm.farm_size == 11 and farm.inventory.gold == gold - 100000, farm._hint.text)
-	farm._expand(); ok(farm.farm_size == 11, "12 x 12 waits for level 70")
-	farm.experience.level = 70; farm._expand(); ok(farm.farm_size == 12 and farm.inventory.gold == gold - 400000, farm._hint.text)
-	await wait(1.5); await shot("u_land")
-	farm._builder.add_plot(Vector2i(11, 11)); farm._toggle_menu(&"shop"); farm._shop.show_tab("Farm"); await wait(0.4)
-	ok(farm._shop._land.disabled, "the biggest size"); farm._menu.close()
-	await turn(true); await wait(0.6); await shot("u_land_side"); await turn(false)
-	await reload(); ok(farm.farm_size == 12 and farm.plots.has(Vector2i(11, 11)), "saved")
 	farm._level_panel.open(44, Unlocks.at_level(44)); await wait(0.4); await shot("u_level"); farm._level_panel.dismiss()
 	farm.experience.level = 41; farm._levels_panel.open(farm.experience); await wait(0.4); await shot("u_levels"); farm._levels_panel.dismiss()
 	# Farms from before keep what they had, but not what is new.
 	await start({"farm_size": 6, "level": 40, "gold": 0, "present_day": "2099-01-01"})
-	ok(Unlocks.level_of(&"kitchen_2") == 44 and Unlocks.level_of(&"land_11") == 50, "old farms wait for the new things too")
+	ok(Unlocks.level_of(&"kitchen_2") == 44 and Land.level_of(12) == 40, "old farms wait for the new things too")
 	quit()

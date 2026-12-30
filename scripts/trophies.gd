@@ -20,7 +20,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"boss_beater": {"title": "Boss Beater", "text": "Beat 10 bosses", "metal": SILVER, "counts": &"bosses_beaten", "needs": 10},
 	&"harvest_hero": {"title": "Harvest Hero", "text": "Harvest 2500 crops", "metal": GOLD, "counts": &"crops_harvested", "needs": 2500},
 	&"star_trainer": {"title": "Star Trainer", "text": "Get a zombie to five stars", "metal": GOLD, "counts": &"stars", "needs": 5},
-	&"land_owner": {"title": "Land Owner", "text": "Buy all the land", "metal": GOLD, "counts": &"land", "needs": 10},
+	&"land_owner": {"title": "Land Owner", "text": "Buy all the land", "metal": GOLD, "counts": &"land", "needs": Land.MOST},
 	&"legend": {"title": "Farm Legend", "text": "Reach level 20", "metal": GOLD, "counts": &"level", "needs": 20},
 	&"old_hand": {"title": "Old Hand", "text": "Reach level 50", "metal": SILVER, "counts": &"level", "needs": 50},
 	&"wave_breaker": {"title": "Wave Breaker", "text": "Beat 20 endless waves", "metal": SILVER, "counts": &"best_wave", "needs": 20},

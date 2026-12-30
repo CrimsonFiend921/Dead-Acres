@@ -59,21 +59,32 @@ const LEVELS: Dictionary[StringName, int] = {
 	&"windmill": 34,
 	&"topiary": 36,
 	&"golden_shambo": 40,
+	&"land_12": 40,
 	&"well_2": 42,
 	&"kitchen_2": 44,
 	&"greenhouse_2": 46,
+	&"land_14": 46,
 	&"sentry_fence_2": 48,
-	&"land_11": 50,
+	&"land_16": 52,
 	&"well_3": 54,
 	&"kitchen_3": 58,
+	&"land_18": 58,
 	&"greenhouse_3": 62,
+	&"land_20": 64,
 	&"sentry_fence_3": 66,
-	&"land_12": 70,
+	&"land_22": 70,
+	&"land_24": 76,
+	&"land_26": 82,
+	&"land_28": 88,
+	&"land_30": 94,
+	&"land_32": 100,
 }
 
 
 ## New since then, so nobody had them.
-const SINCE: Array[StringName] = [&"sprig", &"rooty", &"cobb", &"beamer", &"brain_berry", &"land_11", &"land_12",
+const SINCE: Array[StringName] = [&"sprig", &"rooty", &"cobb", &"beamer", &"brain_berry",
+	&"land_12", &"land_14", &"land_16", &"land_18", &"land_20", &"land_22",
+	&"land_24", &"land_26", &"land_28", &"land_30", &"land_32",
 	&"well_2", &"well_3", &"kitchen_2", &"kitchen_3", &"greenhouse_2", &"greenhouse_3", &"sentry_fence_2", &"sentry_fence_3"]
 
 ## Until version 0.56 there was something new at every level up to 20. Whoever got it
@@ -94,11 +105,6 @@ static func has(level: int, from: int) -> bool:
 ## Where it was until version 0.56.
 static func _early_level_of(id: StringName) -> int:
 	return 99 if id in SINCE else mini(LEVELS.get(id, 1) / 2 + 1, 20)
-
-
-## The level for buying the land that makes the farm this big.
-static func level_of_land(size: int) -> int:
-	return level_of("land_%d" % size)
 
 
 static func level_of_barn(barn_level: int) -> int:

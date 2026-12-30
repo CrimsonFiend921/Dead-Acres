@@ -19,6 +19,12 @@ const EFFECT_SCALE := 2.6 * Sprites.SHARP
 const CROP_BASE := 48.0
 
 const SOIL := preload("res://assets/sprites/terrain/dirt_plot_empty.png")
+## All plots draw the same few pictures, in layers, so that the phone draws a whole field
+## at once: the soil under everything, then the outlines, then what stands on it.
+const SOIL_LAYER := -2
+const EDGE_LAYER := -1
+const EDGE := preload("res://assets/sprites/terrain/cell_edge.png")
+const WIDE_EDGE := preload("res://assets/sprites/terrain/cell_edge_wide.png")
 ## Outlines plots with the bonus for matching neighbors.
 const MATCH_COLOR := Color(1.0, 0.83, 0.25, 0.75)
 ## Outlines plots that wait for the farmer.
@@ -40,6 +46,8 @@ const SWAY := preload("res://assets/shaders/sway.gdshader")
 const DUST_COLOR := Color("b98a5e")
 const HARVEST_EFFECT := preload("res://assets/sprites/effects/harvest_sparkle.png")
 
+## Where it is on the farm.
+var cell := Vector2i.ZERO
 var state := State.EMPTY
 var crop_id: StringName = &""
 
@@ -51,7 +59,7 @@ var grow_seconds := 60.0
 var is_matched := false:
 	set(value):
 		is_matched = value
-		queue_redraw()
+		_show_edge()
 
 ## How far a growing crop has come, from 0 to 1.
 var growth := 0.0:
@@ -65,7 +73,7 @@ var growth := 0.0:
 var is_watered := false:
 	set(value):
 		is_watered = value
-		queue_redraw()
+		_soil.queue_redraw()
 ## A rare one, which shines once it is ripe and sells for much more.
 var is_golden := false:
 	set(value):
@@ -75,18 +83,20 @@ var is_golden := false:
 var is_fed := false:
 	set(value):
 		is_fed = value
-		queue_redraw()
+		_soil.queue_redraw()
 
 ## The farmer is on the way to this plot.
 var is_lined_up := false:
 	set(value):
-		is_lined_up = value
-		queue_redraw()
+		if is_lined_up != value:
+			is_lined_up = value
+			_show_edge()
 
 var pressed := false:
 	set(value):
 		pressed = value
-		queue_redraw()
+		_soil.queue_redraw()
+		_show_edge()
 		_crop.queue_redraw()
 
 ## Seconds the time stays in view.
@@ -97,10 +107,14 @@ var _sign := PlotSign.new()
 var _shine: GoldenShine
 ## The plant, apart from its soil so that only the plant sways.
 var _crop := Node2D.new()
+var _soil := Node2D.new()
+var _edge: Node2D
 
 ## One for all plots, so a whole field moves with the same wind.
 static var _wind: ShaderMaterial
 static var _golden_wind: ShaderMaterial
+## A lot happens at once before the player looks, so nothing pops up or wobbles.
+static var is_calm := false
 static var _puff_texture: GradientTexture2D
 
 
@@ -111,17 +125,22 @@ func _ready() -> void:
 		_wind.set_shader_parameter("root", CROP_BASE)
 		_golden_wind = _wind.duplicate()
 		_golden_wind.set_shader_parameter("is_golden", true)
+	_soil.z_index = SOIL_LAYER
+	_soil.draw.connect(_draw_soil)
+	add_child(_soil)
 	_crop.material = _wind
 	_crop.draw.connect(_draw_crop)
 	add_child(_crop)
 	add_child(_sign)
+	set_process(false)
 	_show_gold()
 
 
-func _process(delta: float) -> void:
+## Lets the crop grow up to `now`. The farm calls this all the time.
+func grow(now: float) -> void:
 	if not is_growing():
 		return
-	var age := Time.get_unix_time_from_system() - planted_at
+	var age := now - planted_at
 	if age >= grow_seconds:
 		set_state(State.READY)
 		wobble()
@@ -129,14 +148,19 @@ func _process(delta: float) -> void:
 		if state == State.PLANTED:
 			set_state(State.GROWING)
 		growth = age / grow_seconds
-	if not is_growing():
-		return
-	# The crop itself shows how far it is. The time only comes up on a tap.
+
+
+## The crop itself shows how far it is. The time only comes up on a tap, and only
+## then there is something to do in every frame.
+func _process(delta: float) -> void:
 	_peek -= delta
-	if _peek > 0.0:
-		_sign.show_time(seconds_left(), age / grow_seconds)
+	if not is_growing():
+		set_process(false)
+	elif _peek > 0.0:
+		_sign.show_time(seconds_left(), (Time.get_unix_time_from_system() - planted_at) / grow_seconds)
 	else:
 		_sign.hide()
+		set_process(false)
 
 
 ## Planted, but not ripe yet.
@@ -190,9 +214,11 @@ func tap(seed_id: StringName) -> bool:
 
 
 ## Skips a part of the time the crop takes. Works once for each crop.
-func water(part: float) -> void:
+func water(part: float, is_quiet := false) -> void:
 	is_watered = true
 	planted_at -= grow_seconds * part
+	if is_quiet:
+		return
 	_pop(HARVEST_EFFECT, EFFECT_SCALE, 60.0)
 	wobble()
 
@@ -207,6 +233,7 @@ func feed(part: float) -> void:
 ## Shows the time the crop still needs for a while.
 func peek() -> void:
 	_peek = PEEK_SECONDS
+	set_process(true)
 
 
 func is_peeking() -> bool:
@@ -272,7 +299,7 @@ func set_state(new_state: State, new_crop: StringName = crop_id) -> void:
 	elif not is_growing():
 		_sign.hide()
 	_show_gold()
-	queue_redraw()
+	_soil.queue_redraw()
 	_crop.queue_redraw()
 	state_changed.emit(self)
 
@@ -292,10 +319,11 @@ func _show_gold() -> void:
 		elif not shines() and _shine:
 			_shine.queue_free()
 			_shine = null
-	queue_redraw()
 
 
 func wobble() -> void:
+	if is_calm:
+		return
 	if _bounce:
 		_bounce.kill()
 	scale = Vector2(1.08, 0.88)
@@ -306,6 +334,8 @@ func wobble() -> void:
 
 ## Shows a sprite over the plot that rises, fades, and removes itself.
 func _pop(sprite_texture: Texture2D, sprite_scale: float, rise: float) -> void:
+	if is_calm:
+		return
 	var sprite := Sprite2D.new()
 	sprite.texture = sprite_texture
 	sprite.scale = Vector2.ONE * sprite_scale
@@ -321,6 +351,8 @@ func _pop(sprite_texture: Texture2D, sprite_scale: float, rise: float) -> void:
 
 ## A few puffs of dust that drift off and fade.
 func _raise_dust() -> void:
+	if is_calm:
+		return
 	var dust := Node2D.new()
 	dust.z_index = 1
 	add_child(dust)
@@ -354,22 +386,37 @@ static func puff() -> Texture2D:
 	return _puff_texture
 
 
-func _draw() -> void:
-	if pressed:
-		draw_set_transform(Vector2(0, PRESSED_OFFSET))
-	draw_texture_rect(DRY_SOIL if state == State.EMPTY else WET_SOIL if is_watered else SOIL, soil_rect(), false)
+## Where everything is drawn while a finger is on the plot, and otherwise.
+func _sunk() -> Vector2:
+	return Vector2(0, PRESSED_OFFSET if pressed else 0.0)
+
+
+func _draw_soil() -> void:
+	var place := soil_rect()
+	place.position += _sunk()
+	_soil.draw_texture_rect(DRY_SOIL if state == State.EMPTY else WET_SOIL if is_watered else SOIL, place, false)
 	if is_fed:
-		draw_texture_rect(GRAINS, soil_rect(), false)
-	if is_matched or is_lined_up:
-		var edge := FarmMap.diamond(Vector2.ZERO)
-		edge.append(edge[0])
-		draw_polyline(Transform2D(0.0, Vector2.ONE * 0.92, 0.0, Vector2.ZERO) * edge,
-			LINE_COLOR if is_lined_up else MATCH_COLOR, 9.0 if is_lined_up else 5.0, true)
+		_soil.draw_texture_rect(GRAINS, place, false)
+
+
+## The outline is only there for the plots that need one.
+func _show_edge() -> void:
+	if _edge == null:
+		if not is_matched and not is_lined_up:
+			return
+		_edge = Node2D.new()
+		_edge.z_index = EDGE_LAYER
+		_edge.draw.connect(func() -> void:
+			_edge.draw_texture_rect(WIDE_EDGE if is_lined_up else EDGE, Rect2(_sunk() - FarmMap.TILE / 2.0, FarmMap.TILE),
+				false, LINE_COLOR if is_lined_up else MATCH_COLOR))
+		add_child(_edge)
+	_edge.visible = is_matched or is_lined_up
+	_edge.queue_redraw()
 
 
 func _draw_crop() -> void:
 	if pressed:
-		_crop.draw_set_transform(Vector2(0, PRESSED_OFFSET))
+		_crop.draw_set_transform(_sunk())
 	match state:
 		State.PLANTED:
 			_draw_stage(Stage.SEED_PACKET, PACKET_SCALE)

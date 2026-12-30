@@ -38,6 +38,6 @@ func _initialize() -> void:
 	current_scene._records_panel.dismiss()
 	change_scene_to_file("res://scenes/farm.tscn"); await frames(4); farm = current_scene
 	ok(farm.outfit.is_worn(&"tool_gold") and farm.dog != null and farm.dog.finds == 1, "reload clothes, dog")
-	farm._settings_panel.open(); await tap("Start a new farm"); await tap("Your farm will be gone. Tap again"); await tap("Last chance! Tap to delete the farm"); await frames(5)
+	farm._settings_panel.open(); await tap("Delete this farm"); await tap("Your farm will be gone. Tap again"); await tap("Last chance! Tap to delete the farm"); await frames(5)
 	farm = current_scene; ok(farm.barn == null and farm.inventory.gold == 50 and SaveFile.read().is_empty(), "started over")
 	quit()

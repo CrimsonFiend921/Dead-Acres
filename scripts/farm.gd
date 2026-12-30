@@ -45,15 +45,13 @@ const GROW_SECONDS: Dictionary[StringName, float] = {
 ## From this level the game tells about seasons and holidays.
 const SEASON_LEVEL := 4
 
-const START_SIZE := 5
-## Every expansion the player buys adds one column and one row.
-static var max_size := START_SIZE + Prices.LAND.size()
-
 ## How far a finger may slide, in pixels, and still count as a tap.
 const TAP_SLOP := 24.0
 ## A swipe is checked for plots this often along its way, in pixels, so a quick
 ## finger skips none.
 const SWIPE_STEP := 16.0
+## In cells, with the one in front of it.
+const TALLEST_CROP := 5
 ## The plot states a swipe can work on.
 const SWIPEABLE: Array[Plot.State] = [Plot.State.EMPTY, Plot.State.PLOWED, Plot.State.READY]
 ## How much one notch of a mouse wheel zooms, for playing on a computer.
@@ -89,13 +87,16 @@ const IN_FRONT := Vector2(100, 160)
 const SEE_THROUGH := 0.4
 ## How often it is looked up who stands in front of a ripe crop.
 const SEE_THROUGH_CHECK := 0.1
+## Every plot grows at least this often, in frames. A few plots do it all the time.
+const GROW_ROUND := 15
+const GROW_AT_ONCE := 60
 const LIGHT_CHECK_SECONDS := 20.0
 const INTRO_SCENE := "res://scenes/intro.tscn"
 const CORNER_BUTTON_SIZE := 88.0
 ## Where "+2 XP" starts, above the middle of a plot.
 const FLOAT_HEIGHT := 130.0
 ## Where the farmer stands to work a cell, from its center.
-var farm_size := START_SIZE
+var farm_size := Land.START
 ## Only counted, for the player's records.
 var crops_planted := 0
 var inventory := Inventory.new()
@@ -127,6 +128,10 @@ var barn_cells := Rect2i()
 var barn_level := 0
 ## Everything else the player placed, under each cell it covers.
 var structures: Dictionary[Vector2i, Structure] = {}
+## Counts every change to what stands where.
+var layout := 0
+## Many jobs get done at once, before the player looks. Nothing shows until the end.
+var is_in_bulk := false
 var mode := Mode.WORK:
 	set(value):
 		mode = value
@@ -142,6 +147,10 @@ var _press_cell := Vector2i.ZERO
 ## A ripe crop that goes into the barn as soon as there is one.
 var _waiting_harvest := Ground.NO_CELL
 var _is_pressing := false
+var _pressed_plot: Plot
+## The plot whose turn it is to grow.
+var _next_plot := 0
+var _gates: Array[Structure] = []
 var _is_dragging := false
 ## While the player drags a preview: the pressed cell within it.
 var _grab := Ground.NO_CELL
@@ -240,6 +249,7 @@ var _care := CropCare.new(self)
 @onready var _closet: ClosetPicker = _menu.closet
 @onready var _raid: InvasionPicker = _menu.invasion
 @onready var _zompedia: Zompedia = _menu.zompedia
+@onready var _upgrades: UpgradePicker = _menu.upgrade
 @onready var _light: CanvasModulate = $Light
 @onready var _gold: GoldCounter = $HUD/TopBar/Gold
 @onready var _brains: GoldCounter = $HUD/Brains
@@ -268,7 +278,7 @@ func _ready() -> void:
 	_seeds.shop_wanted.connect(_open_shop)
 	_shop.setup(CROPS)
 	_shop.buy_pressed.connect(_buy)
-	_shop.land_pressed.connect(_expand)
+	_upgrades.land_pressed.connect(_expand)
 	_shop.packs_changed.connect(_show_inventory)
 	_store.setup()
 	_store.booster_bought.connect(_boost)
@@ -314,6 +324,7 @@ func _ready() -> void:
 	_settings_panel.started_over.connect(_start_over)
 	_settings_panel.farmer_chosen.connect(_choose_farmer)
 	_settings_panel.code_entered.connect(_use_code)
+	_settings_panel.new_farm_wanted.connect(_tell_about_new_farm)
 	_farmer_panel.chosen.connect(_choose_farmer)
 	_farmer_panel.closed.connect(_offer_present)
 	_homecoming_panel.closed.connect(_offer_present)
@@ -363,7 +374,10 @@ func _ready() -> void:
 	Rewards.level = experience.level
 	_farmer.position = _paths.free_near(_farmer_home())
 	_farmer.paths = _paths
-	_paths.changed.connect(func() -> void: _in_the_way = figures())
+	_paths.changed.connect(func() -> void:
+		_in_the_way = figures()
+		_find_gates())
+	_find_gates()
 	_follow_weather(true)
 	_celebrated_level = experience.level
 	orders.fill_board(experience.level)
@@ -419,6 +433,7 @@ func _welcome_back() -> void:
 	if left_at > 0.0 and away >= Homecoming.LEAST_SECONDS and _invasion == null and mode == Mode.WORK:
 		_is_looking_around = true
 		# The plots find out what ripened.
+		_grow_plots(plots.size())
 		await get_tree().process_frame
 		await get_tree().process_frame
 		_is_looking_around = false
@@ -512,7 +527,7 @@ func _go_home() -> void:
 ## Opens what is behind an icon, or closes a bottom menu that is already open.
 func _toggle_menu(menu: StringName) -> void:
 	_icons.set_open(false)
-	if menu in [&"goals", &"trophies", &"high_score", &"photo", &"new_farm", &"settings", &"home"]:
+	if menu in [&"goals", &"trophies", &"high_score", &"photo", &"settings", &"home"]:
 		_menu.close()
 		match menu:
 			&"goals":
@@ -521,8 +536,6 @@ func _toggle_menu(menu: StringName) -> void:
 				_trophies_panel.open(self)
 			&"high_score":
 				_records_panel.open(records, experience.level)
-			&"new_farm":
-				_tell_about_new_farm()
 			&"photo":
 				_start_photo()
 			&"settings":
@@ -557,7 +570,7 @@ func _start_photo() -> void:
 
 ## Whether there is still a spot for the shop.
 func _can_build_shop() -> bool:
-	return _builder.find_spot(Vector2i.ONE) != Ground.NO_CELL
+	return _builder.has_room()
 
 
 ## Opens the shop where it sells `id`. Without one, the player puts it up first,
@@ -584,12 +597,17 @@ func _show_seed() -> void:
 func _show_inventory() -> void:
 	_gold.show_amount(inventory.gold)
 	_brains.show_amount(inventory.brains)
+	# The menus catch up when they open, or when the farmer is done.
+	if is_in_bulk or _menu.current.is_empty() and _chores.is_long():
+		_show_seed()
+		return
 	_zombies.refresh(army, inventory.gold, experience.level)
 	_raid.refresh(army, energy, records)
 	_seeds.refresh(inventory, experience.level)
 	_show_seed()
-	_building.refresh(inventory, experience.level, _builder.find_spot(Vector2i.ONE) != Ground.NO_CELL, barn != null, _has(BuildPicker.SHOP))
-	_shop.refresh(inventory, experience.level, _land_price(), Unlocks.level_of_land(farm_size + 1))
+	_building.refresh(inventory, experience.level, _builder.has_room(), barn != null, _has(BuildPicker.SHOP), farm_size)
+	_shop.refresh(inventory, experience.level, farm_size)
+	_upgrades.refresh(inventory, experience.level, farm_size)
 	_store.refresh(boosters, inventory, energy, experience.level)
 	_closet.refresh(outfit, inventory)
 
@@ -634,10 +652,21 @@ func _guide_figures() -> void:
 		var figure: Variant = _in_the_way.pop_back()
 		if is_instance_valid(figure):
 			figure.make_way()
-	for cell in structures:
-		var gate := structures[cell]
-		if gate.id == Paths.GATE:
-			gate.is_open = everyone.any(func(figure: Node2D) -> bool: return gate.has_in_it(figure.position))
+	for gate in _gates:
+		gate.is_open = everyone.any(func(figure: Node2D) -> bool: return gate.has_in_it(figure.position))
+
+
+func _find_gates() -> void:
+	_gates.assign(structures.values().filter(func(structure: Structure) -> bool: return structure.id == Paths.GATE))
+
+
+## Lets the next few plots grow. On a small farm that is all of them.
+func _grow_plots(count: int) -> void:
+	var all := plots.values()
+	var now := Time.get_unix_time_from_system()
+	for step in mini(count, all.size()):
+		_next_plot = (_next_plot + 1) % all.size()
+		all[_next_plot].grow(now)
 
 
 ## Where the farmer waits when the game opens: on free grass beside the barn.
@@ -705,10 +734,14 @@ func _follow_weather(at_once := false) -> void:
 	_sky.dress(_ground, at_once)
 	if not Weather.is_wet():
 		return
+	var is_many := plots.size() > GROW_AT_ONCE
+	var has_dry := false
 	for plot: Plot in plots.values():
 		if plot.is_growing() and not plot.is_watered:
-			plot.water(Weather.RAIN_BOOST)
-			_saver.save_soon()
+			plot.water(Weather.RAIN_BOOST, is_many)
+			has_dry = true
+	if has_dry:
+		_saver.save_soon()
 
 
 ## What the phone tells about while the game is closed: when all crops are ripe,
@@ -759,6 +792,7 @@ func _apply_perks() -> void:
 	Zombie.farm_strength = Perks.total(Perks.STRENGTH, experience.level)
 	if barn:
 		barn.extra_room = roundi(Perks.total(Perks.ROOM, experience.level))
+		barn.land_room = Land.room(farm_size)
 
 
 func _show_energy() -> void:
@@ -787,7 +821,7 @@ func _boost(id: StringName) -> void:
 
 ## Boosters run out by the clock, so the farm asks again in every frame.
 func _follow_boosters() -> void:
-	_farmer.pace = Boosters.HANDS_TIMES if boosters.is_on(Boosters.HANDS) else 1.0
+	_farmer.pace = _chores.rush() * (Boosters.HANDS_TIMES if boosters.is_on(Boosters.HANDS) else 1.0)
 	var boost := Boosters.PRICE_TIMES if boosters.is_on(Boosters.PRICES) else 1.0
 	if event.is_on(WeeklyEvents.MARKET):
 		boost *= WeeklyEvents.BETTER_PRICES
@@ -879,7 +913,14 @@ func _fit_hud() -> void:
 
 ## Shows a few words rising from a spot on the farm.
 func _float(text: String, at: Vector2, has_coin := false, line := 0) -> void:
+	if is_in_bulk:
+		return
 	add_child(FloatingText.new(text, at - Vector2(0, FLOAT_HEIGHT), has_coin, line))
+
+
+func _throw_confetti() -> void:
+	if not is_in_bulk:
+		_hud.add_child(Confetti.new())
 
 
 ## Coins fly to the counter from this spot on the screen, or from its middle.
@@ -888,7 +929,8 @@ func _earn_gold(amount: int, from := Vector2.INF) -> void:
 		return
 	if not from.is_finite():
 		from = get_viewport_rect().size / 2.0
-	_hud.add_child(FlyingCoins.new(amount, from, _gold.get_global_rect().get_center()))
+	if not is_in_bulk:
+		_hud.add_child(FlyingCoins.new(amount, from, _gold.get_global_rect().get_center()))
 	Sound.play("coin")
 	inventory.earn(amount)
 	records.add(&"gold_earned", amount)
@@ -974,7 +1016,7 @@ func _celebrate_level() -> void:
 	Sound.play("level_up", 0.0)
 	_order_panel.hide()
 	_level_panel.open(experience.level, unlocked)
-	_hud.add_child(Confetti.new())
+	_throw_confetti()
 
 
 func _dress(id: StringName) -> void:
@@ -1062,7 +1104,7 @@ func _collect_goal(id: StringName) -> void:
 	if paid[2] > 0:
 		inventory.add_brains(paid[2])
 	_earn_gold(paid[1])
-	_hud.add_child(Confetti.new())
+	_throw_confetti()
 	_saver.save_soon()
 	_goals_panel.refresh()
 
@@ -1109,7 +1151,7 @@ func _celebrate_trophies() -> void:
 			"See them", _trophies_panel.open.bind(self))
 	_new_trophies.clear()
 	Sound.play("win")
-	_hud.add_child(Confetti.new())
+	_throw_confetti()
 	_saver.save_soon()
 
 
@@ -1203,6 +1245,7 @@ func _process(delta: float) -> void:
 	_chores.follow(delta)
 	_farmer.may_stroll = strolls and mode == Mode.WORK and not _chores.is_busy() and not _photo_mode
 	_guide_figures()
+	_grow_plots(maxi(GROW_AT_ONCE, ceili(plots.size() / float(GROW_ROUND))))
 	_show_ripe_crops(delta)
 	_care.follow()
 
@@ -1214,19 +1257,23 @@ func _show_ripe_crops(delta: float) -> void:
 	_look_in_front_in -= delta
 	if _look_in_front_in <= 0.0:
 		_look_in_front_in = SEE_THROUGH_CHECK
-		var ripe: Array[Vector2] = []
-		for cell in plots:
-			var plot := plots[cell]
-			if plot.state == Plot.State.READY or plot.is_peeking():
-				ripe.append(plot.position)
-		_in_front = everyone.filter(func(figure: Node2D) -> bool:
-			for spot in ripe:
-				var away := figure.position - spot
-				if away.y > 0.0 and away.y < IN_FRONT.y and absf(away.x) < IN_FRONT.x:
-					return true
-			return false)
+		_in_front = everyone.filter(_hides_crop)
 	for figure in everyone:
 		figure.modulate.a = move_toward(figure.modulate.a, SEE_THROUGH if figure in _in_front else 1.0, delta * 4.0)
+
+
+## Only the plots right around someone can be behind them.
+func _hides_crop(figure: Node2D) -> bool:
+	var middle := FarmMap.to_cell(figure.position - Vector2(0, IN_FRONT.y / 2.0))
+	for col in range(-1, 2):
+		for row in range(-1, 2):
+			var plot: Plot = plots.get(middle + Vector2i(col, row))
+			if plot == null or plot.state != Plot.State.READY and not plot.is_peeking():
+				continue
+			var away := figure.position - plot.position
+			if away.y > 0.0 and away.y < IN_FRONT.y and absf(away.x) < IN_FRONT.x:
+				return true
+	return false
 
 
 func _bring_dog() -> void:
@@ -1271,11 +1318,6 @@ func _show_farm() -> void:
 	_ground.farm_size = farm_size
 
 
-## What the next farm size costs, or 0 once the farm is as big as it gets.
-func _land_price() -> int:
-	return Prices.LAND[farm_size - START_SIZE] if farm_size < max_size else 0
-
-
 ## Touches arrive here as mouse events (Godot emulates them by default).
 func _unhandled_input(event: InputEvent) -> void:
 	if _invasion:
@@ -1312,7 +1354,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var is_working := mode == Mode.WORK and _menu.current.is_empty() and not _icons.is_open
 		_ground.highlighted = cell if is_working and _is_on_farm(cell) else Ground.NO_CELL
 		if is_working and plots.has(cell):
-			plots[cell].pressed = true
+			_pressed_plot = plots[cell]
+			_pressed_plot.pressed = true
 			if _chores.state_ahead(plots[cell]) != Chores.BUSY:
 				_is_swiping = true
 				_swipe_state = _chores.state_ahead(plots[cell]) as Plot.State
@@ -1395,9 +1438,9 @@ func _swipe(from: Vector2, to: Vector2) -> void:
 
 func _release_highlight() -> void:
 	_ground.highlighted = Ground.NO_CELL
-	for plot: Plot in plots.values():
-		if plot.pressed:
-			plot.pressed = false
+	if is_instance_valid(_pressed_plot):
+		_pressed_plot.pressed = false
+	_pressed_plot = null
 
 
 func _cell_at(screen_point: Vector2) -> Vector2i:
@@ -1421,7 +1464,12 @@ func _target_at(screen_point: Vector2) -> Vector2i:
 		return cell
 	var point := get_canvas_transform().affine_inverse() * screen_point
 	var best := Ground.NO_CELL
-	for near: Vector2i in plots:
+	# A crop reaches over the cells behind it, never further than this.
+	for step in TALLEST_CROP * TALLEST_CROP:
+		@warning_ignore("integer_division")
+		var near := cell + Vector2i(step % TALLEST_CROP, step / TALLEST_CROP) - Vector2i.ONE
+		if not plots.has(near):
+			continue
 		var plot := plots[near]
 		# Only a ripe crop counts before what stands right under the finger.
 		if _builder.cells_at(cell).has_area() and plot.state != Plot.State.READY:
@@ -1462,8 +1510,8 @@ func _tap(cell: Vector2i) -> void:
 			mode = Mode.PLACE
 			placing = BuildPicker.PLOT
 			_builder.move_preview(cell)
-		Mode.WORK when farm_size < max_size:
-			_hint.text = "Buy more land in the shop to use this spot."
+		Mode.WORK when Land.after(farm_size) > 0:
+			_hint.text = "Buy more land under Upgrade in the menu to use this spot."
 
 
 ## A tap on something the player built.
@@ -1688,10 +1736,12 @@ func _cancel() -> void:
 
 func _confirm() -> void:
 	match mode:
-		Mode.PLACE when _builder.is_free(_marker.cells):
+		Mode.PLACE when _builder.can_place(_marker.cells):
 			match placing:
 				BuildPicker.PLOT:
 					_builder.place_plot(_marker.cells.position)
+				BuildPicker.FIELD:
+					_builder.place_field(_marker.cells)
 				BuildPicker.BARN:
 					_builder.place_barn(_marker.cells)
 				_:
@@ -1803,7 +1853,7 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 				_float("+%d" % coins, plot.position, true, 1)
 			if brings_more:
 				_float("+1 %s" % crop_name, plot.position, false, 2)
-			if by_player:
+			if by_player and not _chores.is_long():
 				Sound.buzz()
 			if _gain_xp(earned):
 				_hint.text = "You reached level %d!" % experience.level
@@ -1838,7 +1888,7 @@ func _find_seeds(crop_id: StringName) -> void:
 		return
 	inventory.add(&"brain_berry")
 	Sound.play("gift")
-	_hud.add_child(Confetti.new())
+	_throw_confetti()
 	_guide.suggest(&"brain_berry")
 	_hint.text = "You found a brain berry seed! Plant it from Seeds."
 
@@ -1847,7 +1897,7 @@ func _celebrate_gold(crop_id: StringName, at: Vector2) -> void:
 	var gold := Prices.CROPS[crop_id] * GOLDEN_PRICE
 	records.add(&"golden_crops")
 	_earn_gold(gold, _view.screen_spot(at))
-	_hud.add_child(Confetti.new())
+	_throw_confetti()
 	_float("+%d" % gold, at, true, 3)
 	_hint.text = "A golden crop: %s! You got %d gold for it." % [CROPS[crop_id], gold]
 
@@ -1856,17 +1906,24 @@ func _celebrate_gold(crop_id: StringName, at: Vector2) -> void:
 func _celebrate_mastery(crop_id: StringName) -> void:
 	var stars := Mastery.stars(crop_id, records)
 	Sound.play("level_up", 0.0)
-	_hud.add_child(Confetti.new())
+	_throw_confetti()
 	_earn_gold(Mastery.STAR_GOLD * stars)
 	_hint.text = "%s mastery: %d of %d stars!\n%s" % [CROPS[crop_id], stars, Mastery.NEEDS.size(), Mastery.text(stars)]
 	_guide.suggest(&"mastery")
 
 
-## From the back of the farm to the front.
+## One row after the other and back again, so that the farmer never walks far.
+static func _comes_before(a: Vector2i, b: Vector2i) -> bool:
+	if a.x != b.x:
+		return a.x < b.x
+	return a.y < b.y if a.x % 2 == 0 else a.y > b.y
+
+
+## In the order the farmer harvests them.
 func _ripe_cells() -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	cells.assign(plots.keys().filter(func(cell: Vector2i) -> bool: return plots[cell].state == Plot.State.READY))
-	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x + a.y < b.x + b.y)
+	cells.sort_custom(_comes_before)
 	return cells
 
 
@@ -1877,12 +1934,12 @@ func _harvest_all() -> void:
 			return
 
 
-## Plots without a crop, from the back of the farm to the front.
+## Plots without a crop, in the order the farmer plants them.
 func _bare_cells() -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	cells.assign(plots.keys().filter(
 		func(cell: Vector2i) -> bool: return plots[cell].state in [Plot.State.EMPTY, Plot.State.PLOWED]))
-	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x + a.y < b.x + b.y)
+	cells.sort_custom(_comes_before)
 	return cells
 
 
@@ -1957,6 +2014,12 @@ func _store_crop(crop_id: StringName) -> bool:
 	return true
 
 
+## What had to wait while the farmer worked off a long line.
+func _catch_up() -> void:
+	_show_inventory()
+	_saver.save_soon()
+
+
 ## Not while there are plots in the line.
 func _send_farmer(cell: Vector2i, pose: StringName) -> void:
 	if not _chores.is_busy():
@@ -1965,14 +2028,16 @@ func _send_farmer(cell: Vector2i, pose: StringName) -> void:
 
 
 func _expand() -> void:
-	if farm_size == max_size or Unlocks.level_of_land(farm_size + 1) > experience.level or not inventory.spend(_land_price()):
+	var next := Land.after(farm_size)
+	if next == 0 or Land.level_of(next) > experience.level or not inventory.spend(Land.price(next)):
 		return
-	farm_size += 1
+	farm_size = next
+	_apply_perks()
 	_show_farm()
 	Sound.play("level_up")
 	_show_inventory()
 	_menu.close()
 	_saver.save_soon()
 	_hint.text = "Your farm grew to %d x %d!" % [farm_size, farm_size]
-	_view.center_view()
+	_view.show_whole_farm()
 

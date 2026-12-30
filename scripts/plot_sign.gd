@@ -27,6 +27,8 @@ const CLOCK_CORNER := Vector2(-124, -26)
 const CLOCK_FACE := Vector2(91, 144)
 const CLOCK_HAND := 50.0
 
+## Every badge bobs to the same clock, so a full field moves as one.
+const BOB := preload("res://assets/shaders/bob.gdshader")
 const GROUP := &"plot_signs"
 
 ## The badge, a round wooden sign.
@@ -38,23 +40,24 @@ var _time := ""
 var _progress := 0.0
 var _is_ripe := false
 
+static var _still: CanvasItemMaterial
+static var _bobbing: ShaderMaterial
+
 
 func _init() -> void:
 	add_to_group(GROUP)
 	add_to_group(GROUP)
 	z_index = 2
-	# Signs stay bright at night.
-	var bright := CanvasItemMaterial.new()
-	bright.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-	material = bright
+	# Signs stay bright at night. All of them share this, so that they are drawn at once.
+	if _still == null:
+		_still = CanvasItemMaterial.new()
+		_still.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		_bobbing = ShaderMaterial.new()
+		_bobbing.shader = BOB
+		_bobbing.set_shader_parameter("height", BOB_HEIGHT)
+		_bobbing.set_shader_parameter("seconds", BOB_SECONDS)
+	material = _still
 	hide()
-
-
-func _process(_delta: float) -> void:
-	if _is_ripe:
-		# Every badge bobs to the same clock, so a full field moves as one.
-		var beat := Time.get_ticks_msec() / 1000.0 * TAU / BOB_SECONDS
-		position.y = sin(beat) * BOB_HEIGHT
 
 
 func show_time(seconds: int, progress: float) -> void:
@@ -65,13 +68,14 @@ func show_time(seconds: int, progress: float) -> void:
 	_is_ripe = false
 	_time = time
 	_progress = progress
-	position.y = 0.0
+	material = _still
 	show()
 	queue_redraw()
 
 
 func show_ripe() -> void:
 	_is_ripe = true
+	material = _bobbing
 	show()
 	queue_redraw()
 

@@ -11,6 +11,12 @@ const POSES: Dictionary[int, StringName] = {
 }
 ## Nothing to line up: the plot is growing, or its harvest is already in the line.
 const BUSY := -1
+## The longer the line, the faster the farmer: twice as fast with this many jobs, three
+## times with twice as many, and so on. Otherwise a large farm would take all day.
+const RUSH := 40.0
+const MOST_RUSH := 12.0
+## With this many jobs left, whatever can wait does.
+const LONG_LINE := 20
 
 var farm: Farm
 ## For tests: without a pace every job is done the moment it is lined up.
@@ -18,6 +24,11 @@ var has_pace := true
 
 ## Every job has a "plot", the state it is in "from" the start, and a "seed".
 var _line: Array[Dictionary] = []
+## The jobs in the line for each plot, by its id: how many, and the state after them.
+var _waiting: Dictionary[int, int] = {}
+var _ahead: Dictionary[int, int] = {}
+## The seeds that the line needs.
+var _needed: Dictionary[StringName, int] = {}
 var _is_started := false
 var _seconds_left := 0.0
 ## What this round came to, for a few words at its end: plots by the job's "from".
@@ -40,19 +51,23 @@ func size() -> int:
 	return _line.size()
 
 
+## How much faster than usual the farmer is.
+func rush() -> float:
+	return minf(1.0 + maxi(0, _line.size() - 1) / RUSH, MOST_RUSH)
+
+
+func is_long() -> bool:
+	return has_pace and _line.size() > LONG_LINE
+
+
 ## How many plots in the line are waiting for this seed.
 func count_planting(crop_id: StringName) -> int:
-	return _line.filter(func(job: Dictionary) -> bool:
-		return job["from"] == Plot.State.PLOWED and job["seed"] == crop_id).size()
+	return _needed.get(crop_id, 0)
 
 
 ## The state the plot will be in after the jobs in the line, or BUSY.
 func state_ahead(plot: Plot) -> int:
-	var state: int = plot.state if plot.state in Farm.SWIPEABLE else BUSY
-	for job in _line:
-		if job["plot"] == plot:
-			state = Plot.State.PLOWED if job["from"] == Plot.State.EMPTY else BUSY
-	return state
+	return _ahead.get(plot.get_instance_id(), plot.state if plot.state in Farm.SWIPEABLE else BUSY)
 
 
 ## Lines up the next job on a plot.
@@ -63,7 +78,13 @@ func add(plot: Plot, crop_id: StringName) -> void:
 		_planted = &""
 		_level = farm.experience.level
 		_has_trouble = false
-	_line.append({"plot": plot, "from": state_ahead(plot), "seed": crop_id})
+	var from := state_ahead(plot)
+	var id := plot.get_instance_id()
+	_line.append({"plot": plot, "id": id, "from": from, "seed": crop_id})
+	_waiting[id] = _waiting.get(id, 0) + 1
+	_ahead[id] = Plot.State.PLOWED if from == Plot.State.EMPTY else BUSY
+	if from == Plot.State.PLOWED:
+		_needed[crop_id] = _needed.get(crop_id, 0) + 1
 	plot.is_lined_up = true
 	if not has_pace:
 		while not _line.is_empty():
@@ -83,12 +104,14 @@ func follow(delta: float) -> void:
 		return
 	if not _is_started:
 		_is_started = true
-		_seconds_left = WORK_SECONDS / farm._farmer.pace + farm._farmer.work_by(
-			Rect2i(farm.plots.find_key(job["plot"]), Vector2i.ONE), POSES[job["from"]])
-		return
+		# What the last job took too long. With a long line that adds up.
+		_seconds_left = clampf(_seconds_left, -delta, 0.0) + WORK_SECONDS / farm._farmer.pace + farm._farmer.work_by(
+			Rect2i(job["plot"].cell, Vector2i.ONE), POSES[job["from"]])
 	_seconds_left -= delta
 	if _seconds_left <= 0.0:
 		_finish_first()
+	if _line.is_empty():
+		_seconds_left = 0.0
 
 
 func _finish_first() -> void:
@@ -98,7 +121,7 @@ func _finish_first() -> void:
 		_drop(job)
 		return
 	var crop_id: StringName = plot.crop_id if job["from"] == Plot.State.READY else job["seed"]
-	if farm._work(farm.plots.find_key(plot), true, job["seed"]):
+	if farm._work(plot.cell, true, job["seed"]):
 		_done[job["from"]] = _done.get(job["from"], 0) + 1
 		if job["from"] == Plot.State.READY:
 			_xp += Experience.CROPS[crop_id]
@@ -107,28 +130,39 @@ func _finish_first() -> void:
 	else:
 		# A full barn or running out of seeds stops all jobs of this kind.
 		_has_trouble = true
-		for other: Dictionary in _line.filter(func(other: Dictionary) -> bool: return other["from"] == job["from"]):
-			_line.erase(other)
-			_unmark(other["plot"])
+		var stopped := _line.slice(1).filter(func(other: Dictionary) -> bool: return other["from"] == job["from"])
+		_line = _line.filter(func(other: Dictionary) -> bool: return is_same(other, job) or other["from"] != job["from"])
+		for other: Dictionary in stopped:
+			_forget(other)
 	_drop(job)
 	if _line.is_empty():
 		_sum_up()
+		farm._catch_up()
 
 
 ## Someone else may have done the job, or the plot is gone.
 func _still_fits(job: Dictionary) -> bool:
-	return is_instance_valid(job["plot"]) and farm.plots.find_key(job["plot"]) != null and job["plot"].state == job["from"]
+	return is_instance_valid(job["plot"]) and farm.plots.get(job["plot"].cell) == job["plot"] and job["plot"].state == job["from"]
 
 
+## Takes the first job out of the line.
 func _drop(job: Dictionary) -> void:
-	_line.erase(job)
+	_line.pop_front()
 	_is_started = false
+	_forget(job)
+
+
+func _forget(job: Dictionary) -> void:
+	var id: int = job["id"]
+	_waiting[id] -= 1
+	if job["from"] == Plot.State.PLOWED:
+		_needed[job["seed"]] -= 1
+	if _waiting[id] > 0:
+		return
+	_waiting.erase(id)
+	_ahead.erase(id)
 	if is_instance_valid(job["plot"]):
-		_unmark(job["plot"])
-
-
-func _unmark(plot: Plot) -> void:
-	plot.is_lined_up = _line.any(func(job: Dictionary) -> bool: return job["plot"] == plot)
+		job["plot"].is_lined_up = false
 
 
 func _sum_up() -> void:

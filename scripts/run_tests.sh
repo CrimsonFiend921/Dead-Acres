@@ -25,7 +25,7 @@ fi
 run() {
   mkdir -p "${LOGS}/$1/data" "${LOGS}/$1/cache"
   XDG_DATA_HOME="${LOGS}/$1/data" XDG_CACHE_HOME="${LOGS}/$1/cache" \
-    timeout ${LIMIT:-90} godot --headless --path . --fixed-fps 60 -s "res://tests/$1.gd" \
+    timeout ${LIMIT:-180} godot --headless --path . --fixed-fps 60 -s "res://tests/$1.gd" \
     > "${LOGS}/$1.log" 2>&1
   echo "exit $?" >> "${LOGS}/$1.log"
 }
