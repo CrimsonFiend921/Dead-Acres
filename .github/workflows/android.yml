@@ -52,7 +52,7 @@ jobs:
         # published never has them, see scripts/promo_codes.gd.
         if: github.event_name == 'pull_request'
         run: |
-          echo '{"TESTGOLD": {"unlimited_gold": true}, "TESTXP": {"max_level": true}}' > test_codes.json
+          echo '{"TESTGOLD": {"unlimited_gold": true}, "TESTXP": {"max_level": true}, "TESTBRAINS": {"brains": 5000}}' > test_codes.json
 
       - name: Wire up Godot config from image
         run: |
