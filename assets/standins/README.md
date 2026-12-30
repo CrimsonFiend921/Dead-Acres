@@ -20,7 +20,7 @@ Drawn by code, so there is no file yet:
 
 | Where | Size to make | Shows |
 | --- | --- | --- |
-| `scripts/rival_yard.gd` | 1350 x 2400, wide 2400 x 1350, see `../backdrops/README.md` | Two neighbors' farms and the player's own behind a battle, and Old Pete's farm on its side |
+| `scripts/rival_yard.gd` | 1350 x 2400, wide 2400 x 1350, see `../backdrops/README.md` | The ranch and the player's own farm behind a battle, and all of them on their side |
 | Mutated zombies, `scripts/farm_zombie.gd` | Like `../sprites/zombies/*.png` | Now each zombie is tinted and wears the crop on its head |
 
 The woman's `joy_1` is not used, because her fork changes hands.
