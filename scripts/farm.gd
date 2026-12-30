@@ -1062,7 +1062,8 @@ func _announce_raid() -> void:
 		Rival.ALL[from]["short"], Raid.raiders(from, records.wins_at(from), _keeper._has_fence())]
 	if _keeper._has_fence():
 		text += "\nYour sentry fence kept some of them out."
-	_ask_panel.ask("A raid on your farm!", preload("res://assets/sprites/buildings/sentry_fence.png"), text, "Defend the farm", _keeper.defend.bind(from))
+	_ask_panel.ask("A raid on your farm!", preload("res://assets/sprites/ui/raid.png"), text, "Defend the farm", _keeper.defend.bind(from))
+	_ask_panel.enlarge_picture()
 	Sound.play("bark")
 
 
