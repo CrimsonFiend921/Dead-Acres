@@ -301,10 +301,12 @@ func _lift_structure(structure: Structure) -> void:
 
 func place_plot(cell: Vector2i) -> void:
 	Sound.play("place")
-	add_plot(cell).wobble()
+	var plot := _add_new_plot(cell)
 	farm._send_farmer(cell, &"idle")
 	farm._stop()
 	farm._hint.text = "New plot! Tap it to plow."
+	if plot.soil > Soil.PLAIN:
+		farm._hint.text = "New plot, with the soil you kept: %s." % Soil.TITLES[plot.soil]
 	farm._saver.save_soon()
 
 
@@ -313,7 +315,7 @@ func place_field(cells: Rect2i) -> void:
 	var free := free_in(cells)
 	Sound.play("place")
 	for cell in free:
-		add_plot(cell).wobble()
+		_add_new_plot(cell)
 	farm._send_farmer(free[0], &"idle")
 	farm._saver.save_soon()
 	if not has_room():
@@ -326,6 +328,14 @@ func place_field(cells: Rect2i) -> void:
 		next.position = _find_field()
 	move_preview(next.position)
 	farm._view.center_view(farm._marker.cells)
+
+
+## The best soil that was kept from deleted plots goes first.
+func _add_new_plot(cell: Vector2i) -> Plot:
+	var plot := add_plot(cell)
+	plot.soil = farm.inventory.take_level(Soil.KEPT)
+	plot.wobble()
+	return plot
 
 
 func add_plot(cell: Vector2i) -> Plot:
@@ -497,6 +507,9 @@ func remove() -> void:
 	if thing is Plot:
 		farm.plots.erase(_moving_from.position)
 		farm.layout += 1
+		farm.inventory.keep_level(Soil.KEPT, thing.soil)
+		if thing.soil > Soil.PLAIN:
+			news = "Plot deleted. Your next plot gets its soil."
 	elif thing is Structure:
 		_lift_structure(thing)
 		farm.inventory.keep_level(thing.id, thing.level)

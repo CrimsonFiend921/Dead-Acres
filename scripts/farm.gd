@@ -113,6 +113,8 @@ var raids := Raids.new()
 var left_at := 0.0
 var golden_chance := GOLDEN_CHANCE
 var rare_chance := RARE_CHANCE
+## For tests: how much likelier than usual extra crops are.
+var extra_luck := 1.0
 var trophies := Trophies.new()
 var boosters := Boosters.new()
 var army := Army.new()
@@ -178,6 +180,7 @@ var _zombie_panel := ZombiePanel.new()
 var _ask_panel := AskPanel.new()
 var _results_panel := ResultsPanel.new()
 var _teams_panel := TeamsPanel.new()
+var _soil_panel := SoilPanel.new()
 var _settings_panel := SettingsPanel.new()
 var _records_panel := RecordsPanel.new()
 var _goals_panel := GoalsPanel.new()
@@ -341,7 +344,7 @@ func _ready() -> void:
 			if dialog.visible:
 				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
 	_settings_panel.closed.connect(_apply_tutorials)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _soil_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
 		_hud.add_child(dialog)
 	_add_guide()
 	inventory.changed.connect(_show_inventory)
@@ -356,6 +359,8 @@ func _ready() -> void:
 	_tools.harvest_pressed.connect(_harvest_all)
 	_tools.plant_pressed.connect(_plant_all)
 	_tools.water_pressed.connect(_care.water_all)
+	_tools.soil_pressed.connect(_care.offer_soil)
+	_soil_panel.bought.connect(_care.improve_soil)
 	_level.mouse_filter = Control.MOUSE_FILTER_STOP
 	_level.tapped.connect(func() -> void: _levels_panel.open(experience))
 	_actions.confirmed.connect(_confirm)
@@ -549,7 +554,7 @@ func _toggle_menu(menu: StringName) -> void:
 	_open_grave = null
 	_show_inventory()
 	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty(), plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()), _ripe_cells().size(), _bare_cells().size(),
-		_care.dry_cells().size(), experience.level)
+		_care.dry_cells().size(), experience.level, _care.improvable())
 	_menu.open(menu)
 
 
@@ -706,6 +711,8 @@ func _follow_daylight() -> void:
 		_guide.suggest(&"new_farm")
 	if experience.level >= Unlocks.level_of(CropCare.ZOMB_GRO):
 		_guide.suggest(CropCare.ZOMB_GRO)
+	if experience.level >= Soil.level_of(Soil.RICH) and not plots.is_empty():
+		_guide.suggest(&"soil")
 	if experience.level >= Unlocks.level_of(ZombieTypes.FARMHAND):
 		_guide.suggest(ZombieTypes.FARMHAND)
 	if experience.level >= Unlocks.level_of(&"sprig"):
@@ -1830,7 +1837,7 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 			_match_neighbors(cell)
 			_use_seed(plot.crop_id)
 			crops_planted += 1
-			plot.is_golden = randf() < golden_chance
+			plot.is_golden = randf() < golden_chance * Soil.GOLDEN_TIMES[plot.soil]
 		Plot.State.PLANTED, Plot.State.GROWING:
 			_hint.text = "%s ripe in %s. Dig it up with Tools." % [
 				crop_name, PlotSign.brief_time(plot.seconds_left())]
@@ -1842,6 +1849,7 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 			if crop_id == &"pumpkin":
 				records.add(&"pumpkins_harvested")
 			var brings_more := _has(&"wheelbarrow") and records.count(&"crops_harvested") % WHEELBARROW_EVERY == 0 and barn.store(crop_id)
+			var has_extra := randf() < Soil.EXTRA_CHANCE[plot.soil] * extra_luck and barn.store(crop_id)
 			var coins := _pay_bonus(crop_id, bonus, plot.position)
 			var earned := _boosted_xp(Experience.CROPS[crop_id])
 			if army.has_helper(&"beamer"):
@@ -1851,8 +1859,8 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 			_float("+%d XP" % earned, plot.position)
 			if coins > 0:
 				_float("+%d" % coins, plot.position, true, 1)
-			if brings_more:
-				_float("+1 %s" % crop_name, plot.position, false, 2)
+			if brings_more or has_extra:
+				_float("+%d %s" % [int(brings_more) + int(has_extra), crop_name], plot.position, false, 2)
 			if by_player and not _chores.is_long():
 				Sound.buzz()
 			if _gain_xp(earned):
@@ -1863,6 +1871,8 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 					_hint.text += "\n+%d bonus gold" % coins
 				if brings_more:
 					_hint.text += "\nOne more from the wheelbarrow!"
+				elif has_extra:
+					_hint.text += "\nOne more from the good soil!"
 			_find_seeds(crop_id)
 			if Prices.RARE.has(crop_id):
 				inventory.add_brains(Prices.RARE[crop_id])

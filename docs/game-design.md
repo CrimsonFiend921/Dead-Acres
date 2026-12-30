@@ -264,6 +264,16 @@ original. Nothing from the original game is reused.
   A bag of Zomb-Gro, from level 6 and 5 for 75 gold in the shop, saves half of it.
   Each works once for every crop. Rain and Tommy use up the watering. Watered soil
   is darker, and Zomb-Gro leaves green grains (`scripts/crop_care.gd`).
+- **Better soil:** every plot starts with plain soil. Rich soil, from level 36 for
+  1,500 gold a plot, brings an extra crop with one harvest in ten. Golden soil, from
+  level 50 for another 6,000, also makes golden crops twice as likely (4% instead of
+  2%). A tap on a growing crop shows the next soil over it, for this plot or all
+  plots like it. A card in Tools opens the same offer for the whole farm. With too
+  little gold for all of them, it offers as many as the gold is enough for, those
+  closest to the barn first. The soil stays with a plot that is moved, and the soil
+  of a deleted plot goes to the next one that is placed. By the model behind the
+  land prices, rich soil earns its price back in about 15 days and golden soil in
+  about 30. Rich and golden soil for a farm of 1,000 plots cost 7.5 million gold.
 - **Water all:** from level 16, a card in Tools that waters every dry crop.
 - **Levels page:** a tap on the level bar shows what the levels open and
   what comes next. The player's rank grows from Greenhorn to Legend of Dead Acres.

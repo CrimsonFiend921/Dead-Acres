@@ -29,10 +29,7 @@ const WIDE_EDGE := preload("res://assets/sprites/terrain/cell_edge_wide.png")
 const MATCH_COLOR := Color(1.0, 0.83, 0.25, 0.75)
 ## Outlines plots that wait for the farmer.
 const LINE_COLOR := Color(1.0, 0.97, 0.88, 0.95)
-## Soil before plowing, and after the watering can. Both are as large as SOIL.
-const DRY_SOIL := preload("res://assets/sprites/terrain/dirt_plot_dry.png")
-const WET_SOIL := preload("res://assets/sprites/terrain/dirt_plot_wet.png")
-## What Zomb-Gro leaves on top of either.
+## What Zomb-Gro leaves on top of any soil.
 const GRAINS := preload("res://assets/sprites/terrain/dirt_plot_grains.png")
 const DIRT_EFFECT := preload("res://assets/sprites/effects/dirt_particles.png")
 ## A new planting shows its seed packet this long before it sprouts.
@@ -49,6 +46,11 @@ const HARVEST_EFFECT := preload("res://assets/sprites/effects/harvest_sparkle.pn
 ## Where it is on the farm.
 var cell := Vector2i.ZERO
 var state := State.EMPTY
+## One of the kinds in Soil. It stays when crops come and go.
+var soil := Soil.PLAIN:
+	set(value):
+		soil = value
+		_soil.queue_redraw()
 var crop_id: StringName = &""
 
 ## When the crop was planted, in Unix time, and how long it takes to ripen.
@@ -394,7 +396,7 @@ func _sunk() -> Vector2:
 func _draw_soil() -> void:
 	var place := soil_rect()
 	place.position += _sunk()
-	_soil.draw_texture_rect(DRY_SOIL if state == State.EMPTY else WET_SOIL if is_watered else SOIL, place, false)
+	_soil.draw_texture_rect((Soil.DRY if state == State.EMPTY else Soil.WET if is_watered else Soil.PLOWED)[soil], place, false)
 	if is_fed:
 		_soil.draw_texture_rect(GRAINS, place, false)
 

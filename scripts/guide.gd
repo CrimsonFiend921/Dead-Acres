@@ -56,6 +56,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"battery": "Is your phone old or low on battery? Turn on Save battery in Settings. Your farm grows just as fast.",
 	&"reminders": "Want to know when your crops are ripe? Turn on reminders in Settings, and your phone tells you.",
 	&"watering": "Tap a growing crop, then the watering can over it. Each crop can be watered once, and ripens sooner.",
+	&"soil": "New: rich soil! Your plots can get better with gold. Tap a growing crop and then the soil over it, or open Tools to improve many plots at once.",
 	&"zomb_gro": "The shop now sells bags of Zomb-Gro, in the Farm tab. One bag saves a growing crop half of its time.",
 	&"farmhand": "The Zombies menu now sells a rare seed. It grows a farmhand who plows, plants and harvests for you. Each seed costs more than the last.",
 	&"brain_berry": "Brain berry seeds are rare. Harvests hide one now and then, and nobody sells them. Every ripe berry has a brain in it!",

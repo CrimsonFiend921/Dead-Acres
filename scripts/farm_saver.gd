@@ -77,6 +77,8 @@ func save_now() -> void:
 			for what: Array in [["matched", plot.is_matched], ["watered", plot.is_watered], ["fed", plot.is_fed], ["golden", plot.is_golden]]:
 				if what[1]:
 					about[what[0]] = true
+		if plot.soil > Soil.PLAIN:
+			about["soil"] = plot.soil
 		saved_plots.append(about)
 	var saved_structures: Array[Dictionary] = []
 	for cell in farm.structures:
@@ -202,4 +204,5 @@ func _restore_plot(plot: Plot, saved: Dictionary) -> void:
 			plot.is_watered = saved.get("watered", false)
 			plot.is_fed = saved.get("fed", false)
 			plot.is_golden = saved.get("golden", false)
+	plot.soil = clampi(int(saved.get("soil", Soil.PLAIN)), Soil.PLAIN, Soil.TOP)
 	plot.set_state(state, crop_id)

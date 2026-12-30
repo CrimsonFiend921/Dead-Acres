@@ -43,6 +43,8 @@ static func name_of(id: StringName) -> String:
 		return ZombieTypes.title(id)
 	if Land.is_land(id):
 		return "More land"
+	if id in Soil.IDS:
+		return Soil.TITLES[Soil.IDS.find(id)]
 	match id:
 		Prices.DOG:
 			return "Farm dog"
@@ -68,6 +70,8 @@ static func picture_of(id: StringName) -> Texture2D:
 		return ZombieTypes.picture(id)
 	if Land.is_land(id):
 		return UpgradePicker.LAND_PICTURE
+	if id in Soil.IDS:
+		return Soil.PLOWED[Soil.IDS.find(id)]
 	match id:
 		Prices.DOG:
 			return preload("res://assets/sprites/farmer/dog_bark.png")
