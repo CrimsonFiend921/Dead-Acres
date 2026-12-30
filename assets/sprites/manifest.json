@@ -1629,6 +1629,228 @@
       "fps": 10,
       "loop": true
     },
+    "shepherd_sit": {
+      "frames": [
+        "pets/shepherd_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "shepherd_bark": {
+      "frames": [
+        "pets/shepherd_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "shepherd_bite": {
+      "frames": [
+        "pets/shepherd_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "shepherd_nap": {
+      "frames": [
+        "pets/shepherd_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "shepherd_run": {
+      "frames": [
+        "pets/shepherd_run_2.png",
+        "pets/shepherd_run_3.png",
+        "pets/shepherd_run_4.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "corgi_sit": {
+      "frames": [
+        "pets/corgi_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "corgi_bark": {
+      "frames": [
+        "pets/corgi_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "corgi_bite": {
+      "frames": [
+        "pets/corgi_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "corgi_nap": {
+      "frames": [
+        "pets/corgi_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "corgi_run": {
+      "frames": [
+        "pets/corgi_run_2.png",
+        "pets/corgi_run_3.png",
+        "pets/corgi_run_4.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "dalmatian_sit": {
+      "frames": [
+        "pets/dalmatian_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "dalmatian_bark": {
+      "frames": [
+        "pets/dalmatian_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "dalmatian_bite": {
+      "frames": [
+        "pets/dalmatian_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "dalmatian_nap": {
+      "frames": [
+        "pets/dalmatian_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "dalmatian_run": {
+      "frames": [
+        "pets/dalmatian_run_2.png",
+        "pets/dalmatian_run_3.png",
+        "pets/dalmatian_run_4.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "zombie_dog_sit": {
+      "frames": [
+        "pets/zombie_dog_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "zombie_dog_bark": {
+      "frames": [
+        "pets/zombie_dog_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "zombie_dog_bite": {
+      "frames": [
+        "pets/zombie_dog_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "zombie_dog_nap": {
+      "frames": [
+        "pets/zombie_dog_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "zombie_dog_run": {
+      "frames": [
+        "pets/zombie_dog_run_2.png",
+        "pets/zombie_dog_run_3.png",
+        "pets/zombie_dog_run_4.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "ghost_dog_sit": {
+      "frames": [
+        "pets/ghost_dog_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "ghost_dog_bark": {
+      "frames": [
+        "pets/ghost_dog_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "ghost_dog_bite": {
+      "frames": [
+        "pets/ghost_dog_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "ghost_dog_nap": {
+      "frames": [
+        "pets/ghost_dog_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "ghost_dog_run": {
+      "frames": [
+        "pets/ghost_dog_run_2.png",
+        "pets/ghost_dog_run_3.png",
+        "pets/ghost_dog_run_4.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "husky_sit": {
+      "frames": [
+        "pets/husky_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "husky_bark": {
+      "frames": [
+        "pets/husky_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "husky_bite": {
+      "frames": [
+        "pets/husky_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "husky_nap": {
+      "frames": [
+        "pets/husky_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "husky_run": {
+      "frames": [
+        "pets/husky_run_2.png",
+        "pets/husky_run_3.png",
+        "pets/husky_run_4.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
     "ghost_cat_sit": {
       "frames": [
         "pets/ghost_cat_sit.png"
@@ -4937,6 +5159,174 @@
     "pets/black_cat_run_5.png": [
       151,
       289
+    ],
+    "pets/shepherd_sit.png": [
+      138,
+      348
+    ],
+    "pets/shepherd_bark.png": [
+      167,
+      298
+    ],
+    "pets/shepherd_bite.png": [
+      217,
+      298
+    ],
+    "pets/shepherd_nap.png": [
+      167,
+      181
+    ],
+    "pets/shepherd_run_2.png": [
+      245,
+      257
+    ],
+    "pets/shepherd_run_3.png": [
+      211,
+      275
+    ],
+    "pets/shepherd_run_4.png": [
+      202,
+      295
+    ],
+    "pets/corgi_sit.png": [
+      124,
+      322
+    ],
+    "pets/corgi_bark.png": [
+      165,
+      311
+    ],
+    "pets/corgi_bite.png": [
+      189,
+      302
+    ],
+    "pets/corgi_nap.png": [
+      172,
+      218
+    ],
+    "pets/corgi_run_2.png": [
+      209,
+      268
+    ],
+    "pets/corgi_run_3.png": [
+      192,
+      271
+    ],
+    "pets/corgi_run_4.png": [
+      178,
+      296
+    ],
+    "pets/dalmatian_sit.png": [
+      133,
+      304
+    ],
+    "pets/dalmatian_bark.png": [
+      150,
+      277
+    ],
+    "pets/dalmatian_bite.png": [
+      191,
+      268
+    ],
+    "pets/dalmatian_nap.png": [
+      166,
+      189
+    ],
+    "pets/dalmatian_run_2.png": [
+      210,
+      237
+    ],
+    "pets/dalmatian_run_3.png": [
+      197,
+      242
+    ],
+    "pets/dalmatian_run_4.png": [
+      187,
+      233
+    ],
+    "pets/zombie_dog_sit.png": [
+      146,
+      305
+    ],
+    "pets/zombie_dog_bark.png": [
+      156,
+      280
+    ],
+    "pets/zombie_dog_bite.png": [
+      191,
+      285
+    ],
+    "pets/zombie_dog_nap.png": [
+      164,
+      178
+    ],
+    "pets/zombie_dog_run_2.png": [
+      208,
+      250
+    ],
+    "pets/zombie_dog_run_3.png": [
+      202,
+      269
+    ],
+    "pets/zombie_dog_run_4.png": [
+      192,
+      284
+    ],
+    "pets/ghost_dog_sit.png": [
+      165,
+      314
+    ],
+    "pets/ghost_dog_bark.png": [
+      176,
+      289
+    ],
+    "pets/ghost_dog_bite.png": [
+      223,
+      266
+    ],
+    "pets/ghost_dog_nap.png": [
+      196,
+      236
+    ],
+    "pets/ghost_dog_run_2.png": [
+      227,
+      253
+    ],
+    "pets/ghost_dog_run_3.png": [
+      204,
+      272
+    ],
+    "pets/ghost_dog_run_4.png": [
+      207,
+      260
+    ],
+    "pets/husky_sit.png": [
+      135,
+      323
+    ],
+    "pets/husky_bark.png": [
+      158,
+      292
+    ],
+    "pets/husky_bite.png": [
+      203,
+      280
+    ],
+    "pets/husky_nap.png": [
+      166,
+      179
+    ],
+    "pets/husky_run_2.png": [
+      230,
+      271
+    ],
+    "pets/husky_run_3.png": [
+      204,
+      293
+    ],
+    "pets/husky_run_4.png": [
+      187,
+      311
     ]
   }
 }

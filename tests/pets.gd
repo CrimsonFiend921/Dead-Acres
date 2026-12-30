@@ -2,12 +2,13 @@ extends "res://tests/base.gd"
 ## The dog and the cat: the shop, who goes along, training, looks, the collar and battles.
 func _initialize() -> void:
 	var all: Script = load("res://scripts/pets.gd")
-	for look: StringName in [&"tabby", &"gray_cat", &"calico", &"black_cat", &"siamese", &"zombie_cat", &"ghost_cat"]:
-		ok(all.is_drawn(look) and all.character(look) == String(look), "%s has its own pictures" % look)
-	var ghost: Image = all.portrait(&"ghost_cat").get_image()
-	var most := 0.0
-	for x in ghost.get_width(): most = maxf(most, ghost.get_pixel(x, ghost.get_height() / 2).a)
-	ok(most > 0.7 and most < 0.9, "the ghost cat is slightly see-through")
+	for look: StringName in all.LOOKS:
+		ok(all.character(look) == String(look) and all.POSES.keys().all(func(pose: StringName) -> bool: return all.pose(look, pose) == pose), "%s has its own pictures" % look)
+	for look: StringName in [&"ghost_cat", &"ghost_dog"]:
+		var ghost: Image = all.portrait(look).get_image()
+		var most := 0.0
+		for x in ghost.get_width(): most = maxf(most, ghost.get_pixel(x, ghost.get_height() / 2).a)
+		ok(most > 0.7 and most < 0.9, "%s is slightly see-through" % look)
 	var zs := []
 	for t in ["brutus", "tommy", "corny", "shambo"]: zs.append(Zombie.new(StringName(t)).to_save())
 	var about := {"farm_size": 6, "gold": 5000, "brains": 130, "level": 8, "army": zs, "energy": 100, "guide_done": true, "present_day": "2099-01-01", "farmer": "man",
