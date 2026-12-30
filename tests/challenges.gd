@@ -5,7 +5,7 @@ func _initialize() -> void:
 	var plots := []
 	for i in 4:
 		plots.append({"col": i, "row": 5, "state": "READY", "crop": "corn", "planted_at": 0})
-	await start({"farm_size": 7, "level": 9, "gold": 100, "present_day": "2099-01-01", "plots": plots, "tips_seen": ["goals", "season", "reminders"],
+	await start({"farm_size": 7, "level": 9, "gold": 100, "present_day": "2099-01-01", "plots": plots, "tips_seen": ["goals", "season_clock", "reminders"],
 		"barn": {"col": 0, "row": 0, "crops": {}}, "structures": [{"id": "kitchen", "col": 4, "row": 1, "flipped": false}]})
 	GameSettings.set_tutorials(true)
 	farm._guide.is_done = true

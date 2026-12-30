@@ -42,6 +42,9 @@ func _initialize() -> void:
 	farm.inventory.gold = 0; farm.inventory.changed.emit()
 	if farm._menu.current != &"shop": farm._toggle_menu(&"shop"); await wait(0.5)
 	for id: StringName in farm._shop._cards:
+		if not Seasons.sells(id):
+			ok(not farm._shop._cards[id].visible, "no %s in this season" % id)
+			continue
 		farm._shop.show_item(id); await process_frame
 		if not farm._shop._cards[id].disabled:
 			ok(farm._shop.bar._about.text.ends_with(words.call(id)) and farm._shop.bar.size.y <= BuyBar.HEIGHT, "described %s" % id)

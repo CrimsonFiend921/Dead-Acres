@@ -10,7 +10,7 @@ func _initialize() -> void:
 		var zombie := Zombie.new(StringName(type)); zombie.wins = 40; zombie.training = 14
 		zombies.append(zombie.to_save())
 	await start({"farm_size": 9, "level": 40, "early_level": 0, "guide_done": true, "gold": 0, "brains": 0, "army": zombies, "barn_level": 3, "present_day": "2099-01-01",
-		"tips_seen": ["season", "reminders", "battery", "endless", "night", "farmhand", "zomb_gro", "planted", "brains", "brain_berry"], "crop_of_day": {"day": "2020-01-01", "crop": "corn"},
+		"tips_seen": ["season_clock", "reminders", "battery", "endless", "night", "farmhand", "zomb_gro", "planted", "brains", "brain_berry"], "crop_of_day": {"day": "2020-01-01", "crop": "corn"},
 		"records": {"invasions_won": 60, "best_wave": 9, "crops_harvested": 500}, "wins_at": {"pete": 20, "plum": 19, "bristle": 20}, "barn": {"col": 0, "row": 0, "crops": {"chili": 10, "potato": 10, "pumpkin": 10}},
 		"structures": [{"id": "sentry_fence", "col": 4, "row": 1, "flipped": false}, {"id": "order_board", "col": 7, "row": 0, "flipped": false}]})
 	# The crop of the day.

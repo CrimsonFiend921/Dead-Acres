@@ -1,7 +1,7 @@
 extends "res://tests/base.gd"
 ## Land up to 32 x 32: the Upgrade menu, the view, fields of plots, long lines for the
 ## farmer, and whether a phone can keep up with a thousand plots.
-const SEEN := ["goals", "season", "reminders", "training", "night", "weather", "upgrades", "land", "golden", "endless", "new_farm", "zomb_gro", "farmhand", "planted", "battery"]
+const SEEN := ["goals", "season_clock", "reminders", "training", "night", "weather", "upgrades", "land", "golden", "endless", "new_farm", "zomb_gro", "farmhand", "planted", "battery"]
 
 
 func save_of(size: int, more := {}) -> Dictionary:

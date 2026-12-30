@@ -1,7 +1,7 @@
 extends "res://tests/base.gd"
 ## Now and then a crop turns out golden, and sells for much more.
 func _initialize() -> void:
-	await start({"farm_size": 7, "level": 6, "gold": 100, "present_day": "2099-01-01", "tips_seen": ["goals", "season", "reminders", "training", "night", "weather"],
+	await start({"farm_size": 7, "level": 6, "gold": 100, "present_day": "2099-01-01", "tips_seen": ["goals", "season_clock", "reminders", "training", "night", "weather"],
 		"barn": {"col": 0, "row": 0, "crops": {}},
 		"plots": [{"col": 3, "row": 3, "state": "READY", "crop": "corn", "planted_at": 0}, {"col": 4, "row": 3, "state": "READY", "crop": "corn", "planted_at": 0, "golden": true},
 			{"col": 3, "row": 4, "state": "READY", "crop": "tomato", "planted_at": 0, "golden": true}, {"col": 4, "row": 4, "state": "READY", "crop": "tomato", "planted_at": 0},

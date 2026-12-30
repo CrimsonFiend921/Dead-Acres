@@ -7,7 +7,7 @@ func _initialize() -> void:
 		var zombie := Zombie.new(StringName(type)); zombie.wins = 40; zombie.training = 10
 		zombies.append(zombie.to_save())
 	var data := {"farm_size": 7, "level": 20, "gold": 0, "brains": 0, "army": zombies, "barn_level": 2, "present_day": "2099-01-01",
-		"tips_seen": ["goals", "season", "reminders", "training", "night", "weather", "farmhand", "zomb_gro"], "raid_at": Time.get_unix_time_from_system() + 5000,
+		"tips_seen": ["goals", "season_clock", "reminders", "training", "night", "weather", "farmhand", "zomb_gro"], "raid_at": Time.get_unix_time_from_system() + 5000,
 		"records": {"invasions_won": 9}, "wins_at": {"pete": 5, "plum": 4}, "barn": {"col": 0, "row": 0, "crops": {}},
 		"structures": [{"id": "sentry_fence", "col": 4, "row": 1, "flipped": false}]}
 	await start(data)
