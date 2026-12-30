@@ -6,8 +6,7 @@ extends AnimatedSprite2D
 ## Asks the farm for something to do. The farm answers with send_to_work().
 signal wants_work(walker: FarmZombie)
 
-const SIZE := 1.35 * Sprites.SHARP
-const WALK_SPEED := 130.0  # World units per second.
+const WALK_SPEED := 115.0  # World units per second.
 const WORK_SPEED := 260.0
 const REST := Vector2(2.0, 7.0)
 ## A helper looks for work this often, in seconds.
@@ -16,6 +15,7 @@ const WORK_SECONDS := 0.7
 const BADGE_SCALE := 0.42 / Sprites.SHARP
 
 var zombie: Zombie
+var _size: float
 var paths: Paths
 
 var _errand: Tween
@@ -34,7 +34,8 @@ func _init(of: Zombie, ways: Paths) -> void:
 	sprite_frames = Sprites.character(zombie.type)
 	centered = false
 	offset = -Sprites.FEET
-	scale = Vector2.ONE * SIZE
+	_size = Stature.on_farm(zombie.type)
+	scale = Vector2.ONE * _size
 	self_modulate = zombie.tint()
 	dress(self, zombie)
 
@@ -118,5 +119,5 @@ func _walk(target: Vector2, speed: float, then: Callable) -> void:
 	_way = [target, speed, then]
 	play(&"walk")
 	_errand = create_tween()
-	Paths.walk(_errand, self, steps, speed, func(left: bool) -> void: scale.x = -SIZE if left else SIZE)
+	Paths.walk(_errand, self, steps, speed, func(left: bool) -> void: scale.x = -_size if left else _size)
 	_errand.tween_callback(then)

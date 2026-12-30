@@ -4,7 +4,6 @@ extends Structure
 ## is ready to join the army.
 
 const ID := &"grave"
-const ZOMBIE_SCALE := 1.75 * Sprites.SHARP
 ## Where the bottom of the zombie's picture sits, below the tile center.
 const ZOMBIE_BASE := 62.0
 const ZOMBIE_LEFT := -34.0
@@ -109,7 +108,7 @@ func _draw() -> void:
 	super()
 	if type.is_empty() or _pose.is_empty():
 		return
-	var drawn := _art.get_size() * ZOMBIE_SCALE
+	var drawn := _art.get_size() * Stature.on_farm(type)
 	var left := -ZOMBIE_LEFT if flipped else ZOMBIE_LEFT
 	var tint: Color = Color.WHITE if mutation.is_empty() else ZombieTypes.MUTATIONS[mutation]["tint"]
 	draw_texture_rect(_art, Rect2(Vector2(left - drawn.x / 2.0, ZOMBIE_BASE - drawn.y), drawn), false, tint)

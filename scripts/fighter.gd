@@ -24,7 +24,7 @@ const GHOST_EVERY := 3
 ## The part of thrown things that gets past a shield.
 const PAST_SHIELD := 0.35
 const SHIELD_PICTURE := preload("res://assets/sprites/effects/barrel_lid.png")
-const SHIELD_WIDTH := 76.0
+const SHIELD_WIDTH := 64.0
 const SLEEP_TINT := Color(0.8, 0.65, 1.0)
 
 var health := 1.0
@@ -77,14 +77,14 @@ var _hurt: Tween
 var _size := 1.0
 
 
-func _init(character: String, sprite_size: float, stats: Dictionary) -> void:
+func _init(character: String, stats: Dictionary, larger := 1.0) -> void:
 	health = stats["health"]
 	most_health = health
 	damage = stats["damage"]
 	speed = stats["speed"]
 	pause = stats["pause"]
 	reach = stats["reach"]
-	_size = sprite_size * Sprites.SHARP
+	_size = Stature.in_battle(character) * larger
 	_sprite.sprite_frames = Sprites.character(character)
 	_sprite.centered = false
 	_sprite.offset = -Sprites.FEET
@@ -109,7 +109,7 @@ static func from_zombie(of: Zombie, at_night: bool) -> Fighter:
 		stats["damage"] *= 1.5
 	if of.type == &"beamer" and not at_night:
 		stats["damage"] *= 1.5
-	var fighter := Fighter.new(of.type, 1.9, stats)
+	var fighter := Fighter.new(of.type, stats)
 	fighter.zombie = of
 	fighter.misses_every = GHOST_EVERY if of.type == &"wisp" else 0
 	fighter.armor = 0.67 if of.type == &"punkin" else 1.0
@@ -134,7 +134,7 @@ func join(teams: Array[StringName]) -> void:
 
 ## Someone who guards the farm, a man or a woman in the clothes of that farm.
 static func farmhand(stats: Dictionary, throws: bool, worn: Array, who: StringName) -> Fighter:
-	var fighter := Fighter.new(String(who), 1.3, stats)
+	var fighter := Fighter.new(String(who), stats)
 	fighter.is_thrower = throws
 	# The ones who throw stand out by their hats.
 	fighter._dress([&"hat_straw" if throws else &"hat_farm"] + worn)
@@ -143,12 +143,12 @@ static func farmhand(stats: Dictionary, throws: bool, worn: Array, who: StringNa
 
 ## The neighbor with a bucket on the head, who helps on every farm.
 static func bucket_guard(stats: Dictionary) -> Fighter:
-	return Fighter.new("guard", 1.3, stats)
+	return Fighter.new("guard", stats)
 
 
 ## The owner of the farm: larger, with a hat and a name.
 static func boss(stats: Dictionary, about: Dictionary) -> Fighter:
-	var fighter := Fighter.new("man", 2.0, stats)
+	var fighter := Fighter.new("man", stats, Stature.BOSS)
 	fighter.title = about["title"]
 	fighter.splash = about["splash"]
 	fighter.thrown = about.get("thrown", &"tomato")

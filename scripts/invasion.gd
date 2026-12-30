@@ -32,7 +32,7 @@ const BURST := 1.5
 const POUND := 1.2
 const STORM := 1.0
 ## Where a guard holds the shield, from its feet, for one who looks to the right.
-const SHIELD_AT := Vector2(26, -62)
+const SHIELD_AT := Vector2(22, -52)
 const TAP_HINT := "Tap zombies that dream of brains or have a bolt!"
 ## How long the battle greets a team before it says what to do.
 const TEAM_SECONDS := 4.0
@@ -301,7 +301,7 @@ func _dressed_guard(stats: Dictionary, index: int, is_boss: bool, throws: bool) 
 	else:
 		guard = Fighter.farmhand(stats, is_thrower, Rival.ALL[rival]["worn"], Outfit.PEOPLE[index % 2])
 	if Rival.ALL[rival].has("shields") and not is_thrower:
-		guard.take_shield(SHIELD_AT * (1.5 if is_boss else 1.0))
+		guard.take_shield(SHIELD_AT * (Stature.BOSS if is_boss else 1.0))
 	return guard
 
 

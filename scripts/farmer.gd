@@ -7,10 +7,10 @@ const POSE_SECONDS := 0.8
 const WALK_SPEED := 700.0  # World units per second.
 ## Jumping for joy.
 const HOPS := 2
-const HOP_HEIGHT := 46.0
+const HOP_HEIGHT := 28.0
 
 ## A walk without a job.
-const STROLL_SPEED := 150.0
+const STROLL_SPEED := 110.0
 const REST := Vector2(4.0, 9.0)
 
 ## The ways around the farm. Without them the farmer never strolls.

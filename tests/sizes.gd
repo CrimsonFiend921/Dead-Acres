@@ -1,0 +1,39 @@
+extends "res://tests/base.gd"
+## Everyone has the height it should have next to the farmer, and the farmer
+## fits through the barn door.
+
+## The beam over the first barn's door, from the ground, as a part of the picture's width.
+const DOOR := 0.262
+
+
+func _initialize() -> void:
+	strolls = false
+	var stature: GDScript = load("res://scripts/stature.gd")
+	var fighters: GDScript = load("res://scripts/fighter.gd")
+	var manifest := Sprites.manifest()
+	for id: String in stature.HEIGHTS:
+		var pose: String = manifest["animations"][id + ("_bark" if id == "dog" else "_idle")]["frames"][0]
+		var solid := Sprites.texture(pose).get_image()
+		if solid.is_compressed():
+			solid.decompress()
+		var tall: float = manifest["feet"][pose][1] - solid.get_used_rect().position.y
+		ok(absf(tall - stature.DRAWN[id]) <= 8.0, "%s is drawn as tall as noted" % id)
+	for type: StringName in load("res://scripts/zombie_types.gd").ALL:
+		ok(stature.HEIGHTS.has(String(type)), "%s has a height" % type)
+		ok(stature.HEIGHTS[String(type)] <= 1.25, "%s is no giant next to the farmer" % type)
+
+	await start({"guide_done": true, "farmer": "woman", "present_day": "2099-01-01", "level": 10,
+		"barn": {"col": 0, "row": 0, "crops": {}}, "army": [Zombie.new(&"tommy").to_save()]})
+	var farmer: float = stature.DRAWN["woman"] * absf(farm._farmer.scale.y)
+	ok(farmer <= DOOR * load("res://scripts/barn.gd").WIDTH, "the farmer fits under the beam of the barn door")
+	ok(farmer >= 0.85 * DOOR * load("res://scripts/barn.gd").WIDTH, "the farmer is not much smaller than the door")
+	var walker: Node2D = farm._walkers.values()[0]
+	ok(absf(stature.DRAWN["tommy"] * walker.scale.y / farmer - 0.98) < 0.02, "a zombie is about as tall as the farmer")
+
+	var stats := {"health": 1.0, "damage": 1.0, "speed": 1.0, "pause": 1.0, "reach": 1.0}
+	var guard: Node2D = fighters.farmhand(stats, false, [], &"man")
+	var zombie: Node2D = fighters.from_zombie(Zombie.new(&"tommy"), false)
+	ok(absf(stature.DRAWN["man"] * guard._size * 0.98 - stature.DRAWN["tommy"] * zombie._size) < 2.0, "guards and zombies meet eye to eye")
+	guard.free()
+	zombie.free()
+	finish()

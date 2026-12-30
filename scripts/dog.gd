@@ -3,7 +3,8 @@ extends AnimatedSprite2D
 ## The farm dog. It runs around, and now and then barks at a spot where
 ## something is buried, until the player digs there.
 
-const SIZE := 0.95 * Sprites.SHARP
+## What it finds is shown at this part of its own size.
+const SIGN_SIZE := 0.5
 const RUN_SPEED := 340.0  # World units per second.
 const REST := Vector2(3.0, 9.0)
 const BARK_EVERY := 6.0
@@ -26,6 +27,7 @@ var _way := []
 var _luck := RandomNumberGenerator.new()
 var _sniff_for := randf_range(SNIFF_SECONDS.x, SNIFF_SECONDS.y)
 var _bark_in := 0.0
+var _size := Stature.on_farm("dog")
 var _sign := PlotSign.new()
 
 
@@ -36,9 +38,10 @@ func _init(ways: Paths, cells: Callable) -> void:
 	sprite_frames = Sprites.character("dog")
 	centered = false
 	offset = -Sprites.FEET
-	scale = Vector2.ONE * SIZE
+	scale = Vector2.ONE * _size
 	_sign.icon = preload("res://assets/sprites/hud/find.png")
 	_sign.has_tip = true
+	_sign.scale = Vector2.ONE * SIGN_SIZE / _size
 	add_child(_sign)
 
 
@@ -73,7 +76,7 @@ func point_at(cell: Vector2i) -> void:
 	spot = cell
 	_run(FarmMap.to_world(cell) + Vector2(-60, 0), func() -> void:
 		_way = []
-		scale.x = SIZE
+		scale.x = _size
 		play(&"bark")
 		_bark_in = 0.0
 		_sign.show_ripe())
@@ -122,7 +125,7 @@ func _run(target: Vector2, then: Callable) -> void:
 	_way = [target, then]
 	play(&"run")
 	_errand = create_tween()
-	Paths.walk(_errand, self, steps, RUN_SPEED, func(left: bool) -> void: scale.x = -SIZE if left else SIZE)
+	Paths.walk(_errand, self, steps, RUN_SPEED, func(left: bool) -> void: scale.x = -_size if left else _size)
 	_errand.tween_callback(then)
 
 

@@ -424,6 +424,7 @@ func _ready() -> void:
 	Experience.part = 1.0
 	_saver.load_save()
 	Rewards.level = experience.level
+	_farmer.scale = Vector2.ONE * Stature.on_farm("man")
 	_farmer.position = _paths.free_near(_farmer_home())
 	_farmer.paths = _paths
 	_paths.changed.connect(func() -> void:

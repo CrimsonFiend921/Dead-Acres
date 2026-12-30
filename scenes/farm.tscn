@@ -29,7 +29,6 @@ y_sort_enabled = true
 y_sort_enabled = true
 
 [node name="Farmer" type="AnimatedSprite2D" parent="World"]
-scale = Vector2(0.6825, 0.6825)
 script = ExtResource("3")
 
 [node name="Marker" type="Node2D" parent="."]
