@@ -18,11 +18,11 @@ const TITLES: Dictionary[String, Array] = {
 }
 ## With the phone on its side: where the farm starts in the wide backdrop, as a part
 ## of its width. The logo and the buttons are left of it.
-const WIDE := "res://assets/intro/backdrop_wide.png"
+const WIDE := "res://assets/intro/backdrop_wide.webp"
 const UPRIGHT := "res://assets/intro/backdrop.png"
-const WIDE_FARM := 0.557
+const WIDE_FARM := 0.53
 ## How much of the wide sky may be cut off.
-const WIDE_SKY := 0.1
+const WIDE_SKY := 0.14
 const BUTTONS_HEIGHT := 480.0
 const LOGO_WIDTHS := Vector2(800, 1000)
 
@@ -95,10 +95,11 @@ func _fit_to_screen() -> void:
 	_buttons.anchor_right = 1.0
 	_buttons.offset_left = 0.0
 	if is_wide:
-		_backdrop.position = Vector2(size.x - _backdrop.size.x,
+		# A tablet cuts off some of the picture, the same on both sides.
+		_backdrop.position = Vector2((size.x - _backdrop.size.x) / 2.0,
 			-minf(_backdrop.size.y - size.y, _backdrop.size.y * WIDE_SKY))
 		var left := Shape.insets(self).x
-		var farm := maxf(_backdrop.position.x + _backdrop.size.x * WIDE_FARM, 1010.0 + left)
+		var farm := maxf(_backdrop.position.x + _backdrop.size.x * WIDE_FARM, 950.0 + left)
 		_buttons.offset_left = left
 		_buttons.anchor_right = farm / size.x
 		_place_logo(Rect2(left, 20, farm - left, size.y - BUTTONS_HEIGHT - 40))
