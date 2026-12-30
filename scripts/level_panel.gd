@@ -50,6 +50,8 @@ static func name_of(id: StringName) -> String:
 	match id:
 		Prices.DOG:
 			return "Farm dog"
+		Pets.CAT:
+			return "Cat"
 		ToolPicker.HARVEST_ALL:
 			return ToolPicker.HARVEST_TITLE
 		ToolPicker.PLANT_ALL:
@@ -82,7 +84,9 @@ static func picture_of(id: StringName) -> Texture2D:
 		return Knacks.PICTURES[id]
 	match id:
 		Prices.DOG:
-			return preload("res://assets/sprites/farmer/dog_bark.png")
+			return Pets.portrait(&"dog")
+		Pets.CAT:
+			return Pets.portrait(&"tabby")
 		ToolPicker.HARVEST_ALL:
 			return ToolPicker.HARVEST_PICTURE
 		ToolPicker.PLANT_ALL:

@@ -1,0 +1,85 @@
+extends "res://tests/base.gd"
+## The dog and the cat: the shop, who goes along, training, looks, the collar and battles.
+func _initialize() -> void:
+	var zs := []
+	for t in ["brutus", "tommy", "corny", "shambo"]: zs.append(Zombie.new(StringName(t)).to_save())
+	var about := {"farm_size": 6, "gold": 5000, "brains": 130, "level": 8, "army": zs, "energy": 100, "guide_done": true, "present_day": "2099-01-01", "farmer": "man",
+		"structures": [{"id": "shop", "col": 0, "row": 0, "flipped": false}], "owned": {"dog": 1}}
+	await start(about)
+	ok(farm.dog != null and farm.cat == null, "an old save has its dog")
+	ok(farm.pets.going == [&"dog"], "and it comes along by itself")
+	farm._toggle_menu(&"invasion"); await wait(0.4)
+	ok(farm._raid._pets.visible and farm._raid._pets.text == "With dog", farm._raid._pets.text); await shot("pets_picker")
+	farm._raid._pets.pressed.emit(); await wait(0.4)
+	ok(farm._pets_panel.visible, "the button opens the pets"); await shot("pets_panel_1")
+	ok(farm._pets_panel._go[&"cat"].text == "Get one in the shop", "no cat yet")
+	farm._pets_panel._train[&"dog"].pressed.emit()
+	ok(farm.pets.levels[&"dog"] == 2 and farm.inventory.gold == 4600, "training costs gold")
+	farm._pets_panel._go[&"cat"].pressed.emit(); await wait(0.4)
+	ok(farm._shop.chosen == &"cat", "the button leads to the cat in the shop"); await shot("pets_shop")
+	farm._shop._buy(&"cat"); await wait(0.3)
+	ok(farm.cat != null and farm.inventory.gold == 4300, "a cat costs 300")
+	ok(farm.pets.going == [&"cat"], "one at a time: the new one goes")
+	farm._menu.close()
+	farm._open_pets(); await wait(0.3); await shot("pets_panel_2")
+	farm._pets_panel._collar.pressed.emit(); await wait(0.4)
+	ok(farm._store.chosen == &"double_collar", "the way to the collar"); await shot("pets_collar")
+	ok(farm.inventory.brains == 130, "nothing is paid yet")
+	farm._store.bar.pressed.emit(); await wait(0.2)
+	ok(farm.pets.has_collar and farm.inventory.brains == 30, "the collar costs 100 brains")
+	farm._store.bar.pressed.emit(); ok(farm.inventory.brains == 30, "and only once")
+	ok(farm.pets.going.size() == 2, "both go now")
+	farm._menu.close()
+	# Looks change nothing but the pictures.
+	var strong: String = load("res://scripts/pets.gd").effect_text(&"dog", 2)
+	farm._choose_look(&"corgi")
+	ok(farm.pets.looks[&"dog"] == &"corgi" and farm.inventory.gold == 2800, "a breed costs gold")
+	farm._choose_look(&"ghost_cat")
+	ok(farm.pets.looks[&"cat"] == &"ghost_cat" and farm.inventory.brains == 10, "a special one costs brains")
+	farm._choose_look(&"zombie_dog"); ok(not farm.pets.owns(&"zombie_dog"), "too few brains")
+	ok(load("res://scripts/pets.gd").effect_text(&"dog", farm.pets.levels[&"dog"]) == strong, "a look makes nobody stronger")
+	farm._choose_look(&"dog"); farm._choose_look(&"tabby"); ok(farm.inventory.gold == 2800, "going back is free")
+	# On the farm.
+	farm.cat.position = farm.dog.position + Vector2(300, 0)
+	ok(farm.cat.covers(farm.cat.position + Vector2(0, -30)) and not farm.cat.covers(farm.dog.position), "a tap on the cat")
+	farm._view.zoom_at(Vector2(540, 900), 1.0); await wait(0.5); await shot("pets_farm")
+	# In a battle.
+	var line: Array[Zombie] = []; line.assign(farm.army.zombies)
+	farm._keeper.invade(line); await wait(0.5)
+	var battle: Node = farm._invasion
+	ok(battle.companions.size() == 2, "both are there")
+	await wait(3.0); await shot("pets_battle_1")
+	var first: Node = battle.zombies[0]
+	ok(is_equal_approx(first.most_health, line[0].stat("health") * 1.06), "the dog gives 6% more health at level 2")
+	for f: Node in battle.zombies + battle.hands: f.health = 99999; f.most_health = 99999
+	var weak := false; var napped := false; var hurt := false
+	Engine.time_scale = 3.0
+	for i in 60:
+		for f: Node in battle.hands:
+			if f.weak > 0.0:
+				if not weak: await shot("pets_battle_2")
+				weak = true
+				ok(is_equal_approx(f.weaker_by, 0.1), "by 10%") if i == 0 else null
+		for pet: Node in battle.companions:
+			if pet.is_napping():
+				if not napped: await shot("pets_battle_nap")
+				napped = true
+		await wait(0.5)
+	Engine.time_scale = 1.0
+	ok(weak, "the cat makes guards hit weaker"); ok(napped, "pets take naps")
+	battle._end(true); await wait(1.0); await shot("pets_battle_won"); await wait(1.5)
+	farm._results_panel.dismiss()
+	# Everything is still there the next time, and on a new farm.
+	farm._saver.save_soon(); farm._saver.save_now()
+	var saved: Dictionary = SaveFile.read()
+	load("res://scripts/pets.gd").all_drawn = true
+	await start(saved)
+	ok(farm.cat != null and farm.pets.has_collar and farm.pets.levels[&"dog"] == 2 and farm.pets.owns(&"corgi") and farm.pets.going.size() == 2, "saved")
+	var gifts: Array[StringName] = []
+	var fresh: Dictionary = load("res://scripts/new_farm.gd").save_of(farm, gifts)
+	ok(fresh["pets"]["collar"] and &"corgi" in fresh["pets"]["owned"], "what was bought stays on a new farm")
+	farm._toggle_menu(&"closet"); await wait(0.3)
+	if farm._closet._looks.size() > 0:
+		farm._closet.show_tab("Pets"); await wait(0.2)
+	await shot("pets_closet")
+	finish()

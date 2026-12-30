@@ -24,7 +24,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 			"reach": 1.4, "splash": 1.8}},
 	&"brack": {"title": "Captain Brack's swamp", "short": "Captain Brack",
 		"needs": 3, "hands": 6, "most_hands": 12, "power": 2.9, "thrower_every": 4, "shields": true,
-		"twist": "Their shields stop most of what is thrown from afar.",
+		"twist": "Their shields stop most of what is thrown, until they break.",
 		"worn": [&"shirt_stripes", &"overalls_green"], "gold": 500, "gold_step": 45, "brains": 3, "xp": 130,
 		"boss": {"title": "Captain Brack", "drawn": "brack", "health": 8.0, "damage": 1.9, "speed": 0.8, "pause": 1.6,
 			"reach": 1.6, "splash": 1.6}},

@@ -4,6 +4,7 @@ extends Node2D
 ## it until one of them is down. The invasion tells it when to act.
 
 signal hit(target: Fighter)
+signal shield_broke
 
 ## Pixels for one tile of reach, and for one second at speed 1.
 const TILE := 112.0
@@ -23,8 +24,13 @@ const SHIELD := 0.5
 const GHOST_EVERY := 3
 ## The part of thrown things that gets past a shield.
 const PAST_SHIELD := 0.35
-const SHIELD_PICTURE := preload("res://assets/sprites/effects/barrel_lid.png")
-const SHIELD_WIDTH := 64.0
+const SHIELD_PICTURE := preload("res://assets/sprites/effects/shield.png")
+const SHIELD_WIDTH := 44.0
+## In front of the health bar.
+const SHIELD_AT := Vector2(-54, 21)
+## How much it takes until it breaks, as a part of the health behind it.
+const SHIELD_PART := 0.4
+const WEAK_COLOR := Color("6cb8f0")
 const SLEEP_TINT := Color(0.8, 0.65, 1.0)
 
 var health := 1.0
@@ -40,8 +46,8 @@ var is_focused := false
 ## The zombie of the army behind this fighter, or null for a farmhand.
 var zombie: Zombie
 var is_thrower := false
-## Holds a shield against what is thrown.
-var has_shield := false
+## What its shield can still take, or 0 without one.
+var shield_left := 0.0
 ## What a farmhand with a long reach throws.
 var thrown := &"tomato"
 ## Only for a boss: the name, and how far hits splash, in tiles.
@@ -65,6 +71,9 @@ var shield := 0.0
 var sleep := 0.0
 ## Seconds in which it is too scared to hit hard.
 var scare := 0.0
+## Seconds in which the cat's hiss makes it hit weaker, and by what part.
+var weak := 0.0
+var weaker_by := 0.0
 ## Every so many hits go right through it, or 0.
 var misses_every := 0
 var _hits_taken := 0
@@ -72,6 +81,8 @@ var _hits_taken := 0
 var _sprite := AnimatedSprite2D.new()
 var _bubble := Sprite2D.new()
 var _bolt := Sprite2D.new()
+## The shield at the health bar, or null.
+var _lid: Sprite2D
 var _hits_in := 0.0
 var _hurt: Tween
 var _size := 1.0
@@ -132,6 +143,19 @@ func join(teams: Array[StringName]) -> void:
 	charge_rate = Teams.effect(teams, "charge")
 
 
+## More health from the start, such as from the dog.
+func toughen(times: float) -> void:
+	most_health *= times
+	health *= times
+
+
+## Hits weaker for a while.
+func weaken(seconds: float, by: float) -> void:
+	weak = seconds
+	weaker_by = by
+	queue_redraw()
+
+
 ## Someone who guards the farm, a man or a woman in the clothes of that farm.
 static func farmhand(stats: Dictionary, worn: Array, who: StringName) -> Fighter:
 	var fighter := Fighter.new(String(who), stats)
@@ -174,14 +198,34 @@ func _dress(worn: Array) -> void:
 	clothes.wear(outfit)
 
 
-## The lid of a barrel in front of a guard.
-func take_shield(at: Vector2) -> void:
-	has_shield = true
-	var lid := Sprite2D.new()
-	lid.texture = SHIELD_PICTURE
-	lid.scale = Vector2.ONE * SHIELD_WIDTH / SHIELD_PICTURE.get_width() / _size
-	lid.position = at / _size
-	_sprite.add_child(lid)
+## A shield that stops most of what is thrown, until it breaks. Its picture sits at the
+## health bar, and nobody has to hold it.
+func take_shield() -> void:
+	shield_left = most_health * SHIELD_PART
+	_lid = Sprite2D.new()
+	_lid.texture = SHIELD_PICTURE
+	_lid.scale = Vector2.ONE * SHIELD_WIDTH / SHIELD_PICTURE.get_width()
+	_lid.position = SHIELD_AT
+	add_child(_lid)
+
+
+func has_shield() -> bool:
+	return shield_left > 0.0
+
+
+## Every hit wears it down, with all of its strength.
+func _wear_shield(amount: float) -> void:
+	shield_left -= amount
+	if has_shield():
+		var shake := _lid.create_tween()
+		for turn: float in [-0.3, 0.25, -0.12, 0.0]:
+			shake.tween_property(_lid, "rotation", turn, 0.05)
+		return
+	shield_broke.emit()
+	_lid.hide()
+	var broken := BrokenShield.new(SHIELD_PICTURE, SHIELD_WIDTH)
+	broken.position = SHIELD_AT
+	add_child(broken)
 
 
 func is_dreaming() -> bool:
@@ -206,6 +250,10 @@ func act(delta: float, enemies: Array[Fighter]) -> void:
 	anger = maxf(0.0, anger - delta)
 	shield = maxf(0.0, shield - delta)
 	scare = maxf(0.0, scare - delta)
+	if weak > 0.0:
+		weak -= delta
+		if weak <= 0.0:
+			queue_redraw()
 	if sleep > 0.0:
 		sleep -= delta
 		_sprite.modulate = SLEEP_TINT if sleep > 0.0 else Color.WHITE
@@ -272,8 +320,11 @@ func take_damage(amount: float, is_thrown := false) -> float:
 	_hits_taken += 1
 	if misses_every > 0 and _hits_taken % misses_every == 0:
 		return 0.0
-	if is_thrown and has_shield:
-		amount *= PAST_SHIELD
+	if has_shield():
+		var force := amount
+		if is_thrown:
+			amount *= PAST_SHIELD
+		_wear_shield(force)
 	amount *= armor * (SHIELD if shield > 0.0 else 1.0)
 	var lost := minf(amount, health)
 	health -= amount
@@ -286,6 +337,8 @@ func take_damage(amount: float, is_thrown := false) -> float:
 		_hurt.tween_property(self, "modulate", Color.WHITE, 0.2)
 		return lost
 	is_down = true
+	if _lid:
+		_lid.hide()
 	_bolt.hide()
 	_bubble.hide()
 	_sprite.pause()
@@ -340,3 +393,11 @@ func _draw() -> void:
 	draw_rect(BAR.grow(4), HudStyle.TEXT)
 	draw_rect(Rect2(BAR.position, BAR.size * Vector2(maxf(0.0, health / most_health), 1)),
 		HudStyle.GO if zombie else Color("ff7a5c"))
+	if weak > 0.0:
+		# An arrow that points down, behind the health bar.
+		var arrow := PackedVector2Array([Vector2(-6, -14), Vector2(6, -14), Vector2(6, 0), Vector2(15, 0), Vector2(0, 16), Vector2(-15, 0), Vector2(-6, 0)])
+		for index in arrow.size():
+			arrow[index] += Vector2(BAR.end.x + 24, BAR.get_center().y)
+		draw_colored_polygon(arrow, WEAK_COLOR)
+		arrow.append(arrow[0])
+		draw_polyline(arrow, HudStyle.TEXT, 4.0, true)

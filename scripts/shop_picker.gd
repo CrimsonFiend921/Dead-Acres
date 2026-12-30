@@ -14,6 +14,7 @@ const PETS_TAB := "Decor"
 const USES: Dictionary[StringName, String] = {
 	CropCare.ZOMB_GRO: "One bag saves a growing crop half of the time it has left.",
 	Prices.DOG: "Up to 3 times a day, it barks where gold, seeds or a brain are buried.",
+	Pets.CAT: "It hisses at the guards in an invasion, so that they hit weaker.",
 }
 ## Room for two lines about what is chosen.
 const ABOUT_HEIGHT := 88.0
@@ -74,7 +75,8 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 			if Prices.STRUCTURES.has(id) and Holidays.sells(id):
 				cards.append(_make_card(id, Structure.title(id), Structure.texture.bind(id)))
 		if tab == PETS_TAB:
-			cards.append(_make_card(Prices.DOG, "Farm dog", preload("res://assets/sprites/farmer/dog_bark.png")))
+			for kind in Pets.ready_kinds():
+				cards.append(_make_card(kind, LevelPanel.name_of(kind), Pets.portrait(Pets.first_look(kind))))
 		add_tab(tab, cards)
 
 
@@ -86,6 +88,8 @@ func packs_of(id: StringName) -> int:
 ## Opens the tab that sells `id`, and chooses it.
 func show_item(id: StringName) -> void:
 	show_tab(FARM_TAB if Prices.SUPPLIES.has(id) else SEEDS)
+	if Prices.PETS.has(id):
+		show_tab(PETS_TAB)
 	for tab in BuildPicker.TABS:
 		if id in BuildPicker.TABS[tab]:
 			show_tab(tab)

@@ -138,6 +138,8 @@ var daily := DailyReward.new()
 var brain_days := BrainDays.new()
 var crop_of_day := CropOfDay.new()
 var dog: Dog
+var cat: FarmPet
+var pets := Pets.new()
 var plots: Dictionary[Vector2i, Plot] = {}
 var barn: Barn
 var barn_cells := Rect2i()
@@ -196,6 +198,7 @@ var _ask_panel := AskPanel.new()
 var _results_panel := ResultsPanel.new()
 var _teams_panel := TeamsPanel.new()
 var _errands_panel := ErrandsPanel.new()
+var _pets_panel := PetsPanel.new()
 var _moon_panel := MoonPanel.new()
 var _rule_panel := RulePanel.new()
 var _collection_panel := CollectionPanel.new()
@@ -363,6 +366,20 @@ func _ready() -> void:
 	_errands_panel.send_pressed.connect(_keeper.send_errand)
 	_errands_panel.send_all_pressed.connect(_keeper.send_all_errands)
 	_teams_panel.team_pressed.connect(_keeper.send_team)
+	_pets_panel.go_pressed.connect(pets.switch)
+	_pets_panel.train_pressed.connect(_train_pet)
+	_pets_panel.shop_pressed.connect(func(kind: StringName) -> void:
+		if _has(BuildPicker.SHOP):
+			_open_shop(kind)
+		else:
+			_hint.text = "Place your shop first. It waits under Building.")
+	_pets_panel.collar_pressed.connect(_show_collar)
+	_raid.pets_pressed.connect(_open_pets)
+	_closet.look_pressed.connect(_choose_look)
+	_store.collar_bought.connect(_buy_collar)
+	pets.changed.connect(func() -> void:
+		_show_pets()
+		_saver.save_soon())
 	_closet.pressed.connect(_dress)
 	outfit.changed.connect(_show_outfit)
 	_settings_panel.started_over.connect(_start_over)
@@ -380,13 +397,13 @@ func _ready() -> void:
 	_goals_panel.step_pressed.connect(_event_keeper.collect)
 	_goals_panel.all_pressed.connect(_collect_all)
 	_trophies_panel.place_pressed.connect(_place_trophy)
-	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _kitchen_panel: &"kitchen", _greenhouse_panel: &"greenhouse", _zombie_panel: &"zombie", _goals_panel: &"goals", _levels_panel: &"levels", _trophies_panel: &"trophies", _homecoming_panel: &"homecoming"}
+	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _kitchen_panel: &"kitchen", _greenhouse_panel: &"greenhouse", _zombie_panel: &"zombie", _goals_panel: &"goals", _levels_panel: &"levels", _trophies_panel: &"trophies", _homecoming_panel: &"homecoming", _pets_panel: &"pets"}
 	for dialog: Dialog in _dialog_tips:
 		dialog.visibility_changed.connect(func() -> void:
 			if dialog.visible:
 				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
 	_settings_panel.closed.connect(_apply_tutorials)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _errands_panel, _waiting_panel, _moon_panel, _rule_panel, _collection_panel, _soil_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _errands_panel, _pets_panel, _waiting_panel, _moon_panel, _rule_panel, _collection_panel, _soil_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
 		_hud.add_child(dialog)
 	_add_guide()
 	inventory.changed.connect(_show_inventory)
@@ -664,8 +681,9 @@ func _show_inventory() -> void:
 	_building.refresh(inventory, experience.level, _builder.has_room(), barn != null, _has(BuildPicker.SHOP), farm_size)
 	_shop.refresh(inventory, experience.level, farm_size)
 	_show_upgrades()
-	_store.refresh(boosters, inventory, energy, shortcuts, paid_items, experience.level)
-	_closet.refresh(outfit, inventory)
+	_store.refresh(boosters, inventory, energy, shortcuts, paid_items, pets, experience.level)
+	_closet.refresh(outfit, inventory, pets)
+	_raid.show_pets(pets, inventory)
 
 
 ## Updates the menus and who strolls around the farm.
@@ -695,6 +713,8 @@ func figures() -> Array[Node2D]:
 	all.append_array(_walkers.values())
 	if dog:
 		all.append(dog)
+	if cat:
+		all.append(cat)
 	return all
 
 
@@ -771,6 +791,8 @@ func _follow_daylight() -> void:
 		_guide.suggest(Errands.ID)
 	if Rival.is_open(&"brack", records):
 		_guide.suggest(&"shields")
+	if dog and Rival.is_open(Rival.FIRST, records) and army.zombies.size() >= InvasionPicker.FEWEST:
+		_guide.suggest(&"pet_fights")
 	if experience.level >= Unlocks.level_of(ZombieTypes.FARMHAND):
 		_guide.suggest(ZombieTypes.FARMHAND)
 	if experience.level >= Unlocks.level_of(&"sprig"):
@@ -870,7 +892,7 @@ func _apply_perks() -> void:
 func _show_energy() -> void:
 	_energy.show_value("Energy %d" % energy.amount, float(energy.amount) / energy.full)
 	_raid.refresh(army, energy, records)
-	_store.refresh(boosters, inventory, energy, shortcuts, paid_items, experience.level)
+	_store.refresh(boosters, inventory, energy, shortcuts, paid_items, pets, experience.level)
 
 
 ## Pays for a booster and starts it.
@@ -930,7 +952,12 @@ func _buy(id: StringName) -> void:
 	Sound.play("coin")
 	if id == Prices.DOG:
 		_bring_dog()
+		pets.join(Pets.DOG)
 		_menu.say("Good boy! Watch where it barks.")
+	elif id == Pets.CAT:
+		_bring_cat()
+		pets.join(Pets.CAT)
+		_menu.say("Meow! It comes along to your next invasion.")
 	elif id == CropCare.ZOMB_GRO:
 		_menu.say("%d bags of Zomb-Gro! Tap a growing crop." % inventory.amount(id))
 	elif CROPS.has(id):
@@ -1165,7 +1192,7 @@ func _change_hat(zombie: Zombie) -> void:
 
 
 func _show_outfit() -> void:
-	_closet.refresh(outfit, inventory)
+	_closet.refresh(outfit, inventory, pets)
 	_farmer.wear(outfit)
 	_settings_panel.show_farmer(outfit.person_shown())
 
@@ -1457,7 +1484,80 @@ func _bring_dog() -> void:
 	dog = Dog.new(_paths, _find_buried_cell)
 	dog.position = _random_spot()
 	_plots.add_child(dog)
+	dog.wear(pets.looks[Pets.DOG])
 	Sound.play("bark")
+
+
+func _bring_cat() -> void:
+	if not Pets.is_ready(Pets.CAT):
+		return
+	cat = FarmPet.new(Pets.CAT, _paths)
+	cat.position = _random_spot()
+	_plots.add_child(cat)
+	cat.wear(pets.looks[Pets.CAT])
+	Sound.play("meow")
+
+
+func _show_pets() -> void:
+	for pet: FarmPet in [dog, cat]:
+		if pet:
+			pet.wear(pets.looks[pet.kind])
+	_raid.show_pets(pets, inventory)
+	_closet.refresh(outfit, inventory, pets)
+	if _pets_panel.visible:
+		_pets_panel.refresh(pets, inventory, experience.level)
+
+
+func _open_pets() -> void:
+	_pets_panel.open(pets, inventory, experience.level)
+	_guide.mark_seen(&"pet_fights")
+
+
+## The pet under the finger, if any.
+func _is_on_pet(screen_point: Vector2) -> bool:
+	var point := get_canvas_transform().affine_inverse() * screen_point
+	return [dog, cat].any(func(pet: FarmPet) -> bool: return pet != null and pet.covers(point))
+
+
+func _train_pet(kind: StringName) -> void:
+	var price := pets.training_price(kind)
+	if price == 0 or inventory.amount(kind) == 0 or not inventory.spend(price):
+		return
+	pets.train(kind)
+	Sound.play("level_up")
+
+
+## Puts on a look the player owns, or buys it first.
+func _choose_look(look: StringName) -> void:
+	var about := Pets.LOOKS[look]
+	if inventory.amount(about["kind"]) == 0:
+		return
+	if not pets.owns(look):
+		if about.has("gold") and not inventory.spend(about["gold"]) or about.has("brains") and not inventory.spend_brains(about["brains"]):
+			return
+		Sound.play("coin")
+	_menu.say("Looking good!")
+	pets.wear(look)
+
+
+func _show_collar() -> void:
+	if _menu.current != &"store":
+		_toggle_menu(&"store")
+	_store.show_tab(StorePicker.SHORTCUTS)
+	_store.choose(Pets.COLLAR)
+
+
+func _buy_collar() -> void:
+	if pets.has_collar or not inventory.spend_brains(Pets.COLLAR_BRAINS):
+		return
+	pets.give_collar()
+	for kind in Pets.KINDS:
+		if inventory.amount(kind) > 0:
+			pets.join(kind)
+	Sound.play("level_up")
+	_throw_confetti()
+	_menu.say("It's yours for good! Your dog and your cat both come along now.")
+	_show_inventory()
 
 
 ## Open grass, so the find is never under a plot or a building.
@@ -1683,6 +1783,8 @@ func _tap(cell: Vector2i) -> void:
 			_visit(structures[cell])
 		Mode.WORK when dog and dog.spot == cell:
 			_dig_up_find(cell)
+		Mode.WORK when _is_on_pet(_press_position):
+			_open_pets()
 		Mode.WORK when _is_on_farm(cell):
 			mode = Mode.PLACE
 			placing = BuildPicker.PLOT

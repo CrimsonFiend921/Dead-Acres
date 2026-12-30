@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nvxfa6j3hyel"
-path="res://.godot/imported/dog_run_2.png-615d0255c4625145182073024c1d0138.ctex"
+uid="uid://wwpttkewr8si"
+path="res://.godot/imported/dog_bite.png-ee34109197c5d42e326327daa1c5cbaa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/farmer/dog_run_2.png"
-dest_files=["res://.godot/imported/dog_run_2.png-615d0255c4625145182073024c1d0138.ctex"]
+source_file="res://assets/sprites/pets/dog_bite.png"
+dest_files=["res://.godot/imported/dog_bite.png-ee34109197c5d42e326327daa1c5cbaa.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

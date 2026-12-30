@@ -10,23 +10,6 @@
     "The farmer in this pack is the classic straw-hat look. Farmer customization (swappable hats/outfits) is not decided yet; see the asset list for the plan."
   ],
   "animations": {
-    "dog_bark": {
-      "frames": [
-        "farmer/dog_bark.png"
-      ],
-      "fps": 4,
-      "loop": false
-    },
-    "dog_run": {
-      "frames": [
-        "farmer/dog_run_1.png",
-        "farmer/dog_run_2.png",
-        "farmer/dog_run_3.png",
-        "farmer/dog_run_4.png"
-      ],
-      "fps": 10,
-      "loop": true
-    },
     "shambo_emerge": {
       "frames": [
         "zombies/shambo_emerge_1.png",
@@ -658,6 +641,81 @@
       ],
       "fps": 6,
       "loop": false
+    },
+    "dog_sit": {
+      "frames": [
+        "pets/dog_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "dog_bark": {
+      "frames": [
+        "pets/dog_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "dog_bite": {
+      "frames": [
+        "pets/dog_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "dog_nap": {
+      "frames": [
+        "pets/dog_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "dog_run": {
+      "frames": [
+        "pets/dog_run_3.png",
+        "pets/dog_run_4.png",
+        "pets/dog_run_5.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "tabby_sit": {
+      "frames": [
+        "pets/tabby_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "tabby_bark": {
+      "frames": [
+        "pets/tabby_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "tabby_bite": {
+      "frames": [
+        "pets/tabby_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "tabby_nap": {
+      "frames": [
+        "pets/tabby_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "tabby_run": {
+      "frames": [
+        "pets/tabby_run_2.png",
+        "pets/tabby_run_3.png",
+        "pets/tabby_run_4.png",
+        "pets/tabby_run_3.png"
+      ],
+      "fps": 10,
+      "loop": true
     }
   },
   "crop_stages": {
@@ -1044,31 +1102,6 @@
       "width": 182,
       "height": 148,
       "category": "effects"
-    },
-    "farmer/dog_bark.png": {
-      "width": 301,
-      "height": 220,
-      "category": "farmer"
-    },
-    "farmer/dog_run_1.png": {
-      "width": 306,
-      "height": 202,
-      "category": "farmer"
-    },
-    "farmer/dog_run_2.png": {
-      "width": 313,
-      "height": 208,
-      "category": "farmer"
-    },
-    "farmer/dog_run_3.png": {
-      "width": 310,
-      "height": 220,
-      "category": "farmer"
-    },
-    "farmer/dog_run_4.png": {
-      "width": 319,
-      "height": 216,
-      "category": "farmer"
     },
     "farmer/shopkeeper_portrait.png": {
       "width": 282,
@@ -2567,26 +2600,6 @@
     }
   },
   "feet": {
-    "farmer/dog_bark.png": [
-      111.0,
-      218
-    ],
-    "farmer/dog_run_1.png": [
-      143.5,
-      199
-    ],
-    "farmer/dog_run_2.png": [
-      146.0,
-      205
-    ],
-    "farmer/dog_run_3.png": [
-      149.0,
-      218
-    ],
-    "farmer/dog_run_4.png": [
-      157.5,
-      213
-    ],
     "zombies/shambo_emerge_1.png": [
       98.0,
       105
@@ -3262,6 +3275,62 @@
     "farmer/brack_jab_2.png": [
       93,
       314
+    ],
+    "pets/dog_sit.png": [
+      115,
+      240
+    ],
+    "pets/dog_bark.png": [
+      122,
+      219
+    ],
+    "pets/dog_bite.png": [
+      145,
+      232
+    ],
+    "pets/dog_nap.png": [
+      131,
+      135
+    ],
+    "pets/dog_run_3.png": [
+      154,
+      205
+    ],
+    "pets/dog_run_4.png": [
+      152,
+      216
+    ],
+    "pets/dog_run_5.png": [
+      154,
+      215
+    ],
+    "pets/tabby_sit.png": [
+      99,
+      276
+    ],
+    "pets/tabby_bark.png": [
+      136,
+      270
+    ],
+    "pets/tabby_bite.png": [
+      171,
+      231
+    ],
+    "pets/tabby_nap.png": [
+      126,
+      134
+    ],
+    "pets/tabby_run_2.png": [
+      139,
+      251
+    ],
+    "pets/tabby_run_3.png": [
+      135,
+      257
+    ],
+    "pets/tabby_run_4.png": [
+      137,
+      254
     ]
   }
 }

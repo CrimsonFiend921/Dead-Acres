@@ -103,6 +103,7 @@ func save_now() -> void:
 	data.merge(farm.energy.to_save())
 	data.merge(farm.boosters.to_save())
 	data.merge(farm.shortcuts.to_save())
+	data.merge(farm.pets.to_save())
 	data.merge(farm.paid_items.to_save())
 	data.merge(FarmRules.to_save())
 	data.merge(farm.endless_week.to_save())
@@ -155,6 +156,7 @@ func load_save() -> void:
 	farm.energy.restore(data)
 	farm.boosters.restore(data)
 	farm.shortcuts.restore(data)
+	farm.pets.restore(data)
 	farm.paid_items.restore(data)
 	farm.mixed_harvest.restore(data)
 	farm.promo_codes.restore(data)
@@ -204,6 +206,8 @@ func load_save() -> void:
 	if farm.inventory.amount(Prices.DOG) > 0:
 		farm._bring_dog()
 		farm.dog.restore(data)
+	if farm.inventory.amount(Pets.CAT) > 0:
+		farm._bring_cat()
 	farm._hint.text = "Welcome back to your farm!" if farm.barn or NewFarm.moons(farm.records) == 0 else "A new farm under a harvest moon! Place your barn first."
 
 

@@ -12,7 +12,7 @@ func _initialize() -> void:
 	var fighters: GDScript = load("res://scripts/fighter.gd")
 	var manifest := Sprites.manifest()
 	for id: String in stature.HEIGHTS:
-		var pose: String = manifest["animations"][id + ("_bark" if id == "dog" else "_idle")]["frames"][0]
+		var pose: String = manifest["animations"][id + ("_sit" if load("res://scripts/pets.gd").LOOKS.has(StringName(id)) else "_idle")]["frames"][0]
 		var solid := Sprites.texture(pose).get_image()
 		if solid.is_compressed():
 			solid.decompress()

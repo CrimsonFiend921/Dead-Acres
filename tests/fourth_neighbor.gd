@@ -27,13 +27,16 @@ func _initialize() -> void:
 	var battle: Node = farm._invasion
 	ok(battle != null and battle.rival == &"brack", "the battle starts")
 	while battle.hands.size() < 4: battle._send_hand()
-	ok(battle.hands.map(func(f: Fighter) -> bool: return f.has_shield) == [true, true, true, false], "all but the thrower hold a shield")
+	ok(battle.hands.map(func(f: Fighter) -> bool: return f.has_shield()) == [true, true, true, false], "all but the thrower have a shield")
 	ok(battle.hands.map(func(f: Fighter) -> bool: return f._sprite.sprite_frames == Sprites.character("guard")) == [true, false, true, false], "every other one is the neighbor with the bucket")
 	var guard: Fighter = battle.hands[0]
 	var lost: Array = [guard.take_damage(10.0), guard.take_damage(10.0, true)]
 	ok(is_equal_approx(lost[0], 10.0) and is_equal_approx(lost[1], 3.5), "a shield stops most of what is thrown: %s" % str(lost))
+	guard.take_damage(guard.most_health * 0.4)
+	ok(not guard.has_shield(), "hits break the shield")
+	ok(is_equal_approx(guard.take_damage(10.0, true), 10.0), "then thrown things hit as hard as any")
 	var boss: Fighter = battle._make_guard(Rival.hands(&"brack", 0) - 1)
-	ok(boss.title == "Captain Brack" and boss.has_shield, "so does the captain's"); boss.free()
+	ok(boss.title == "Captain Brack" and boss.has_shield(), "so does the captain's"); boss.free()
 	battle._next_hand = Rival.hands(&"brack", battle.wins) - 1; battle._send_hand()
 	for f: Fighter in battle.zombies + battle.hands: f.health = 99999; f.most_health = 99999
 	await wait(8); await shot("fn_battle")

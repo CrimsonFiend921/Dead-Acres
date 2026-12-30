@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://du2mkaweb0rx"
-path="res://.godot/imported/barrel_lid.png-66c21bb8c4fba6456c600fb57b8aa455.ctex"
+uid="uid://bll67ck303qu3"
+path="res://.godot/imported/dog_run_3.png-030f8775baf2e4e80c48615c9b971d22.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/effects/barrel_lid.png"
-dest_files=["res://.godot/imported/barrel_lid.png-66c21bb8c4fba6456c600fb57b8aa455.ctex"]
+source_file="res://assets/sprites/pets/dog_run_3.png"
+dest_files=["res://.godot/imported/dog_run_3.png-030f8775baf2e4e80c48615c9b971d22.ctex"]
 
 [params]
 

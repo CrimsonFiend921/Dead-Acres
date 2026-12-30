@@ -15,7 +15,7 @@ func _initialize() -> void:
 	ok(golds[2] == [24750, 90750, 181500] and golds[0][2] < golds[1][2] and golds[2][2] < golds[3][2], "gold grows with the farm"); Rewards.level = 40
 	# How it will look.
 	var store: Node = load("res://scripts/store_picker.gd").new(); store.setup(true)
-	farm._menu.get_parent().add_child(store); store.position = Vector2(20, 500); store.refresh(farm.boosters, farm.inventory, farm.energy, farm.shortcuts, farm.paid_items, 40)
+	farm._menu.get_parent().add_child(store); store.position = Vector2(20, 500); store.refresh(farm.boosters, farm.inventory, farm.energy, farm.shortcuts, farm.paid_items, farm.pets, 40)
 	for tab in ["Brains", "Gold"]:
 		store._buttons[tab].pressed.emit(); await wait(0.2); store.chosen = &"brains_large" if tab == "Brains" else &"gold_large"; store.show_choice(); await wait(0.2); await shot("p_" + tab.to_lower())
 		ok(find_button("Buy") == null, "can't be bought: %s" % store._about.text)

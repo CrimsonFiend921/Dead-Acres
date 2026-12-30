@@ -4,6 +4,7 @@ extends VBoxContainer
 
 signal invade_pressed(line: Array[Zombie], rival: StringName)
 signal teams_pressed
+signal pets_pressed
 signal lines_changed
 
 ## Fewer zombies than this never leave the farm.
@@ -28,7 +29,9 @@ var _records: Records
 ## Lines to come back to, see `saved`.
 var _saved: Array[Array] = [[], [], []]
 var _line_buttons: Array[Button] = []
-var _save := HudStyle.button("Save line", Vector2(270, 72), 30, HudStyle.CARD)
+var _save := HudStyle.button("Save line", Vector2(230, 72), 30, HudStyle.CARD)
+## Who of the pets comes along. Only there once the player has one.
+var _pets := HudStyle.button("", Vector2(250, 72), 30, HudStyle.CARD)
 ## The next tap on a line saves there.
 var _is_saving := false
 var _farms: Dictionary[StringName, Button] = {}
@@ -64,7 +67,7 @@ func _init() -> void:
 	lines.alignment = BoxContainer.ALIGNMENT_CENTER
 	lines.add_theme_constant_override("separation", 12)
 	for index in _saved.size():
-		var button := HudStyle.button("Line %d" % (index + 1), Vector2(200, 72), 30, HudStyle.CARD)
+		var button := HudStyle.button("Line %d" % (index + 1), Vector2(150, 72), 30, HudStyle.CARD)
 		button.pressed.connect(_use_line.bind(index))
 		lines.add_child(button)
 		_line_buttons.append(button)
@@ -72,6 +75,9 @@ func _init() -> void:
 	_save.pressed.connect(func() -> void:
 		_is_saving = not _is_saving
 		_show())
+	_pets.pressed.connect(pets_pressed.emit)
+	_pets.hide()
+	lines.add_child(_pets)
 	add_child(lines)
 	add_child(_tip)
 	_slots.columns = LineUp.MOST
@@ -120,6 +126,14 @@ func refresh(army: Army, energy: Energy, records: Records) -> void:
 				kept.append(zombie)
 	_line.zombies = kept
 	_show()
+
+
+func show_pets(pets: Pets, inventory: Inventory) -> void:
+	_pets.visible = Pets.KINDS.any(func(kind: StringName) -> bool: return inventory.amount(kind) > 0)
+	var team := pets.team(inventory)
+	_pets.text = "No pet" if team.is_empty() else "Dog and cat" if team.size() == 2 else "With dog" if team[0]["kind"] == Pets.DOG else "With cat"
+	_pets.add_theme_font_size_override("font_size", HudStyle.fitting_size(_pets.text, 30, 220))
+	HudStyle.style_button(_pets, HudStyle.CARD if team.is_empty() else HudStyle.SELECTED)
 
 
 func line() -> Array[Zombie]:

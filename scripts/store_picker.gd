@@ -6,6 +6,7 @@ extends CardTabs
 
 signal booster_bought(id: StringName)
 signal shortcut_bought(id: StringName)
+signal collar_bought
 
 const BOOSTERS := "Boosters"
 const SHORTCUTS := "Shortcuts"
@@ -15,6 +16,7 @@ const SOON := "Coming soon. It can't be bought yet."
 
 var _boosters: Boosters
 var _shortcuts: Shortcuts
+var _pets: Pets
 var _paid: PaidItems
 var _inventory: Inventory
 var _energy: Energy
@@ -36,6 +38,8 @@ func setup(with_paid := PaidItems.can_be_bought()) -> void:
 	var buttons: Array[PictureCard] = []
 	for id in Shortcuts.ALL:
 		buttons.append(_make_card(id, Shortcuts.ALL[id]["title"], Shortcuts.picture.bind(id)))
+	if Pets.ready_kinds() == Pets.KINDS:
+		buttons.append(_make_card(Pets.COLLAR, Pets.COLLAR_TITLE, Pets.COLLAR_PICTURE))
 	add_tab(SHORTCUTS, buttons)
 	# Tabs with nothing to buy yet would only be in the way.
 	for tab: String in [PaidItems.LOOKS, PaidItems.BRAINS, PaidItems.GOLD] if with_paid else []:
@@ -51,8 +55,9 @@ func setup(with_paid := PaidItems.can_be_bought()) -> void:
 		page.custom_minimum_size.y = 2 * ROW_HEIGHT - GAP
 
 
-func refresh(boosters: Boosters, inventory: Inventory, energy: Energy, shortcuts: Shortcuts, paid: PaidItems, level: int) -> void:
+func refresh(boosters: Boosters, inventory: Inventory, energy: Energy, shortcuts: Shortcuts, paid: PaidItems, pets: Pets, level: int) -> void:
 	_paid = paid
+	_pets = pets
 	_shortcuts = shortcuts
 	_boosters = boosters
 	_inventory = inventory
@@ -77,6 +82,17 @@ func refresh(boosters: Boosters, inventory: Inventory, energy: Energy, shortcuts
 			card.set_enabled(true)
 			card.set_note("%s brains" % HudStyle.number(shortcuts.price(id)))
 			card.set_pale(inventory.brains < shortcuts.price(id))
+	if _cards.has(Pets.COLLAR):
+		var card := _cards[Pets.COLLAR]
+		if pets.has_collar:
+			card.set_note("Yours")
+			card.set_pale(false)
+		elif Unlocks.level_of(Pets.CAT) > level:
+			card.set_locked(Unlocks.level_of(Pets.CAT))
+		else:
+			card.set_enabled(true)
+			card.set_note("%d brains" % Pets.COLLAR_BRAINS)
+			card.set_pale(inventory.brains < Pets.COLLAR_BRAINS)
 	show_choice()
 
 
@@ -89,10 +105,20 @@ func show_choice() -> void:
 	elif PaidItems.ALL.has(chosen):
 		_say(PaidItems.text(chosen))
 		bar.explain(SOON if _paid.is_left(chosen) else "You had this one today. It is back tomorrow.")
+	elif chosen == Pets.COLLAR:
+		_offer_collar()
 	elif Shortcuts.ALL.has(chosen):
 		_offer_shortcut()
 	else:
 		_offer_booster()
+
+
+func _offer_collar() -> void:
+	_say("%s\nSoon also for %s with Google Play." % [Pets.COLLAR_TEXT, Pets.COLLAR_DOLLARS])
+	if _pets.has_collar:
+		bar.explain("This one is yours for good.")
+	else:
+		bar.offer(Pets.COLLAR_TITLE, Pets.COLLAR_BRAINS, _inventory.brains, true)
 
 
 func _offer_shortcut() -> void:
@@ -132,6 +158,8 @@ func _buy(id: StringName) -> void:
 		booster_bought.emit(id)
 	elif Shortcuts.ALL.has(id):
 		shortcut_bought.emit(id)
+	elif id == Pets.COLLAR and not _pets.has_collar:
+		collar_bought.emit()
 
 
 func _make_card(id: StringName, title: String, texture: Variant) -> PictureCard:

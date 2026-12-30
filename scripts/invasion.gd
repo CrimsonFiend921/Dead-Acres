@@ -31,8 +31,6 @@ const CHARGE := 1.6
 const BURST := 1.5
 const POUND := 1.2
 const STORM := 1.0
-## Where a guard holds the shield, from its feet, for one who looks to the right.
-const SHIELD_AT := Vector2(22, -52)
 const TAP_HINT := "Tap zombies that dream of brains or have a bolt!"
 ## How long the battle greets a team before it says what to do.
 const TEAM_SECONDS := 4.0
@@ -85,6 +83,9 @@ var rank := 0
 var zombies: Array[Fighter] = []
 var hands: Array[Fighter] = []
 var is_over := false
+## Who comes along, see Pets.team().
+var pets: Array[Dictionary] = []
+var companions: Array[PetFighter] = []
 ## Special moves the player used.
 var moves_used := 0
 ## Remembered for the next invasion, until the game closes.
@@ -158,6 +159,8 @@ func _ready() -> void:
 	_yard.resized.connect(_fit_screen)
 	_fit_screen()
 	Sound.play_music("invasion")
+	for about in pets:
+		_send_pet(about)
 	for index in HANDS_AT_START:
 		_send_hand()
 	_show_counts()
@@ -218,6 +221,8 @@ func step(delta: float) -> void:
 	for fighter in hands:
 		if not fighter.is_down and not _hurries(fighter, delta):
 			fighter.act(delta, zombies)
+	for pet in companions:
+		pet.act(delta, _in_view(hands))
 	_teach()
 	if _next_hand == _guards() and _standing(hands) == 0:
 		_clear()
@@ -255,9 +260,53 @@ func _hurries(fighter: Fighter, delta: float) -> bool:
 	return true
 
 
+## Pets leave those alone who are still on their way in.
+func _in_view(side: Array[Fighter]) -> Array[Fighter]:
+	return side.filter(func(fighter: Fighter) -> bool: return not fighter.is_down and _is_in_view(fighter))
+
+
+func _send_pet(about: Dictionary) -> void:
+	var pet := PetFighter.new(about)
+	pet.position = Vector2(-BESIDE, GROUND.y * lerpf(LANES.x, LANES.y, 0.95 if about["kind"] == Pets.DOG else 0.05))
+	pet.bit.connect(_pet_hit.bind(pet))
+	pet.called.connect(_pet_calls.bind(pet))
+	companions.append(pet)
+	_field.add_child(pet)
+
+
+## What a usual hit of the line does. A pet keeps up with the zombies it goes with.
+func _usual_hit() -> float:
+	return line.reduce(func(sum: float, zombie: Zombie) -> float: return sum + zombie.stat("damage"), 0.0) / maxi(1, line.size())
+
+
+func _pet_hit(target: Fighter, pet: PetFighter) -> void:
+	if is_over:
+		return
+	target.take_damage(pet.harm(_usual_hit()))
+	Sound.play("fall" if target.is_down else "hit", 0.15)
+	_flash(target.position + Vector2(0, -60))
+	_show_counts()
+
+
+func _pet_calls(pet: PetFighter) -> void:
+	if is_over:
+		return
+	if pet.kind == Pets.DOG:
+		Sound.play("bark")
+		return
+	Sound.play("hiss")
+	_ring(pet.position)
+	for guard in hands:
+		if not guard.is_down and guard.position.distance_to(pet.position) < PetFighter.HISS_REACH:
+			guard.weaken(PetFighter.WEAK_SECONDS, Pets.at_level(Pets.WEAKER, pet.level))
+
+
 func _send_zombie() -> void:
 	var fighter := Fighter.from_zombie(line[_next_zombie], _is_night)
 	fighter.join(teams)
+	for about in pets:
+		if about["kind"] == Pets.DOG:
+			fighter.toughen(1.0 + Pets.at_level(Pets.HEALTH, about["level"]))
 	_next_zombie += 1
 	_add(fighter, zombies, minf(0.0, _on_ground(Vector2.ZERO).x) - BESIDE)
 	Sound.groan()
@@ -303,7 +352,7 @@ func _dressed_guard(stats: Dictionary, index: int, is_boss: bool, throws: bool) 
 	else:
 		guard = Fighter.farmhand(stats, Rival.ALL[rival]["worn"], Outfit.PEOPLE[index % 2])
 	if Rival.ALL[rival].has("shields") and not is_thrower:
-		guard.take_shield(SHIELD_AT * (Stature.BOSS if is_boss else 1.0))
+		guard.take_shield()
 	return guard
 
 
@@ -316,6 +365,7 @@ func _add(fighter: Fighter, side: Array[Fighter], x: float) -> void:
 	var lane := fposmod(side.size() * 0.38 + 0.2, 1.0)
 	fighter.position = Vector2(x, GROUND.y * lerpf(LANES.x, LANES.y, lane))
 	fighter.hit.connect(_hit.bind(fighter))
+	fighter.shield_broke.connect(Sound.play.bind("remove"))
 	side.append(fighter)
 	_field.add_child(fighter)
 	_show_counts()
@@ -357,6 +407,8 @@ func _land(by: Fighter, target: Fighter) -> void:
 	var was_down := target.is_down
 	var ambush := AMBUSH if by.zombie and by.zombie.type == &"rooty" and target.health == target.most_health else 1.0
 	var scared := SCARED if by.scare > 0.0 else 1.0
+	if by.weak > 0.0:
+		scared *= 1.0 - by.weaker_by
 	by.dealt += target.take_damage(by.damage * ambush * scared * randf_range(1.0 - LUCK, 1.0 + LUCK), by.is_far_off())
 	if by.zombie and target.is_down and not was_down:
 		Sound.buzz()
@@ -557,6 +609,9 @@ func _end(is_won: bool) -> void:
 	for fighter in zombies if is_won else hands:
 		if not fighter.is_down:
 			fighter.celebrate()
+	for pet in companions:
+		if is_won:
+			pet.celebrate()
 	Sound.play("win" if is_won else "lose", 0.0)
 	_hint.text = "You won!" if is_won else "Back to the farm!"
 	await get_tree().create_timer(END_PAUSE).timeout

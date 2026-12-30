@@ -308,6 +308,7 @@ func _has_fence() -> bool:
 
 
 func _fight(battle: Invasion) -> void:
+	battle.pets = farm.pets.team(farm.inventory)
 	farm._menu.close()
 	for zombie in battle.line:
 		zombie.is_away = true

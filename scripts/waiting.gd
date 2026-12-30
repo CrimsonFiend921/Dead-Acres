@@ -43,7 +43,7 @@ func lines() -> Array[Dictionary]:
 	if farm.energy.amount == farm.energy.full and farm._keeper.defenders().size() >= InvasionPicker.FEWEST and farm.brain_days.left() > 0:
 		_add(list, preload("res://assets/icons/energy.png"), "Your zombies have all of their energy", farm._toggle_menu.bind(&"invasion"))
 	if farm.dog and farm.dog.spot != Ground.NO_CELL:
-		_add(list, preload("res://assets/sprites/farmer/dog_bark.png"), "Your dog found something", _look_at.bind(Rect2i(farm.dog.spot, Vector2i.ONE)))
+		_add(list, Pets.portrait(farm.dog.look), "Your dog found something", _look_at.bind(Rect2i(farm.dog.spot, Vector2i.ONE)))
 	return list
 
 

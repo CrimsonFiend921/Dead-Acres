@@ -254,6 +254,16 @@ original. Nothing from the original game is reused.
   gold, tomato seeds, a brain, pumpkin seeds, 3 brains, and then over again. The gold is
   worth 5 of the player's best crop, 30 at first, and the seeds get better with the levels.
   Missing a day loses nothing.
+- **Pets in invasions:** one pet comes along, or the dog and the cat together with the double
+  collar (100 brains once, later also $0.99 with Google Play). Nobody hits a pet: it fights for
+  16 seconds and then naps for 6. The dog gives all zombies 5% more health and bites for 18%
+  of a zombie's usual hit. The cat hisses every 6 seconds, and guards near it hit 10% weaker for
+  5 seconds; it scratches for 10%. Training has 10 levels. The first costs 400 gold and each one
+  after it twice as much, and adds 1% health (dog) or 1.5% weaker hits (cat). In simulated battles
+  one pet is worth about 3 to 4 wins further at Captain Brack's swamp, and both about 6.
+- **Breeds and coats:** only a look, chosen in the Closet. Usual ones cost gold (600 to 1,500),
+  special ones 15 to 20 brains, never real money. A look without pictures isn't shown. New ones
+  need pictures from `cut.py` in the art folder and a line in `scripts/stature.gd`.
 - **Farm dog:** sold in the shop. Up to 3 times a day it barks at a spot, and a
   tap there digs up gold, seeds or, rarely, a brain.
 - **Tutorials:** a card and a bouncing zombie hand lead new players through every first
@@ -443,6 +453,7 @@ Starting values, set in `scripts/prices.gd`.
 | Fancy bush | 3000 |
 | House | 400 |
 | Farm dog | 300 |
+| Cat | 300 |
 | Greenhouse | 800 |
 | Kitchen | 250 |
 | Silo | 200 |
@@ -477,7 +488,7 @@ owns always work, and farms from before 0.57.0 keep all that they had reached.
 | ----: | ------- |
 | 2 | Grave, Shambo, corn, well, order board, hay bale |
 | 4 | Tommy, tomato, the seasonal crops, scarecrow, oak tree |
-| 6 | Corny, silo, Zomb-Gro, dead tree, farm dog |
+| 6 | Corny, silo, Zomb-Gro, dead tree, farm dog, cat |
 | 8 | Punkin, potato, kitchen |
 | 10 | Shroomy, house, harvest all |
 | 12 | Pumpkin, greenhouse |
@@ -586,8 +597,9 @@ Every two wins or so bring one more guard.
 
 Grandpa Plum comes out last, throws pumpkins and has 5 times a guard's health.
 Baron Bristle hits everyone close by and has 9 times the health. Captain Brack has 8 times
-the health, and everyone there except the throwers holds a shield: only 35% of the harm from
-Corny, Cobb and their special moves gets past it. In simulated battles at level 50 a mixed
+the health, and everyone there except the throwers has a shield, shown at
+the health bar: only 35% of the harm from Corny, Cobb and their special moves gets past it. Every
+hit wears the shield down, and it breaks after taking 40% of the health behind it. In simulated battles at level 50 a mixed
 army beats the farm after 20 wins, and one full of throwers doesn't.
 
 Old Pete's farm in numbers:

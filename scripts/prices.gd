@@ -96,7 +96,7 @@ static var special: StringName = &""
 const SUPPLIES: Dictionary[StringName, int] = {&"zomb_gro": 75}
 const DOG := &"dog"
 ## Animals live on the farm as soon as they are bought, one of each kind.
-const PETS: Dictionary[StringName, int] = {DOG: 300}
+const PETS: Dictionary[StringName, int] = {DOG: 300, Pets.CAT: 300}
 
 
 ## What one stored crop sells for right now.

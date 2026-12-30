@@ -42,6 +42,7 @@ const LEVELS: Dictionary[StringName, int] = {
 	&"zomb_gro": 6,
 	&"dead_tree": 6,
 	&"dog": 6,
+	&"cat": 6,
 	&"potato": 8,
 	&"kitchen": 8,
 	&"farmhouse": 10,
@@ -95,7 +96,7 @@ const LEVELS: Dictionary[StringName, int] = {
 
 
 ## New since then, so nobody had them.
-const SINCE: Array[StringName] = [&"sprig", &"rooty", &"cobb", &"beamer", &"wisp", &"zombie_hotel", &"brain_berry", &"beet", &"ghost_pepper",
+const SINCE: Array[StringName] = [&"cat", &"sprig", &"rooty", &"cobb", &"beamer", &"wisp", &"zombie_hotel", &"brain_berry", &"beet", &"ghost_pepper",
 	&"errands", &"brack", &"rich_soil", &"golden_soil", &"boots", &"gloves", &"rake", &"tank", &"soft_graves",
 	&"land_12", &"land_14", &"land_16", &"land_18", &"land_20", &"land_22",
 	&"land_24", &"land_26", &"land_28", &"land_30", &"land_32",
@@ -127,10 +128,14 @@ static func level_of_barn(barn_level: int) -> int:
 
 ## Everything that opens up at exactly this level.
 static func at_level(level: int) -> Array[StringName]:
-	return LEVELS.keys().filter(func(id: StringName) -> bool: return level_of(id) == level and Seasons.sells(id))
+	return LEVELS.keys().filter(func(id: StringName) -> bool: return level_of(id) == level and _is_there(id))
 
 
 ## What the list says about a level that is behind the player, also for those who
 ## had some of it earlier.
 static func listed_at(level: int) -> Array[StringName]:
-	return LEVELS.keys().filter(func(id: StringName) -> bool: return LEVELS[id] == level and Seasons.sells(id))
+	return LEVELS.keys().filter(func(id: StringName) -> bool: return LEVELS[id] == level and _is_there(id))
+
+
+static func _is_there(id: StringName) -> bool:
+	return Seasons.sells(id) and (id not in Pets.KINDS or Pets.is_ready(id))
