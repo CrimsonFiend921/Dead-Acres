@@ -42,7 +42,7 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 	bar.add_extra(_packs)
 	var seeds: Array[PictureCard] = []
 	for id in crops:
-		if Prices.SEED_PACKS.has(id) and Seasons.sells(id):
+		if Prices.SEED_PACKS.has(id):
 			seeds.append(_make_card(id, crops[id], SeedPicker.packet.bind(id)))
 	_packs.pressed.connect(func() -> void:
 		packs = PACKS[(PACKS.find(packs) + 1) % _most_packs]
@@ -74,7 +74,7 @@ func show_item(id: StringName) -> void:
 	for tab in BuildPicker.TABS:
 		if id in BuildPicker.TABS[tab]:
 			show_tab(tab)
-	if _cards.has(id) and not _cards[id].disabled:
+	if _cards.has(id) and Seasons.sells(id) and not _cards[id].disabled:
 		choose(id)
 
 
@@ -85,6 +85,8 @@ func refresh(inventory: Inventory, level: int, farm_size: int) -> void:
 	_most_packs = PACKS.size() if farm_size > Land.FIRST_ROOM else USUAL_PACKS
 	for id in _cards:
 		var card := _cards[id]
+		# The season can change while the game is open.
+		card.visible = Seasons.sells(id)
 		if Prices.PETS.has(id) and inventory.amount(id) > 0:
 			card.set_note("Yours")
 			card.set_enabled(false)
@@ -116,7 +118,7 @@ static func about(id: StringName) -> String:
 func show_choice() -> void:
 	_packs.visible = Prices.SEED_PACKS.has(chosen)
 	var card: PictureCard = _cards.get(chosen)
-	var nothing := card == null or card.disabled or _inventory == null
+	var nothing := card == null or card.disabled or not Seasons.sells(chosen) or _inventory == null
 	bar.say("" if nothing else about(chosen))
 	if nothing:
 		bar.explain("Tap something to see what it does and what it costs.")

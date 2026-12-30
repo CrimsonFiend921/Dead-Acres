@@ -61,7 +61,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"brains": "You have a brain! Brains are rare. One wakes a knocked out zombie, or finishes a grave right away.",
 	&"weather": "The weather changes every few hours. Tap the cloud at the top to see what it does for your farm.",
 	&"night": "It gets dark on your farm when it gets dark outside. Graves work faster until the morning.",
-	&"season": "Each season has its own crop in the shop. Around holidays, the shop and the Closet have something special too.",
+	&"season_clock": "The round clock at the top shows the season. A new one begins every Monday and brings its own crop. Tap the clock to see what each season does.",
 	&"battery": "Is your phone old or low on battery? Turn on Save battery in Settings. Your farm grows just as fast.",
 	&"reminders": "Want to know when your crops are ripe? Turn on reminders in Settings, and your phone tells you.",
 	&"watering": "Tap a growing crop, then the watering can over it. Each crop can be watered once, and ripens sooner.",

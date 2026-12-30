@@ -48,6 +48,12 @@ const GROW_SECONDS: Dictionary[StringName, float] = {
 }
 ## From this level the game tells about seasons and holidays.
 const SEASON_LEVEL := 4
+const SEASON_NEWS: Dictionary[StringName, String] = {
+	&"spring": "Spring begins! The shop has strawberry seeds until Sunday.",
+	&"summer": "Summer begins! The shop has melon seeds until Sunday.",
+	&"autumn": "Autumn begins! The shop has grape seeds until Sunday.",
+	&"winter": "Winter begins! The shop has frost cabbage seeds until Sunday.",
+}
 
 ## How far a finger may slide, in pixels, and still count as a tap.
 const TAP_SLOP := 24.0
@@ -242,6 +248,11 @@ var _level_panel := LevelPanel.new()
 var _farmer_panel := FarmerPanel.new()
 var _order_panel := OrderPanel.new()
 var _sky := FarmSky.new()
+## The clock at the top, and the window it opens.
+var _season_dial := SeasonDial.new(CORNER_BUTTON_SIZE)
+var _season_panel := SeasonPanel.new()
+## The season the player last saw, or empty on a new farm.
+var season: StringName = &""
 ## Tells about the weather, unless it is clear.
 var _weather_button := HudStyle.icon_button(null, CORNER_BUTTON_SIZE)
 var _waiting_panel := WaitingPanel.new()
@@ -403,7 +414,7 @@ func _ready() -> void:
 			if dialog.visible:
 				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
 	_settings_panel.closed.connect(_apply_tutorials)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _errands_panel, _pets_panel, _waiting_panel, _moon_panel, _rule_panel, _collection_panel, _soil_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _errands_panel, _pets_panel, _waiting_panel, _moon_panel, _rule_panel, _collection_panel, _soil_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel, _season_panel]:
 		_hud.add_child(dialog)
 	_add_guide()
 	inventory.changed.connect(_show_inventory)
@@ -426,6 +437,11 @@ func _ready() -> void:
 	_actions.rotated.connect(_builder.rotate)
 	_actions.deleted.connect(_builder.delete)
 	_add_corner_button(preload("res://assets/sprites/hud/edit.png"), _toggle_edit)
+	_season_dial.name = "Season"
+	_season_dial.season_tapped.connect(func(_season: StringName) -> void:
+		_guide.mark_seen(&"season_clock")
+		_season_panel.open(experience.level))
+	_corner.add_child(_season_dial)
 	_weather_button.pressed.connect(func() -> void:
 		_hint.text = "%s\nThe weather can change in %s." % [
 			Weather.TEXTS[_sky.weather], PlotSign.brief_time(Weather.seconds_left())])
@@ -481,7 +497,7 @@ func _ready() -> void:
 		_toggle_menu(BottomMenu.opening)
 		BottomMenu.opening = &""
 	if experience.level >= SEASON_LEVEL:
-		_guide.suggest(&"season")
+		_guide.suggest(&"season_clock")
 		if not GameSettings.has_reminders():
 			_guide.suggest(&"reminders")
 		if not GameSettings.saves_battery():
@@ -491,6 +507,7 @@ func _ready() -> void:
 			var about := Holidays.ALL[holiday]
 			_hint.text = "It's %s!\nThe shop has a %s, and the Closet has a new hat." % [
 				about["title"], Structure.title(about["decoration"]).to_lower()]
+	_follow_season()
 	if outfit.person.is_empty():
 		_farmer_panel.popup()
 	else:
@@ -765,6 +782,21 @@ func _farmer_home() -> Vector2:
 	return FarmMap.to_world(home)
 
 
+## Tells when another season has begun, also after a while away.
+func _follow_season() -> void:
+	var next := Seasons.now()
+	if next == season:
+		return
+	var is_new := not season.is_empty()
+	season = next
+	_season_dial.queue_redraw()
+	_show_inventory()
+	_saver.save_soon()
+	if is_new and _guide.is_done and _invasion == null:
+		var has_crop := Unlocks.level_of(Seasons.CROPS[next]) <= experience.level
+		_hint.text = SEASON_NEWS[next] if has_crop else "%s begins on your farm!" % Seasons.TITLES[next]
+
+
 func _follow_daylight() -> void:
 	_light.color = Daylight.color()
 	_ground.light = Daylight.land_color()
@@ -805,6 +837,7 @@ func _follow_daylight() -> void:
 		_follow_weather()
 	get_tree().create_timer(LIGHT_CHECK_SECONDS).timeout.connect(func() -> void:
 		_renew_crop_of_day()
+		_follow_season()
 		_follow_daylight())
 
 
