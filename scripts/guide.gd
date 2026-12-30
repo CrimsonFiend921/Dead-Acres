@@ -19,7 +19,8 @@ const TIPS: Dictionary[StringName, String] = {
 	&"tools": "Dig up a growing crop to get its seed back. From level 10 you can harvest everything at once.",
 	&"shop": "Spend your gold here. Tap something to choose it, and press Buy. New seeds, buildings and decorations open up as you reach higher levels.",
 	&"store": "Boosters help you for half an hour. They cost gold or brains that you earned. Seeds and buildings are in the shop on your farm.",
-	&"shop_building": "New: your shop is a building now! It's free, and waits for you under Building. It sells seeds, buildings and land.",
+	&"upgrade": "Spend gold here to make your farm bigger. The next step opens up as you reach higher levels.",
+	&"shop_building": "New: your shop is a building now! It's free, and waits for you under Building. It sells seeds and buildings.",
 	&"zombies": "This is your army. Tap a zombie to feed it, name it, or give it a job on the farm.",
 	&"zompedia": "Every zombie and mutation there is. The dark ones are still waiting to be grown.",
 	&"invasion": "Pick a neighbor and send at least 3 zombies. Each one uses 5 energy, which comes back over time.",
@@ -45,7 +46,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"golden": "Look, a golden crop! They are rare, and you get ten times the gold for one. Harvest it!",
 	&"homecoming": "Zombies with a job on the farm keep busy while you are away. Tap a zombie to give it one.",
 	&"endless": "The endless invasion is open! Choose Endless in the Invasion menu, and see how many waves your zombies can beat.",
-	&"new_farm": "You reached the last level! Under New farm in the menu you can begin again with a bonus, whenever you like.",
+	&"new_farm": "You reached the last level! In Settings you can begin again with a bonus, whenever you like.",
 	&"trophies": "Big milestones win you a trophy. Tap one that you have won to put it on your farm.",
 	&"levels": "Here is what every level opens up, and what comes next. Harvests, orders, dishes and invasions give XP.",
 	&"brains": "You have a brain! Brains are rare. One wakes a knocked out zombie, or finishes a grave right away.",
@@ -55,6 +56,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"battery": "Is your phone old or low on battery? Turn on Save battery in Settings. Your farm grows just as fast.",
 	&"reminders": "Want to know when your crops are ripe? Turn on reminders in Settings, and your phone tells you.",
 	&"watering": "Tap a growing crop, then the watering can over it. Each crop can be watered once, and ripens sooner.",
+	&"soil": "New: rich soil! Your plots can get better with gold. Tap a growing crop and then the soil over it, or open Tools to improve many plots at once.",
 	&"zomb_gro": "The shop now sells bags of Zomb-Gro, in the Farm tab. One bag saves a growing crop half of its time.",
 	&"farmhand": "The Zombies menu now sells a rare seed. It grows a farmhand who plows, plants and harvests for you. Each seed costs more than the last.",
 	&"brain_berry": "Brain berry seeds are rare. Harvests hide one now and then, and nobody sells them. Every ripe berry has a brain in it!",
@@ -65,7 +67,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"chores": "The farmer does one plot at a time. Plots with a white edge are next in line, and you can add more meanwhile.",
 	&"dream": "",
 	&"bolt": "",
-	&"land": "Your farm is filling up. You can buy more land in the shop.",
+	&"land": "Your farm is filling up. You can buy more land under Upgrade in the menu.",
 }
 
 ## Every first step is taken.

@@ -41,6 +41,10 @@ static func name_of(id: StringName) -> String:
 		return Farm.CROPS[id]
 	if ZombieTypes.ALL.has(id):
 		return ZombieTypes.title(id)
+	if Land.is_land(id):
+		return "More land"
+	if id in Soil.IDS:
+		return Soil.TITLES[Soil.IDS.find(id)]
 	match id:
 		Prices.DOG:
 			return "Farm dog"
@@ -52,8 +56,6 @@ static func name_of(id: StringName) -> String:
 			return CropCare.WATER_ALL_TITLE
 		CropCare.ZOMB_GRO:
 			return CropCare.ZOMB_GRO_TITLE
-		&"land_9", &"land_10", &"land_11", &"land_12":
-			return "More land"
 		Zombie.TRAINING:
 			return Zombie.TRAINING_TITLE
 		&"barn_3":
@@ -66,6 +68,10 @@ static func picture_of(id: StringName) -> Texture2D:
 		return SeedPicker.packet(id)
 	if ZombieTypes.ALL.has(id):
 		return ZombieTypes.picture(id)
+	if Land.is_land(id):
+		return UpgradePicker.LAND_PICTURE
+	if id in Soil.IDS:
+		return Soil.PLOWED[Soil.IDS.find(id)]
 	match id:
 		Prices.DOG:
 			return preload("res://assets/sprites/farmer/dog_bark.png")
@@ -77,8 +83,6 @@ static func picture_of(id: StringName) -> Texture2D:
 			return CropCare.CAN
 		CropCare.ZOMB_GRO:
 			return CropCare.BAG
-		&"land_9", &"land_10", &"land_11", &"land_12":
-			return preload("res://assets/sprites/hud/reward_land.png")
 		Zombie.TRAINING:
 			return preload("res://assets/sprites/hud/reward_training.png")
 		&"barn_3":

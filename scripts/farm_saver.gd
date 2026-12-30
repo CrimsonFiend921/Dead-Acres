@@ -6,10 +6,14 @@ extends RefCounted
 const OLD_GROW_SECONDS := 75.0
 ## Changes made within this many seconds are saved together.
 const SAVE_DELAY := 0.5
+## With a long line for the farmer, something changes all the time.
+const LONG_DELAY := 4.0
+const CHECK_DELAY := 0.5
 
 var farm: Farm
 
 var _is_save_due := false
+var _checked_at := 0
 
 
 func _init(of: Farm) -> void:
@@ -19,23 +23,34 @@ func _init(of: Farm) -> void:
 ## Saves shortly, so a burst of taps writes the file once. Every change to the
 ## farm comes through here.
 func save_soon() -> void:
+	if farm.is_in_bulk:
+		return
+	var is_long := farm._chores.is_long()
+	if not is_long or Time.get_ticks_msec() - _checked_at > CHECK_DELAY * 1000.0:
+		_check()
+	if _is_save_due:
+		return
+	_is_save_due = true
+	farm.get_tree().create_timer(LONG_DELAY if is_long else SAVE_DELAY).timeout.connect(save_now)
+
+
+## What a change to the farm may have reached or made possible.
+func _check() -> void:
+	_checked_at = Time.get_ticks_msec()
 	farm._show_goals()
 	farm._win_trophies()
 	if farm.inventory.brains > 0:
 		farm._guide.suggest(&"brains")
 	if farm.plots.size() >= 6:
 		farm._guide.suggest(&"looking")
-	if farm.farm_size < Farm.max_size and Unlocks.level_of_land(farm.farm_size + 1) <= farm.experience.level and farm._builder.find_spot(Vector2i.ONE) == Ground.NO_CELL:
+	var next := Land.after(farm.farm_size)
+	if next > 0 and Land.level_of(next) <= farm.experience.level and not farm._builder.has_room():
 		farm._guide.suggest(&"land")
 	if farm.structures.values().any(func(structure: Structure) -> bool: return Upgrades.can_buy(structure, farm.experience.level, farm.inventory)):
 		farm._guide.suggest(&"upgrades")
 	farm._guide.refresh()
 	if farm.dog and farm.dog.spot != Ground.NO_CELL and not farm._builder.is_free(Rect2i(farm.dog.spot, Vector2i.ONE)):
 		farm.dog.leave_spot(false)
-	if _is_save_due:
-		return
-	_is_save_due = true
-	farm.get_tree().create_timer(SAVE_DELAY).timeout.connect(save_now)
 
 
 ## Also writes down when the player left, even if nothing changed.
@@ -51,13 +66,20 @@ func save_now() -> void:
 	var saved_plots: Array[Dictionary] = []
 	for cell in farm.plots:
 		var plot := farm.plots[cell]
-		saved_plots.append({
+		var about := {
 			"col": cell.x, "row": cell.y,
 			"state": Plot.State.find_key(plot.state),
 			"crop": plot.crop_id, "planted_at": plot.planted_at,
-			"grow_seconds": plot.grow_seconds, "matched": plot.is_matched,
-			"watered": plot.is_watered, "fed": plot.is_fed, "golden": plot.is_golden,
-		})
+		}
+		# Only what is needed, because a large farm has a thousand of them.
+		if plot.state >= Plot.State.PLANTED:
+			about["grow_seconds"] = plot.grow_seconds
+			for what: Array in [["matched", plot.is_matched], ["watered", plot.is_watered], ["fed", plot.is_fed], ["golden", plot.is_golden]]:
+				if what[1]:
+					about[what[0]] = true
+		if plot.soil > Soil.PLAIN:
+			about["soil"] = plot.soil
+		saved_plots.append(about)
 	var saved_structures: Array[Dictionary] = []
 	for cell in farm.structures:
 		var structure := farm.structures[cell]
@@ -110,7 +132,7 @@ func load_save() -> void:
 	Unlocks.early_level = 0
 	if data.is_empty():
 		return
-	farm.farm_size = clampi(int(data.get("farm_size", 0)), Farm.START_SIZE, Farm.max_size)
+	farm.farm_size = clampi(int(data.get("farm_size", 0)), Land.START, Land.MOST)
 	farm.left_at = data.get("saved_at", 0.0)
 	farm.crops_planted = int(data.get("crops_planted", 0))
 	farm.records.restore(data)
@@ -182,4 +204,5 @@ func _restore_plot(plot: Plot, saved: Dictionary) -> void:
 			plot.is_watered = saved.get("watered", false)
 			plot.is_fed = saved.get("fed", false)
 			plot.is_golden = saved.get("golden", false)
+	plot.soil = clampi(int(saved.get("soil", Soil.PLAIN)), Soil.PLAIN, Soil.TOP)
 	plot.set_state(state, crop_id)

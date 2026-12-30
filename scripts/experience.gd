@@ -27,6 +27,9 @@ const TO_NEXT: Array[int] = [10, 25, 60, 130, 230, 380, 600, 900, 1300,
 	1800, 2500, 3400, 4500, 6000, 8000, 10500, 13500, 17000, 21000]
 ## After those, every level needs this much more than the one before.
 const LATE_STEP := 150
+## From this level on farms get much larger, so the levels grow by this much more.
+const LARGE_FARMS := 40
+const LARGE_STEP := 5000
 const MAX_LEVEL := 100
 ## What the player is called, from this level on.
 const RANKS: Dictionary[int, String] = {
@@ -70,7 +73,7 @@ func earn(amount: int) -> bool:
 
 ## The XP that brings a player from this level to the one after it.
 static func to_next(from: int) -> int:
-	var points := TO_NEXT[from - 1] if from <= TO_NEXT.size() else TO_NEXT[-1] + (from - TO_NEXT.size()) * LATE_STEP
+	var points := TO_NEXT[from - 1] if from <= TO_NEXT.size() else TO_NEXT[-1] + (from - TO_NEXT.size()) * LATE_STEP + maxi(0, from - LARGE_FARMS) * LARGE_STEP
 	return points if part == 1.0 else roundi(points * part / 10.0) * 10
 
 
@@ -108,7 +111,14 @@ func progress() -> float:
 
 ## "Level 3: 20 / 60", or only the level once there is nothing left to earn.
 func title() -> String:
-	return "Level %d" % level if level == MAX_LEVEL else "Level %d: %s / %s" % [level, HudStyle.number(points), HudStyle.number(to_next(level))]
+	if level == MAX_LEVEL:
+		return "Level %d" % level
+	var needed := to_next(level)
+	if needed < 100000:
+		return "Level %d: %s / %s" % [level, HudStyle.number(points), HudStyle.number(needed)]
+	# The last levels take so much that only the thousands fit.
+	@warning_ignore("integer_division")
+	return "Level %d: %s / %s" % [level, "%dk" % (points / 1000), "%dk" % (needed / 1000)]
 
 
 func to_save() -> Dictionary:

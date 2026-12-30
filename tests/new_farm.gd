@@ -7,11 +7,11 @@ func _initialize() -> void:
 		"barn": {"col": 0, "row": 0, "crops": {}}, "army": [Zombie.new(&"tommy").to_save(), best.to_save()], "trophies": ["raider", "green_thumb", "legend"],
 		"plots": [{"col": 3, "row": 3, "state": "READY", "crop": "corn", "planted_at": 0}]})
 	var usual: int = farm.experience.to_next(30)
-	farm._toggle_menu(&"new_farm"); await wait(0.4)
+	farm._settings_panel.open(); await wait(0.4); await shot("nf_settings"); await tap("New farm with a bonus"); await wait(0.5)
 	ok(not farm._ask_panel._action.visible, farm._ask_panel._text.text)
 	await shot("nf_early"); farm._ask_panel.dismiss(); await wait(0.3)
 	farm.experience.level = 100; farm._celebrated_level = 100
-	farm._toggle_menu(&"new_farm"); await wait(0.4); await shot("nf_ask")
+	farm._settings_panel.open(); await wait(0.4); await tap("New farm with a bonus"); await wait(0.5); await shot("nf_ask")
 	await click(farm._ask_panel._action.get_global_rect().get_center()); await wait(0.6); await shot("nf_sure")
 	await click(farm._ask_panel._action.get_global_rect().get_center()); await wait(1.0)
 	farm = current_scene

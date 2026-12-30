@@ -16,6 +16,13 @@ const ZOOM_OUT := 0.8
 const BARS := 200.0
 const ROOFS := 260.0
 const ZOOM_SECONDS := 1.2
+## How long the whole of a large farm shows after it grew.
+const LOOK_SECONDS := 1.4
+const PAN_SECONDS := 0.5
+## Something this close to the edge of the screen counts as out of sight.
+const SIDE_EDGE := 90.0
+const TOP_EDGE := 330.0
+const BOTTOM_EDGE := 380.0
 ## Shifts the view so the farm is centered between the top and bottom icons.
 const VIEW_OFFSET := Vector2(0, 40)
 
@@ -33,11 +40,18 @@ func screen_spot(point: Vector2) -> Vector2:
 	return farm.get_canvas_transform() * point
 
 
-## Shows the whole farm in the middle of the screen, on a backdrop that fits it.
+## Whether the whole farm is too large to work on at once.
+func is_large() -> bool:
+	return farm.farm_size > Land.FIT_SIZE
+
+
+## Shows the whole farm in the middle of the screen, on a backdrop that fits it. A large
+## one starts at the barn.
 func fit_view() -> void:
 	farm._ground.backdrop_size = farm.farm_size
 	farm._camera.zoom = Vector2.ONE * _fitting_zoom()
-	farm._camera.position = _farm_center()
+	farm._camera.position = farm.barn.position if is_large() and farm.barn else _farm_center()
+	keep_in_view()
 
 
 ## Keeps what the player looks at in the middle when the screen changes its shape.
@@ -46,22 +60,26 @@ func fit_screen() -> void:
 		farm._camera_tween.kill()
 	var closer := farm._camera.zoom.x / _fitted if _fitted > 0.0 else 1.0
 	farm._ground.backdrop_size = farm.farm_size
-	farm._camera.zoom = Vector2.ONE * clampf(_fitting_zoom() * closer, _fitting_zoom() * ZOOM_OUT, MAX_ZOOM)
+	farm._camera.zoom = Vector2.ONE * clampf(_fitting_zoom() * closer, _widest_zoom(), MAX_ZOOM)
 	keep_in_view()
 
 
 func _fitting_zoom() -> float:
-	_fitted = _find_fitting_zoom()
+	_fitted = _zoom_for(mini(farm.farm_size, Land.FIT_SIZE))
 	return _fitted
 
 
-func _find_fitting_zoom() -> float:
+func _widest_zoom() -> float:
+	return _zoom_for(farm.farm_size) * ZOOM_OUT
+
+
+func _zoom_for(size: int) -> float:
 	var screen := farm.get_viewport_rect().size
 	if screen.x > screen.y:
-		return minf(MAX_ZOOM, minf((screen.y - BARS) / (FarmMap.TILE.y * farm.farm_size + ROOFS), screen.x / (FarmMap.TILE.x * farm.farm_size * VIEW_MARGIN)))
+		return minf(MAX_ZOOM, minf((screen.y - BARS) / (FarmMap.TILE.y * size + ROOFS), screen.x / (FarmMap.TILE.x * size * VIEW_MARGIN)))
 	# Tall screens come closer, which leaves less empty grass above and below.
 	var closer := clampf(screen.y / screen.x / USUAL_SHAPE, 1.0, CLOSEST)
-	return screen.x / (FarmMap.TILE.x * farm.farm_size * VIEW_MARGIN) * closer
+	return screen.x / (FarmMap.TILE.x * size * VIEW_MARGIN) * closer
 
 
 ## Two fingers zoom by spreading or closing, and move the view along.
@@ -86,7 +104,7 @@ func pinch(drag: InputEventScreenDrag) -> void:
 func zoom_at(screen_point: Vector2, factor: float) -> void:
 	var from_center := screen_point - farm.get_viewport_rect().size / 2.0
 	var before := farm._camera.zoom.x
-	var after := clampf(before * factor, _fitting_zoom() * ZOOM_OUT, MAX_ZOOM)
+	var after := clampf(before * factor, _widest_zoom(), MAX_ZOOM)
 	farm._camera.zoom = Vector2.ONE * after
 	farm._camera.position += from_center / before - from_center / after
 	keep_in_view()
@@ -106,15 +124,38 @@ func _farm_center() -> Vector2:
 	return FarmMap.middle(farm.farm_size) + VIEW_OFFSET
 
 
-## Moves back to the whole farm. After buying land that zooms out, and the
-## backdrop stretches along with it.
-func center_view() -> void:
+## Moves back to the whole farm, or on a large one to these cells if they are out of sight.
+func center_view(cells: Rect2i) -> void:
+	if not is_large():
+		_move_to(_farm_center(), _fitting_zoom(), ZOOM_SECONDS)
+		return
+	var screen := farm.get_viewport_rect()
+	var clear := screen.grow_individual(-SIDE_EDGE, -TOP_EDGE, -SIDE_EDGE, -BOTTOM_EDGE)
+	if screen.size.x > screen.size.y:
+		clear = screen.grow(-screen.size.y / 4.0)
+	if not clear.has_point(screen_spot(FarmMap.center_of(cells))):
+		_move_to(FarmMap.center_of(cells), farm._camera.zoom.x, PAN_SECONDS)
+
+
+## After buying land the view zooms out, and the backdrop stretches along with it. On a
+## large farm it comes back after a look at the whole of it.
+func show_whole_farm() -> void:
+	var from := farm._camera.position
+	var zoom := farm._camera.zoom.x
+	_move_to(_farm_center(), _zoom_for(farm.farm_size), ZOOM_SECONDS)
+	if is_large():
+		farm._camera_tween.chain().tween_interval(LOOK_SECONDS)
+		farm._camera_tween.chain().tween_property(farm._camera, "position", from, ZOOM_SECONDS)
+		farm._camera_tween.tween_property(farm._camera, "zoom", Vector2.ONE * maxf(zoom, _fitting_zoom()), ZOOM_SECONDS)
+	# On its own, so a touch that stops the view doesn't stop the backdrop.
+	farm.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT) \
+		.tween_property(farm._ground, "backdrop_size", float(farm.farm_size), ZOOM_SECONDS)
+
+
+func _move_to(position: Vector2, zoom: float, seconds: float) -> void:
 	if farm._camera_tween:
 		farm._camera_tween.kill()
 	farm._camera_tween = farm.create_tween().set_parallel() \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	farm._camera_tween.tween_property(farm._camera, "position", _farm_center(), ZOOM_SECONDS)
-	farm._camera_tween.tween_property(farm._camera, "zoom", Vector2.ONE * _fitting_zoom(), ZOOM_SECONDS)
-	# On its own, so a touch that stops the view doesn't stop the backdrop.
-	farm.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT) \
-		.tween_property(farm._ground, "backdrop_size", float(farm.farm_size), ZOOM_SECONDS)
+	farm._camera_tween.tween_property(farm._camera, "position", position, seconds)
+	farm._camera_tween.tween_property(farm._camera, "zoom", Vector2.ONE * zoom, seconds)

@@ -8,12 +8,15 @@ signal build_pressed(id: StringName)
 signal shop_wanted(id: StringName)
 
 const PLOT := &"plot"
+## Several plots at once, on a farm that is large enough to need it.
+const FIELD := &"field"
+const FIELD_PICTURE := preload("res://assets/sprites/terrain/field.png")
 const BARN := &"barn"
 const SHOP := &"shop"
 ## These cost nothing, and a farm has only one barn and one shop.
-const FREE: Array[StringName] = [PLOT, BARN, SHOP]
+const FREE: Array[StringName] = [PLOT, FIELD, BARN, SHOP]
 const TABS: Dictionary[String, Array] = {
-	"Farm": [PLOT, BARN, SHOP, &"grave", &"silo", &"well", &"order_board", &"kitchen", &"greenhouse", &"wheelbarrow", &"windmill"],
+	"Farm": [PLOT, FIELD, BARN, SHOP, &"grave", &"silo", &"well", &"order_board", &"kitchen", &"greenhouse", &"wheelbarrow", &"windmill"],
 	"Fences": [&"fence", &"gate", &"corner", &"corner_back", &"corner_side", SentryFence.ID],
 	"Plants": [&"flowers", &"bush", &"oak_tree", &"dead_tree", &"topiary"],
 	"Decor": [&"farmhouse", &"scarecrow", &"hay_bale", &"sign", &"rock",
@@ -40,13 +43,15 @@ static func title(id: StringName) -> String:
 	match id:
 		PLOT:
 			return "Plot"
+		FIELD:
+			return "Field"
 		BARN:
 			return "Barn"
 	return Structure.title(id)
 
 
 ## Shows what the player owns, and greys out what can't be placed right now.
-func refresh(inventory: Inventory, level: int, has_room: bool, has_barn: bool, has_shop: bool) -> void:
+func refresh(inventory: Inventory, level: int, has_room: bool, has_barn: bool, has_shop: bool, farm_size: int) -> void:
 	_inventory = inventory
 	for id in _cards:
 		var card := _cards[id]
@@ -55,7 +60,7 @@ func refresh(inventory: Inventory, level: int, has_room: bool, has_barn: bool, h
 		if not card.visible:
 			continue
 		if id in FREE:
-			card.set_note("Free")
+			card.set_note("Free" if id != FIELD else "16 plots")
 			card.set_enabled(has_room)
 		elif inventory.amount(id) > 0:
 			card.set_note("You have %d" % inventory.amount(id))
@@ -65,6 +70,7 @@ func refresh(inventory: Inventory, level: int, has_room: bool, has_barn: bool, h
 		else:
 			card.set_price(Prices.in_store(id))
 			card.set_enabled(true)
+	_cards[FIELD].visible = farm_size > Land.FIRST_ROOM
 	if has_barn:
 		_cards[BARN].set_note("Built")
 		_cards[BARN].set_enabled(false)
@@ -88,6 +94,8 @@ static func _picture_of(id: StringName) -> Texture2D:
 	match id:
 		PLOT:
 			return Plot.SOIL
+		FIELD:
+			return FIELD_PICTURE
 		BARN:
 			return Barn.texture()
 	return Structure.texture(id)

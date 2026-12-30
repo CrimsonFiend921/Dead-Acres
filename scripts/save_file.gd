@@ -6,6 +6,9 @@ extends RefCounted
 const VERSION := 1
 
 static var path := "user://farm.json"
+## The last save this game wrote, and how long it is, so that it need not be read again.
+static var _written := ""
+static var _length := 0
 
 
 static func write(data: Dictionary) -> void:
@@ -16,15 +19,25 @@ static func write(data: Dictionary) -> void:
 	if file == null:
 		push_warning("Could not save: %s" % error_string(FileAccess.get_open_error()))
 		return
-	var is_written := file.store_string(JSON.stringify(data, "\t"))
+	var text := JSON.stringify(data)
+	var is_written := file.store_string(text)
 	file.close()
 	if not is_written:
 		push_warning("Could not save: the device may be full.")
 		return
 	# Only a readable save may become the backup.
-	if not _read_from(path).is_empty():
+	if _is_ours() or not _read_from(path).is_empty():
 		DirAccess.rename_absolute(path, _backup())
 	DirAccess.rename_absolute(temporary, path)
+	_written = path
+	_length = text.to_utf8_buffer().size()
+
+
+static func _is_ours() -> bool:
+	if _written != path or not FileAccess.file_exists(path):
+		return false
+	var file := FileAccess.open(path, FileAccess.READ)
+	return file != null and file.get_length() == _length
 
 
 ## Deletes the farm for good.

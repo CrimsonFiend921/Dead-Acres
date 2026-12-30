@@ -35,6 +35,8 @@ var flipped := false:
 var silos := 0
 ## From the player's level, see Perks.
 var extra_room := 0
+## From the size of the farm, see Land.
+var land_room := 0
 var crops: Dictionary[StringName, int] = {}
 
 
@@ -63,7 +65,7 @@ func can_upgrade() -> bool:
 
 
 func capacity() -> int:
-	return LEVELS[level]["capacity"] + silos * SILO_CAPACITY + extra_room
+	return LEVELS[level]["capacity"] + silos * SILO_CAPACITY + extra_room + land_room
 
 
 func stored() -> int:

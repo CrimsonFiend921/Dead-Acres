@@ -25,6 +25,10 @@ const HOP_HEIGHT := 90.0
 const DIVE_SECONDS := 0.18
 ## Nobody stops this close to someone else, in world units.
 const ELBOW_ROOM := 110.0
+## With more changes than this at once everything is made again.
+const MOST_CELLS := 40
+## Nobody looks further ahead than this for a straight way, in points.
+const FAR_AHEAD := 24
 const NOWHERE := Vector2i(-9999, -9999)
 
 ## The farm. Without its type, so that everything here also loads without it.
@@ -34,6 +38,8 @@ var farm: Node2D
 var _stroll := AStarGrid2D.new()
 var _work := AStarGrid2D.new()
 var _seen := []
+## What stood on every cell when the ways were made.
+var _things: Dictionary[Vector2i, StringName] = {}
 var _fences: Dictionary[Vector2i, bool] = {}
 
 
@@ -43,16 +49,35 @@ func _init(of: Node2D) -> void:
 
 ## Follows what the player builds, moves and deletes.
 func refresh() -> void:
-	var turned := 0
-	for cell: Vector2i in farm.structures:
-		if farm.structures[cell].flipped:
-			turned += hash(cell)
-	var now := [farm.farm_size, farm.barn_cells, farm.plots.keys(), farm.structures.keys(), turned]
+	var now := [farm.farm_size, farm.barn_cells, farm.layout, farm.plots.size(), farm.structures.size()]
 	if now == _seen:
 		return
+	var is_same_land: bool = not _seen.is_empty() and _seen[0] == now[0] and _seen[1] == now[1]
 	_seen = now
-	_build()
-	changed.emit()
+	var before := _things
+	_things = {}
+	for cell: Vector2i in farm.plots:
+		_things[cell] = &"plot"
+	for cell: Vector2i in farm.structures:
+		var structure: Structure = farm.structures[cell]
+		_things[cell] = structure.id if structure.id != GATE and structure.id != FENCE else StringName("%s %s" % [structure.id, structure.flipped])
+	if not is_same_land:
+		_build()
+		changed.emit()
+		return
+	var cells: Dictionary[Vector2i, bool] = {}
+	for cell in _things:
+		if before.get(cell) != _things[cell]:
+			cells[cell] = true
+	for cell in before:
+		if not _things.has(cell):
+			cells[cell] = true
+	if cells.size() > MOST_CELLS:
+		_build()
+	elif not cells.is_empty():
+		_rebuild(cells)
+	if not cells.is_empty():
+		changed.emit()
 
 
 ## The steps from one place on the farm to another, as [where to, Step].
@@ -83,7 +108,7 @@ func route(from: Vector2, to: Vector2, has_job := false) -> Array[Array]:
 			steps.append([_to_world(points[next]), Step.HOP])
 		else:
 			# Straight ahead as far as nothing is in the way.
-			while next + 1 < points.size() and _is_clear(grid, here, points[next + 1]):
+			while next + 1 < points.size() and next - at < FAR_AHEAD and _is_clear(grid, here, points[next + 1]):
 				next += 1
 			steps.append([_to_world(points[next]), Step.WALK])
 		at = next
@@ -213,21 +238,60 @@ func _build() -> void:
 		grid.region = Rect2i(Vector2i.ONE * -edge, Vector2i.ONE * ((farm.farm_size - 1) * PARTS + 2 * edge + 1))
 		grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 		grid.update()
-	for cell: Vector2i in farm.plots:
+	_fences.clear()
+	_fill(_cells_of_barn() + farm.plots.keys() + farm.structures.keys(), farm.structures.keys())
+
+
+## Only what is around the changed cells. The edge of a cell also belongs to the next
+## one, and a gate looks at the cells before and behind it.
+func _rebuild(cells: Dictionary[Vector2i, bool]) -> void:
+	var cleared := _around(cells, 1)
+	for cell: Vector2i in cleared:
+		for x in range(-HALF, HALF + 1):
+			for y in range(-HALF, HALF + 1):
+				var point := cell * PARTS + Vector2i(x, y)
+				if not _stroll.is_in_boundsv(point):
+					continue
+				_fences.erase(point)
+				for grid: AStarGrid2D in [_stroll, _work]:
+					grid.set_point_solid(point, false)
+					grid.set_point_weight_scale(point, 1.0)
+	_fill(_around(cells, 2), _around(cells, 3))
+
+
+static func _around(cells: Dictionary[Vector2i, bool], reach: int) -> Array:
+	var all: Dictionary[Vector2i, bool] = {}
+	for cell in cells:
+		for x in range(-reach, reach + 1):
+			for y in range(-reach, reach + 1):
+				all[cell + Vector2i(x, y)] = true
+	return all.keys()
+
+
+func _cells_of_barn() -> Array:
+	var cells := []
+	for col in range(farm.barn_cells.position.x, farm.barn_cells.end.x):
+		for row in range(farm.barn_cells.position.y, farm.barn_cells.end.y):
+			cells.append(Vector2i(col, row))
+	return cells
+
+
+## Puts what stands on these cells in the way, and then opens the gates and fences.
+func _fill(cells: Array, gates: Array) -> void:
+	for cell: Vector2i in cells:
+		if not farm.plots.has(cell):
+			continue
 		for x in range(-1, 2):
 			for y in range(-1, 2):
 				var point := cell * PARTS + Vector2i(x, y)
 				_stroll.set_point_solid(point)
 				_work.set_point_weight_scale(point, TRAMPLE[mini(1, absi(x) + absi(y))])
-	for cell: Vector2i in farm.structures:
-		_block(cell)
-	for col in range(farm.barn_cells.position.x, farm.barn_cells.end.x):
-		for row in range(farm.barn_cells.position.y, farm.barn_cells.end.y):
-			_block(Vector2i(col, row))
-	_fences.clear()
-	for cell: Vector2i in farm.structures:
-		var structure: Structure = farm.structures[cell]
-		if structure.id == GATE or structure.id == FENCE:
+	for cell: Vector2i in cells:
+		if farm.structures.has(cell) or farm.barn_cells.has_point(cell):
+			_block(cell)
+	for cell: Vector2i in gates:
+		var structure: Structure = farm.structures.get(cell)
+		if structure and (structure.id == GATE or structure.id == FENCE):
 			_open(cell, across(structure), structure.id == GATE)
 
 

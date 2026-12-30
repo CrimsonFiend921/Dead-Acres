@@ -15,7 +15,8 @@ var brains := 0
 var has_unlimited_gold := false
 
 var _amounts: Dictionary[StringName, int] = {}
-## The levels of the upgraded buildings among them, the highest first.
+## The levels of the upgraded buildings among them, and of the soil of deleted plots,
+## the highest first.
 var _levels: Dictionary[StringName, Array] = {}
 
 
@@ -86,7 +87,7 @@ func use(id: StringName) -> void:
 		changed.emit()
 
 
-## Remembers an upgraded building that was taken off the farm.
+## Remembers an upgraded building, or a plot with better soil, that was taken off the farm.
 func keep_level(id: StringName, level: int) -> void:
 	if level > 0:
 		_levels[id] = _levels.get(id, []) + [level]
@@ -126,7 +127,7 @@ func restore(data: Dictionary) -> void:
 			_amounts[StringName(id)] = maxi(0, int(owned[id]))
 	var levels: Dictionary = data.get("owned_levels", {})
 	for id: String in levels:
-		if Upgrades.ALL.has(StringName(id)):
+		if Upgrades.ALL.has(StringName(id)) or id == Soil.KEPT:
 			for level: float in levels[id]:
 				keep_level(StringName(id), clampi(int(level), 0, Upgrades.TOP))
 	changed.emit()

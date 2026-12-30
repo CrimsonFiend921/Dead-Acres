@@ -9,7 +9,7 @@ signal moved
 
 const HEIGHT := 788.0
 ## Menus that need more room than the others.
-const TALL: Dictionary[StringName, float] = {&"invasion": 950.0, &"closet": 966.0, &"shop": 1016.0, &"store": 848.0, &"zombies": 908.0}
+const TALL: Dictionary[StringName, float] = {&"invasion": 950.0, &"closet": 966.0, &"shop": 1016.0, &"store": 848.0, &"zombies": 908.0, &"upgrade": 1016.0}
 ## On a phone on its side.
 const SIDE_WIDTH := 1080.0
 const SLIDE_SECONDS := 0.2
@@ -29,6 +29,7 @@ var zombies := ZombiePicker.new()
 var zompedia := Zompedia.new()
 var invasion := InvasionPicker.new()
 var closet := ClosetPicker.new()
+var upgrade := UpgradePicker.new()
 ## The menu that is open, or empty.
 var current: StringName = &""
 
@@ -61,6 +62,7 @@ func _ready() -> void:
 	_add_page(&"zompedia", zompedia)
 	_add_page(&"invasion", invasion)
 	_add_page(&"closet", closet)
+	_add_page(&"upgrade", upgrade)
 	add_child(_mirror)
 	closet.tried_on.connect(_mirror.show_outfit)
 	fit_screen()

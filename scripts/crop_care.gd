@@ -1,7 +1,7 @@
 class_name CropCare
 extends HBoxContainer
-## Two buttons over a growing crop the player tapped: water it, or give it a bag
-## of Zomb-Gro. They come and go together with the time the crop still needs.
+## Buttons over a growing crop the player tapped: water it, give it a bag of Zomb-Gro, or
+## improve the soil of its plot. They come and go together with the time the crop still needs.
 
 const ZOMB_GRO := &"zomb_gro"
 const ZOMB_GRO_TITLE := "Zomb-Gro"
@@ -13,6 +13,7 @@ const CHECK := preload("res://assets/sprites/ui/check.png")
 ## How much of its whole time a crop skips.
 const WATER_BOOST := 0.15
 const FEED_BOOST := 0.5
+const MOST_WAVES := 60.0
 const WATER_DROPS := Color("7cc7f2")
 const FEED_DROPS := Color("9be04a")
 
@@ -31,9 +32,12 @@ const BOTTOM := 300.0
 var farm: Farm
 
 var _plot: Plot
+## The plot that the offer of better soil is about, or null for the whole farm.
+var _soil_plot: Plot
 var _cell := Ground.NO_CELL
 var _water := _make_button(CAN)
 var _feed := _make_button(BAG)
+var _soil := _make_button(Soil.PLOWED[Soil.RICH])
 var _marks: Dictionary[Button, TextureRect] = {}
 var _bags := HudStyle.label("", 36)
 
@@ -43,8 +47,10 @@ func _init(of: Farm) -> void:
 	hide()
 	mouse_filter = MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", 22)
-	for button: Button in [_water, _feed]:
+	for button: Button in [_water, _feed, _soil]:
 		add_child(button)
+		if button == _soil:
+			continue
 		var mark := HudStyle.picture(CHECK, Vector2(52, 52))
 		mark.position = Vector2(BUTTON_SIZE - 46.0, -8.0)
 		button.add_child(mark)
@@ -56,6 +62,13 @@ func _init(of: Farm) -> void:
 		if water(_cell):
 			_say("Watered! Ripe in %s."))
 	_feed.pressed.connect(_give_bag)
+	var plus := HudStyle.label("+", 48)
+	HudStyle.outline(plus, 12)
+	plus.position = Vector2(14, BUTTON_SIZE - 66.0)
+	_soil.add_child(plus)
+	_soil.pressed.connect(func() -> void:
+		if is_instance_valid(_plot):
+			offer_soil(_plot))
 
 
 func open(cell: Vector2i) -> void:
@@ -73,6 +86,9 @@ func follow() -> void:
 	if not visible:
 		return
 	_feed.visible = farm.experience.level >= Unlocks.level_of(ZOMB_GRO) or farm.inventory.amount(ZOMB_GRO) > 0
+	_soil.visible = _plot.soil < Soil.TOP and farm.experience.level >= Soil.level_of(_plot.soil + 1)
+	if _soil.visible:
+		(_soil.get_child(0) as TextureRect).texture = Soil.PLOWED[_plot.soil + 1]
 	_show_done(_water, _plot.is_watered)
 	_show_done(_feed, _plot.is_fed)
 	var bags := farm.inventory.amount(ZOMB_GRO)
@@ -120,12 +136,17 @@ func dry_cells() -> Array[Vector2i]:
 func water_all() -> void:
 	farm._menu.close()
 	var count := 0
-	for cell in dry_cells():
+	var cells := dry_cells()
+	# A few seconds, however large the farm is.
+	var at_once := maxi(1, ceili(cells.size() / MOST_WAVES))
+	for cell in cells:
 		# The player can start something else meanwhile.
 		if farm.mode != Farm.Mode.WORK or farm._invasion:
 			return
 		if water(cell):
 			count += 1
+			if count % at_once > 0:
+				continue
 			await farm.get_tree().create_timer(Farm.HARVEST_WAVE).timeout
 	if count > 0:
 		farm._hint.text = "%d crops watered!" % count if count > 1 else "1 crop watered!"
@@ -143,6 +164,50 @@ func _give_bag() -> void:
 	_finish(_cell, "place")
 	farm._guide.mark_seen(ZOMB_GRO)
 	_say("Zomb-Gro works! Ripe in %s.")
+
+
+## How many plots there are of each soil.
+func soils() -> Array[int]:
+	var counts: Array[int] = [0, 0, 0]
+	for plot: Plot in farm.plots.values():
+		counts[plot.soil] += 1
+	return counts
+
+
+## Plots that can get better soil at the player's level.
+func improvable() -> int:
+	var counts := soils()
+	return counts[Soil.PLAIN] + (counts[Soil.RICH] if farm.experience.level >= Soil.level_of(Soil.GOLDEN) else 0)
+
+
+## For a plot the player tapped, or for the whole farm.
+func offer_soil(plot: Plot = null) -> void:
+	farm._menu.close()
+	farm._guide.mark_seen(&"soil")
+	_soil_plot = plot
+	farm._soil_panel.open(soils(), farm.inventory.gold, farm.experience.level, plot.soil if plot else -1)
+
+
+## Improves the tapped plot, or the plots closest to it or to the barn.
+func improve_soil(soil: int, count: int) -> void:
+	var cells: Array[Vector2i] = []
+	cells.assign(farm.plots.keys().filter(func(cell: Vector2i) -> bool: return farm.plots[cell].soil == soil - 1))
+	var from := farm.barn_cells.position
+	if is_instance_valid(_soil_plot) and farm.plots.get(_soil_plot.cell) == _soil_plot:
+		from = _soil_plot.cell
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.distance_squared_to(from) < b.distance_squared_to(from))
+	cells = cells.slice(0, count)
+	if cells.is_empty() or Soil.level_of(soil) > farm.experience.level or not farm.inventory.spend(cells.size() * Soil.PRICES[soil]):
+		return
+	for index in cells.size():
+		var plot := farm.plots[cells[index]]
+		plot.soil = soil
+		if index < MOST_WAVES:
+			plot.wobble()
+	farm._send_farmer(cells[0], &"celebrate")
+	Sound.play("level_up")
+	farm._hint.text = "%s for %d plots!" % [Soil.TITLES[soil], cells.size()] if cells.size() > 1 else "This plot has %s now." % Soil.TITLES[soil].to_lower()
+	farm._saver.save_soon()
 
 
 func _finish(cell: Vector2i, sound: String) -> void:
