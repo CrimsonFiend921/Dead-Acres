@@ -716,6 +716,728 @@
       ],
       "fps": 10,
       "loop": true
+    },
+    "zombie_man_idle": {
+      "frames": [
+        "costumes/zombie_man_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "zombie_man_walk": {
+      "frames": [
+        "costumes/zombie_man_walk_1.png",
+        "costumes/zombie_man_walk_2.png",
+        "costumes/zombie_man_walk_1.png",
+        "costumes/zombie_man_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "zombie_man_dig": {
+      "frames": [
+        "costumes/zombie_man_dig_1.png",
+        "costumes/zombie_man_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "zombie_man_plant": {
+      "frames": [
+        "costumes/zombie_man_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "zombie_man_pick": {
+      "frames": [
+        "costumes/zombie_man_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "zombie_man_celebrate": {
+      "frames": [
+        "costumes/zombie_man_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "zombie_man_jab": {
+      "frames": [
+        "costumes/zombie_man_walk_2.png",
+        "costumes/zombie_man_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "zombie_woman_idle": {
+      "frames": [
+        "costumes/zombie_woman_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "zombie_woman_walk": {
+      "frames": [
+        "costumes/zombie_woman_walk_1.png",
+        "costumes/zombie_woman_walk_2.png",
+        "costumes/zombie_woman_walk_1.png",
+        "costumes/zombie_woman_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "zombie_woman_dig": {
+      "frames": [
+        "costumes/zombie_woman_dig_1.png",
+        "costumes/zombie_woman_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "zombie_woman_plant": {
+      "frames": [
+        "costumes/zombie_woman_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "zombie_woman_pick": {
+      "frames": [
+        "costumes/zombie_woman_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "zombie_woman_celebrate": {
+      "frames": [
+        "costumes/zombie_woman_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "zombie_woman_jab": {
+      "frames": [
+        "costumes/zombie_woman_walk_2.png",
+        "costumes/zombie_woman_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "ghost_man_idle": {
+      "frames": [
+        "costumes/ghost_man_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "ghost_man_walk": {
+      "frames": [
+        "costumes/ghost_man_walk_1.png",
+        "costumes/ghost_man_walk_2.png",
+        "costumes/ghost_man_walk_1.png",
+        "costumes/ghost_man_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "ghost_man_dig": {
+      "frames": [
+        "costumes/ghost_man_dig_1.png",
+        "costumes/ghost_man_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "ghost_man_plant": {
+      "frames": [
+        "costumes/ghost_man_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "ghost_man_pick": {
+      "frames": [
+        "costumes/ghost_man_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "ghost_man_celebrate": {
+      "frames": [
+        "costumes/ghost_man_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "ghost_man_jab": {
+      "frames": [
+        "costumes/ghost_man_walk_2.png",
+        "costumes/ghost_man_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "ghost_woman_idle": {
+      "frames": [
+        "costumes/ghost_woman_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "ghost_woman_walk": {
+      "frames": [
+        "costumes/ghost_woman_walk_1.png",
+        "costumes/ghost_woman_walk_2.png",
+        "costumes/ghost_woman_walk_1.png",
+        "costumes/ghost_woman_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "ghost_woman_dig": {
+      "frames": [
+        "costumes/ghost_woman_dig_1.png",
+        "costumes/ghost_woman_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "ghost_woman_plant": {
+      "frames": [
+        "costumes/ghost_woman_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "ghost_woman_pick": {
+      "frames": [
+        "costumes/ghost_woman_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "ghost_woman_celebrate": {
+      "frames": [
+        "costumes/ghost_woman_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "ghost_woman_jab": {
+      "frames": [
+        "costumes/ghost_woman_walk_2.png",
+        "costumes/ghost_woman_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "demon_man_idle": {
+      "frames": [
+        "costumes/demon_man_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "demon_man_walk": {
+      "frames": [
+        "costumes/demon_man_walk_1.png",
+        "costumes/demon_man_walk_2.png",
+        "costumes/demon_man_walk_1.png",
+        "costumes/demon_man_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "demon_man_dig": {
+      "frames": [
+        "costumes/demon_man_dig_1.png",
+        "costumes/demon_man_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "demon_man_plant": {
+      "frames": [
+        "costumes/demon_man_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "demon_man_pick": {
+      "frames": [
+        "costumes/demon_man_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "demon_man_celebrate": {
+      "frames": [
+        "costumes/demon_man_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "demon_man_jab": {
+      "frames": [
+        "costumes/demon_man_walk_2.png",
+        "costumes/demon_man_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "demon_woman_idle": {
+      "frames": [
+        "costumes/demon_woman_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "demon_woman_walk": {
+      "frames": [
+        "costumes/demon_woman_walk_1.png",
+        "costumes/demon_woman_walk_2.png",
+        "costumes/demon_woman_walk_1.png",
+        "costumes/demon_woman_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "demon_woman_dig": {
+      "frames": [
+        "costumes/demon_woman_dig_1.png",
+        "costumes/demon_woman_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "demon_woman_plant": {
+      "frames": [
+        "costumes/demon_woman_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "demon_woman_pick": {
+      "frames": [
+        "costumes/demon_woman_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "demon_woman_celebrate": {
+      "frames": [
+        "costumes/demon_woman_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "demon_woman_jab": {
+      "frames": [
+        "costumes/demon_woman_walk_2.png",
+        "costumes/demon_woman_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "reaper_man_idle": {
+      "frames": [
+        "costumes/reaper_man_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "reaper_man_walk": {
+      "frames": [
+        "costumes/reaper_man_walk_1.png",
+        "costumes/reaper_man_walk_2.png",
+        "costumes/reaper_man_walk_1.png",
+        "costumes/reaper_man_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "reaper_man_dig": {
+      "frames": [
+        "costumes/reaper_man_dig_1.png",
+        "costumes/reaper_man_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "reaper_man_plant": {
+      "frames": [
+        "costumes/reaper_man_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "reaper_man_pick": {
+      "frames": [
+        "costumes/reaper_man_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "reaper_man_celebrate": {
+      "frames": [
+        "costumes/reaper_man_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "reaper_man_jab": {
+      "frames": [
+        "costumes/reaper_man_walk_2.png",
+        "costumes/reaper_man_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "reaper_woman_idle": {
+      "frames": [
+        "costumes/reaper_woman_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "reaper_woman_walk": {
+      "frames": [
+        "costumes/reaper_woman_walk_1.png",
+        "costumes/reaper_woman_walk_2.png",
+        "costumes/reaper_woman_walk_1.png",
+        "costumes/reaper_woman_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "reaper_woman_dig": {
+      "frames": [
+        "costumes/reaper_woman_dig_1.png",
+        "costumes/reaper_woman_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "reaper_woman_plant": {
+      "frames": [
+        "costumes/reaper_woman_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "reaper_woman_pick": {
+      "frames": [
+        "costumes/reaper_woman_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "reaper_woman_celebrate": {
+      "frames": [
+        "costumes/reaper_woman_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "reaper_woman_jab": {
+      "frames": [
+        "costumes/reaper_woman_walk_2.png",
+        "costumes/reaper_woman_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "gold_man_idle": {
+      "frames": [
+        "costumes/gold_man_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "gold_man_walk": {
+      "frames": [
+        "costumes/gold_man_walk_1.png",
+        "costumes/gold_man_walk_2.png",
+        "costumes/gold_man_walk_1.png",
+        "costumes/gold_man_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "gold_man_dig": {
+      "frames": [
+        "costumes/gold_man_dig_1.png",
+        "costumes/gold_man_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "gold_man_plant": {
+      "frames": [
+        "costumes/gold_man_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "gold_man_pick": {
+      "frames": [
+        "costumes/gold_man_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "gold_man_celebrate": {
+      "frames": [
+        "costumes/gold_man_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "gold_man_jab": {
+      "frames": [
+        "costumes/gold_man_walk_2.png",
+        "costumes/gold_man_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "gold_woman_idle": {
+      "frames": [
+        "costumes/gold_woman_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "gold_woman_walk": {
+      "frames": [
+        "costumes/gold_woman_walk_1.png",
+        "costumes/gold_woman_walk_2.png",
+        "costumes/gold_woman_walk_1.png",
+        "costumes/gold_woman_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "gold_woman_dig": {
+      "frames": [
+        "costumes/gold_woman_dig_1.png",
+        "costumes/gold_woman_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "gold_woman_plant": {
+      "frames": [
+        "costumes/gold_woman_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "gold_woman_pick": {
+      "frames": [
+        "costumes/gold_woman_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "gold_woman_celebrate": {
+      "frames": [
+        "costumes/gold_woman_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "gold_woman_jab": {
+      "frames": [
+        "costumes/gold_woman_walk_2.png",
+        "costumes/gold_woman_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "vampire_man_idle": {
+      "frames": [
+        "costumes/vampire_man_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "vampire_man_walk": {
+      "frames": [
+        "costumes/vampire_man_walk_1.png",
+        "costumes/vampire_man_walk_2.png",
+        "costumes/vampire_man_walk_1.png",
+        "costumes/vampire_man_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "vampire_man_dig": {
+      "frames": [
+        "costumes/vampire_man_dig_1.png",
+        "costumes/vampire_man_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "vampire_man_plant": {
+      "frames": [
+        "costumes/vampire_man_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "vampire_man_pick": {
+      "frames": [
+        "costumes/vampire_man_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "vampire_man_celebrate": {
+      "frames": [
+        "costumes/vampire_man_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "vampire_man_jab": {
+      "frames": [
+        "costumes/vampire_man_walk_2.png",
+        "costumes/vampire_man_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "vampire_woman_idle": {
+      "frames": [
+        "costumes/vampire_woman_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "vampire_woman_walk": {
+      "frames": [
+        "costumes/vampire_woman_walk_1.png",
+        "costumes/vampire_woman_walk_2.png",
+        "costumes/vampire_woman_walk_1.png",
+        "costumes/vampire_woman_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "vampire_woman_dig": {
+      "frames": [
+        "costumes/vampire_woman_dig_1.png",
+        "costumes/vampire_woman_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "vampire_woman_plant": {
+      "frames": [
+        "costumes/vampire_woman_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "vampire_woman_pick": {
+      "frames": [
+        "costumes/vampire_woman_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "vampire_woman_celebrate": {
+      "frames": [
+        "costumes/vampire_woman_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "vampire_woman_jab": {
+      "frames": [
+        "costumes/vampire_woman_walk_2.png",
+        "costumes/vampire_woman_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "hound_sit": {
+      "frames": [
+        "pets/hound_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "hound_bark": {
+      "frames": [
+        "pets/hound_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "hound_bite": {
+      "frames": [
+        "pets/hound_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "hound_nap": {
+      "frames": [
+        "pets/hound_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "hound_run": {
+      "frames": [
+        "pets/hound_run_3.png",
+        "pets/hound_run_4.png",
+        "pets/hound_run_5.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "bulldog_sit": {
+      "frames": [
+        "pets/bulldog_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "bulldog_bark": {
+      "frames": [
+        "pets/bulldog_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "bulldog_bite": {
+      "frames": [
+        "pets/bulldog_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "bulldog_nap": {
+      "frames": [
+        "pets/bulldog_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "bulldog_run": {
+      "frames": [
+        "pets/bulldog_run_3.png",
+        "pets/bulldog_run_4.png",
+        "pets/bulldog_run_5.png"
+      ],
+      "fps": 10,
+      "loop": true
     }
   },
   "crop_stages": {
@@ -3331,6 +4053,494 @@
     "pets/tabby_run_4.png": [
       137,
       254
+    ],
+    "costumes/zombie_man_idle.png": [
+      91.9,
+      308
+    ],
+    "costumes/zombie_man_walk_1.png": [
+      102.8,
+      304
+    ],
+    "costumes/zombie_man_walk_2.png": [
+      100.7,
+      309
+    ],
+    "costumes/zombie_woman_idle.png": [
+      98.8,
+      308
+    ],
+    "costumes/zombie_woman_walk_1.png": [
+      103.8,
+      304
+    ],
+    "costumes/zombie_woman_walk_2.png": [
+      100.4,
+      311
+    ],
+    "costumes/zombie_man_walk_4.png": [
+      105.0,
+      309
+    ],
+    "costumes/zombie_man_jab_2.png": [
+      104.0,
+      282
+    ],
+    "costumes/zombie_man_plant_1.png": [
+      103.0,
+      276
+    ],
+    "costumes/zombie_woman_walk_4.png": [
+      106.0,
+      310
+    ],
+    "costumes/zombie_woman_jab_2.png": [
+      103.7,
+      282
+    ],
+    "costumes/zombie_woman_plant_1.png": [
+      107.0,
+      287
+    ],
+    "costumes/zombie_man_dig_1.png": [
+      99.2,
+      335
+    ],
+    "costumes/zombie_man_dig_2.png": [
+      138.8,
+      327
+    ],
+    "costumes/zombie_man_joy_2.png": [
+      188.9,
+      356
+    ],
+    "costumes/zombie_woman_dig_1.png": [
+      105.5,
+      355
+    ],
+    "costumes/zombie_woman_dig_2.png": [
+      119.9,
+      341
+    ],
+    "costumes/zombie_woman_joy_2.png": [
+      144.3,
+      387
+    ],
+    "costumes/ghost_man_idle.png": [
+      91.9,
+      306
+    ],
+    "costumes/ghost_man_walk_1.png": [
+      102.8,
+      303
+    ],
+    "costumes/ghost_man_walk_2.png": [
+      100.7,
+      310
+    ],
+    "costumes/ghost_woman_idle.png": [
+      111.2,
+      305
+    ],
+    "costumes/ghost_woman_walk_1.png": [
+      111.5,
+      303
+    ],
+    "costumes/ghost_woman_walk_2.png": [
+      112.7,
+      311
+    ],
+    "costumes/ghost_man_walk_4.png": [
+      105.0,
+      308
+    ],
+    "costumes/ghost_man_jab_2.png": [
+      102.5,
+      282
+    ],
+    "costumes/ghost_man_plant_1.png": [
+      103.0,
+      275
+    ],
+    "costumes/ghost_woman_walk_4.png": [
+      112.2,
+      309
+    ],
+    "costumes/ghost_woman_jab_2.png": [
+      103.7,
+      283
+    ],
+    "costumes/ghost_woman_plant_1.png": [
+      107.0,
+      285
+    ],
+    "costumes/ghost_man_dig_1.png": [
+      99.2,
+      336
+    ],
+    "costumes/ghost_man_dig_2.png": [
+      138.8,
+      329
+    ],
+    "costumes/ghost_man_joy_2.png": [
+      188.9,
+      358
+    ],
+    "costumes/ghost_woman_dig_1.png": [
+      104.0,
+      355
+    ],
+    "costumes/ghost_woman_dig_2.png": [
+      119.9,
+      341
+    ],
+    "costumes/ghost_woman_joy_2.png": [
+      142.8,
+      389
+    ],
+    "costumes/demon_man_idle.png": [
+      104.3,
+      313
+    ],
+    "costumes/demon_man_walk_1.png": [
+      122.8,
+      309
+    ],
+    "costumes/demon_man_walk_2.png": [
+      114.5,
+      317
+    ],
+    "costumes/demon_woman_idle.png": [
+      103.5,
+      309
+    ],
+    "costumes/demon_woman_walk_1.png": [
+      125.4,
+      307
+    ],
+    "costumes/demon_woman_walk_2.png": [
+      115.8,
+      314
+    ],
+    "costumes/demon_man_walk_4.png": [
+      111.2,
+      314
+    ],
+    "costumes/demon_man_jab_2.png": [
+      124.1,
+      292
+    ],
+    "costumes/demon_man_plant_1.png": [
+      115.3,
+      277
+    ],
+    "costumes/demon_woman_walk_4.png": [
+      112.2,
+      311
+    ],
+    "costumes/demon_woman_jab_2.png": [
+      117.5,
+      286
+    ],
+    "costumes/demon_woman_plant_1.png": [
+      108.6,
+      287
+    ],
+    "costumes/demon_man_dig_1.png": [
+      105.3,
+      345
+    ],
+    "costumes/demon_man_dig_2.png": [
+      140.3,
+      338
+    ],
+    "costumes/demon_man_joy_2.png": [
+      188.9,
+      358
+    ],
+    "costumes/demon_woman_dig_1.png": [
+      120.9,
+      358
+    ],
+    "costumes/demon_woman_dig_2.png": [
+      144.6,
+      344
+    ],
+    "costumes/demon_woman_joy_2.png": [
+      142.8,
+      389
+    ],
+    "costumes/reaper_man_idle.png": [
+      91.9,
+      309
+    ],
+    "costumes/reaper_man_walk_1.png": [
+      105.9,
+      306
+    ],
+    "costumes/reaper_man_walk_2.png": [
+      102.2,
+      313
+    ],
+    "costumes/reaper_woman_idle.png": [
+      89.6,
+      309
+    ],
+    "costumes/reaper_woman_walk_1.png": [
+      105.3,
+      305
+    ],
+    "costumes/reaper_woman_walk_2.png": [
+      103.5,
+      313
+    ],
+    "costumes/reaper_man_walk_4.png": [
+      108.1,
+      311
+    ],
+    "costumes/reaper_man_jab_2.png": [
+      102.5,
+      287
+    ],
+    "costumes/reaper_man_plant_1.png": [
+      103.0,
+      277
+    ],
+    "costumes/reaper_woman_walk_4.png": [
+      107.5,
+      313
+    ],
+    "costumes/reaper_woman_jab_2.png": [
+      103.7,
+      288
+    ],
+    "costumes/reaper_woman_plant_1.png": [
+      107.0,
+      285
+    ],
+    "costumes/reaper_man_dig_1.png": [
+      100.7,
+      337
+    ],
+    "costumes/reaper_man_dig_2.png": [
+      140.3,
+      333
+    ],
+    "costumes/reaper_man_joy_2.png": [
+      192.0,
+      359
+    ],
+    "costumes/reaper_woman_dig_1.png": [
+      105.5,
+      356
+    ],
+    "costumes/reaper_woman_dig_2.png": [
+      119.9,
+      342
+    ],
+    "costumes/reaper_woman_joy_2.png": [
+      147.4,
+      388
+    ],
+    "costumes/gold_man_idle.png": [
+      91.9,
+      314
+    ],
+    "costumes/gold_man_walk_1.png": [
+      102.8,
+      313
+    ],
+    "costumes/gold_man_walk_2.png": [
+      100.7,
+      319
+    ],
+    "costumes/gold_woman_idle.png": [
+      98.8,
+      316
+    ],
+    "costumes/gold_woman_walk_1.png": [
+      103.8,
+      311
+    ],
+    "costumes/gold_woman_walk_2.png": [
+      100.4,
+      319
+    ],
+    "costumes/gold_man_walk_4.png": [
+      105.0,
+      316
+    ],
+    "costumes/gold_man_jab_2.png": [
+      104.0,
+      291
+    ],
+    "costumes/gold_man_plant_1.png": [
+      103.0,
+      279
+    ],
+    "costumes/gold_woman_walk_4.png": [
+      104.5,
+      317
+    ],
+    "costumes/gold_woman_jab_2.png": [
+      103.7,
+      294
+    ],
+    "costumes/gold_woman_plant_1.png": [
+      107.0,
+      289
+    ],
+    "costumes/gold_man_dig_1.png": [
+      99.2,
+      339
+    ],
+    "costumes/gold_man_dig_2.png": [
+      138.8,
+      338
+    ],
+    "costumes/gold_man_joy_2.png": [
+      188.9,
+      356
+    ],
+    "costumes/gold_woman_dig_1.png": [
+      105.5,
+      363
+    ],
+    "costumes/gold_woman_dig_2.png": [
+      119.9,
+      349
+    ],
+    "costumes/gold_woman_joy_2.png": [
+      144.3,
+      387
+    ],
+    "costumes/vampire_man_idle.png": [
+      101.2,
+      305
+    ],
+    "costumes/vampire_man_walk_1.png": [
+      118.2,
+      303
+    ],
+    "costumes/vampire_man_walk_2.png": [
+      100.7,
+      310
+    ],
+    "costumes/vampire_woman_idle.png": [
+      101.9,
+      306
+    ],
+    "costumes/vampire_woman_walk_1.png": [
+      117.6,
+      303
+    ],
+    "costumes/vampire_woman_walk_2.png": [
+      103.5,
+      309
+    ],
+    "costumes/vampire_man_walk_4.png": [
+      109.7,
+      309
+    ],
+    "costumes/vampire_man_jab_2.png": [
+      127.2,
+      282
+    ],
+    "costumes/vampire_man_plant_1.png": [
+      123.0,
+      276
+    ],
+    "costumes/vampire_woman_walk_4.png": [
+      107.5,
+      309
+    ],
+    "costumes/vampire_woman_jab_2.png": [
+      128.3,
+      283
+    ],
+    "costumes/vampire_woman_plant_1.png": [
+      116.3,
+      287
+    ],
+    "costumes/vampire_man_dig_1.png": [
+      106.9,
+      336
+    ],
+    "costumes/vampire_man_dig_2.png": [
+      146.5,
+      327
+    ],
+    "costumes/vampire_man_joy_2.png": [
+      188.9,
+      358
+    ],
+    "costumes/vampire_woman_dig_1.png": [
+      128.6,
+      355
+    ],
+    "costumes/vampire_woman_dig_2.png": [
+      136.9,
+      341
+    ],
+    "costumes/vampire_woman_joy_2.png": [
+      142.8,
+      389
+    ],
+    "pets/hound_sit.png": [
+      113,
+      232
+    ],
+    "pets/hound_bark.png": [
+      119,
+      213
+    ],
+    "pets/hound_bite.png": [
+      145,
+      230
+    ],
+    "pets/hound_nap.png": [
+      139,
+      136
+    ],
+    "pets/hound_run_3.png": [
+      154,
+      202
+    ],
+    "pets/hound_run_4.png": [
+      149,
+      212
+    ],
+    "pets/hound_run_5.png": [
+      154,
+      213
+    ],
+    "pets/bulldog_sit.png": [
+      100,
+      236
+    ],
+    "pets/bulldog_bark.png": [
+      117,
+      212
+    ],
+    "pets/bulldog_bite.png": [
+      140,
+      221
+    ],
+    "pets/bulldog_nap.png": [
+      127,
+      137
+    ],
+    "pets/bulldog_run_3.png": [
+      150,
+      193
+    ],
+    "pets/bulldog_run_4.png": [
+      123,
+      202
+    ],
+    "pets/bulldog_run_5.png": [
+      123,
+      206
     ]
   }
 }

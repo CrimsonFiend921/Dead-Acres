@@ -2,12 +2,12 @@ extends "res://tests/base.gd"
 ## Whole costumes from the Closet: trying on, buying, taking off, saving.
 func _initialize() -> void:
 	var costumes: Script = load("res://scripts/costumes.gd")
-	var is_early: bool = costumes.drawn().is_empty()
 	var about := {"farm_size": 6, "gold": 5000, "brains": 310, "level": 8, "guide_done": true, "present_day": "2099-01-01", "farmer": "man"}
-	if is_early:
-		await start(about)
-		ok(not farm._closet._pages.has("Costumes"), "no empty tab before the first one is drawn")
-	costumes.all_drawn = true
+	ok(costumes.drawn().size() == costumes.ALL.size(), "every costume is drawn, for the man and the woman")
+	var ghost: Image = costumes.portrait(&"ghost", &"man").get_image()
+	var most := 0.0
+	for x in ghost.get_width(): most = maxf(most, ghost.get_pixel(x, ghost.get_height() / 2).a)
+	ok(most > 0.7 and most < 0.9, "the ghost is slightly see-through")
 	await start(about)
 	farm._toggle_menu(&"closet"); farm._closet.show_tab("Costumes"); await wait(0.4); await shot("costumes_tab")
 	ok(farm._closet._costumes[&"zombie"].visible, "the zombie costume is for sale")
@@ -33,5 +33,4 @@ func _initialize() -> void:
 	farm._dress(&"zombie"); farm._dress(&"no_costume")
 	ok(farm.outfit.costume.is_empty() and farm.outfit.worn[&"hat"] == &"hat_none", "taking it off leaves the clothes as they were")
 	ok(farm.inventory.brains == 160, "for free")
-	costumes.all_drawn = false
 	finish()

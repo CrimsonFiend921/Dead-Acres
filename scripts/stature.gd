@@ -21,6 +21,8 @@ const HEIGHTS: Dictionary[String, float] = {
 	"bristle": 1.05,  # With the top hat.
 	"dog": 0.55,  # Sitting, like all pets.
 	"tabby": 0.47,
+	"hound": 0.58,
+	"bulldog": 0.5,
 	"farmhand": 1.0,
 	"tommy": 0.98,
 	"shambo": 0.95,
@@ -48,6 +50,8 @@ const DRAWN: Dictionary[String, float] = {
 	"bristle": 333.0,
 	"dog": 242.0,
 	"tabby": 278.0,
+	"hound": 231.0,
+	"bulldog": 235.0,
 	"farmhand": 198.0,
 	"tommy": 186.0,
 	"shambo": 178.0,
