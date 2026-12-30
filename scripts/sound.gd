@@ -11,7 +11,9 @@ const FORMATS: Array[String] = ["ogg", "mp3"]
 const VOICES := 8
 const FADE_SECONDS := 0.8
 const SILENT := -60.0
-const CLOSING_MSEC := 60
+## When the game closes, the audio gets this many rounds to let go of the music.
+const CLOSING_ROUNDS := 3
+const LONGEST_CLOSING_MSEC := 1000
 
 var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
@@ -52,8 +54,17 @@ func _exit_tree() -> void:
 	for player: AudioStreamPlayer in [_music, _ambience] + _voices:
 		player.stop()
 		player.stream = null
-	# The audio runs beside the game and needs a moment to let go of the music.
-	OS.delay_msec(CLOSING_MSEC)
+	# The audio runs beside the game and lets go of the music when its turn comes,
+	# which takes longer on a busy machine.
+	var began := Time.get_ticks_msec()
+	var rounds := 0
+	var last := AudioServer.get_time_since_last_mix()
+	while rounds < CLOSING_ROUNDS and Time.get_ticks_msec() - began < LONGEST_CLOSING_MSEC:
+		OS.delay_msec(2)
+		var now := AudioServer.get_time_since_last_mix()
+		if now < last:
+			rounds += 1
+		last = now
 
 
 ## Uses the volumes from the settings.
