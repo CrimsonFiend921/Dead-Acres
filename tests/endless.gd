@@ -53,4 +53,4 @@ func _initialize() -> void:
 	Engine.time_scale = 1; await wait(0.4)
 	ok(farm.records.count(&"raids_beaten") == 1 and farm.army.zombies.all(func(z: Zombie) -> bool: return not z.is_out()), farm._results_panel._news.text)
 	await shot("ra_results")
-	quit()
+	finish()

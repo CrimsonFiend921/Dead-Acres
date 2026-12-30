@@ -53,4 +53,4 @@ func _initialize() -> void:
 		for crop: StringName in Recipes.ALL[id]["wants"]:
 			worth += Prices.CROPS[crop] * int(Recipes.ALL[id]["wants"][crop])
 		ok(Recipes.ALL[id]["gold"] > worth * 1.8 and Recipes.picture(id) != null, "%s pays %d for %d" % [id, Recipes.ALL[id]["gold"], worth])
-	quit()
+	finish()

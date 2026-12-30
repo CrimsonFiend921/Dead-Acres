@@ -127,4 +127,4 @@ func _initialize() -> void:
 	await frames(4)
 	farm = current_scene
 	ok(farm.farm_size == 10 and farm.barn.level == 3 and farm.experience.level == 40 and farm.structures[Vector2i(5, 1)].id == &"golden_shambo", "saved")
-	quit()
+	finish()

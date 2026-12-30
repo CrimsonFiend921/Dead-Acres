@@ -53,4 +53,4 @@ func _initialize() -> void:
 	Daylight.forced_hour = 22.0; farm._follow_daylight(); await wait(0.3); await shot("ll_night"); Daylight.forced_hour = 12.0
 	farm._saver._is_save_due = true; farm._saver.save_now(); await start(SaveFile.read())
 	ok(farm.army.capacity == 30 and farm.army.zombies.size() == 6, "saved"); ok(now > 0, "done")
-	quit()
+	finish()

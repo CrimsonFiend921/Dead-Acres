@@ -78,4 +78,4 @@ func _initialize() -> void:
 	farm.use_knacks(); await show("Farmer"); await shot("um_done")
 	ok(farm._upgrades._cards[&"rake"].disabled and farm._upgrades._cards[&"rake"]._note_text.text == "Complete", "all steps done")
 	await turn(true); await show("Zombies"); await shot("um_side")
-	quit()
+	finish()

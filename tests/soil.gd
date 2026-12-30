@@ -95,4 +95,4 @@ func _initialize() -> void:
 	GameSettings.set_tutorials(false)
 	farm._level_panel.open(50, Unlocks.at_level(50)); await wait(0.4); await shot("s_level"); farm._level_panel.dismiss(); await wait(0.3)
 	farm._care.offer_soil(farm.plots[FIRST]); await turn(true); await wait(0.4); await shot("s_side")
-	quit()
+	finish()

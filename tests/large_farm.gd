@@ -135,4 +135,4 @@ func _initialize() -> void:
 	farm._care.improve_soil(Soil.GOLDEN, 500)
 	ok(farm._care.soils()[0] == 0 and farm._care.soils()[2] == 500, "better soil for all plots at once: %s" % [farm._care.soils()])
 	farm._view.show_whole_farm(); await wait(1.0); print("frame ms soils ", await frame_time()); await shot("lf_soils")
-	quit()
+	finish()

@@ -12,4 +12,4 @@ func _initialize() -> void:
 	await click(at(Vector2i(4, 4))); await wait(0.4); await shot("n_farm")
 	farm._icons.set_open(true); await wait(0.4); await shot("n_menu"); farm._icons.set_open(false)
 	farm.inventory.gold = 50; farm.inventory.brains = 0; farm.inventory.changed.emit(); await wait(0.8); await shot("n_small")
-	quit()
+	finish()

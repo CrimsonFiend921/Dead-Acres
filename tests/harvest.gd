@@ -52,4 +52,4 @@ func _initialize() -> void:
 	for p in farm.plots.values(): p.set_state(4, &"carrot")
 	var a: Vector2 = at(Vector2i(0,2)) + Vector2(0,-60)*farm._camera.zoom.x; var b: Vector2 = at(Vector2i(3,2)) + Vector2(0,-60)*farm._camera.zoom.x
 	await drag(a, b); ok(farm.plots[Vector2i(0,2)].state != 4 and farm.plots[Vector2i(3,2)].state != 4, "swipe over faces")
-	quit()
+	finish()

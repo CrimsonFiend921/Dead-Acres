@@ -69,4 +69,4 @@ func _initialize() -> void:
 	ok(farm.plots[C].is_watered and "watering can" not in farm._guide._text.text and &"watering" in farm._guide.seen, "and moves on")
 	farm.plots[C].planted_at -= 40; await wait(0.4); await click(at(C)); await wait(0.3)
 	ok(farm.records.count(&"crops_harvested") == 1, "and the crop is harvested")
-	quit()
+	finish()

@@ -81,4 +81,4 @@ func _initialize() -> void:
 	var t := Time.get_ticks_usec()
 	for i in 20: farm._paths.stroll_spot(farm._farmer.position, farm._luck)
 	print("stroll ms ", (Time.get_ticks_usec() - t) / 20000.0); t = Time.get_ticks_usec(); farm._paths._build(); print("build ms ", (Time.get_ticks_usec() - t) / 1000.0)
-	quit()
+	finish()

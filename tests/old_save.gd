@@ -9,4 +9,4 @@ func _initialize() -> void:
 	ok(farm.outfit.is_worn(&"hat_farm") and farm.dog == null, "old closet")
 	print(farm.plots.keys(), farm.plots.values().map(func(p): return p.state))
 	print("guide: ", farm._guide.visible, " ", farm._guide._text.text, " | daily ", farm._daily_panel.visible)
-	await shot("s5_old"); quit()
+	await shot("s5_old"); finish()

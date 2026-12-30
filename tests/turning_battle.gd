@@ -32,4 +32,4 @@ func _initialize() -> void:
 	for b in current_scene._buttons.get_children(): await fits(b, "intro_" + b.name)
 	await fits(current_scene._logo, "intro_logo"); current_scene._settings_panel.open(); await dialog(current_scene._settings_panel, "intro_settings")
 	current_scene._show_records(); await dialog(current_scene._records_panel, "records")
-	await turn(false); await wait(0.2); await shot("l_intro_upright"); quit()
+	await turn(false); await wait(0.2); await shot("l_intro_upright"); finish()

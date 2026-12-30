@@ -23,4 +23,4 @@ func _initialize() -> void:
 	GameSettings.set_tutorials(false); farm._keeper.invade(line); var inv = farm._invasion; await wait(1.2); await shot("tm_battle")
 	ok(inv.teams == [&"salad", &"night"], "two teams: %s" % [inv.teams]); var first = inv.zombies[0]
 	ok(is_equal_approx(first.most_health, line[0].stat("health") * 1.15) and is_equal_approx(first.charge_rate, 1.43), "more health, and quicker moves")
-	quit()
+	finish()

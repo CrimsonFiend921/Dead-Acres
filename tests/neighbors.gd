@@ -24,4 +24,4 @@ func _initialize() -> void:
 		ok(farm._invasion.hands[-1].title != "", "boss"); await wait(7); await shot("s8_%s" % r)
 		farm._invasion._end(true); await wait(2.5); ok(farm.inventory.gold > gold and farm.records.wins_at(r) > 0, "won %d gold" % (farm.inventory.gold - gold)); farm._results_panel.dismiss(); await wait(0.3)
 	var rec = load("res://scripts/records.gd").new(); rec.restore(JSON.parse_string(JSON.stringify(farm.records.to_save()))); ok(rec.wins_at(&"plum") == 4, "saved")
-	quit()
+	finish()

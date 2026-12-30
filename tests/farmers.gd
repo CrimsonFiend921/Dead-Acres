@@ -41,4 +41,4 @@ func _initialize() -> void:
 			var b := Fighter.boss(Rival.HAND, Rival.ALL[id]["boss"]); farm.add_child(b); b.position = farm._camera.position + Vector2(440, -400 + x * 420)
 		x += 1
 	await wait(0.2); await shot("f_defenders"); ok(true, "defenders in their own clothes")
-	quit()
+	finish()

@@ -25,4 +25,4 @@ func _initialize() -> void:
 	await tap("SeedInUse"); await wait(0.4); await tap("Carrot"); await wait(0.4); ok(farm._icons._seed_count.text == "", "carrots are free")
 	await open(); await tap("Tools"); await wait(0.4); await tap("Move"); await wait(0.4); ok(farm.mode == farm.Mode.EDIT and not farm._icons.visible, "Move edits the farm"); await shot("n_move"); farm._cancel(); await wait(0.2)
 	await open(); await tap("Home"); await frames(5); ok(current_scene != farm, "back to the title screen"); farm = null
-	quit()
+	finish()

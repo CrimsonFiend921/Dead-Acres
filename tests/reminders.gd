@@ -23,4 +23,4 @@ func _initialize() -> void:
 	GameSettings.set_reminders(false)
 	farm.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	farm.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
-	quit()
+	finish()

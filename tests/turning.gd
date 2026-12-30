@@ -39,4 +39,4 @@ func _initialize() -> void:
 	farm._builder.start_placing(&"well"); await wait(0.2); farm._builder.move_preview(Vector2i(6, 3)); await wait(0.1); await fits(farm._actions, "placing")
 	await turn(false); ok(farm.mode == farm.Mode.PLACE and farm._marker.cells.position == Vector2i(6, 3), "still placing"); await turn(true)
 	await tap("Place"); ok(farm.structures.has(Vector2i(6, 3)), "placed"); farm._stop(); await wait(0.3)
-	quit()
+	finish()

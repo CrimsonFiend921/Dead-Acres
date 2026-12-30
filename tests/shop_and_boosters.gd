@@ -63,4 +63,4 @@ func _initialize() -> void:
 	farm._open_shop(&"sunflower"); await wait(0.4); ok(farm._menu.current == &"shop", "no room, so the menu opens by itself")
 	await start({"farm_size": 6, "level": 3, "gold": 500, "guide_done": true, "barn": {"col": 0, "row": 0, "crops": {}}}); farm._levels_panel.open(farm.experience); await wait(0.4); await shot("s_levels"); farm._levels_panel.dismiss(); await wait(0.3)
 	farm._gain_xp(130); await wait(0.6); await shot("s_level4"); farm._level_panel.dismiss()
-	quit()
+	finish()

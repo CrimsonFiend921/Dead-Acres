@@ -70,4 +70,4 @@ func _initialize() -> void:
 		farm.challenges.renew(60, [&"crop", &"gold", &"moves", &"orders", &"zombies", &"invasions", &"harvest", &"water"] as Array[StringName], farm._challenge_keeper._crops())
 		farm._goals_panel._show_page(&"today")
 	await shot("ch_late")
-	quit()
+	finish()

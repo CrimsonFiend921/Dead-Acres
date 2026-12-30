@@ -48,4 +48,4 @@ func _initialize() -> void:
 	farm._saver._is_save_due = true; farm._saver.save_now(); change_scene_to_file("res://scenes/farm.tscn"); await frames(4); farm = current_scene
 	ok(farm.army.zombies.size() == 8 and farm.army.zombies[2].is_out() and farm.army.zombies[0].title() == "Juicy Tommy" and farm.army.zombies[0].meal == &"carrot", "reload army")
 	ok(farm.structures[Vector2i(4,1)].type == &"brutus", "reload grave")
-	quit()
+	finish()

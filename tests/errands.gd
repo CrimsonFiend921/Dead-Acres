@@ -66,4 +66,4 @@ func _initialize() -> void:
 	ok(farm._homecoming_panel.visible and farm.records.count(&"errands_run") == 1 and farm.army.zombies[2].errand == &"", "seeds on coming home"); await shot("er_home")
 	ok(farm.army.zombies[3].errand == &"woods" and farm.army.zombies[3].seconds_out() > 19000, "the other one is still out there")
 	ok(farm.army.zombies[4].errand == &"" and farm.army.zombies[4].seconds_out() <= 5 * 60, "an unknown errand ends soon")
-	quit()
+	finish()

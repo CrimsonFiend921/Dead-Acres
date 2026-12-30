@@ -63,4 +63,4 @@ func _initialize() -> void:
 	await shot("t_tip")
 	size = farm._trophies_panel._panel.size
 	ok(size.y < 1900, "the shelf fits with its tip: %s" % size)
-	quit()
+	finish()

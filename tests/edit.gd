@@ -36,4 +36,4 @@ func _initialize() -> void:
 	await start({"farm_size": 7, "level": 8, "guide_done": true, "barn_level": 3, "records": {"crops_harvested": 5}, "tips_seen": Guide.TIPS.keys().filter(func(id): return id != &"editing"), "barn": {"col": 2, "row": 2, "crops": {}}})
 	for d in farm._hud.get_children(): if d is Dialog and d.visible: d.dismiss()
 	await wait(0.4); await pencil(); await wait(0.4); await shot("e_tip"); ok("pick it up" in farm._guide._text.text, farm._guide._text.text)
-	quit()
+	finish()

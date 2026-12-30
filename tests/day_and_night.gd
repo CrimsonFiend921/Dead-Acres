@@ -44,4 +44,4 @@ func _initialize() -> void:
 	farm._follow_daylight()
 	ok(farm._ground.darkness == 1.0 and farm._ground._day == null, "night fell")
 	ok(&"night" in farm._guide._queue or farm._guide._tip == &"night", "and is explained the first time")
-	quit()
+	finish()

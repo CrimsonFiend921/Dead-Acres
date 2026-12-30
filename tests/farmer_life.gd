@@ -28,4 +28,4 @@ func _initialize() -> void:
 				f.wear(o); f.stop(); f.animation = pose[0]; f.frame = pose[1]; f._clothes._follow(); f.position = farm._camera.position + Vector2(-420 + x * 205, -660 + y * 205); x += 1
 			y += 1
 	await shot("w_clothes")
-	quit()
+	finish()

@@ -76,4 +76,4 @@ func _initialize() -> void:
 	farm._keeper.invade(farm.army.zombies)
 	await wait(4.0)
 	await shot("s_battle")
-	quit()
+	finish()

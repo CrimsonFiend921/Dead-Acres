@@ -31,4 +31,4 @@ func _initialize() -> void:
 	farm._daily_panel.open(farm.daily); await dialog(farm._daily_panel, "daily")
 	farm._trophies_panel.open(farm); await dialog(farm._trophies_panel, "trophies")
 	farm._farmer_panel.popup(); await dialog(farm._farmer_panel, "farmer")
-	quit()
+	finish()

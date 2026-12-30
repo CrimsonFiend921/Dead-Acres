@@ -20,4 +20,4 @@ func _initialize() -> void:
 	ok("Dreamy" in farm._zombie_panel._about.text and farm._zombie_panel.has_tip(), "in the panel, with a tip")
 	ok(farm._zombie_panel._panel.size.y < 1900, "fits: %s" % farm._zombie_panel._panel.size)
 	await shot("na_panel")
-	quit()
+	finish()

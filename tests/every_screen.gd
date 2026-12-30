@@ -45,4 +45,4 @@ func _initialize() -> void:
 	farm._daily_panel.open(farm.daily); await fits(farm._daily_panel, "daily")
 	farm._keeper.invade(farm.army.zombies.duplicate()); await wait(4); await shot("u_fight"); farm._invasion._end(true); await wait(2.5); await shot("u_results"); farm._results_panel.dismiss()
 	SaveFile.path = "user://x.json"
-	change_scene_to_file("res://scenes/intro.tscn"); await wait(1.5); await shot("u_intro"); quit()
+	change_scene_to_file("res://scenes/intro.tscn"); await wait(1.5); await shot("u_intro"); finish()

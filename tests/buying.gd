@@ -59,4 +59,4 @@ func _initialize() -> void:
 	ok(farm.inventory.gold < 1000 and farm._menu.current.is_empty(), "buried")
 	farm._toggle_menu(&"zombies"); await wait(0.4); await shot("b_army"); farm._menu.close(); await wait(0.3)
 	farm._open_barn() if farm.has_method("_open_barn") else farm._barn_panel.open(farm.barn, 9999, {} as Dictionary[StringName, int], 20); await wait(0.4); await shot("b_barn")
-	quit()
+	finish()

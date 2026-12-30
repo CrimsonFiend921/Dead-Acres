@@ -48,4 +48,4 @@ func _initialize() -> void:
 	await tap("Larger text: on")
 	await wait(0.3)
 	ok(not GameSettings.has_large_text(), "normal text again")
-	quit()
+	finish()

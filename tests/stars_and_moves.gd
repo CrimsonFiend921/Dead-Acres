@@ -34,4 +34,4 @@ func _initialize() -> void:
 		ok(res[String(f.zombie.type)] and f.charge == 0.0, "move %s down:%s" % [f.zombie.type, f.is_down]); inv.set_process(true); await wait(0.1)
 	inv._end(true); await wait(2.4); await shot("s9_end")
 	ok(a[0].rank() == 1 and a[1].rank() == 2, "promoted"); ok(Zombie.from_save(JSON.parse_string(JSON.stringify(a[5].to_save()))).wins == 16, "saved")
-	quit()
+	finish()

@@ -66,4 +66,4 @@ func _initialize() -> void:
 	ok(Unlocks.level_of(&"pumpkin") == 12 and Unlocks.early_level == 0, "a new farm follows the new levels")
 	farm._goals_panel.open(farm.goals, farm.challenges, farm.event, false, farm.records, 1)
 	ok(farm._goals_panel._order.size() == 3, "no goals for what is still locked: %s" % str(farm._goals_panel._order))
-	quit()
+	finish()

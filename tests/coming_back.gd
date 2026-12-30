@@ -18,4 +18,4 @@ func _initialize() -> void:
 			tips.append(farm._guide._tip); await click(farm._guide._got_it.get_global_rect().get_center())
 	ok(&"endless" in tips and &"new_farm" in tips, "tips %s" % [tips])
 	await wait(2.5)
-	quit()
+	finish()

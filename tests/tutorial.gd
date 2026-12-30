@@ -54,4 +54,4 @@ func _initialize() -> void:
 	# an older farm like Jon's: plot with a ripe carrot, no barn, guide skipped
 	await start({"farm_size": 4, "crops_planted": 1, "guide_done": true, "plots": [{"col": 2, "row": 2, "state": "READY", "crop": "carrot", "planted_at": 0.0}]})
 	ok(farm.barn == null and not farm._guide.is_done, "guide comes back"); await wait(0.3); say(); await shot("g_13"); await follow(func(): return farm.records.count(&"gold_earned") > 0, "old farm")
-	quit()
+	finish()

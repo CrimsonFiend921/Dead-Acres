@@ -23,4 +23,4 @@ func _initialize() -> void:
 	ok(farm._photo_mode == null and farm._hud.visible and farm.mode == 0, "back on the farm")
 	await click(at(Vector2i(3, 3)))
 	ok(farm.plots[Vector2i(3, 3)].state != Plot.State.READY, "which works again")
-	quit()
+	finish()

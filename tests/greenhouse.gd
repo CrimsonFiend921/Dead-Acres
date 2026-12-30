@@ -37,4 +37,4 @@ func _initialize() -> void:
 	# No gold
 	house.take_out(); farm.inventory.gold = 10; farm.inventory.use(&"grapes"); await wait(0.3); await click(inside()); await wait(0.4)
 	ok(farm._greenhouse_panel.find_children("*", "Button", true, false).filter(func(b): return b.text in ["Grow", "Buy"] and not b.disabled).is_empty(), "nothing to grow without gold or seeds")
-	quit()
+	finish()

@@ -27,4 +27,4 @@ func _initialize() -> void:
 	data["saved_at"] = now - 60
 	await start(data)
 	ok(not farm._homecoming_panel.visible, "not after a minute")
-	quit()
+	finish()

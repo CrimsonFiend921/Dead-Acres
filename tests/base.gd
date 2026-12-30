@@ -90,6 +90,13 @@ func _finalize() -> void:
 		print("NO TRANSLATION ", text)
 
 
+## Ends the test. Without this line in its log a test counts as failed, because the
+## game itself can quit too.
+func finish() -> void:
+	print("FINISHED")
+	quit()
+
+
 func frames(n := 1) -> void:
 	for i in n: await process_frame
 

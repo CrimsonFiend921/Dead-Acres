@@ -40,7 +40,8 @@ failed=0
 for name in "${NAMES[@]}"; do
   log="${LOGS}/${name}.log"
   passed="$(grep -c '^ok' "${log}")"
-  if grep -qE '^FAIL|NO TRANSLATION|SCRIPT ERROR|Parse Error|^exit 124' "${log}" || [ "${passed}" -eq 0 ]; then
+  if grep -qE '^FAIL|NO TRANSLATION|SCRIPT ERROR|Parse Error|^exit 124' "${log}" || [ "${passed}" -eq 0 ] \
+      || ! grep -q '^FINISHED' "${log}"; then
     failed=1
     echo "FAILED ${name}"
     tail -60 "${log}" | sed 's/^/    /'

@@ -19,4 +19,4 @@ func _initialize() -> void:
 	ok(g.step(&"harvest") == 2 and g.count(&"shambos") == 1, "saved")
 	for id in Goals.ALL: g._collected[id] = 0
 	for id in Goals.ALL: print(g.title(id))
-	quit()
+	finish()

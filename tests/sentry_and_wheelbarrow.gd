@@ -70,4 +70,4 @@ func _initialize() -> void:
 	farm._saver.save_now()
 	await start(SaveFile.read())
 	ok(farm.structures[Vector2i(4, 1)].is_ready() and farm.structures.has(Vector2i(3, 3)), "saved and loaded")
-	quit()
+	finish()

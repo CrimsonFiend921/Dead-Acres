@@ -10,4 +10,4 @@ func _initialize() -> void:
 	await start({"farm_size": 8, "level": 12, "farmer": "man", "present_day": "2099-01-01", "barn": {"col": 0, "row": 6, "crops": {}}, "structures": graves})
 	await wait(1.5); await shot("gr_all")
 	ok(farm.structures.values().size() == 9 and farm.structures[Vector2i(2, 1)].is_empty(), "nine graves")
-	quit()
+	finish()

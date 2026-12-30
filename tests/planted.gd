@@ -68,4 +68,4 @@ func _initialize() -> void:
 		var s := AnimatedSprite2D.new(); s.sprite_frames = Sprites.character(type); s.centered = false; s.offset = -Sprites.FEET; s.scale = Vector2.ONE * 0.8; s.z_index = 50
 		farm.add_child(s); load("res://scripts/farm_zombie.gd").dress(s, zombie); s.play("idle" if i % 7 < 1 else ("attack" if i % 7 > 4 else "walk")); s.pause(); s.frame = i % 7 - 1 if i % 7 in [1, 2, 3, 4] else (i % 7 - 5 if i % 7 > 4 else 0); s.position = farm._camera.position + Vector2(-450 + (i % 7) * 150, -300 + i / 7 * 260)
 	await wait(0.2); await shot("p_hats"); ok(true, "hats on everyone")
-	quit()
+	finish()

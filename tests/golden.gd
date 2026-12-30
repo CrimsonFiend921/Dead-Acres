@@ -27,4 +27,4 @@ func _initialize() -> void:
 	farm._saver.save_now()
 	await start(SaveFile.read())
 	ok(farm.plots[Vector2i(5, 4)].is_golden, "saved")
-	quit()
+	finish()

@@ -49,4 +49,4 @@ func _initialize() -> void:
 		var cost: float = Prices.SEED_PACKS.get(id, 0) / float(Prices.SEED_PACK)
 		ok(Prices.CROPS[id] > cost and Experience.CROPS[id] > 0, "%s: %s to plant, sells for %d, %d XP" % [id, cost, Prices.CROPS[id], Experience.CROPS[id]])
 	await wait(1.0)
-	quit()
+	finish()

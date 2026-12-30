@@ -110,4 +110,4 @@ func _initialize() -> void:
 	# Farms from before keep what they had, but not what is new.
 	await start({"farm_size": 6, "level": 40, "gold": 0, "present_day": "2099-01-01"})
 	ok(Unlocks.level_of(&"kitchen_2") == 44 and Land.level_of(12) == 40, "old farms wait for the new things too")
-	quit()
+	finish()

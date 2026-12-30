@@ -32,4 +32,4 @@ func _initialize() -> void:
 	await start(SaveFile.read())
 	ok(farm.records.count(&"harvest_moons") == 1 and farm.experience.level == 1, "saved")
 	farm._icons.set_open(true); await wait(0.4); await shot("nf_menu")
-	quit()
+	finish()

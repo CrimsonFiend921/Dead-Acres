@@ -21,4 +21,4 @@ func _initialize() -> void:
 	Engine.time_scale = 1; await wait(0.4); await shot("t7_results"); ok(farm._results_panel.visible, "results"); farm._results_panel.dismiss()
 	farm._settings_panel.open(); await wait(0.3); await tap("Vibration: on"); ok(not GameSettings.vibrates(), "buzz off"); await shot("t7_set"); await tap("Vibration: off"); farm._settings_panel.dismiss()
 	farm._saver._is_save_due = true; farm._saver.save_now(); change_scene_to_file("res://scenes/farm.tscn"); await frames(4); farm = current_scene
-	ok(farm.army.zombies.any(func(a): return a.title() == "Big Bob"), "name saved"); quit()
+	ok(farm.army.zombies.any(func(a): return a.title() == "Big Bob"), "name saved"); finish()

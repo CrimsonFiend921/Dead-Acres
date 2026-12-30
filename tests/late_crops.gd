@@ -44,4 +44,4 @@ func _initialize() -> void:
 	var pause := brutus.stat("pause"); farm._keeper.show_zombie(brutus); await wait(0.3); await shot("lc_zombie")
 	farm._keeper.feed(brutus, &"ghost_pepper"); ok(brutus.stat("pause") < pause * 0.8, "it hits much faster after the meal"); farm._zombie_panel.dismiss(); await wait(0.3)
 	farm.army.mutated[&"beet"] = 1; farm._toggle_menu(&"zompedia"); farm._zompedia.show_tab("Mutations"); await wait(0.4); await shot("lc_mutations")
-	quit()
+	finish()

@@ -26,4 +26,4 @@ func _initialize() -> void:
 	farm._settings_panel.dismiss(); await wait(0.3); farm._go_home(); await frames(5)
 	var intro := current_scene; intro._settings_panel.open(); await wait(0.4); intro._settings_panel._code.text = "GIFT"; await tap("Use"); await shot("p_intro")
 	ok(intro._settings_panel._code_answer.text.begins_with("Tap Play"), "the intro screen says where to use it"); farm = null
-	quit()
+	finish()

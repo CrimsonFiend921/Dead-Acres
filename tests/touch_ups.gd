@@ -50,4 +50,4 @@ func _initialize() -> void:
 		ok(farm._guide.pointer.visible, "hand shows")
 		for part in farm._busy_places(): if hand().intersects(part): ok(false, "hand covers %s" % part)
 		await shot("t_hand_%s" % ("store" if menu else "farm"))
-	quit()
+	finish()

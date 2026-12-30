@@ -39,4 +39,4 @@ func _initialize() -> void:
 	battle._end(true); await wait(2.5)
 	ok(farm.records.wins_at(&"brack") == 1 and farm.inventory.gold >= 500, "won %d gold" % farm.inventory.gold)
 	ok(line.size() == 8, "eight went")
-	quit()
+	finish()

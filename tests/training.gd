@@ -49,4 +49,4 @@ func _initialize() -> void:
 	farm._saver.save_now()
 	await start(SaveFile.read())
 	ok(farm.army.zombies[0].training == 10 and farm.army.zombies[2].training == 0, "saved")
-	quit()
+	finish()

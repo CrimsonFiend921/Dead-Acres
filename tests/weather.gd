@@ -51,4 +51,4 @@ func _initialize() -> void:
 	await wait(3.5)
 	ok(not farm._sky._view.visible and not farm._weather_button.visible, "cleared up")
 	ok(farm._ground.puddles == 0.0, "puddles are gone")
-	quit()
+	finish()

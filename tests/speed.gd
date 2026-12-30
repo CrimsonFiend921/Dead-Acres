@@ -50,4 +50,4 @@ func _initialize() -> void:
 	await wait(0.5)
 	ok(current_scene.name == "Farm", "Play leads to the farm")
 	farm = current_scene
-	quit()
+	finish()

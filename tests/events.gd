@@ -45,4 +45,4 @@ func _initialize() -> void:
 		ok(farm._goals_panel._panel.size.y < 1900 and farm._goals_panel._panel.size.x < 1080, "%s fits" % id); await shot("e_" + id)
 	for i in 6: prizes.append({"id": W.PRIZES[i], "col": 1 + i % 3 * 2, "row": 3 + i / 3 * 2, "flipped": false})
 	await start({"farm_size": 7, "guide_done": true, "level": 10, "structures": prizes}); ok(farm.structures.size() == 6, "all prizes stand"); farm._hint.text = ""; await wait(0.3); await shot("e_prizes")
-	quit()
+	finish()

@@ -20,4 +20,4 @@ func _initialize() -> void:
 	farm._levels_panel.open(farm.experience); await wait(0.4); await shot("lg_levels")
 	farm._zombie_panel.dismiss()
 	await wait(1.0)
-	quit()
+	finish()

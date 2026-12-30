@@ -25,4 +25,4 @@ func _initialize() -> void:
 	await click(farm._goals_panel._turn.get_global_rect().get_center())
 	await wait(0.2)
 	await shot("ma_page_2")
-	quit()
+	finish()

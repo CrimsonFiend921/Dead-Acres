@@ -48,4 +48,4 @@ func _initialize() -> void:
 	await wait(0.4)
 	await shot("k_settings")
 	ok(farm._settings_panel._panel.size.y < 1650, "Settings have room to spare: %s" % farm._settings_panel._panel.size)
-	quit()
+	finish()

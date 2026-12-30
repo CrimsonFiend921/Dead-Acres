@@ -80,4 +80,4 @@ func _initialize() -> void:
 	ok(farm._trophies_panel._shelves.get_child_count() == 3 and farm._trophies_panel._panel.size.y < 1900, "the second page"); farm._trophies_panel.dismiss()
 	for tip in [&"crop_of_day", &"brain_days", &"ranks"]: farm._hint.text = Guide.TIPS[tip]; await wait(0.1)
 	await start({}); ok(Prices.special.is_empty() and DailyReward.present_at(0)["amount"] == 30 and DailyReward.present_at(2)["amount"] == 60 and Rewards.loot() == 1.0, "a new farm starts as before")
-	quit()
+	finish()
