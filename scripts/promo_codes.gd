@@ -3,9 +3,12 @@ extends RefCounted
 ## The codes players can type in Settings. Each one works once per farm.
 ## This repository is public, so anyone can read the codes in here.
 
-## What each code gives, in capitals: "gold" and "brains" are amounts. For example
+## What each code gives, in capitals: "gold" and "brains" are amounts, and "look" is
+## one of Pets.LOOKS. For example
 ## "HARVESTMOON": {"gold": 500, "brains": 2}
-const CODES: Dictionary[String, Dictionary] = {}
+const CODES: Dictionary[String, Dictionary] = {
+	"KAMANO": {"look": &"jay"},
+}
 ## Codes for trying the game out. They can also give "unlimited_gold" and
 ## "max_level". The file isn't in the repository: only the builds of pull requests
 ## get it, see .github/workflows/android.yml.

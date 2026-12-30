@@ -1138,6 +1138,9 @@ func _use_code(code: String) -> void:
 	if code in promo_codes.used:
 		_settings_panel.answer_code("You already used that code.")
 		return
+	if reward.has("look") and pets.owns(reward["look"]):
+		_settings_panel.answer_code("You already have this one.")
+		return
 	promo_codes.used.append(code)
 	inventory.earn(int(reward.get("gold", 0)))
 	inventory.add_brains(int(reward.get("brains", 0)))
@@ -1145,6 +1148,13 @@ func _use_code(code: String) -> void:
 		inventory.make_gold_unlimited()
 	Sound.play("coin")
 	_settings_panel.answer_code("It worked! Enjoy.")
+	if reward.has("look"):
+		pets.give(reward["look"])
+		var about := Pets.LOOKS[reward["look"]]
+		if inventory.amount(about["kind"]) > 0:
+			_settings_panel.answer_code("%s is yours! Look in the Closet, under Pets." % about["title"])
+		else:
+			_settings_panel.answer_code("%s is yours! Get a pet in the shop first, then look in the Closet." % about["title"])
 	if reward.has("max_level") and experience.level < Experience.MAX_LEVEL:
 		# Everything from so many levels wouldn't fit on the screen.
 		_celebrated_level = Experience.MAX_LEVEL - 1

@@ -28,6 +28,7 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 	&"dalmatian": {"kind": DOG, "title": "Dalmatian", "gold": 1200},
 	&"zombie_dog": {"kind": DOG, "title": "Zombie dog", "brains": 15},
 	&"ghost_dog": {"kind": DOG, "title": "Ghost dog", "brains": 20},
+	&"jay": {"kind": DOG, "title": "Jay", "brains": 500},  # Or with a promo code.
 	&"tabby": {"kind": CAT, "title": "Orange tabby"},
 	&"black_cat": {"kind": CAT, "title": "Black cat", "gold": 600},
 	&"gray_cat": {"kind": CAT, "title": "Gray cat", "gold": 900},
@@ -114,6 +115,13 @@ static func at_level(range: Vector2, level: int) -> float:
 
 func owns(look: StringName) -> bool:
 	return look in owned or look == first_look(LOOKS[look]["kind"])
+
+
+## A look for good, without wearing it yet.
+func give(look: StringName) -> void:
+	if not owns(look):
+		owned.append(look)
+		changed.emit()
 
 
 func wear(look: StringName) -> void:

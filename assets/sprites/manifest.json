@@ -1888,6 +1888,43 @@
       ],
       "fps": 10,
       "loop": true
+    },
+    "jay_sit": {
+      "frames": [
+        "pets/jay_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "jay_bark": {
+      "frames": [
+        "pets/jay_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "jay_bite": {
+      "frames": [
+        "pets/jay_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "jay_nap": {
+      "frames": [
+        "pets/jay_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "jay_run": {
+      "frames": [
+        "pets/jay_run_2.png",
+        "pets/jay_run_3.png",
+        "pets/jay_run_4.png"
+      ],
+      "fps": 10,
+      "loop": true
     }
   },
   "crop_stages": {
@@ -5327,6 +5364,34 @@
     "pets/husky_run_4.png": [
       187,
       311
+    ],
+    "pets/jay_sit.png": [
+      119,
+      257
+    ],
+    "pets/jay_bark.png": [
+      152,
+      264
+    ],
+    "pets/jay_bite.png": [
+      192,
+      230
+    ],
+    "pets/jay_nap.png": [
+      151,
+      173
+    ],
+    "pets/jay_run_2.png": [
+      218,
+      193
+    ],
+    "pets/jay_run_3.png": [
+      176,
+      288
+    ],
+    "pets/jay_run_4.png": [
+      171,
+      230
     ]
   }
 }
