@@ -28,6 +28,7 @@ func _initialize() -> void:
 	await tap("Cook")
 	await wait(0.2)
 	ok(kitchen.dish == &"juice" and farm.barn.crops[&"carrot"] == 7, "cooking: %s" % kitchen.dish)
+	ok(root.get_node("Sound")._voices.any(func(voice: AudioStreamPlayer) -> bool: return voice.stream and voice.stream.resource_path.ends_with("kitchen.wav")), "the pot bubbles")
 	await wait(0.4)
 	await shot("k_cooking")
 	await click(at(Vector2i(3, 2)))

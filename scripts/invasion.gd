@@ -63,6 +63,12 @@ const END_PAUSE := 1.6
 const FAST := 2
 const NIGHT_COLOR := Color(0.26, 0.42, 0.62)
 
+## What a special move sounds like. The moves that hit are not listed.
+const MOVE_SOUNDS: Dictionary[StringName, String] = {
+	&"shroomy": "move_trick", &"beamer": "move_trick", &"wisp": "move_trick",
+	&"shambo": "move_help", &"punkin": "move_help", &"sprig": "move_help",
+}
+
 ## Things the battle stops for once, until the player does them.
 const LESSONS: Dictionary[StringName, String] = {
 	&"dream": "%s is dreaming of brains and stopped fighting.\nTap it to wake it!",
@@ -320,7 +326,7 @@ func _send_hand() -> void:
 	var fighter := _make_guard(_next_hand)
 	if fighter.splash > 0.0:
 		_hint.text = "Here comes %s!" % fighter.title
-		Sound.play("bark")
+		Sound.play("boss")
 	_next_hand += 1
 	_add(fighter, hands, maxf(GROUND.x, _on_ground(get_viewport().get_visible_rect().size).x) + BESIDE)
 
@@ -369,7 +375,7 @@ func _add(fighter: Fighter, side: Array[Fighter], x: float) -> void:
 	var lane := fposmod(side.size() * 0.38 + 0.2, 1.0)
 	fighter.position = Vector2(x, GROUND.y * lerpf(LANES.x, LANES.y, lane))
 	fighter.hit.connect(_hit.bind(fighter))
-	fighter.shield_broke.connect(Sound.play.bind("remove"))
+	fighter.shield_broke.connect(Sound.play.bind("shield"))
 	side.append(fighter)
 	_field.add_child(fighter)
 	_show_counts()
@@ -518,7 +524,7 @@ func use_move(by: Fighter) -> void:
 				hand.scare = SCARE_SECONDS
 	by.charge = 0.0
 	moves_used += 1
-	Sound.play("level_up")
+	Sound.play(MOVE_SOUNDS.get(by.zombie.type, "move_hit"))
 	Sound.buzz()
 	_ring(by.position)
 	_hint.text = "%s!" % ZombieTypes.ALL[by.zombie.type]["move"]
