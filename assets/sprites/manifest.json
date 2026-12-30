@@ -1921,7 +1921,8 @@
       "frames": [
         "pets/jay_run_2.png",
         "pets/jay_run_3.png",
-        "pets/jay_run_4.png"
+        "pets/jay_run_4.png",
+        "pets/jay_run_3.png"
       ],
       "fps": 10,
       "loop": true
@@ -5366,32 +5367,32 @@
       311
     ],
     "pets/jay_sit.png": [
-      119,
-      257
+      127,
+      301
     ],
     "pets/jay_bark.png": [
-      152,
-      264
+      150,
+      272
     ],
     "pets/jay_bite.png": [
-      192,
-      230
+      154,
+      302
     ],
     "pets/jay_nap.png": [
-      151,
-      173
+      134,
+      148
     ],
     "pets/jay_run_2.png": [
-      218,
-      193
+      186,
+      262
     ],
     "pets/jay_run_3.png": [
-      176,
-      288
+      181,
+      263
     ],
     "pets/jay_run_4.png": [
-      171,
-      230
+      182,
+      264
     ]
   }
 }

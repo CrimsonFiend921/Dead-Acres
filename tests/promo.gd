@@ -34,6 +34,8 @@ func _initialize() -> void:
 	farm._toggle_menu(&"closet"); farm._closet.show_tab("Pets"); await wait(0.4); await shot("p_jay_closet"); farm._menu.close()
 	farm._saver.save_soon(); farm._saver.save_now(); await start(SaveFile.read()); ok(farm.pets.looks[&"dog"] == &"jay", "Jay is saved")
 	await start({"farm_size": 6, "guide_done": true, "farmer": "man", "brains": 500, "owned": {"dog": 1}})
+	farm._toggle_menu(&"closet"); farm._closet.show_tab("Pets"); farm._closet.choose(&"jay"); await wait(0.4); await shot("p_jay_offer")
+	ok(farm._closet.bar._about.visible and "10%" in farm._closet.bar._about.text, "the luck is told before buying"); farm._menu.close()
 	farm._choose_look(&"jay"); ok(farm.pets.owns(&"jay") and farm.inventory.brains == 0, "or Jay costs 500 brains")
 	farm._settings_panel.open(); await wait(0.4); await enter("kamano"); ok("KAMANO" not in farm.promo_codes.used, "the code isn't used up on a Jay who is here already")
 	await start({"farm_size": 6, "guide_done": true, "farmer": "man"})

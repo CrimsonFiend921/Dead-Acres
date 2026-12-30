@@ -58,6 +58,9 @@ func refresh(pets: Pets, inventory: Inventory, level: int) -> void:
 		_pictures[kind].texture = Pets.portrait(pets.looks[kind])
 		_names[kind].text = "%s, level %d" % [Pets.LOOKS[pets.looks[kind]]["title"], pets.levels[kind]]
 		_effects[kind].text = Pets.effect_text(kind, pets.levels[kind])
+		var luck := Pets.luck_text(pets.looks[kind])
+		if not luck.is_empty():
+			_effects[kind].text += "\n" + luck
 		_go[kind].text = ("Comes along" if kind in pets.going else "Stays home") if is_here else "Get one in the shop"
 		_go[kind].add_theme_font_size_override("font_size", HudStyle.fitting_size(_go[kind].text, 34, HALF.x - 50.0))
 		_go[kind].disabled = not is_here and Unlocks.level_of(kind) > level
