@@ -7,7 +7,6 @@ larger with the same proportions. Then remove its line here.
 | File | Size | Shows |
 | --- | --- | --- |
 | `../sprites/zombies/{sprig,rooty,cobb,beamer}_*.png` | About 260 x 240 | Poses made from one picture each. Good enough to keep |
-| `../intro/backdrop_wide.png` | As it is | The title screen on its side |
 
 Clothes drawn as full farmer pictures, one set for each outfit, would look
 better than coloring. Draw them over the farmers in long johns, in the same 7 poses.

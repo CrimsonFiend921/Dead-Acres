@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c30n4ugyow3t2"
-path="res://.godot/imported/backdrop_wide.png-d63fe6309ed0b8ed7c40caed1c5b5470.ctex"
+uid="uid://ifdlnrvjf1ev"
+path="res://.godot/imported/backdrop_wide.webp-dacf21deeadfbc22985619b18b055e76.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/intro/backdrop_wide.png"
-dest_files=["res://.godot/imported/backdrop_wide.png-d63fe6309ed0b8ed7c40caed1c5b5470.ctex"]
+source_file="res://assets/intro/backdrop_wide.webp"
+dest_files=["res://.godot/imported/backdrop_wide.webp-dacf21deeadfbc22985619b18b055e76.ctex"]
 
 [params]
 
