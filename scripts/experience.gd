@@ -62,6 +62,19 @@ static var part := 1.0
 var level := 1
 ## Points earned since the last level.
 var points := 0
+## After the last level, XP goes on to legend stars. Records counts them and the farm sets this.
+var stars := 0
+
+
+## At the last level: the new stars that the points are enough for.
+func take_stars() -> int:
+	if level < MAX_LEVEL:
+		return 0
+	var needed := to_next(MAX_LEVEL)
+	@warning_ignore("integer_division")
+	var earned := points / needed
+	points %= needed
+	return earned
 
 
 ## Returns true if the points brought the player to a new level.
@@ -108,19 +121,17 @@ func missing() -> int:
 
 ## How far the player is toward the next level, from 0 to 1.
 func progress() -> float:
-	return 1.0 if level == MAX_LEVEL else float(points) / to_next(level)
+	return minf(1.0, float(points) / to_next(level))
 
 
-## "Level 3: 20 / 60", or only the level once there is nothing left to earn.
+## "Level 3: 20 / 60", and with legend stars "Legend 2: 12k / 333k".
 func title() -> String:
-	if level == MAX_LEVEL:
-		return "Level %d" % level
 	var needed := to_next(level)
 	if needed < 100000:
 		return "Level %d: %s / %s" % [level, HudStyle.number(points), HudStyle.number(needed)]
 	# The last levels take so much that only the thousands fit.
 	@warning_ignore("integer_division")
-	return "Level %d: %s / %s" % [level, "%dk" % (points / 1000), "%dk" % (needed / 1000)]
+	return "%s %d: %s / %s" % ["Legend" if stars > 0 else "Level", stars if stars > 0 else level, "%dk" % (points / 1000), "%dk" % (needed / 1000)]
 
 
 func to_save() -> Dictionary:
@@ -140,5 +151,3 @@ func _level_up() -> void:
 	while level < MAX_LEVEL and points >= to_next(level):
 		points -= to_next(level)
 		level += 1
-	if level == MAX_LEVEL:
-		points = 0

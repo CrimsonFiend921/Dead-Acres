@@ -110,7 +110,7 @@ static func in_store(id: StringName) -> int:
 		return PETS[id]
 	if SUPPLIES.has(id):
 		return SUPPLIES[id]
-	return SEED_PACKS[id] if SEED_PACKS.has(id) else STRUCTURES[id]
+	return roundi(SEED_PACKS[id] * FarmRules.effect("seeds")) if SEED_PACKS.has(id) else STRUCTURES[id]
 
 
 ## How many of it one purchase gives.

@@ -13,9 +13,9 @@ func _initialize() -> void:
 	farm.experience.level = 100; farm._celebrated_level = 100
 	farm._settings_panel.open(); await wait(0.4); await tap("New farm with a bonus"); await wait(0.5); await shot("nf_ask")
 	farm.records._counts[&"moon_gold"] = 3
-	await click(farm._ask_panel._action.get_global_rect().get_center()); await wait(0.6); await shot("nf_moon")
+	await click(farm._ask_panel._action.get_global_rect().get_center()); await wait(0.6); await shot("nf_rule"); await tap("Dear seeds"); await wait(0.6); await shot("nf_moon")
 	ok(farm._moon_panel.visible and farm._moon_panel._cards[&"moon_gold"].disabled, "a gift to choose, but no fourth golden moon")
-	await tap("Wild moon"); await wait(0.6); await shot("nf_sure")
+	await tap("Wild moon"); ok(farm._moon_panel.visible, "and a second gift"); await shot("nf_second"); await tap("Green moon"); await wait(0.6); await shot("nf_sure")
 	await click(farm._ask_panel._action.get_global_rect().get_center()); await wait(1.0)
 	farm = current_scene
 	farm.golden_chance = 0.0
@@ -26,10 +26,11 @@ func _initialize() -> void:
 	ok(farm.experience.to_next(30) == roundi(usual * 0.8 / 10) * 10, "levels take a fifth less XP: %d, not %d" % [farm.experience.to_next(30), usual])
 	ok(farm.records.count(&"moon_strength") == 1 and is_equal_approx(Zombie.farm_strength, 0.1), "zombies are 10% stronger")
 	ok(is_equal_approx(load("res://scripts/new_farm.gd").gold_bonus(farm.records), 0.2 + 0.45), "gold for the moon and for three golden ones")
+	ok(farm.records.count(&"moon_growth") == 1 and FarmRules.now == &"dear" and Prices.in_store(&"corn") == 30, "the second gift, and seeds cost twice as much")
 	ok(farm.outfit.person == &"woman", "the same farmer")
 	await wait(0.4); await shot("nf_new")
 	farm._saver.save_soon(); farm._saver.save_now()
 	await start(SaveFile.read())
-	ok(farm.records.count(&"harvest_moons") == 1 and farm.experience.level == 1, "saved")
+	ok(farm.records.count(&"harvest_moons") == 1 and farm.experience.level == 1 and FarmRules.now == &"dear", "saved")
 	farm._icons.set_open(true); await wait(0.4); await shot("nf_menu")
 	finish()

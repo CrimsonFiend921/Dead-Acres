@@ -97,6 +97,8 @@ const SEE_THROUGH_CHECK := 0.1
 const GROW_ROUND := 15
 const GROW_AT_ONCE := 60
 const LIGHT_CHECK_SECONDS := 20.0
+## Every legend star brings so many brains.
+const LEGEND_BRAINS := 5
 ## How often the farm counts what waits for the player.
 const WAITING_SECONDS := 1.0
 const INTRO_SCENE := "res://scenes/intro.tscn"
@@ -128,6 +130,7 @@ var trophies := Trophies.new()
 var boosters := Boosters.new()
 var shortcuts := Shortcuts.new()
 var mixed_harvest := MixedHarvest.new()
+var endless_week := EndlessWeek.new()
 var army := Army.new()
 var outfit := Outfit.new()
 var daily := DailyReward.new()
@@ -193,6 +196,10 @@ var _results_panel := ResultsPanel.new()
 var _teams_panel := TeamsPanel.new()
 var _errands_panel := ErrandsPanel.new()
 var _moon_panel := MoonPanel.new()
+var _rule_panel := RulePanel.new()
+var _collection_panel := CollectionPanel.new()
+## The rule the player wants on the new farm.
+var _next_rule: StringName = &""
 var _soil_panel := SoilPanel.new()
 var _settings_panel := SettingsPanel.new()
 var _records_panel := RecordsPanel.new()
@@ -343,6 +350,7 @@ func _ready() -> void:
 	_zombies.zombie_pressed.connect(_keeper.show_zombie)
 	_zombies.bury_pressed.connect(_keeper.bury)
 	_zompedia.zombie_pressed.connect(_keeper.describe_zombie)
+	_zompedia.collection_pressed.connect(_keeper.show_collection)
 	_zompedia.mutation_pressed.connect(_keeper.describe_mutation)
 	army.changed.connect(_show_army)
 	_raid.invade_pressed.connect(_keeper.invade)
@@ -350,6 +358,7 @@ func _ready() -> void:
 	_raid.teams_pressed.connect(_keeper.show_teams)
 	_zombies.errands_pressed.connect(_keeper.show_errands)
 	_moon_panel.chosen.connect(_confirm_new_farm)
+	_rule_panel.chosen.connect(_choose_gifts)
 	_errands_panel.send_pressed.connect(_keeper.send_errand)
 	_errands_panel.send_all_pressed.connect(_keeper.send_all_errands)
 	_teams_panel.team_pressed.connect(_keeper.send_team)
@@ -376,7 +385,7 @@ func _ready() -> void:
 			if dialog.visible:
 				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
 	_settings_panel.closed.connect(_apply_tutorials)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _errands_panel, _waiting_panel, _moon_panel, _soil_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _errands_panel, _waiting_panel, _moon_panel, _rule_panel, _collection_panel, _soil_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel]:
 		_hud.add_child(dialog)
 	_add_guide()
 	inventory.changed.connect(_show_inventory)
@@ -427,6 +436,7 @@ func _ready() -> void:
 	_show_outfit()
 	_show_level()
 	_raid.brain_days = brain_days
+	_raid.endless_week = endless_week
 	_show_energy()
 	_told_goals = goals.reached()
 	_win_trophies()
@@ -1058,9 +1068,26 @@ func _deliver(order: Dictionary) -> void:
 
 
 ## Returns true if the player reached a new level.
+## What XP is good for after the last level.
+func _add_legend_stars(count: int) -> void:
+	records.add(&"legend_stars", count)
+	experience.stars = records.count(&"legend_stars")
+	inventory.add_brains(count * LEGEND_BRAINS)
+	experience.changed.emit()
+	Sound.play("level_up")
+	_throw_confetti()
+	if not is_in_bulk and not _is_busy():
+		_ask_panel.tell("Legend star!", preload("res://assets/sprites/ui/xp_star.png"),
+			"You have %d by now. This one brings %d brains, and the next one is waiting." % [experience.stars, count * LEGEND_BRAINS])
+
+
 func _gain_xp(amount: int) -> bool:
 	var before := experience.level
-	if not experience.earn(amount):
+	var has_grown := experience.earn(amount)
+	var stars := experience.take_stars()
+	if stars > 0:
+		_add_legend_stars(stars)
+	if not has_grown:
 		return false
 	# Brains for every second level. It also updates what is unlocked.
 	var brains := 0
@@ -1279,6 +1306,8 @@ func _place_trophy(metal: StringName) -> void:
 func _tell_about_new_farm() -> void:
 	var moons := NewFarm.moons(records)
 	var text := "" if moons == 0 else "Harvest moons so far: %d\nThey give you %s.\n" % [records.count(NewFarm.MOONS), NewFarm.text(moons)]
+	if not FarmRules.now.is_empty():
+		text = "Rule on this farm: %s.\n" % FarmRules.ALL[FarmRules.now]["text"] + text
 	if moons < NewFarm.MOST_MOONS:
 		text += "The next moon makes it %s, for good.\n" % NewFarm.text(moons + 1)
 	if experience.level < Experience.MAX_LEVEL:
@@ -1291,21 +1320,28 @@ func _tell_about_new_farm() -> void:
 			# The first question is still closing.
 			await get_tree().create_timer(0.2).timeout
 			if NewFarm.gifts_left(records).is_empty():
-				_confirm_new_farm(&"")
+				_confirm_new_farm([])
 			else:
-				_moon_panel.open(records))
+				_rule_panel.popup())
 
 
-## `gift` is what the player wants from the moon, or empty if there is nothing left to choose.
-func _confirm_new_farm(gift: StringName) -> void:
+func _choose_gifts(rule: StringName) -> void:
+	_next_rule = rule
+	_rule_panel.dismiss()
+	await get_tree().create_timer(0.2).timeout
+	_moon_panel.open(records, 1 if rule.is_empty() else 2)
+
+
+## `gifts` are what the player wants from the moon, or none if there is nothing left to choose.
+func _confirm_new_farm(gifts: Array[StringName]) -> void:
 	_moon_panel.dismiss()
 	await get_tree().create_timer(0.2).timeout
 	_ask_panel.ask("Are you sure?", NewFarm.PICTURE, "Your buildings, land, gold, brains and the other zombies stay behind. This can't be undone.",
-		"Yes, leave this farm", _begin_new_farm.bind(gift), true, HudStyle.STOP)
+		"Yes, leave this farm", _begin_new_farm.bind(gifts), true, HudStyle.STOP)
 
 
-func _begin_new_farm(gift: StringName) -> void:
-	var data := NewFarm.save_of(self, gift)
+func _begin_new_farm(gifts: Array[StringName]) -> void:
+	var data := NewFarm.save_of(self, gifts, _next_rule)
 	_is_erased = true
 	SaveFile.write(data)
 	get_tree().reload_current_scene()
@@ -1953,6 +1989,7 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 		if well != Ground.NO_CELL:
 			plot.grow_seconds *= Neighbors.WELL_TIME[structures[well].level]
 		plot.grow_seconds *= 1.0 - Perks.total(Perks.GROWTH, experience.level)
+		plot.grow_seconds *= FarmRules.effect("growth")
 		plot.grow_seconds *= 1.0 - NewFarm.gift_bonus(NewFarm.GROWTH, records)
 		plot.grow_seconds *= Mastery.time(seed_id, records)
 		if army.has_helper(&"sprig"):

@@ -91,8 +91,17 @@ func _raise(grave: Grave) -> void:
 	farm.records.add(&"zombies_grown")
 	if not zombie.mutation.is_empty():
 		farm.records.add(&"mutants_grown")
+	var size := farm.army.found(zombie.type).size()
+	var prize := farm.army.collect(zombie)
+	var is_find := farm.army.found(zombie.type).size() > size
+	farm.inventory.add_brains(prize)
 	var xp := farm._boosted_xp(ZombieTypes.ALL[zombie.type]["xp"])
 	farm._hint.text = "%s joined your army! +%d XP\n%s" % [zombie.title(), xp, Natures.text(zombie.nature)]
+	if is_find:
+		farm._hint.text += "\nNew in your collection: %d of %d" % [size + 1, ZombieTypes.MUTATIONS.size()]
+		farm._guide.suggest(&"collection")
+	if prize > 0:
+		farm._hint.text += "\nPrize: %d brains!" % prize
 	if is_first:
 		farm._ask_panel.tell("New zombie: %s!" % ZombieTypes.title(zombie.type),
 			ZombieTypes.picture(zombie.type), "%s\nFind it in Zombies and in the Zompedia." % ZombieTypes.ALL[zombie.type]["ability"])
@@ -189,6 +198,10 @@ func describe_zombie(type: StringName) -> void:
 			about["health"], about["damage"], roundi(about["speed"] * 10), about["ability"], about["job"]])
 
 
+func show_collection(type: StringName) -> void:
+	farm._collection_panel.open(type, farm.army)
+
+
 func describe_mutation(crop_id: StringName) -> void:
 	var mutation := ZombieTypes.MUTATIONS[crop_id]
 	var picture := Sprites.crop(crop_id)
@@ -205,7 +218,7 @@ func invade(line: Array[Zombie], rival := Rival.FIRST) -> void:
 	var is_open := EndlessInvasion.is_open(farm.records) if is_endless else Rival.is_open(rival, farm.records)
 	if farm._invasion or not is_open or line.size() < InvasionPicker.FEWEST or not farm.energy.spend(line.size() * Energy.PER_ZOMBIE):
 		return
-	_fight(EndlessInvasion.new(line, farm.records.count(&"best_wave")) if is_endless
+	_fight(EndlessInvasion.new(line, farm.records.count(&"best_wave"), EndlessWeek.rule()) if is_endless
 		else Invasion.new(line, rival, farm.records.wins_at(rival), farm.records.rank_at(rival)))
 
 
@@ -437,6 +450,11 @@ func _end_endless(battle: EndlessInvasion, down: Array[Zombie]) -> void:
 	if earned > 0 and not is_paid:
 		news += "\nBrains come back tomorrow."
 	news += _pay_wave_prizes()
+	var prize := farm.endless_week.add(waves)
+	if prize.y > 0:
+		farm._earn_gold(prize.x)
+		farm.inventory.add_brains(prize.y)
+		news += "\nPrize of the week: %d gold and %d brains!" % [prize.x, prize.y]
 	news += _bury(down)
 	farm._results_panel.open("A new record!" if is_record else "Endless invasion", news, battle.line, battle.zombies, promoted)
 	if is_record:

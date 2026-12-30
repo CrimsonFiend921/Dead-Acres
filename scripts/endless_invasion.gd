@@ -40,13 +40,16 @@ const PRIZE_CROPS := 20
 var wave := 1
 ## The best wave of earlier times.
 var best := 0
+## The rule of this week, see EndlessWeek.
+var rule: Dictionary = {}
 
 ## The guards of the waves before this one.
 var _guards_before := 0
 
 
-func _init(marching: Array[Zombie], best_before: int) -> void:
+func _init(marching: Array[Zombie], best_before: int, rule_id: StringName = &"") -> void:
 	super(marching, Rival.FIRST, 0)
+	rule = EndlessWeek.RULES.get(rule_id, {})
 	best = best_before
 	_hand_gap = GUARD_SECONDS
 
@@ -99,12 +102,13 @@ func _headline() -> String:
 
 
 func _guards() -> int:
-	return _guards_before + guards_in(wave)
+	return _guards_before + guards_in(wave) + rule.get("guards", 0)
 
 
 func _make_guard(index: int) -> Fighter:
 	var is_boss := has_boss(wave) and index == _guards() - 1
-	var stats: Dictionary = (Rival.THROWER if Rival.is_thrower(rival, index) and not is_boss else Rival.HAND).duplicate()
+	var is_thrower: bool = not is_boss and (rule.get("throws", false) or Rival.is_thrower(rival, index))
+	var stats: Dictionary = (Rival.THROWER if is_thrower else Rival.HAND).duplicate()
 	if is_boss:
 		@warning_ignore("integer_division")
 		var who := BOSSES[(wave / BOSS_EVERY - 1) % BOSSES.size()]
@@ -116,7 +120,9 @@ func _make_guard(index: int) -> Fighter:
 			stats[stat] = boss[stat]
 	stats["health"] *= STRENGTH * HEALTH_GROWTH ** (wave - 1)
 	stats["damage"] *= STRENGTH * DAMAGE_GROWTH ** (wave - 1)
-	return _dressed_guard(stats, index, is_boss)
+	stats["health"] *= rule.get("health", 1.0)
+	stats["speed"] *= rule.get("speed", 1.0)
+	return _dressed_guard(stats, index, is_boss, is_thrower)
 
 
 ## The next wave comes after a short rest.
@@ -126,7 +132,7 @@ func _clear() -> void:
 	Sound.play("gift")
 	for fighter in zombies:
 		if not fighter.is_down:
-			fighter.rest(REST)
+			fighter.rest(REST * rule.get("rest", 1.0))
 			fighter.waits_at = GROUND.x * WAITING_PLACE
 	@warning_ignore("integer_division")
 	_show_yard(FARMS[(wave - 1) / BOSS_EVERY % FARMS.size()])

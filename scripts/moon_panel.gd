@@ -2,7 +2,7 @@ class_name MoonPanel
 extends Dialog
 ## The gift that a harvest moon brings to the new farm: the player chooses one.
 
-signal chosen(gift: StringName)
+signal chosen(gifts: Array[StringName])
 
 const CARD_SIZE := Vector2(820, 170)
 const PICTURES: Dictionary[StringName, Texture2D] = {
@@ -11,6 +11,11 @@ const PICTURES: Dictionary[StringName, Texture2D] = {
 	NewFarm.STRENGTH: preload("res://assets/sprites/hud/reward_strength.png"),
 }
 
+var _text := HudStyle.paragraph("", 34, CARD_SIZE.x)
+var _records: Records
+## The gifts chosen so far, and how many there are to choose.
+var _gifts: Array[StringName] = []
+var _count := 1
 var _cards: Dictionary[StringName, Button] = {}
 var _counts: Dictionary[StringName, StarRow] = {}
 
@@ -18,23 +23,40 @@ var _counts: Dictionary[StringName, StarRow] = {}
 func _init() -> void:
 	super("A gift from the moon")
 	rows.add_child(HudStyle.picture(NewFarm.PICTURE, Vector2(CARD_SIZE.x, 200)))
-	rows.add_child(HudStyle.paragraph("Choose one. It stays for good, on this new farm and all that follow.", 34, CARD_SIZE.x))
+	rows.add_child(_text)
 	for gift in NewFarm.GIFTS:
 		rows.add_child(_make_card(gift))
 
 
-func open(records: Records) -> void:
-	for gift in _cards:
-		_counts[gift].stars = mini(records.count(gift), NewFarm.MOST_GIFTS)
-		_cards[gift].disabled = gift not in NewFarm.gifts_left(records)
+func open(records: Records, count := 1) -> void:
+	_records = records
+	_count = count
+	_gifts = []
+	_show()
 	popup()
+
+
+func _show() -> void:
+	_text.text = "Choose one. It stays for good, on this new farm and all that follow." if _count == 1 \
+		else "Choose two gifts. They stay for good, on this new farm and all that follow." if _gifts.is_empty() else "And the second one?"
+	for gift in _cards:
+		var stars := _records.count(gift) + _gifts.count(gift)
+		_counts[gift].stars = mini(stars, NewFarm.MOST_GIFTS)
+		_cards[gift].disabled = stars >= NewFarm.MOST_GIFTS
+
+
+func _choose(gift: StringName) -> void:
+	_gifts.append(gift)
+	_show()
+	if _gifts.size() == _count or _cards.values().all(func(card: Button) -> bool: return card.disabled):
+		chosen.emit(_gifts)
 
 
 func _make_card(gift: StringName) -> Button:
 	var about := NewFarm.GIFTS[gift]
 	var card := HudStyle.button("", CARD_SIZE, 34, HudStyle.CARD)
 	card.name = about["title"]
-	card.pressed.connect(chosen.emit.bind(gift))
+	card.pressed.connect(_choose.bind(gift))
 	_cards[gift] = card
 	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 16)

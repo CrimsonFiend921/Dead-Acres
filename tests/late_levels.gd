@@ -44,7 +44,7 @@ func _initialize() -> void:
 	farm._levels_panel.dismiss()
 	farm._gain_xp(farm.experience.missing())
 	await wait(0.8)
-	ok(farm.experience.level == 100 and farm.experience.title() == "Level 100" and farm.barn.capacity() == 300, "level 100 is the last one")
+	ok(farm.experience.level == 100 and farm.experience.title() == "Level 100: 0k / 333k" and farm.barn.capacity() == 300, "level 100 is the last one")
 	ok(is_equal_approx(farm._harvest_bonus(Vector2i(3, 3)), 0.16), "16% more gold")
 	await shot("ll_100")
 	farm._level_panel.dismiss()

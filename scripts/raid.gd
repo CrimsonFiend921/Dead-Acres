@@ -48,4 +48,4 @@ func _make_guard(index: int) -> Fighter:
 	var power := Rival.strength(rival, wins)
 	stats["health"] *= power.x * STRENGTH
 	stats["damage"] *= power.y * STRENGTH
-	return _dressed_guard(stats, index, false)
+	return _dressed_guard(stats, index, false, Rival.is_thrower(rival, index))

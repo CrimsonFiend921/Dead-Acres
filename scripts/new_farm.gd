@@ -61,14 +61,16 @@ static func best_zombie(army: Army) -> Zombie:
 	return best
 
 
-## The save of the new farm: what stays, with one more moon.
-static func save_of(farm: Farm, gift: StringName) -> Dictionary:
+## The save of the new farm: what stays, with one more moon. `rule` is one of FarmRules.
+static func save_of(farm: Farm, gifts: Array[StringName], rule: StringName = &"") -> Dictionary:
 	farm.records.add(MOONS)
-	if gift in gifts_left(farm.records):
-		farm.records.add(gift)
-	var data := {"guide_done": true, "tips_seen": farm._guide.seen, "grown": farm.army.grown, "mutated": farm.army.mutated}
+	for gift in gifts:
+		if gift in gifts_left(farm.records):
+			farm.records.add(gift)
+	var data := {"guide_done": true, "tips_seen": farm._guide.seen, "grown": farm.army.grown, "mutated": farm.army.mutated,
+		"collection": farm.army._found, "farm_rule": rule}
 	for kept: Dictionary in [farm.records.to_save(), farm.goals.to_save(), farm.trophies.to_save(), farm.outfit.to_save(),
-			farm.daily.to_save(), farm.promo_codes.to_save(), farm.challenges.to_save(), farm.brain_days.to_save(), farm.shortcuts.to_save()]:
+			farm.daily.to_save(), farm.promo_codes.to_save(), farm.challenges.to_save(), farm.brain_days.to_save(), farm.shortcuts.to_save(), farm.endless_week.to_save()]:
 		data.merge(kept)
 	# The neighbors have to be beaten again, one after the other.
 	for beaten: String in ["wins_at", "rank_wins", "ranks"]:

@@ -105,8 +105,8 @@ static func stats(id: StringName, index: int, wins: int, rank := 0) -> Dictionar
 			result[stat] = boss[stat]
 	else:
 		result = (THROWER if is_thrower(id, index) else HAND).duplicate()
-	result["health"] *= strength(id, wins).x * RANKS[rank]
-	result["damage"] *= strength(id, wins).y * RANKS[rank]
+	result["health"] *= strength(id, wins).x * RANKS[rank] * FarmRules.effect("guards")
+	result["damage"] *= strength(id, wins).y * RANKS[rank] * FarmRules.effect("guards")
 	return result
 
 

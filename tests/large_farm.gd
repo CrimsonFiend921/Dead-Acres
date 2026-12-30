@@ -83,7 +83,7 @@ func _initialize() -> void:
 	var view: float = farm._camera.zoom.x
 	farm._view.zoom_at(Vector2(540, 1200), 0.01); await frames(2); await shot("lf_32_all")
 	print("draws ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
-	ok(farm._view._zoom_for(8) == view, "as close as on a small farm")
+	ok(is_equal_approx(farm._view._zoom_for(8), view), "as close as on a small farm")
 	var land: Rect2 = farm._ground.backdrop_rect()
 	for col: int in [0, 31]:
 		for row: int in [0, 31]: ok(land.grow(-200).has_point(FarmMap.to_world(Vector2(col, row))), "corner %d, %d is on the grass" % [col, row])

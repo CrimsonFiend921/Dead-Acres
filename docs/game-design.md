@@ -638,6 +638,10 @@ The bosses pay 1, 2, 3 brains and so on. The best wave is in High Score.
 Waves 10, 20, 30 and so on pay a prize the first time: 5 brains and 20 of the best crop's price for every
 ten waves. Simulated armies reach wave 8 at level 10, 22 at level 40 and 29 with all trainings.
 
+Every week has another rule in turn (`scripts/endless_week.gd`): faster guards, tougher ones,
+only throwers, two more in each wave, or no rest between waves. Waves 5, 10, 15 and so on up to
+30 win prizes once a week: 2 to 8 brains, and the worth of 10 to 60 of the best crop.
+
 ### Raids
 
 From level 16, and after a win somewhere, a neighbor raids the farm every 18 to 30
@@ -674,6 +678,21 @@ three moons. Every moon, also a later one, also brings one gift of the player's 
 (`scripts/moon_panel.gd`), each of them up to three times: 15% more gold for every
 harvest, crops that grow 8% faster, or zombies who are 10% tougher and stronger. The
 first moon wins a gold trophy.
+
+A new farm can also have one rule that makes it harder, as long as that farm lasts
+(`scripts/farm_rules.gd`): crops take 25% longer, seeds cost twice as much, or the neighbors'
+guards are 30% tougher and stronger. The moon then brings two gifts instead of one.
+
+### Legend stars
+
+At level 100 XP goes on: every 333,150 is a legend star with 5 brains, without an end. The
+stars stay on a new farm and count in High Score.
+
+### Zombie collection
+
+The Zompedia has a tab with every kind of zombie and the 16 ways each can turn out, 192 in
+all (`Army.collect`, `scripts/collection_panel.gd`). The fourth of one kind wins 3 brains, the
+eighth 5, the twelfth 8 and the last 20. The collection stays on a new farm.
 
 ### Zombie hotel
 

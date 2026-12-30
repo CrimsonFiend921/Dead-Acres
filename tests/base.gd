@@ -13,6 +13,8 @@ var has_challenges := false
 var has_events := false
 ## The crop that sells for twice as much today, which is picked at random.
 var has_crop_of_day := false
+## The rule of the endless invasion this week.
+var has_week_rule := false
 ## A raid by the neighbors, which comes with a question.
 var has_raids := false
 ## Leaves the screen that welcomes the player back open.
@@ -37,6 +39,7 @@ func start(d := {}) -> void:
 	save_as(d)
 	if not has_events: load("res://scripts/weekly_events.gd").forced = &"none"
 	load("res://scripts/crop_of_day.gd").forced = &"" if has_crop_of_day else &"none"
+	load("res://scripts/endless_week.gd").forced = &"" if has_week_rule else &"none"
 	await frames()
 	# LANGUAGE_TO_TEST=es plays in Spanish and lists what has no translation.
 	var language := OS.get_environment("LANGUAGE_TO_TEST")

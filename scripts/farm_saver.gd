@@ -103,6 +103,8 @@ func save_now() -> void:
 	data.merge(farm.energy.to_save())
 	data.merge(farm.boosters.to_save())
 	data.merge(farm.shortcuts.to_save())
+	data.merge(FarmRules.to_save())
+	data.merge(farm.endless_week.to_save())
 	data.merge(farm.mixed_harvest.to_save())
 	data.merge(farm.knacks.to_save())
 	data.merge(farm.promo_codes.to_save())
@@ -134,6 +136,7 @@ func save_now() -> void:
 func load_save() -> void:
 	var data := SaveFile.read()
 	Unlocks.early_level = 0
+	FarmRules.now = &""
 	if data.is_empty():
 		return
 	farm.farm_size = clampi(int(data.get("farm_size", 0)), Land.START, Land.MOST)
@@ -142,7 +145,10 @@ func load_save() -> void:
 	farm.records.restore(data)
 	farm.inventory.restore(data)
 	Experience.part = NewFarm.level_part(farm.records)
+	farm.experience.stars = farm.records.count(&"legend_stars")
 	farm.experience.restore(data)
+	FarmRules.restore(data)
+	farm.endless_week.restore(data)
 	farm.knacks.restore(data)
 	farm.use_knacks()
 	farm.energy.restore(data)

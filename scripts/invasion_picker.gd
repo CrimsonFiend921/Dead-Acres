@@ -20,6 +20,8 @@ const TEAMS_BESIDE_RANK := 240.0
 var rival := Rival.FIRST
 ## How many wins still bring brains today.
 var brain_days := BrainDays.new()
+## The rule and the prizes of the endless invasion this week.
+var endless_week := EndlessWeek.new()
 
 var _army: Army
 var _records: Records
@@ -194,6 +196,10 @@ func _show() -> void:
 	if rival == EndlessInvasion.ID:
 		var best := _records.count(&"best_wave")
 		_about.text = "Wave after wave of guards. Your best: %d" % best if best > 0 else "Wave after wave of guards. How far can you get?"
+		if not EndlessWeek.rule().is_empty():
+			var next := endless_week.next_prize()
+			_about.text = EndlessWeek.text() + "\n" + ("Best this week: %d. Prize at wave %d!" % [endless_week.best, next] if next > 0
+				else "Best this week: %d. You won every prize!" % endless_week.best)
 	else:
 		_about.text = _describe()
 	var left := brain_days.left()

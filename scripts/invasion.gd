@@ -288,11 +288,11 @@ func _guards() -> int:
 
 
 func _make_guard(index: int) -> Fighter:
-	return _dressed_guard(Rival.stats(rival, index, wins, rank), index, Rival.is_boss(rival, index, wins))
+	return _dressed_guard(Rival.stats(rival, index, wins, rank), index, Rival.is_boss(rival, index, wins), Rival.is_thrower(rival, index))
 
 
-func _dressed_guard(stats: Dictionary, index: int, is_boss: bool) -> Fighter:
-	var is_thrower := not is_boss and Rival.is_thrower(rival, index)
+func _dressed_guard(stats: Dictionary, index: int, is_boss: bool, throws: bool) -> Fighter:
+	var is_thrower := not is_boss and throws
 	var guard := Fighter.boss(stats, Rival.ALL[rival]["boss"]) if is_boss else Fighter.farmhand(
 		stats, is_thrower, Rival.ALL[rival]["worn"], Outfit.PEOPLE[index % 2])
 	if Rival.ALL[rival].has("shields") and not is_thrower:

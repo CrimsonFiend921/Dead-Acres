@@ -23,7 +23,7 @@ func _initialize() -> void:
 	# Saved lines
 	farm._toggle_menu(&"invasion"); await wait(0.4); await shot("em_lines")
 	ok(find_button("Line 1").disabled, "nothing saved yet")
-	farm._raid._line.zombies.assign(farm.army.zombies.slice(4, 8)); farm._raid._show()
+	farm._raid._is_arranged = true; farm._raid._line.zombies.assign(farm.army.zombies.slice(4, 8)); farm._raid._show()
 	await tap("Save line"); await shot("em_saving"); await tap("Line 1"); farm._raid._line.zombies.assign(farm.army.zombies.slice(0, 8)); farm._raid._show()
 	await tap("Save line"); await tap("Line 2"); await tap("Line 1"); await wait(0.1); await shot("em_line1")
 	ok(farm._raid.line() == farm.army.zombies.slice(4, 8), "back to the first"); await tap("Line 2"); ok(farm._raid.line().size() == 8, "and the second")

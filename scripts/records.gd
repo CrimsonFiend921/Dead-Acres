@@ -14,6 +14,7 @@ const TITLES: Dictionary[StringName, String] = {
 	&"dishes_cooked": "Dishes cooked",
 	&"golden_crops": "Golden crops",
 	&"harvest_moons": "Harvest moons",
+	&"legend_stars": "Legend stars",
 }
 
 ## Only counted for the goals, not shown on that screen.
