@@ -285,6 +285,12 @@ func _ready() -> void:
 		_saver.save_soon())
 	_kitchen_panel.cook_pressed.connect(_cook)
 	_greenhouse_panel.grow_pressed.connect(_grow_inside)
+	_kitchen_panel.upgrade_pressed.connect(func() -> void:
+		_kitchen_panel.dismiss()
+		_offer_upgrade(_open_kitchen))
+	_greenhouse_panel.upgrade_pressed.connect(func() -> void:
+		_greenhouse_panel.dismiss()
+		_offer_upgrade(_open_greenhouse))
 	_zombie_panel.setup(CROPS)
 	_zombie_panel.feed_pressed.connect(_keeper.feed)
 	_zombie_panel.job_pressed.connect(_keeper.switch_job)
@@ -1481,8 +1487,36 @@ func _visit(structure: Structure) -> void:
 	if structure is SentryFence:
 		_visit_sentry(structure)
 		return
-	_hint.text = "%s. %s" % [Structure.title(structure.id),
-		Structure.JOBS.get(structure.id, "Tap the pencil at the top to edit it.")]
+	_hint.text = "%s. %s" % [Structure.title(structure.id), structure.job()]
+	_offer_upgrade(structure)
+
+
+## Asks whether to upgrade a building, if there is something to offer.
+func _offer_upgrade(structure: Structure) -> void:
+	if not is_instance_valid(structure) or not Upgrades.is_offered(structure, experience.level):
+		return
+	var next := structure.level + 1
+	var from := Unlocks.level_of(Upgrades.id_of(structure.id, next))
+	var is_open := from <= experience.level
+	_ask_panel.ask(Upgrades.title(Upgrades.id_of(structure.id, next)), Structure.texture(structure.id, next),
+		"Now: %s\n\nThen: %s" % [Upgrades.text(structure.id, structure.level), Upgrades.text(structure.id, next)],
+		"Upgrade for %s gold" % HudStyle.number(Upgrades.price(structure.id, next)) if is_open else "From level %d" % from,
+		_upgrade.bind(structure), Upgrades.can_buy(structure, experience.level, inventory))
+
+
+func _upgrade(structure: Structure) -> void:
+	if not is_instance_valid(structure) or not Upgrades.can_buy(structure, experience.level, inventory) \
+			or not inventory.spend(Upgrades.price(structure.id, structure.level + 1)):
+		return
+	structure.level += 1
+	if structure is SentryFence:
+		structure.hurry()
+	structure.wobble()
+	Sound.play("level_up")
+	_guide.mark_seen(&"upgrades")
+	_send_farmer(structure.cells.position, &"celebrate")
+	_hint.text = "Upgraded! %s" % structure.job()
+	_saver.save_soon()
 
 
 ## Picks up what the last visitor dropped, or tells when the next one may come.
@@ -1490,10 +1524,14 @@ func _visit_sentry(sentry: SentryFence) -> void:
 	sentry.wobble()
 	if not sentry.is_ready():
 		_hint.text = "All quiet. The next nosy neighbor may turn up in %s." % PlotSign.brief_time(sentry.seconds_left())
+		_offer_upgrade(sentry)
 		return
 	sentry.collect()
+	for other: Structure in structures.values():
+		if other is SentryFence and other != sentry:
+			other.wait_again()
 	records.add(&"neighbors_scared")
-	var gold := Rewards.crops_worth(SentryFence.CROPS)
+	var gold := Rewards.crops_worth(SentryFence.CROPS[sentry.level])
 	var who: StringName = Rival.ALL.keys().pick_random()
 	_hint.text = "%s ran from your sentry fence and dropped %d gold!" % [Rival.ALL[who]["short"], gold]
 	if records.count(&"neighbors_scared") % SentryFence.BRAIN_EVERY == 0:
@@ -1508,7 +1546,7 @@ func _visit_sentry(sentry: SentryFence) -> void:
 func _visit_kitchen(kitchen: Kitchen) -> void:
 	if kitchen.is_empty():
 		_open_kitchen = kitchen
-		_kitchen_panel.open(barn, experience.level)
+		_kitchen_panel.open(barn, experience.level, Kitchen.PORTIONS[kitchen.level], Upgrades.is_offered(kitchen, experience.level))
 	elif kitchen.is_ready():
 		_serve(kitchen)
 	else:
@@ -1518,7 +1556,7 @@ func _visit_kitchen(kitchen: Kitchen) -> void:
 func _visit_greenhouse(greenhouse: Greenhouse) -> void:
 	if greenhouse.is_empty():
 		_open_greenhouse = greenhouse
-		_greenhouse_panel.open(inventory)
+		_greenhouse_panel.open(inventory, greenhouse, Upgrades.is_offered(greenhouse, experience.level))
 	elif greenhouse.is_ready():
 		_empty_greenhouse(greenhouse)
 	else:
@@ -1539,14 +1577,15 @@ func _ask_to_finish(workshop: Workshop) -> void:
 
 ## Uses the player's own seeds first, or else buys a pack.
 func _grow_inside(crop_id: StringName) -> void:
-	if not is_instance_valid(_open_greenhouse) or not _open_greenhouse.is_empty() or not Greenhouse.can_grow(crop_id, inventory):
+	if not is_instance_valid(_open_greenhouse) or not _open_greenhouse.is_empty() or not _open_greenhouse.can_grow(crop_id, inventory):
 		return
-	if inventory.amount(crop_id) < Greenhouse.BATCH:
-		inventory.spend(Prices.in_store(crop_id))
+	var batch := _open_greenhouse.batch()
+	if inventory.amount(crop_id) < batch:
+		inventory.spend(Prices.in_store(crop_id) * _open_greenhouse.packs())
 	else:
-		inventory.add(crop_id, -Greenhouse.BATCH)
+		inventory.add(crop_id, -batch)
 	_open_greenhouse.grow(crop_id)
-	crops_planted += Greenhouse.BATCH
+	crops_planted += batch
 	_greenhouse_panel.dismiss()
 	Sound.play("plant")
 	_send_farmer(_open_greenhouse.cells.position + Vector2i(0, 1), &"plant")
@@ -1580,13 +1619,14 @@ func _empty_greenhouse(greenhouse: Greenhouse) -> void:
 	_saver.save_soon()
 
 
-func _cook(recipe: StringName) -> void:
-	if not is_instance_valid(_open_kitchen) or not _open_kitchen.is_empty() or not Recipes.can_cook(recipe, barn):
+func _cook(recipe: StringName, portions := 1) -> void:
+	if not is_instance_valid(_open_kitchen) or not _open_kitchen.is_empty() or not Recipes.can_cook(recipe, barn, portions) \
+			or portions > Kitchen.PORTIONS[_open_kitchen.level]:
 		return
 	var wants: Dictionary = Recipes.ALL[recipe]["wants"]
 	for crop: StringName in wants:
-		barn.take(crop, wants[crop])
-	_open_kitchen.cook(recipe, Kitchen.MILL_TIME if _has(&"windmill") else 1.0)
+		barn.take(crop, wants[crop] * portions)
+	_open_kitchen.cook(recipe, Kitchen.MILL_TIME if _has(&"windmill") else 1.0, portions)
 	_kitchen_panel.dismiss()
 	Sound.play("place")
 	_send_farmer(_open_kitchen.cells.position, &"idle")
@@ -1601,9 +1641,9 @@ func _has(id: StringName) -> bool:
 ## Sells the finished dish.
 func _serve(kitchen: Kitchen) -> void:
 	var dish := kitchen.take_out()
-	var gold: int = Recipes.ALL[dish]["gold"]
-	var xp := _boosted_xp(Recipes.ALL[dish]["xp"])
-	records.add(&"dishes_cooked")
+	var gold: int = Recipes.ALL[dish]["gold"] * kitchen.portions
+	var xp := _boosted_xp(Recipes.ALL[dish]["xp"] * kitchen.portions)
+	records.add(&"dishes_cooked", kitchen.portions)
 	_earn_gold(gold, _view.screen_spot(kitchen.position))
 	Sound.buzz()
 	_float("+%d XP" % xp, kitchen.position)
@@ -1720,8 +1760,9 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 		return false
 	if before == Plot.State.PLOWED:
 		plot.grow_seconds = GROW_SECONDS[seed_id]
-		if Neighbors.find_helper(structures, cell, &"well") != Ground.NO_CELL:
-			plot.grow_seconds *= Neighbors.WELL_TIME
+		var well := Neighbors.find_helper(structures, cell, &"well")
+		if well != Ground.NO_CELL:
+			plot.grow_seconds *= Neighbors.WELL_TIME[structures[well].level]
 		plot.grow_seconds *= 1.0 - Perks.total(Perks.GROWTH, experience.level)
 		plot.grow_seconds *= Mastery.time(seed_id, records)
 		if army.has_helper(&"sprig"):

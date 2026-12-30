@@ -30,6 +30,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"greenhouse": "Seasons don't matter in a greenhouse. It grows 5 seasonal crops at once, any time of the year.",
 	&"zombie": "Feed it before an invasion, or let it help on the farm. Every invasion it wins brings it closer to a star.",
 	&"sentry_fence": "Your sentry fence is on guard. Nosy neighbors run from it and drop gold. Look for the coin over it!",
+	&"upgrades": "New: you can upgrade your well, kitchen, greenhouse and sentry fence with gold. Tap one of them when it isn't busy.",
 	&"wheelbarrow": "With a wheelbarrow on your farm, every fifth crop you harvest brings one more, as long as your barn has room.",
 	&"natures": "Every zombie has a personality of its own, such as Lazy, Brave or Hungry. Read here what it does.",
 	&"training": "New: train your zombies with gold. Every training makes a zombie tougher and stronger, for good.",

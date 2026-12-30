@@ -95,7 +95,7 @@ const USES: Dictionary[StringName, String] = {
 	&"corner_back": "It ties fences together. Nobody walks through it.",
 	&"corner_side": "It ties fences together. Nobody walks through it.",
 	&"gate": "It opens for your farmer, your zombies and the dog.",
-	&"sentry_fence": "Every 8 hours a nosy neighbor runs from it and drops gold. It also keeps 2 raiders out.",
+	&"sentry_fence": "Nosy neighbors run from it every 8 hours and drop gold. 2 raiders stay away. One is enough.",
 }
 const ONLY_PRETTY := "Only a decoration. It makes your farm look nice."
 const ONLY_LIGHT := "Only a decoration. It shines at night."
@@ -104,6 +104,11 @@ const ONLY_LIGHT := "Only a decoration. It shines at night."
 const TAPPABLE: Array[StringName] = [&"shop", &"grave", &"order_board", &"kitchen", &"greenhouse", &"sentry_fence"]
 
 var id: StringName
+## How often it was upgraded, see Upgrades.
+var level := 0:
+	set(value):
+		level = clampi(value, 0, Upgrades.TOP if Upgrades.ALL.has(id) else 0)
+		queue_redraw()
 ## Only for gates.
 var is_open := false:
 	set(value):
@@ -150,17 +155,25 @@ static func title(structure_id: StringName) -> String:
 	return CATALOG[structure_id]["title"]
 
 
-static func texture(structure_id: StringName) -> Texture2D:
-	return Sprites.texture(CATALOG[structure_id]["art"])
+static func texture(structure_id: StringName, at_level := 0) -> Texture2D:
+	var art: String = CATALOG[structure_id]["art"]
+	return Sprites.texture(art if at_level == 0 else art.replace(".png", "_%d.png" % (at_level + 1)))
 
 
 static func span(structure_id: StringName) -> Vector2i:
 	return CATALOG[structure_id].get("span", Vector2i.ONE)
 
 
-## A negative width mirrors the sprite in place.
-static func sprite_rect(structure_id: StringName, is_flipped: bool) -> Rect2:
-	var size: Vector2 = texture(structure_id).get_size() * CATALOG[structure_id]["scale"]
+## What it does at its level, for a tap on it.
+func job() -> String:
+	return Upgrades.text(id, level) if level > 0 else JOBS.get(id, "Tap the pencil at the top to edit it.")
+
+
+## A negative width mirrors the sprite in place. An upgraded building is as wide as
+## the first one, however large its picture is.
+static func sprite_rect(structure_id: StringName, is_flipped: bool, at_level := 0) -> Rect2:
+	var art := texture(structure_id, at_level).get_size()
+	var size: Vector2 = art * (texture(structure_id).get_width() / art.x) * CATALOG[structure_id]["scale"]
 	var corner := Vector2(-size.x / 2.0, CATALOG[structure_id]["base"] - size.y)
 	return Rect2(corner, size * Vector2(-1 if is_flipped else 1, 1))
 
@@ -243,4 +256,4 @@ func _draw() -> void:
 	if _opened > 0.0:
 		_draw_gate()
 		return
-	draw_texture_rect(texture(id), sprite_rect(id, flipped), false)
+	draw_texture_rect(texture(id, level), sprite_rect(id, flipped, level), false)

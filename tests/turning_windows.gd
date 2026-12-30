@@ -19,7 +19,7 @@ func _initialize() -> void:
 	farm._celebrated_level = 20; await wait(0.5); await turn(false); var zoom: float = farm._camera.zoom.x
 	await turn(true); await wait(0.5)
 	farm._kitchen_panel.open(farm.barn, 20); await dialog(farm._kitchen_panel, "kitchen")
-	farm._greenhouse_panel.open(farm.inventory); await dialog(farm._greenhouse_panel, "greenhouse")
+	farm._greenhouse_panel.open(farm.inventory, load("res://scripts/greenhouse.gd").new(Rect2i(0, 0, 2, 2), false), true); await dialog(farm._greenhouse_panel, "greenhouse")
 	farm._goals_panel.open(farm.goals, farm.challenges, farm.event, false, farm.records, farm.experience.level); await dialog(farm._goals_panel, "goals")
 	farm._barn_panel.open(farm.barn, farm.inventory.gold, farm._kept_crops(), farm.experience.level); await wait(0.3)
 	await turn(false); ok(farm._barn_panel.visible, "the barn stays open"); await fits(farm._barn_panel._panel, "barn_upright"); await turn(true); await dialog(farm._barn_panel, "barn")

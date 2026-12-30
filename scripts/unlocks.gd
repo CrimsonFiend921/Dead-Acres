@@ -4,6 +4,7 @@ extends RefCounted
 ## or used.
 ## "land_9" is the land that makes the farm 9 x 9, and "barn_3" the barn at that
 ## place in Barn.LEVELS.
+## An upgrade such as "kitchen_2" is the second level of that building, see Upgrades.
 ## Anything not listed is there from the start. What a player already owns can
 ## always be used. New things come at every second level only, like the rewards.
 
@@ -58,11 +59,22 @@ const LEVELS: Dictionary[StringName, int] = {
 	&"windmill": 34,
 	&"topiary": 36,
 	&"golden_shambo": 40,
+	&"well_2": 42,
+	&"kitchen_2": 44,
+	&"greenhouse_2": 46,
+	&"sentry_fence_2": 48,
+	&"land_11": 50,
+	&"well_3": 54,
+	&"kitchen_3": 58,
+	&"greenhouse_3": 62,
+	&"sentry_fence_3": 66,
+	&"land_12": 70,
 }
 
 
 ## New since then, so nobody had them.
-const SINCE: Array[StringName] = [&"sprig", &"rooty", &"cobb", &"beamer", &"brain_berry"]
+const SINCE: Array[StringName] = [&"sprig", &"rooty", &"cobb", &"beamer", &"brain_berry", &"land_11", &"land_12",
+	&"well_2", &"well_3", &"kitchen_2", &"kitchen_3", &"greenhouse_2", &"greenhouse_3", &"sentry_fence_2", &"sentry_fence_3"]
 
 ## Until version 0.56 there was something new at every level up to 20. Whoever got it
 ## by then keeps it: this is the level they had when that changed, or 0.

@@ -117,8 +117,8 @@ original. Nothing from the original game is reused.
   where walls leave no way at all, dives into the ground and comes up at the job.
   So no job ever gets stuck.
 - **Farm expansion:** the farm starts at 5 x 5 tiles. Buying land in the shop
-  adds one column and one row at a time, up to 10 x 10. The last
-  two steps need level 22 and level 30.
+  adds one column and one row at a time, up to 12 x 12. The last
+  four steps need levels 22, 30, 50 and 70.
 - **Never stuck:** carrot seeds, plots and the barn are free, and removing things
   is free, so a player with no gold can always grow and sell carrots.
 - **Real-time growth timers** that keep ticking while the app is closed
@@ -188,6 +188,7 @@ original. Nothing from the original game is reused.
 - **Sentry fence:** a 2 x 2 pen with lanterns, from level 26. Every 8 hours a nosy
   neighbor runs from it and drops as much gold as 8 of the player's best crop are worth, and
   every fifth one a brain too. A coin over the fence shows it, and a tap collects it.
+  A visitor runs from one fence only, so more of them bring nothing extra.
   A farm without one loses nothing (`scripts/sentry_fence.gd`).
 - **Wheelbarrow:** from level 22. While it stands on the farm, every fifth crop
   harvested from a plot brings one more, if the barn has room.
@@ -374,7 +375,7 @@ Starting values, set in `scripts/prices.gd`.
 | Item | Gold |
 | ---- | ---: |
 | Shop | free |
-| Land: 6 x 6 to 10 x 10 | 100, 300, 800, 5000, 15000 |
+| Land: 6 x 6 to 12 x 12 | 100, 300, 800, 5000, 15000, 100000, 300000 |
 | Gold Shambo | 50000 |
 | Windmill | 12000 |
 | Sentry fence | 5000 |
@@ -435,6 +436,11 @@ owns always work, and farms from before 0.57.0 keep all that they had reached.
 | 36 | Fancy bush |
 | 38 | Beamer |
 | 40 | Gold Shambo |
+| 42, 54 | Better well, best well |
+| 44, 58 | Better kitchen, best kitchen |
+| 46, 62 | Better greenhouse, best greenhouse |
+| 48, 66 | Better sentry, best sentry |
+| 50, 70 | Land for 11 x 11, land for 12 x 12 |
 
 The last level is 100. From level 20 on, every level needs 150 XP more than the one
 before, up to 33,000. Every second level gives a
@@ -515,6 +521,21 @@ A lost invasion pays 4 gold for every farmhand beaten.
   falls to an army with 10 trainings each, and 2 times to one with 20.
 - **Crop of the day** (`scripts/crop_of_day.gd`): from level 4, one crop sells for twice as much every
   day. It is one of the five after the two best ones, so older seeds are useful again.
+
+### Building upgrades
+
+A place for the gold that is left over after level 40. Every single building is upgraded on
+its own, by tapping it, and keeps its level when it is deleted and placed again. Set in
+`scripts/upgrades.gd`.
+
+| Building | At first | Second level | Third level |
+| -------- | -------- | ------------ | ----------- |
+| Well | Crops around it 25% faster | 40% faster, 10000 gold | Reaches 2 tiles, 60000 gold |
+| Kitchen | 1 portion | Up to 2 portions, 15000 gold | Up to 4 portions, 100000 gold |
+| Greenhouse | 5 crops in 30 minutes | 10 crops, 10000 gold | 20 crops in 20 minutes, 40000 gold |
+| Sentry fence | 8 best crops' worth every 8 hours | 12 every 6 hours, 25000 gold | 24 every 6 hours, 150000 gold |
+
+One of each with every upgrade costs 410000 gold, and the last two land steps 400000.
 
 ### Endless invasion
 

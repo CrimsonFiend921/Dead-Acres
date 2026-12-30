@@ -7,6 +7,8 @@ const PER_PAGE := 5
 const ROW_SIZE := Vector2(900, 172)
 const LEVEL_WIDTH := 150.0
 const THING_WIDTH := 116.0
+## For a level with one new thing.
+const ONLY_WIDTH := 170.0
 const PICTURE_SIZE := Vector2(92, 92)
 ## The brains of a level get less room than what it unlocks.
 const BRAINS_WIDTH := 70.0
@@ -104,7 +106,7 @@ func _make_row(level: int) -> Control:
 	if level == 1:
 		unlocked = [&"carrot", &"sunflower", &"fence", &"flowers"]
 	for id in unlocked:
-		things.add_child(_make_thing(LevelPanel.picture_of(id), LevelPanel.name_of(id), minf(THING_WIDTH, (640.0 if perk.is_empty() else PERK_WIDTH - SHARED_WIDTH) / unlocked.size())))
+		things.add_child(_make_thing(LevelPanel.picture_of(id), LevelPanel.name_of(id), minf(THING_WIDTH if unlocked.size() > 1 else ONLY_WIDTH, (640.0 if perk.is_empty() else PERK_WIDTH - SHARED_WIDTH) / unlocked.size())))
 	if not perk.is_empty():
 		things.add_child(_make_thing(Perks.PICTURES[perk], Perks.TEXTS[perk], PERK_WIDTH if unlocked.is_empty() else SHARED_WIDTH))
 		row.add_child(_make_thing(HudStyle.COIN, "+%s" % HudStyle.number(Perks.gold(level)), GOLD_WIDTH))

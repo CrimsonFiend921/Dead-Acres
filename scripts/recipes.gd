@@ -31,8 +31,8 @@ static func level_of(id: StringName) -> int:
 	return ALL[id]["wants"].keys().map(Unlocks.level_of).max()
 
 
-static func can_cook(id: StringName, barn: Barn) -> bool:
+static func can_cook(id: StringName, barn: Barn, portions := 1) -> bool:
 	if barn == null:
 		return false
 	var wants: Dictionary = ALL[id]["wants"]
-	return wants.keys().all(func(crop: StringName) -> bool: return barn.crops.get(crop, 0) >= wants[crop])
+	return wants.keys().all(func(crop: StringName) -> bool: return barn.crops.get(crop, 0) >= wants[crop] * portions)
