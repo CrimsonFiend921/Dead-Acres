@@ -113,6 +113,10 @@ original. Nothing from the original game is reused.
   opens a list where every line leads to its place (`scripts/waiting.gd`).
 - **Real money:** special looks, brains and gold are planned (`scripts/paid_items.gd`). Their
   tabs only show once something in them can be bought. Nothing can be bought, and there is no payment code yet.
+  Brains: 30 for $0.99, 180 for $4.99, 400 for $9.99. Gold: as much as 150 of the player's best
+  crop for $0.99, 550 for $2.99 and 1,100 for $4.99, each once a day, so it is worth about the
+  same at every level. A pack saves days, not months: levels are never for sale, and 500 brains
+  cost far more in packs than the $1.99 one-tap button.
   Boosters never cost real money, and everything that helps can be earned by playing.
 - **Building:** the Building menu holds everything the player can place. Plots,
   the barn and the shop are free, and the rest has to be bought first: a card the player
