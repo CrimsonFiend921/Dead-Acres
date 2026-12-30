@@ -8,8 +8,6 @@ const LAYERS := "res://assets/sprites/farmer/layers/%s_%s_%s.png"
 const HAT_SCALE := 0.25 / Sprites.SHARP
 ## How much the hats' pictures are turned.
 const HAT_TILT := 14.0
-## The size of a person's hats, next to the one they were drawn for.
-const HEAD_SIZE := 0.86
 ## Middle of the top of the head in each picture, and how much the head is turned.
 const HEADS: Dictionary[String, Vector3] = {
 	"man_idle": Vector3(86.1, 6.3, 0),
@@ -19,10 +17,10 @@ const HEADS: Dictionary[String, Vector3] = {
 	"man_walk_2": Vector3(95.8, 6.3, 0),
 	"man_walk_3": Vector3(99.4, 6.3, 0),
 	"man_walk_4": Vector3(100.4, 6.1, 0),
-	"man_dig_1": Vector3(173.1, 15.9, 9),
-	"man_dig_2": Vector3(179.4, 14.8, 9),
-	"man_plant_1": Vector3(176.8, 15.7, 8),
-	"man_plant_2": Vector3(191.1, 18.1, 10),
+	"man_dig_1": Vector3(179.1, 15.9, 9),
+	"man_dig_2": Vector3(185.4, 14.8, 9),
+	"man_plant_1": Vector3(182.8, 15.7, 8),
+	"man_plant_2": Vector3(197.1, 18.1, 10),
 	"man_joy_1": Vector3(178.9, 70.0, -7),
 	"man_joy_2": Vector3(156.6, 65.7, -14),
 	"woman_idle": Vector3(94.3, 8.3, 0),
@@ -32,12 +30,12 @@ const HEADS: Dictionary[String, Vector3] = {
 	"woman_walk_2": Vector3(93.8, 8.7, 0),
 	"woman_walk_3": Vector3(97.2, 8.3, 0),
 	"woman_walk_4": Vector3(99.2, 8.3, 0),
-	"woman_dig_1": Vector3(158.2, 17.7, 4),
-	"woman_dig_2": Vector3(151.1, 19.1, 1),
-	"woman_plant_1": Vector3(186.0, 18.6, 4),
-	"woman_plant_2": Vector3(190.7, 20.5, 8),
-	"woman_joy_1": Vector3(123.3, 73.6, -4),
-	"woman_joy_2": Vector3(160.9, 74.8, -11),
+	"woman_dig_1": Vector3(166.2, 17.7, 4),
+	"woman_dig_2": Vector3(159.1, 19.1, 1),
+	"woman_plant_1": Vector3(193.0, 18.6, 4),
+	"woman_plant_2": Vector3(197.7, 20.5, 8),
+	"woman_joy_1": Vector3(128.3, 73.6, -4),
+	"woman_joy_2": Vector3(165.9, 74.8, -11),
 }
 ## Size of one repeat of a pattern on the clothes.
 const FABRIC_CELL := 25.0
@@ -72,7 +70,7 @@ func wear(outfit: Outfit) -> void:
 
 ## Sets a hat on a head: `front` over the head, and `back` behind it. `about` is an
 ## entry of Outfit.CLOTHES or ZombieTypes.CROP_HATS. `at` is the
-## top of the head, `size` its size and `tilt` how far it is turned, in degrees.
+## top of the head, `size` its width next to a person's and `tilt` how far it is turned, in degrees.
 static func set_hat(front: Sprite2D, back: Sprite2D, about: Dictionary, at: Vector2, size: float, tilt := 0.0) -> void:
 	front.visible = about.has("art")
 	back.visible = front.visible
@@ -129,4 +127,4 @@ func _follow() -> void:
 	# The body without a shirt or overalls takes the place of the whole picture.
 	_wearer.self_modulate.a = 0.0 if _layers[&"body"].visible else 1.0
 	var head: Vector3 = HEADS.get(picture, Vector3.ZERO)
-	set_hat(_hat, _hat_back, Outfit.CLOTHES[_outfit.worn[&"hat"]], corner + Vector2(head.x, head.y), HEAD_SIZE, head.z)
+	set_hat(_hat, _hat_back, Outfit.CLOTHES[_outfit.worn[&"hat"]], corner + Vector2(head.x, head.y), 1.0, head.z)
