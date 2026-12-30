@@ -2,8 +2,8 @@ extends Node
 ## Plays the sound effects and the music. It is loaded with the game under the
 ## name Sound, so any script can call it.
 ##
-## Music: put the pieces in assets/music/ as farm.ogg and invasion.ogg (or
-## .mp3). They play as soon as they are there.
+## Music: the pieces are assets/music/farm.ogg and invasion.ogg (or
+## .mp3). Each needs its credit in credits_panel.gd.
 
 const SOUNDS := "res://assets/sounds/%s.wav"
 const MUSIC := "res://assets/music/%s.%s"

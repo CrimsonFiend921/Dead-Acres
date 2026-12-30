@@ -331,8 +331,9 @@ original. Nothing from the original game is reused.
 - **Wind and dust:** crops sway together, and plowing raises dust.
 - **Luck in battle:** every hit does up to 30% more or less harm.
 - **High Score:** the player's own records, opened from the intro screen.
-- **Sound:** short effects for every action, and a groan now and then. Music
-  plays once `assets/music/` has a `farm` and an `invasion` piece.
+- **Sound:** short effects for every action, and a groan now and then. One piece
+  of music for the farm and one for invasions, credited in Settings, Credits. Where
+  they come from is in `assets/music/README.md`.
 
 ## Scope for version 1 (keep it shippable)
 
