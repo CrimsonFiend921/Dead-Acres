@@ -346,7 +346,8 @@ original. Nothing from the original game is reused.
 - **High Score:** the player's own records, opened from the intro screen.
 - **Sound:** short effects for every action, and a groan now and then. One piece
   of music for the farm and one for invasions, credited in Settings, Credits. Where
-  they come from is in `assets/music/README.md`.
+  they come from is in `assets/music/README.md` and `assets/sounds/README.md`. No
+  birds or crickets in the background: Jon finds that too much noise.
 
 ## Scope for version 1 (keep it shippable)
 

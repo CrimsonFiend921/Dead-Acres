@@ -1058,7 +1058,7 @@ func _upgrade_barn() -> void:
 	barn.level += 1
 	barn_level = barn.level
 	_show_army()
-	Sound.play("level_up")
+	Sound.play("upgrade")
 	_barn_panel.refresh(barn, inventory.gold, _kept_crops(), experience.level)
 	_hint.text = "Your %s is ready!" % barn.title().to_lower()
 	_saver.save_soon()
@@ -1853,7 +1853,7 @@ func _upgrade(structure: Structure) -> void:
 	if structure is SentryFence:
 		structure.hurry()
 	structure.wobble()
-	Sound.play("level_up")
+	Sound.play("upgrade")
 	_guide.mark_seen(&"upgrades")
 	_send_farmer(structure.cells.position, &"celebrate")
 	_hint.text = "Upgraded! %s" % structure.job()
@@ -1969,7 +1969,7 @@ func _cook(recipe: StringName, portions := 1) -> void:
 		barn.take(crop, wants[crop] * portions)
 	_open_kitchen.cook(recipe, Kitchen.MILL_TIME if _has(&"windmill") else 1.0, portions)
 	_kitchen_panel.dismiss()
-	Sound.play("place")
+	Sound.play("kitchen")
 	_send_farmer(_open_kitchen.cells.position, &"idle")
 	_hint.text = "%s is ready in %s." % [Recipes.title(recipe), PlotSign.brief_time(_open_kitchen.seconds_left())]
 	_saver.save_soon()
@@ -2376,7 +2376,7 @@ func _learn(id: StringName) -> void:
 		return
 	knacks.improve(id)
 	use_knacks()
-	Sound.play("level_up")
+	Sound.play("upgrade")
 	_menu.say(knacks.text(id))
 	_saver.save_soon()
 
@@ -2396,7 +2396,7 @@ func _expand() -> void:
 	farm_size = next
 	_apply_perks()
 	_show_farm()
-	Sound.play("level_up")
+	Sound.play("upgrade")
 	_show_inventory()
 	_menu.close()
 	_saver.save_soon()
