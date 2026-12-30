@@ -1,7 +1,7 @@
 class_name SoilPanel
 extends Dialog
 ## Better soil for the plot the player tapped, or for as many plots as the gold is
-## enough for. It is opened from a growing crop, or from Tools for the whole farm.
+## enough for. It is opened from a growing crop.
 
 ## Improve so many plots to this soil. With one from a tapped plot, it is that plot.
 signal bought(soil: int, count: int)
@@ -49,8 +49,8 @@ func _init() -> void:
 		bought.emit(_soil, _affordable()))
 
 
-## `plot_soil` is the soil of the tapped plot, or -1 without one.
-func open(counts: Array[int], gold: int, level: int, plot_soil := -1) -> void:
+## `plot_soil` is the soil of the tapped plot.
+func open(counts: Array[int], gold: int, level: int, plot_soil: int) -> void:
 	_counts = counts
 	_gold = gold
 	_level = level
@@ -61,10 +61,7 @@ func open(counts: Array[int], gold: int, level: int, plot_soil := -1) -> void:
 			_cards[soil].set_enabled(true)
 		else:
 			_cards[soil].set_note("1 plot" if counts[soil] == 1 else "%d plots" % counts[soil])
-	var soil := plot_soil + 1
-	if plot_soil < 0:
-		soil = Soil.RICH if counts[Soil.PLAIN] > 0 else Soil.GOLDEN
-	_show_soil(mini(soil, Soil.TOP))
+	_show_soil(mini(plot_soil + 1, Soil.TOP))
 	popup()
 
 

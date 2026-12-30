@@ -74,7 +74,7 @@ func show_choice() -> void:
 func _offer_booster() -> void:
 	var about := Boosters.ALL[chosen]
 	_say(about["text"])
-	if chosen == Boosters.ENERGY and _energy.amount == Energy.FULL:
+	if chosen == Boosters.ENERGY and _energy.amount == _energy.full:
 		bar.explain("Your zombies already have all of their energy.")
 	elif not _boosters.has_room(chosen):
 		bar.explain("This one is on for %s already. Come back later." % PlotSign.brief_time(ceili(_boosters.seconds_left(chosen))))

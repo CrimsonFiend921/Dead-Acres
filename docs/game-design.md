@@ -264,11 +264,25 @@ original. Nothing from the original game is reused.
   A bag of Zomb-Gro, from level 6 and 5 for 75 gold in the shop, saves half of it.
   Each works once for every crop. Rain and Tommy use up the watering. Watered soil
   is darker, and Zomb-Gro leaves green grains (`scripts/crop_care.gd`).
+- **Upgrade menu:** everything that makes the farm better for good, in five tabs: land,
+  soil, farmer, buildings and zombies. Buildings lists each upgrade that a building on
+  the farm is ready for, and the next barn. Tapping a building still works too. The
+  farmer and the zombies get better step by step (`scripts/knacks.gd`), from level 8
+  to 72, for 5.5 million gold together:
+
+  | Upgrade | Steps | What it does |
+  | --- | --- | --- |
+  | Good boots | 5, for 500 to 400,000 | Walking up to twice as fast |
+  | Good gloves | 5, for 800 to 500,000 | Working up to twice as fast |
+  | Wide rake | 4, for 20,000 to 1,200,000 | 2, 3, 4, then 6 plots at once, no more than two cells away |
+  | Energy tank | 5, for 1,000 to 500,000 | Up to 200 energy instead of 100 |
+  | Soft graves | 5, for 1,500 to 600,000 | Energy comes back up to 75% faster |
+
 - **Better soil:** every plot starts with plain soil. Rich soil, from level 36 for
   1,500 gold a plot, brings an extra crop with one harvest in ten. Golden soil, from
   level 50 for another 6,000, also makes golden crops twice as likely (4% instead of
   2%). A tap on a growing crop shows the next soil over it, for this plot or all
-  plots like it. A card in Tools opens the same offer for the whole farm. With too
+  plots like it. The Upgrade menu has the same offer for the whole farm. With too
   little gold for all of them, it offers as many as the gold is enough for, those
   closest to the barn first. The soil stays with a plot that is moved, and the soil
   of a deleted plot goes to the next one that is placed. By the model behind the

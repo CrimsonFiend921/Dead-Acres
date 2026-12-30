@@ -54,6 +54,15 @@ static func text(building: StringName, level: int) -> String:
 	return ALL[building]["texts"][level]
 
 
+## The same by the name of the upgrade.
+static func price_of(id: StringName) -> int:
+	return price(_building(id), _level(id))
+
+
+static func text_of(id: StringName) -> String:
+	return text(_building(id), _level(id))
+
+
 ## Whether the player should hear about the next level of this building: not before
 ## the first upgrade is open.
 static func is_offered(structure: Structure, player_level: int) -> bool:

@@ -1,18 +1,36 @@
 class_name UpgradePicker
 extends CardTabs
-## The Upgrade menu, for making the farm better with gold. So far it only has land. A tap
-## chooses a size, and the Buy button buys it.
+## The Upgrade menu: everything that makes the farm better for good, for gold. A tap
+## chooses something, and the Buy button buys it.
 
-signal land_pressed
+## `id` is a size of the land, a soil, an upgrade in Upgrades, a barn or one of the Knacks,
+## by the names they have in Unlocks. `count` is only for soil: how many plots.
+signal bought(id: StringName, count: int)
 
 const LAND_TAB := "Land"
+const SOIL_TAB := "Soil"
+const FARMER_TAB := "Farmer"
+const BUILDINGS_TAB := "Buildings"
+const ZOMBIES_TAB := "Zombies"
 const LAND_PICTURE := preload("res://assets/sprites/hud/reward_land.png")
 const ABOUT_HEIGHT := 88.0
 
-var _cards: Dictionary[int, PictureCard] = {}
-var _inventory: Inventory
-var _size := Land.START
-var _level := 1
+## What the menu has to know about the farm.
+class Standing:
+	var gold := 0
+	var level := 1
+	var farm_size := Land.START
+	## How many plots there are of each soil.
+	var soils: Array[int] = [0, 0, 0]
+	var knacks := Knacks.new()
+	## How many buildings wait for each upgrade.
+	var buildings: Dictionary[StringName, int] = {}
+	## Or -1 without one.
+	var barn_level := -1
+
+
+var _now := Standing.new()
+var _cards: Dictionary[StringName, PictureCard] = {}
 var _about := HudStyle.paragraph("", 32, WIDTH)
 
 
@@ -23,67 +41,179 @@ func _init() -> void:
 	_about.max_lines_visible = 2
 	_about.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(_about)
+	_add_cards(LAND_TAB, ([Land.START] + Land.sizes()).map(Land.id_of), func(id: StringName) -> PictureCard:
+		return PictureCard.new(Land.title(_size_of(id)), LAND_PICTURE))
+	_add_cards(SOIL_TAB, Soil.IDS.slice(1), func(id: StringName) -> PictureCard:
+		return PictureCard.new(Soil.TITLES[Soil.IDS.find(id)], Soil.PLOWED[Soil.IDS.find(id)]))
+	_add_cards(FARMER_TAB, Knacks.FARMER, _make_knack)
+	var buildings: Array[StringName] = []
+	for level in range(1, Barn.LEVELS.size()):
+		buildings.append(_barn_id(level))
+	for building in Upgrades.ALL:
+		for level in range(1, Upgrades.TOP + 1):
+			buildings.append(Upgrades.id_of(building, level))
+	_add_cards(BUILDINGS_TAB, buildings, func(id: StringName) -> PictureCard:
+		if _is_barn(id):
+			return PictureCard.new(Barn.LEVELS[_barn_level(id)]["title"], Barn.texture(_barn_level(id)))
+		return PictureCard.new(Upgrades.title(id), Upgrades.picture.bind(id)))
+	_add_cards(ZOMBIES_TAB, Knacks.ZOMBIES, _make_knack)
+
+
+func _make_knack(id: StringName) -> PictureCard:
+	return PictureCard.new(Knacks.ALL[id]["title"], Knacks.PICTURES[id])
+
+
+func _add_cards(tab: String, ids: Array, make: Callable) -> void:
 	var cards: Array[PictureCard] = []
+	for id: StringName in ids:
+		_cards[id] = make.call(id)
+		make_choice(id, _cards[id])
+		cards.append(_cards[id])
+	add_tab(tab, cards)
+
+
+## Shows what comes next for everything.
+func refresh(now: Standing) -> void:
+	var has_grown := now.farm_size != _now.farm_size
+	_now = now
+	var next := Land.id_of(Land.after(now.farm_size))
 	for size in [Land.START] + Land.sizes():
-		var card := PictureCard.new(Land.title(size), LAND_PICTURE)
-		make_choice(Land.id_of(size), card)
-		_cards[size] = card
-		cards.append(card)
-	add_tab(LAND_TAB, cards)
-
-
-## Shows the size of the farm now, and every step after it.
-func refresh(inventory: Inventory, level: int, farm_size: int) -> void:
-	var has_grown := farm_size != _size
-	_inventory = inventory
-	_size = farm_size
-	_level = level
-	var next := Land.after(farm_size)
-	for size in _cards:
-		var card := _cards[size]
-		card.visible = size >= farm_size
-		if size == farm_size:
-			card.set_note("Your farm")
-			card.set_enabled(false)
-		elif Land.level_of(size) > level:
-			card.set_locked(Land.level_of(size))
-		elif size == next:
-			card.set_price(Land.price(size))
-			card.set_pale(inventory.gold < Land.price(size))
+		var id := Land.id_of(size)
+		_cards[id].visible = size >= now.farm_size
+		if size == now.farm_size:
+			_cards[id].set_note("Your farm")
+			_cards[id].set_enabled(false)
+		elif id != next and Land.level_of(size) <= now.level:
+			_cards[id].set_note("Later")
+			_cards[id].set_enabled(false)
 		else:
-			card.set_note("Later")
-			card.set_enabled(false)
-	if has_grown:
+			_show_offer(id)
+	for id in _cards:
+		if Land.is_land(id):
+			continue
+		if Knacks.ALL.has(id) and now.knacks.is_done(id):
+			_cards[id].set_note("Complete")
+			_cards[id].set_enabled(false)
+			continue
+		if _is_barn(id):
+			_cards[id].visible = _barn_level(id) == now.barn_level + 1 and now.barn_level >= 0
+		elif Upgrades.is_one(id):
+			_cards[id].visible = now.buildings.get(id, 0) > 0
+			_cards[id].set_badge(now.buildings.get(id, 0) if now.buildings.get(id, 0) > 1 else 0)
+		_show_offer(id)
+		if id in Soil.IDS and _level_of(id) <= now.level and _ready_plots(id) == 0:
+			_cards[id].set_note("1 plot" if _has_plots(id) == 1 else "%d plots" % _has_plots(id))
+			_cards[id].set_enabled(false)
+	if has_grown or not chosen.is_empty() and (_cards[chosen].disabled or not _cards[chosen].visible):
 		choose(&"")
 	else:
 		show_choice()
 
 
+func _show_offer(id: StringName) -> void:
+	if _level_of(id) > _now.level:
+		_cards[id].set_locked(_level_of(id))
+	else:
+		_cards[id].set_price(_price_of(id))
+		_cards[id].set_pale(_now.gold < _price_of(id))
+
+
 func choose(id: StringName) -> void:
-	# There is only one step to buy, so it is chosen from the start.
-	super(Land.id_of(Land.after(_size)) if id.is_empty() and _can_reach() else id)
+	# There is only one step of land to buy, so it is chosen from the start.
+	var next := Land.after(_now.farm_size)
+	var is_open := next > 0 and Land.level_of(next) <= _now.level and _pages[LAND_TAB].visible
+	super(Land.id_of(next) if id.is_empty() and is_open else id)
 
 
 func show_choice() -> void:
 	# Stays right above the Buy button.
 	move_child(_about, -2)
-	var next := Land.after(_size)
-	if _inventory and _can_reach() and chosen == Land.id_of(next):
-		_say(Land.about(_size, next))
-		bar.offer(Land.title(next), Land.price(next), _inventory.gold)
-		return
 	_say("")
-	bar.explain("Your farm is as big as it gets." if next == 0 else "More land opens up at level %d." % Land.level_of(next))
+	if chosen.is_empty():
+		bar.explain(_explain())
+		return
+	if Land.is_land(chosen):
+		_say(Land.about(_now.farm_size, _size_of(chosen)))
+		bar.offer(Land.title(_size_of(chosen)), _price_of(chosen), _now.gold)
+	elif chosen in Soil.IDS:
+		_say(Soil.TEXTS[Soil.IDS.find(chosen)])
+		var count := maxi(1, _plots_to_buy(chosen))
+		var ready := _ready_plots(chosen)
+		bar.offer("1 plot" if ready == 1 else "All %d plots" % count if count == ready else "%d of %d plots" % [count, ready],
+			count * _price_of(chosen), _now.gold)
+	elif Knacks.ALL.has(chosen):
+		_say(_now.knacks.text(chosen, true))
+		bar.offer("Step %d of %d" % [_now.knacks.step(chosen) + 1, Knacks.most(chosen)], _price_of(chosen), _now.gold)
+	elif _is_barn(chosen):
+		var barn := Barn.LEVELS[_barn_level(chosen)]
+		_say("Holds %d crops, and %d zombies can live on your farm." % [barn["capacity"], barn["army"]])
+		bar.offer(barn["title"], _price_of(chosen), _now.gold)
+	else:
+		_say(Upgrades.text_of(chosen))
+		bar.offer(Upgrades.title(chosen), _price_of(chosen), _now.gold)
 
 
-## The next step, for the tutorial.
+## With nothing chosen.
+func _explain() -> String:
+	if _pages[LAND_TAB].visible:
+		var next := Land.after(_now.farm_size)
+		return "Your farm is as big as it gets." if next == 0 else "More land opens up at level %d." % Land.level_of(next)
+	if _pages[BUILDINGS_TAB].visible and _cards.keys().all(func(id: StringName) -> bool:
+			return not (_is_barn(id) or Upgrades.is_one(id)) or not _cards[id].visible):
+		return "Nothing to upgrade right now. You can upgrade barns, wells, kitchens, greenhouses and sentry fences."
+	var shown := _cards.keys().filter(func(id: StringName) -> bool: return _cards[id].is_visible_in_tree())
+	if not shown.is_empty() and shown.all(func(id: StringName) -> bool: return _cards[id].disabled):
+		return "More opens up as you reach higher levels." if shown.any(func(id: StringName) -> bool:
+			return not (Knacks.ALL.has(id) and _now.knacks.is_done(id)) and _level_of(id) > _now.level) else "You have everything there is here."
+	return "Tap something to see what it does."
+
+
+## The next step of the land, for the tutorial.
 func spot() -> Rect2:
-	return bar.spot() if _can_reach() else Pointer.NOWHERE
+	return bar.spot() if Land.is_land(chosen) else Pointer.NOWHERE
 
 
-func _can_reach() -> bool:
-	var next := Land.after(_size)
-	return next > 0 and Land.level_of(next) <= _level
+func _price_of(id: StringName) -> int:
+	if Land.is_land(id):
+		return Land.price(_size_of(id))
+	if id in Soil.IDS:
+		return Soil.PRICES[Soil.IDS.find(id)]
+	if Knacks.ALL.has(id):
+		return _now.knacks.price(id)
+	return Barn.LEVELS[_barn_level(id)]["price"] if _is_barn(id) else Upgrades.price_of(id)
+
+
+func _level_of(id: StringName) -> int:
+	return _now.knacks.level(id) if Knacks.ALL.has(id) else Unlocks.level_of(id)
+
+
+## Plots that can get this soil next, those the gold is enough for, and those that have it.
+func _ready_plots(id: StringName) -> int:
+	return _now.soils[Soil.IDS.find(id) - 1]
+
+
+func _plots_to_buy(id: StringName) -> int:
+	return mini(_ready_plots(id), floori(float(_now.gold) / _price_of(id)))
+
+
+func _has_plots(id: StringName) -> int:
+	return _now.soils[Soil.IDS.find(id)]
+
+
+static func _size_of(id: StringName) -> int:
+	return int(String(id).trim_prefix("land_"))
+
+
+static func _barn_id(level: int) -> StringName:
+	return StringName("barn_%d" % level)
+
+
+static func _is_barn(id: StringName) -> bool:
+	return String(id).begins_with("barn_")
+
+
+static func _barn_level(id: StringName) -> int:
+	return int(String(id).trim_prefix("barn_"))
 
 
 func _say(words: String) -> void:
@@ -91,5 +221,5 @@ func _say(words: String) -> void:
 	_about.add_theme_font_size_override("font_size", HudStyle.fitting_size(words, 32, WIDTH * 1.75))
 
 
-func _buy(_id: StringName) -> void:
-	land_pressed.emit()
+func _buy(id: StringName) -> void:
+	bought.emit(id, _plots_to_buy(id) if id in Soil.IDS else 1)

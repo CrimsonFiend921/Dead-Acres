@@ -17,6 +17,10 @@ const RUSH := 40.0
 const MOST_RUSH := 12.0
 ## With this many jobs left, whatever can wait does.
 const LONG_LINE := 20
+## How far down the line a wide rake looks for more to do, and how close a plot has to be,
+## as the square of the distance in cells.
+const LOOK_AHEAD := 24
+const CLOSE_BY := 8
 
 var farm: Farm
 ## For tests: without a pace every job is done the moment it is lined up.
@@ -105,13 +109,32 @@ func follow(delta: float) -> void:
 	if not _is_started:
 		_is_started = true
 		# What the last job took too long. With a long line that adds up.
-		_seconds_left = clampf(_seconds_left, -delta, 0.0) + WORK_SECONDS / farm._farmer.pace + farm._farmer.work_by(
+		_seconds_left = clampf(_seconds_left, -delta, 0.0) + WORK_SECONDS / (farm._farmer.pace * farm.knacks.speed(Knacks.GLOVES)) + farm._farmer.work_by(
 			Rect2i(job["plot"].cell, Vector2i.ONE), POSES[job["from"]])
 	_seconds_left -= delta
 	if _seconds_left <= 0.0:
-		_finish_first()
+		_finish_round(farm.knacks.value(Knacks.RAKE))
 	if _line.is_empty():
 		_seconds_left = 0.0
+
+
+## With a wide rake, the farmer does the same job on a few plots close by as well.
+func _finish_round(plots: int) -> void:
+	var first := _line[0]
+	var here: Vector2i = first["plot"].cell if is_instance_valid(first["plot"]) else Ground.NO_CELL
+	_finish_first()
+	for more in plots - 1:
+		var at := -1
+		for index in mini(_line.size(), LOOK_AHEAD):
+			var job := _line[index]
+			if job["from"] == first["from"] and _still_fits(job) and (job["plot"].cell - here).length_squared() <= CLOSE_BY:
+				at = index
+				break
+		if at < 0:
+			return
+		var next: Dictionary = _line.pop_at(at)
+		_line.push_front(next)
+		_finish_first()
 
 
 func _finish_first() -> void:

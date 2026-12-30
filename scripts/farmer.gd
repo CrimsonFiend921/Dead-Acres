@@ -16,6 +16,8 @@ const REST := Vector2(4.0, 9.0)
 ## The ways around the farm. Without them the farmer never strolls.
 ## Above 1 while a booster for quick hands is on, see Boosters.
 var pace := 1.0
+## Better boots, see Knacks.
+var walk_pace := 1.0
 var paths: Paths
 var may_stroll := false
 
@@ -113,7 +115,7 @@ func work_at(target: Vector2, pose: StringName, faces_left := false) -> float:
 	if not steps.is_empty():
 		play(&"walk")
 		target = steps[-1][0]
-	var seconds := Paths.walk(_errand, self, steps, WALK_SPEED * pace, _face_left)
+	var seconds := Paths.walk(_errand, self, steps, WALK_SPEED * pace * walk_pace, _face_left)
 	_errand.tween_callback(func() -> void:
 		_face_left(faces_left)
 		play(pose))

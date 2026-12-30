@@ -26,8 +26,8 @@ func _initialize() -> void:
 	farm.extra_luck = 0.0; farm.golden_chance = 0.0
 	farm._work(FIRST); farm._work(FIRST); await wait(0.3)
 	ok(farm._care.visible and not farm._care._soil.visible, "no better soil before level 36")
-	farm._toggle_menu(&"tools"); await wait(0.4)
-	ok(farm._tools._soil.disabled, "and Tools say so")
+	farm._toggle_menu(&"upgrade"); farm._upgrades.show_tab("Soil"); await wait(0.4)
+	ok(farm._upgrades._cards[&"rich_soil"].disabled, "and the Upgrade menu says so")
 	farm._menu.close(); farm.experience.level = 36; await wait(0.4)
 	# One plot
 	farm._work(FIRST); await wait(0.4); await shot("s_care")
@@ -40,7 +40,7 @@ func _initialize() -> void:
 	# Golden soil waits for its level.
 	farm._work(FIRST); await wait(0.3)
 	ok(not farm._care._soil.visible, "golden soil waits for level 50")
-	farm._care.offer_soil(); await wait(0.4)
+	farm._care.offer_soil(farm.plots[FIRST]); await wait(0.4)
 	await push(farm._soil_panel._cards[Soil.GOLDEN]); await shot("s_locked")
 	ok(farm._soil_panel._many.disabled and "50" in farm._soil_panel._many.text and not farm._soil_panel._one.visible, "locked: " + farm._soil_panel._many.text)
 	farm._care.improve_soil(Soil.GOLDEN, 1); ok(count(Soil.GOLDEN) == 0, "and can't be bought")
@@ -50,18 +50,18 @@ func _initialize() -> void:
 	farm._soil_panel.dismiss(); await wait(0.3)
 	# As many as the gold is enough for
 	farm.inventory.gold = 7600
-	farm._toggle_menu(&"tools"); await wait(0.4); await shot("s_tools")
-	await push(farm._tools._soil); await shot("s_some")
-	ok(farm._soil_panel._many.text.begins_with("5 ") and "19" in farm._soil_panel._many.text, "some of them: " + farm._soil_panel._many.text)
-	await push(farm._soil_panel._many)
+	farm._toggle_menu(&"upgrade"); farm._upgrades.show_tab("Soil"); await wait(0.4)
+	await push(farm._upgrades._cards[&"rich_soil"]); await shot("s_some")
+	ok(farm._upgrades.bar._words.text == "5 of 19 plots" and "7500" in farm._upgrades.bar._buy.text, "some of them: " + farm._upgrades.bar._words.text)
+	await push(farm._upgrades.bar._buy)
 	ok(count(Soil.RICH) == 6 and farm.inventory.gold == 100 and farm.plots[Vector2i(4, 4)].soil == Soil.RICH, "the closest to the barn first")
-	farm._care.offer_soil(); await wait(0.4)
+	farm._care.offer_soil(farm.plots[Vector2i(7, 8)]); await wait(0.4)
 	ok(farm._soil_panel._many.disabled, "not enough gold: " + farm._soil_panel._many.text)
 	farm._soil_panel.dismiss(); await wait(0.3)
 	farm.inventory.gold = 1000000; farm.experience.level = 50
-	farm._care.offer_soil(); await wait(0.4); await push(farm._soil_panel._many)
+	farm._care.offer_soil(farm.plots[Vector2i(7, 8)]); await wait(0.4); await push(farm._soil_panel._many)
 	ok(count(Soil.RICH) == 20 and farm.inventory.gold == 1000000 - 14 * 1500, "all the others")
-	farm._care.improve_soil(Soil.GOLDEN, 6); await wait(0.5)
+	farm._care.improve_whole_farm(Soil.GOLDEN, 6); await wait(0.5)
 	ok(count(Soil.GOLDEN) == 6 and count(Soil.RICH) == 14, "golden soil for six"); await shot("s_farm")
 	# What it does
 	farm.extra_luck = 10.0
@@ -85,14 +85,14 @@ func _initialize() -> void:
 	farm._cancel(); await reload()
 	farm._builder.start_placing(&"plot"); farm._builder.move_preview(Vector2i(8, 8)); farm._confirm(); await wait(0.3)
 	ok(farm.plots[Vector2i(8, 8)].soil == soil, "the next plot gets it: " + farm._hint.text)
-	farm._care.improve_soil(Soil.GOLDEN, 99); farm._care.offer_soil(); await wait(0.4); await shot("s_done")
-	ok(farm._care.improvable() == 0 and farm._soil_panel._many.disabled, "nothing left to do: " + farm._soil_panel._many.text)
-	farm._soil_panel.dismiss()
+	farm._care.improve_soil(Soil.GOLDEN, 99); farm._toggle_menu(&"upgrade"); farm._upgrades.show_tab("Soil"); await wait(0.4); await shot("s_done")
+	ok(farm._upgrades._cards[&"rich_soil"].disabled and farm._upgrades._cards[&"golden_soil"].disabled, "nothing left to do")
+	farm._menu.close(); await wait(0.3)
 	# A tip explains it.
 	GameSettings.set_tutorials(true); farm._guide.is_done = true
 	farm._guide.seen.assign(Guide.TIPS.keys()); farm._guide.seen.erase(&"soil"); farm._guide._queue.clear(); farm._guide.suggest(&"soil"); await wait(0.6)
-	ok(farm._guide.is_visible_in_tree() and "Tools" in farm._guide._text.text or "Herramientas" in farm._guide._text.text, "a tip"); await shot("s_tip")
+	ok(farm._guide.is_visible_in_tree() and ("Upgrade" in farm._guide._text.text or "Mejorar" in farm._guide._text.text), "a tip"); await shot("s_tip")
 	GameSettings.set_tutorials(false)
 	farm._level_panel.open(50, Unlocks.at_level(50)); await wait(0.4); await shot("s_level"); farm._level_panel.dismiss(); await wait(0.3)
-	farm._care.offer_soil(); await turn(true); await wait(0.4); await shot("s_side")
+	farm._care.offer_soil(farm.plots[FIRST]); await turn(true); await wait(0.4); await shot("s_side")
 	quit()

@@ -45,6 +45,8 @@ static func name_of(id: StringName) -> String:
 		return "More land"
 	if id in Soil.IDS:
 		return Soil.TITLES[Soil.IDS.find(id)]
+	if Knacks.ALL.has(id):
+		return Knacks.ALL[id]["title"]
 	match id:
 		Prices.DOG:
 			return "Farm dog"
@@ -72,6 +74,8 @@ static func picture_of(id: StringName) -> Texture2D:
 		return UpgradePicker.LAND_PICTURE
 	if id in Soil.IDS:
 		return Soil.PLOWED[Soil.IDS.find(id)]
+	if Knacks.ALL.has(id):
+		return Knacks.PICTURES[id]
 	match id:
 		Prices.DOG:
 			return preload("res://assets/sprites/farmer/dog_bark.png")

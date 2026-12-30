@@ -103,6 +103,7 @@ var inventory := Inventory.new()
 var experience := Experience.new()
 var promo_codes := PromoCodes.new()
 var energy := Energy.new()
+var knacks := Knacks.new()
 var orders := Orders.new()
 var records := Records.new()
 var goals := Goals.new(records)
@@ -281,7 +282,7 @@ func _ready() -> void:
 	_seeds.shop_wanted.connect(_open_shop)
 	_shop.setup(CROPS)
 	_shop.buy_pressed.connect(_buy)
-	_upgrades.land_pressed.connect(_expand)
+	_upgrades.bought.connect(_improve)
 	_shop.packs_changed.connect(_show_inventory)
 	_store.setup()
 	_store.booster_bought.connect(_boost)
@@ -359,7 +360,6 @@ func _ready() -> void:
 	_tools.harvest_pressed.connect(_harvest_all)
 	_tools.plant_pressed.connect(_plant_all)
 	_tools.water_pressed.connect(_care.water_all)
-	_tools.soil_pressed.connect(_care.offer_soil)
 	_soil_panel.bought.connect(_care.improve_soil)
 	_level.mouse_filter = Control.MOUSE_FILTER_STOP
 	_level.tapped.connect(func() -> void: _levels_panel.open(experience))
@@ -554,7 +554,7 @@ func _toggle_menu(menu: StringName) -> void:
 	_open_grave = null
 	_show_inventory()
 	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty(), plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()), _ripe_cells().size(), _bare_cells().size(),
-		_care.dry_cells().size(), experience.level, _care.improvable())
+		_care.dry_cells().size(), experience.level)
 	_menu.open(menu)
 
 
@@ -612,7 +612,7 @@ func _show_inventory() -> void:
 	_show_seed()
 	_building.refresh(inventory, experience.level, _builder.has_room(), barn != null, _has(BuildPicker.SHOP), farm_size)
 	_shop.refresh(inventory, experience.level, farm_size)
-	_upgrades.refresh(inventory, experience.level, farm_size)
+	_show_upgrades()
 	_store.refresh(boosters, inventory, energy, experience.level)
 	_closet.refresh(outfit, inventory)
 
@@ -711,6 +711,8 @@ func _follow_daylight() -> void:
 		_guide.suggest(&"new_farm")
 	if experience.level >= Unlocks.level_of(CropCare.ZOMB_GRO):
 		_guide.suggest(CropCare.ZOMB_GRO)
+	if experience.level >= Unlocks.level_of(Knacks.BOOTS):
+		_guide.suggest(&"knacks")
 	if experience.level >= Soil.level_of(Soil.RICH) and not plots.is_empty():
 		_guide.suggest(&"soil")
 	if experience.level >= Unlocks.level_of(ZombieTypes.FARMHAND):
@@ -767,7 +769,7 @@ func _plan_reminders() -> Array[Dictionary]:
 			crops = maxi(crops, structure.seconds_left())
 		elif structure is Kitchen and not structure.is_empty() and not structure.is_ready():
 			dishes = structure.seconds_left() if dishes == 0 else mini(dishes, structure.seconds_left())
-	var full := energy.seconds_until(Energy.FULL) if energy.amount < Energy.FULL and not army.zombies.is_empty() else 0
+	var full := energy.seconds_until(energy.full) if energy.amount < energy.full and not army.zombies.is_empty() else 0
 	var now := Time.get_time_dict_from_system()
 	return Reminders.plan(crops, zombies, dishes, full, now["hour"] * 3600 + now["minute"] * 60 + now["second"])
 
@@ -803,7 +805,7 @@ func _apply_perks() -> void:
 
 
 func _show_energy() -> void:
-	_energy.show_value("Energy %d" % energy.amount, float(energy.amount) / Energy.FULL)
+	_energy.show_value("Energy %d" % energy.amount, float(energy.amount) / energy.full)
 	_raid.refresh(army, energy, records)
 	_store.refresh(boosters, inventory, energy, experience.level)
 
@@ -811,13 +813,13 @@ func _show_energy() -> void:
 ## Pays for a booster and starts it.
 func _boost(id: StringName) -> void:
 	var price := Boosters.price(id, experience.level)
-	if id == Boosters.ENERGY and energy.amount == Energy.FULL or id != Boosters.ENERGY and not boosters.has_room(id):
+	if id == Boosters.ENERGY and energy.amount == energy.full or id != Boosters.ENERGY and not boosters.has_room(id):
 		return
 	if not (inventory.spend_brains(price) if Boosters.in_brains(id) else inventory.spend(price)):
 		return
 	Sound.play("gift")
 	if id == Boosters.ENERGY:
-		energy.amount = Energy.FULL
+		energy.amount = energy.full
 		_menu.say("Your zombies feel fresh again!")
 	else:
 		boosters.start(id)
@@ -2035,6 +2037,60 @@ func _send_farmer(cell: Vector2i, pose: StringName) -> void:
 	if not _chores.is_busy():
 		var cells := _builder.cells_at(cell)
 		_farmer.work_by(cells if cells.has_area() else Rect2i(cell, Vector2i.ONE), pose)
+
+
+func _show_upgrades() -> void:
+	var now := UpgradePicker.Standing.new()
+	now.gold = inventory.gold
+	now.level = experience.level
+	now.farm_size = farm_size
+	now.soils = _care.soils()
+	now.knacks = knacks
+	now.barn_level = barn.level if barn else -1
+	for cell in structures:
+		var structure := structures[cell]
+		if cell == structure.cells.position and Upgrades.ALL.has(structure.id) and structure.level < Upgrades.TOP:
+			var id := Upgrades.id_of(structure.id, structure.level + 1)
+			now.buildings[id] = now.buildings.get(id, 0) + 1
+	_upgrades.refresh(now)
+
+
+## Buys something in the Upgrade menu.
+func _improve(id: StringName, count: int) -> void:
+	if Land.is_land(id):
+		_expand()
+	elif id in Soil.IDS:
+		_care.improve_whole_farm(Soil.IDS.find(id), count)
+	elif Knacks.ALL.has(id):
+		_learn(id)
+	elif Upgrades.is_one(id):
+		for structure: Structure in structures.values():
+			if Upgrades.ALL.has(structure.id) and structure.level < Upgrades.TOP and Upgrades.id_of(structure.id, structure.level + 1) == id:
+				_upgrade(structure)
+				_menu.say("Upgraded!")
+				break
+	elif barn:
+		_upgrade_barn()
+		_menu.say("Upgraded!")
+	_show_inventory()
+
+
+func _learn(id: StringName) -> void:
+	if knacks.is_done(id) or knacks.level(id) > experience.level or not inventory.spend(knacks.price(id)):
+		return
+	knacks.improve(id)
+	use_knacks()
+	Sound.play("level_up")
+	_menu.say(knacks.text(id))
+	_saver.save_soon()
+
+
+## Puts what the player improved to use.
+func use_knacks() -> void:
+	energy.refill()
+	_farmer.walk_pace = knacks.speed(Knacks.BOOTS)
+	energy.speed = knacks.speed(Knacks.GRAVES)
+	energy.full = knacks.value(Knacks.TANK)
 
 
 func _expand() -> void:

@@ -174,18 +174,20 @@ func soils() -> Array[int]:
 	return counts
 
 
-## Plots that can get better soil at the player's level.
-func improvable() -> int:
-	var counts := soils()
-	return counts[Soil.PLAIN] + (counts[Soil.RICH] if farm.experience.level >= Soil.level_of(Soil.GOLDEN) else 0)
-
-
-## For a plot the player tapped, or for the whole farm.
-func offer_soil(plot: Plot = null) -> void:
+## For a plot the player tapped. The Upgrade menu has the same for the whole farm.
+func offer_soil(plot: Plot) -> void:
 	farm._menu.close()
 	farm._guide.mark_seen(&"soil")
 	_soil_plot = plot
-	farm._soil_panel.open(soils(), farm.inventory.gold, farm.experience.level, plot.soil if plot else -1)
+	farm._soil_panel.open(soils(), farm.inventory.gold, farm.experience.level, plot.soil)
+
+
+## From the Upgrade menu.
+func improve_whole_farm(soil: int, count: int) -> void:
+	_soil_plot = null
+	farm._menu.close()
+	farm._guide.mark_seen(&"soil")
+	improve_soil(soil, count)
 
 
 ## Improves the tapped plot, or the plots closest to it or to the barn.
