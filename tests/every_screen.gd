@@ -33,7 +33,7 @@ func _initialize() -> void:
 	farm._menu.close(); await wait(0.3)
 	farm._kitchen_panel.open(farm.barn, 9)
 	await fits(farm._kitchen_panel, "kitchen")
-	farm._greenhouse_panel.open(farm.inventory)
+	farm._greenhouse_panel.open(farm.inventory, load("res://scripts/greenhouse.gd").new(Rect2i(0, 0, 2, 2), false), true)
 	await fits(farm._greenhouse_panel, "greenhouse")
 	farm._goals_panel.open(farm.goals, farm.challenges, farm.event, false, farm.records, farm.experience.level); await fits(farm._goals_panel, "goals")
 	farm._barn_panel.open(farm.barn, farm.inventory.gold, farm._kept_crops(), farm.experience.level); await fits(farm._barn_panel, "barn")

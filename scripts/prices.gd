@@ -94,7 +94,7 @@ const DOG := &"dog"
 const PETS: Dictionary[StringName, int] = {DOG: 300}
 
 ## Each step makes the farm one column and one row bigger.
-const LAND: Array[int] = [100, 300, 800, 5000, 15000]
+const LAND: Array[int] = [100, 300, 800, 5000, 15000, 100000, 300000]
 
 
 ## What one stored crop sells for right now.

@@ -27,6 +27,8 @@ func save_soon() -> void:
 		farm._guide.suggest(&"looking")
 	if farm.farm_size < Farm.max_size and Unlocks.level_of_land(farm.farm_size + 1) <= farm.experience.level and farm._builder.find_spot(Vector2i.ONE) == Ground.NO_CELL:
 		farm._guide.suggest(&"land")
+	if farm.structures.values().any(func(structure: Structure) -> bool: return Upgrades.can_buy(structure, farm.experience.level, farm.inventory)):
+		farm._guide.suggest(&"upgrades")
 	farm._guide.refresh()
 	if farm.dog and farm.dog.spot != Ground.NO_CELL and not farm._builder.is_free(Rect2i(farm.dog.spot, Vector2i.ONE)):
 		farm.dog.leave_spot(false)
@@ -63,6 +65,8 @@ func save_now() -> void:
 			var saved := {
 				"id": structure.id, "col": cell.x, "row": cell.y, "flipped": structure.flipped,
 			}
+			if structure.level > 0:
+				saved["level"] = structure.level
 			if structure is Grave or structure is Workshop:
 				saved.merge(structure.to_save())
 			saved_structures.append(saved)
@@ -145,6 +149,7 @@ func load_save() -> void:
 		var cells := Rect2i(Vector2i(int(saved["col"]), int(saved["row"])), Structure.span(id))
 		if farm._builder.is_free(cells):
 			farm._builder.add_structure(id, cells, saved["flipped"])
+			farm.structures[cells.position].level = int(saved.get("level", 0))
 			if id == Grave.ID:
 				(farm.structures[cells.position] as Grave).restore(saved)
 			elif farm.structures[cells.position] is Workshop:

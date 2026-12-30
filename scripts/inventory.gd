@@ -15,6 +15,8 @@ var brains := 0
 var has_unlimited_gold := false
 
 var _amounts: Dictionary[StringName, int] = {}
+## The levels of the upgraded buildings among them, the highest first.
+var _levels: Dictionary[StringName, Array] = {}
 
 
 func amount(id: StringName) -> int:
@@ -84,13 +86,33 @@ func use(id: StringName) -> void:
 		changed.emit()
 
 
+## Remembers an upgraded building that was taken off the farm.
+func keep_level(id: StringName, level: int) -> void:
+	if level > 0:
+		_levels[id] = _levels.get(id, []) + [level]
+		_levels[id].sort()
+		_levels[id].reverse()
+
+
+## The level of the next building of this kind that is placed: the best one goes first.
+func next_level(id: StringName) -> int:
+	return _levels[id][0] if _levels.get(id, []).size() > 0 else 0
+
+
+func take_level(id: StringName) -> int:
+	var level := next_level(id)
+	if level > 0:
+		_levels[id].pop_front()
+	return level
+
+
 func use_seed(crop_id: StringName) -> void:
 	if crop_id != Prices.FREE_SEED:
 		use(crop_id)
 
 
 func to_save() -> Dictionary:
-	return {"gold": gold, "brains": brains, "owned": _amounts, "unlimited_gold": has_unlimited_gold}
+	return {"gold": gold, "brains": brains, "owned": _amounts, "owned_levels": _levels, "unlimited_gold": has_unlimited_gold}
 
 
 ## Saves from before there was gold keep the starting amount.
@@ -102,4 +124,9 @@ func restore(data: Dictionary) -> void:
 	for id: String in owned:
 		if Prices.SEED_PACKS.has(id) or Prices.RARE.has(id) or Prices.STRUCTURES.has(id) or Prices.PETS.has(id) or Prices.SUPPLIES.has(id) or StringName(id) in Structure.WON:
 			_amounts[StringName(id)] = maxi(0, int(owned[id]))
+	var levels: Dictionary = data.get("owned_levels", {})
+	for id: String in levels:
+		if Upgrades.ALL.has(StringName(id)):
+			for level: float in levels[id]:
+				keep_level(StringName(id), clampi(int(level), 0, Upgrades.TOP))
 	changed.emit()

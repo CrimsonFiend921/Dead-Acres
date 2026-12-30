@@ -3,7 +3,7 @@ extends RefCounted
 ## Placing, moving, digging up and removing things on the farm.
 
 ## A second one of these on the farm does nothing more.
-const ONE_IS_ENOUGH: Array[StringName] = [&"windmill", &"wheelbarrow"]
+const ONE_IS_ENOUGH: Array[StringName] = [&"windmill", &"wheelbarrow", SentryFence.ID]
 
 var farm: Farm
 
@@ -62,7 +62,7 @@ func move_preview(cell: Vector2i) -> void:
 			farm._marker.mark(cells, color, Barn.texture(farm.barn_level), Barn.sprite_rect(farm.barn_level, _is_flipped))
 		_:
 			can_rotate = true
-			farm._marker.mark(cells, color, Structure.texture(farm.placing), Structure.sprite_rect(farm.placing, _is_flipped))
+			farm._marker.mark(cells, color, Structure.texture(farm.placing, _level_in_hand()), Structure.sprite_rect(farm.placing, _is_flipped, _level_in_hand()))
 	farm._marker.glowing = _helpful_cells(farm.placing, cells.position)
 	farm._ask("Place", HudStyle.GO, free, can_rotate)
 	if not free:
@@ -80,7 +80,7 @@ func move_preview(cell: Vector2i) -> void:
 func _helpful_cells(id: StringName, cell: Vector2i) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	if id in Neighbors.HELPERS:
-		cells = Neighbors.in_reach(cell).filter(farm._is_on_farm)
+		cells = Neighbors.in_reach(cell, Neighbors.reach_of(id, _level_in_hand())).filter(farm._is_on_farm)
 	elif id == BuildPicker.PLOT:
 		cells = Neighbors.beside(cell).filter(func(near: Vector2i) -> bool:
 			return farm.plots.has(near) and farm.plots[near] != farm._moving)
@@ -89,6 +89,13 @@ func _helpful_cells(id: StringName, cell: Vector2i) -> Array[Vector2i]:
 			if near != Ground.NO_CELL:
 				cells.append(near)
 	return cells
+
+
+## The level of the building that is on its way to a spot.
+func _level_in_hand() -> int:
+	if farm.mode == Farm.Mode.EDIT:
+		return farm._moving.level if farm._moving is Structure else 0
+	return farm.inventory.next_level(farm.placing)
 
 
 func _describe_help(cell: Vector2i) -> String:
@@ -176,6 +183,7 @@ func _count_silos() -> void:
 ## running the way a fence does.
 func place_structure(cells: Rect2i) -> void:
 	add_structure(farm.placing, cells, _is_flipped)
+	farm.structures[cells.position].level = farm.inventory.take_level(farm.placing)
 	farm.inventory.use(farm.placing)
 	if farm.placing in [SentryFence.ID, &"wheelbarrow"]:
 		farm._guide.suggest(farm.placing)
@@ -289,7 +297,7 @@ func picture_at(point: Vector2, cell: Vector2i) -> Vector2i:
 	var best_depth := -INF
 	for near: Vector2i in farm.structures:
 		var structure := farm.structures[near]
-		if Structure.sprite_rect(structure.id, false).has_point(point - structure.position) and structure.position.y > best_depth:
+		if Structure.sprite_rect(structure.id, false, structure.level).has_point(point - structure.position) and structure.position.y > best_depth:
 			best = near
 			best_depth = structure.position.y
 	if farm.barn and Barn.sprite_rect(farm.barn_level).has_point(point - farm.barn.position) and farm.barn.position.y > best_depth:
@@ -405,6 +413,7 @@ func remove() -> void:
 		farm.plots.erase(_moving_from.position)
 	elif thing is Structure:
 		_lift_structure(thing)
+		farm.inventory.keep_level(thing.id, thing.level)
 		farm.inventory.add(thing.id)
 		news = "%s deleted. You can place it again from Building." % Structure.title(thing.id)
 	else:

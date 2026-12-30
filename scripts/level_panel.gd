@@ -52,13 +52,13 @@ static func name_of(id: StringName) -> String:
 			return CropCare.WATER_ALL_TITLE
 		CropCare.ZOMB_GRO:
 			return CropCare.ZOMB_GRO_TITLE
-		&"land_9", &"land_10":
+		&"land_9", &"land_10", &"land_11", &"land_12":
 			return "More land"
 		Zombie.TRAINING:
 			return Zombie.TRAINING_TITLE
 		&"barn_3":
 			return Barn.LEVELS[3]["title"]
-	return Structure.title(id)
+	return Upgrades.title(id) if Upgrades.is_one(id) else Structure.title(id)
 
 
 static func picture_of(id: StringName) -> Texture2D:
@@ -77,13 +77,13 @@ static func picture_of(id: StringName) -> Texture2D:
 			return CropCare.CAN
 		CropCare.ZOMB_GRO:
 			return CropCare.BAG
-		&"land_9", &"land_10":
+		&"land_9", &"land_10", &"land_11", &"land_12":
 			return preload("res://assets/sprites/hud/reward_land.png")
 		Zombie.TRAINING:
 			return preload("res://assets/sprites/hud/reward_training.png")
 		&"barn_3":
 			return Barn.texture(3)
-	return Structure.texture(id)
+	return Upgrades.picture(id) if Upgrades.is_one(id) else Structure.texture(id)
 
 
 func open(level: int, unlocked: Array[StringName]) -> void:
