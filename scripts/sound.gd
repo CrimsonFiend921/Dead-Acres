@@ -11,6 +11,7 @@ const FORMATS: Array[String] = ["ogg", "mp3"]
 const VOICES := 8
 const FADE_SECONDS := 0.8
 const SILENT := -60.0
+const CLOSING_MSEC := 60
 
 var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
@@ -43,11 +44,19 @@ func _ready() -> void:
 	get_tree().node_added.connect(_listen_to)
 
 
-## Uses the volumes from the settings.
+## The game closes.
 func _exit_tree() -> void:
 	Phrases.remove_all()
+	if _fade:
+		_fade.kill()
+	for player: AudioStreamPlayer in [_music, _ambience] + _voices:
+		player.stop()
+		player.stream = null
+	# The audio runs beside the game and needs a moment to let go of the music.
+	OS.delay_msec(CLOSING_MSEC)
 
 
+## Uses the volumes from the settings.
 func apply_volumes() -> void:
 	for bus: String in ["Effects", "Music"]:
 		var volume := GameSettings.volume(bus)
