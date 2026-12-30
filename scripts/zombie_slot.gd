@@ -11,7 +11,7 @@ var zombie: Zombie
 var _portrait := TextureRect.new()
 var _mutation := HudStyle.picture(null, MARK_SIZE)
 var _meal := HudStyle.picture(null, MARK_SIZE)
-var _job := HudStyle.picture(preload("res://assets/icons/tools.png"), MARK_SIZE)
+var _job := HudStyle.picture(preload("res://assets/sprites/hud/job.png"), MARK_SIZE)
 var _stars := StarRow.new(22)
 var _time := HudStyle.label("", 28)
 

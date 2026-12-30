@@ -5,6 +5,9 @@ func _initialize() -> void:
 	await start({"farm_size": 7, "guide_done": true, "farmer": "man", "level": 8, "gold": 900, "owned": {"corn": 9}, "barn": {"col":0,"row":0,"crops":{"carrot": 5}},
 		"plots": [{"col": 3, "row": 3, "state": "GROWING", "crop": "corn", "planted_at": Time.get_unix_time_from_system(), "grow_seconds": 300}]})
 	await wait(0.3); await shot("n_farm"); ok(find_button("Seeds") == null and find_button("Store") != null, "the farm is clear")
+	for menu: StringName in farm._icons._buttons:
+		var names: Array = farm._icons._buttons[menu].get_children().filter(func(child: Node) -> bool: return child is Label and child.visible)
+		ok(names.size() == 1 and names[0].text == farm._icons.TITLES[menu], "a sign with the name for %s" % menu)
 	await open(); await shot("n_open"); ok(farm._icons.is_open, "open")
 	var screen := Rect2(Vector2.ZERO, root.get_visible_rect().size); var inside := true
 	for b in farm._icons._panel.find_children("*", "BaseButton", true, false): inside = inside and screen.encloses(b.get_global_rect())

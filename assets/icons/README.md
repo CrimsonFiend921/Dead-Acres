@@ -1,15 +1,12 @@
 # Menu icons
 
-Jon's icons for the farm screen, cut out of their backgrounds. The titles are
-part of the pictures, so the game adds no labels.
+Jon's icons for the farm screen, cut out of their backgrounds. The game
+writes the names on wooden signs (`../sprites/hud/sign.png`), in its language.
 
 Each file is 392 x 424 pixels, twice its size on screen, with the picture at
-the bottom center. To replace one, keep that size and the file name. The game
+the top center. The lower quarter stays free for the sign. To replace one, keep that size and the file name. The game
 draws the chosen crop on the front of the blank bag in `seeds.png`, at
 `BAG_FRONT` in `scripts/menu_icons.gd`.
-
-Six of them were drawn much darker. Their insides have been brightened by a script,
-and the outlines kept.
 
 `tutorial_hand.png` (214 x 480) points at what to tap in the tutorial. Its
 fingertip is at `FINGERTIP` in `scripts/pointer.gd`.

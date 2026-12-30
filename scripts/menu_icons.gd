@@ -8,12 +8,12 @@ signal icon_pressed(menu: StringName)
 const BUTTON_SIZE := Vector2(196, 212)
 const EDGE := 18.0
 const CLOCK_WIDTH := 176.0
-## What is in the menu behind the planks. The last ones are smaller, without a
-## painted title.
+## What is in the menu behind the planks. The last ones are
+## smaller.
 const IN_MENU: Array[StringName] = [&"seeds", &"building", &"tools", &"zombies", &"invasion", &"closet", &"zompedia", &"goals"]
 const COLUMNS := 4
 const SMALL: Dictionary[StringName, Texture2D] = {
-	&"trophies": preload("res://assets/sprites/decorations/trophy_gold.png"),
+	&"trophies": preload("res://assets/icons/trophies.png"),
 	&"high_score": preload("res://assets/sprites/hud/high_score.png"),
 	&"photo": preload("res://assets/icons/camera.png"),
 	&"upgrade": preload("res://assets/icons/upgrade.png"),
@@ -33,16 +33,16 @@ const BOTTOM := 40.0
 const SIDE_BOTTOM := 24.0
 const GAP := 16
 const PRESSED_SCALE := 0.9
-## Where the titles are painted, as a part of the picture.
-const TITLE_PART := Rect2(0.03, 0.755, 0.94, 0.245)
-const RIBBON := Color("2b2f45")
+## The pictures leave this part free for the wooden sign with the name.
+const TITLE_PART := Rect2(0.02, 0.765, 0.96, 0.235)
+const SIGN := preload("res://assets/sprites/hud/sign.png")
 
 ## Where the chosen crop goes on the front of the seed bag.
-const BAG_FRONT := Rect2(74, 85, 68, 68)
+const BAG_FRONT := Rect2(70, 94, 50, 50)
 ## Only the head of the grown sunflower: harvesting one leaves a plain seed.
 const SUNFLOWER_HEAD := Rect2(0, 0, 132, 133)
 
-## Shown in the open menu. The icons have their titles in the picture.
+## Shown in the open menu and on the signs of the icons.
 const TITLES: Dictionary[StringName, String] = {
 	&"seeds": "Seeds",
 	&"building": "Building",
@@ -233,6 +233,7 @@ func _make_small(menu: StringName) -> Button:
 		room.content_margin_top = 12
 		room.content_margin_bottom = 12
 	button.icon = SMALL[menu]
+	button.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	button.expand_icon = true
 	button.add_theme_constant_override("icon_max_width", 72)
 	button.pressed.connect(icon_pressed.emit.bind(menu))
@@ -268,9 +269,9 @@ func _make_icon(menu: StringName) -> TextureButton:
 	_buttons[menu] = button
 	button.name = String(menu).capitalize()
 	button.pressed.connect(icon_pressed.emit.bind(menu))
-	var ribbon := HudStyle.box(RIBBON, HudStyle.CARD, 3)
-	ribbon.set_corner_radius_all(16)
-	button.add_child(TitlePlate.new(TITLES[menu], TITLE_PART, BUTTON_SIZE, 34, ribbon))
+	var board := StyleBoxTexture.new()
+	board.texture = SIGN
+	button.add_child(TitlePlate.new(TITLES[menu], TITLE_PART, BUTTON_SIZE, 34, board, false))
 	if menu == &"seeds":
 		_seed.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		_seed.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
