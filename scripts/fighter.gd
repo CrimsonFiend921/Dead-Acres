@@ -153,12 +153,10 @@ static func bucket_guard(stats: Dictionary) -> Fighter:
 
 ## The owner of the farm: larger, with a name.
 static func boss(stats: Dictionary, about: Dictionary) -> Fighter:
-	var fighter := Fighter.new(about.get("drawn", "man"), stats, Stature.BOSS)
+	var fighter := Fighter.new(about["drawn"], stats, Stature.BOSS)
 	fighter.title = about["title"]
 	fighter.splash = about["splash"]
 	fighter.thrown = about.get("thrown", &"tomato")
-	if about.has("worn"):
-		fighter._dress(about["worn"])
 	var name_tag := HudStyle.label(fighter.title, 34)
 	HudStyle.outline(name_tag, 12)
 	name_tag.position = Vector2(-160, 34)

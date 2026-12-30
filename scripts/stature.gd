@@ -15,6 +15,7 @@ const HEIGHTS: Dictionary[String, float] = {
 	"guard": 1.08,  # With the bucket on the head.
 	"thrower": 1.08,  # With the colander.
 	"plum": 1.0,
+	"brack": 1.0,
 	"bristle": 1.05,  # With the top hat.
 	"dog": 0.5,
 	"farmhand": 1.0,
@@ -40,6 +41,7 @@ const DRAWN: Dictionary[String, float] = {
 	"guard": 335.0,
 	"thrower": 335.0,
 	"plum": 320.0,
+	"brack": 329.0,
 	"bristle": 333.0,
 	"dog": 217.0,
 	"farmhand": 198.0,

@@ -94,8 +94,7 @@ const MUTATIONS: Dictionary[StringName, Dictionary] = {
 	&"ghost_pepper": {"title": "Ghostly", "text": "35% faster, 40% stronger", "speed": 1.35, "damage": 1.4, "tint": Color("cfe6ff")},
 	&"brain_berry": {"title": "Brainy", "text": "25% more health, faster and stronger", "health": 1.25, "speed": 1.25, "damage": 1.25, "tint": Color("ffa8dc")},
 }
-## What a changed zombie wears, set on its head like the hats in Outfit.CLOTHES. The
-## brain berry sits on its head as it is.
+## What a changed zombie wears, set on its head like the hats in Outfit.CLOTHES.
 const CROP_HATS: Dictionary[StringName, Dictionary] = {
 	&"carrot": {"art": preload("res://assets/sprites/hats/crop_carrot.png"),
 		"front": preload("res://assets/sprites/hats/crop_carrot_front.png"), "seat": Vector2(215, 235), "size": 1.3},
@@ -127,6 +126,8 @@ const CROP_HATS: Dictionary[StringName, Dictionary] = {
 		"front": preload("res://assets/sprites/hats/crop_beet_front.png"), "seat": Vector2(195, 270), "size": 0.95},
 	&"ghost_pepper": {"art": preload("res://assets/sprites/hats/crop_ghost_pepper.png"),
 		"front": preload("res://assets/sprites/hats/crop_ghost_pepper_front.png"), "seat": Vector2(230, 206), "size": 0.95},
+	&"brain_berry": {"art": preload("res://assets/sprites/hats/crop_brain_berry.png"),
+		"front": preload("res://assets/sprites/hats/crop_brain_berry_front.png"), "seat": Vector2(182, 200), "size": 1.1},
 }
 ## How likely a crop beside the grave changes a zombie.
 const MUTATION_CHANCE := 0.5

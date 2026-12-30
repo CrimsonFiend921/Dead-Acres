@@ -12,7 +12,6 @@ const REST := Vector2(2.0, 7.0)
 ## A helper looks for work this often, in seconds.
 const WORK_EVERY := 12.0
 const WORK_SECONDS := 0.7
-const BADGE_SCALE := 0.42 / Sprites.SHARP
 
 var zombie: Zombie
 var _size: float
@@ -44,21 +43,6 @@ func _init(of: Zombie, ways: Paths) -> void:
 static func dress(sprite: AnimatedSprite2D, of: Zombie) -> void:
 	sprite.play(&"idle")
 	sprite.add_child(ZombieHat.new(of, sprite))
-	if of.mutation.is_empty() or ZombieTypes.CROP_HATS.has(of.mutation):
-		return
-	var badge := make_badge(of)
-	badge.visible = of.hat.is_empty()
-	of.hat_changed.connect(func() -> void: badge.visible = of.hat.is_empty())
-	sprite.add_child(badge)
-
-
-## The crop that changed a zombie, worn on its head.
-static func make_badge(of: Zombie) -> Sprite2D:
-	var badge := Sprite2D.new()
-	badge.texture = Sprites.crop(of.mutation)
-	badge.scale = Vector2.ONE * BADGE_SCALE * Sprites.crop_scale(of.mutation)
-	badge.position.y = -ZombieTypes.picture(of.type).get_height() - 8.0
-	return badge
 
 
 func _ready() -> void:

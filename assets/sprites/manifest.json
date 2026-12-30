@@ -633,6 +633,31 @@
       ],
       "fps": 6,
       "loop": false
+    },
+    "brack_idle": {
+      "frames": [
+        "farmer/brack_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "brack_walk": {
+      "frames": [
+        "farmer/brack_walk_1.png",
+        "farmer/brack_walk_2.png",
+        "farmer/brack_walk_1.png",
+        "farmer/brack_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "brack_jab": {
+      "frames": [
+        "farmer/brack_jab_1.png",
+        "farmer/brack_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
     }
   },
   "crop_stages": {
@@ -2509,6 +2534,36 @@
       "width": 363,
       "height": 322,
       "category": "farmer"
+    },
+    "farmer/brack_idle.png": {
+      "width": 220,
+      "height": 332,
+      "category": "farmer"
+    },
+    "farmer/brack_walk_1.png": {
+      "width": 272,
+      "height": 329,
+      "category": "farmer"
+    },
+    "farmer/brack_walk_2.png": {
+      "width": 263,
+      "height": 331,
+      "category": "farmer"
+    },
+    "farmer/brack_walk_4.png": {
+      "width": 268,
+      "height": 330,
+      "category": "farmer"
+    },
+    "farmer/brack_jab_1.png": {
+      "width": 300,
+      "height": 333,
+      "category": "farmer"
+    },
+    "farmer/brack_jab_2.png": {
+      "width": 367,
+      "height": 317,
+      "category": "farmer"
     }
   },
   "feet": {
@@ -3183,6 +3238,30 @@
     "farmer/bristle_jab_2.png": [
       97,
       319
+    ],
+    "farmer/brack_idle.png": [
+      98,
+      329
+    ],
+    "farmer/brack_walk_1.png": [
+      91,
+      326
+    ],
+    "farmer/brack_walk_2.png": [
+      78,
+      328
+    ],
+    "farmer/brack_walk_4.png": [
+      97,
+      327
+    ],
+    "farmer/brack_jab_1.png": [
+      197,
+      330
+    ],
+    "farmer/brack_jab_2.png": [
+      93,
+      314
     ]
   }
 }

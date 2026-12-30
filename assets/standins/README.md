@@ -16,9 +16,9 @@ Drawn by code, so there is no file yet:
 
 | Where | Size to make | Shows |
 | --- | --- | --- |
-| Mutated zombies, `scripts/farm_zombie.gd` | Like `../sprites/zombies/*.png` | Now each zombie is tinted and wears a hat of its crop, only the brain berry still sits on the head as it is |
+| Mutated zombies, `scripts/farm_zombie.gd` | Like `../sprites/zombies/*.png` | Now each zombie is tinted and wears a hat of its crop |
 
 The woman's `joy_1` is not used, because her fork changes hands.
 
-The neighbors' bosses and some of the guards are the man and the woman in Closet clothes,
+Some of the neighbors' guards are the man and the woman in Closet clothes,
 see `worn` in `scripts/rival.gd`. Their farms are painted, see `../backdrops/README.md`.
