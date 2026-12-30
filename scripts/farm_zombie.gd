@@ -43,7 +43,7 @@ func _init(of: Zombie, ways: Paths) -> void:
 static func dress(sprite: AnimatedSprite2D, of: Zombie) -> void:
 	sprite.play(&"idle")
 	sprite.add_child(ZombieHat.new(of, sprite))
-	if of.mutation.is_empty():
+	if of.mutation.is_empty() or ZombieTypes.CROP_HATS.has(of.mutation):
 		return
 	var badge := make_badge(of)
 	badge.visible = of.hat.is_empty()

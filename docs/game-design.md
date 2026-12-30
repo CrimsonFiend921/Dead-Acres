@@ -171,7 +171,8 @@ original. Nothing from the original game is reused.
 - **Night shift:** graves get 25% more done between 6pm and 5am, also while the
   app is closed.
 - **Mutations:** a crop growing right beside a grave when the corpse is buried
-  has a 1 in 2 chance to change the zombie. Each crop has its own mutation.
+  has a 1 in 2 chance to change the zombie. Each crop has its own mutation. The
+  zombie wears that crop as a hat, unless it has one from the Closet.
 - **Army:** the zombies stroll around the farm. The Zombies menu shows them all,
   and a tap on one feeds it, gives it a job, or lets it go.
 - **Farm jobs:** a helper works by itself while the app is open, one plot every

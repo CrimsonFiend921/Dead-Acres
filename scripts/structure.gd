@@ -148,7 +148,6 @@ func _init(structure_id: StringName, covered: Rect2i, is_flipped: bool) -> void:
 	cells = covered
 	flipped = is_flipped
 	position = FarmMap.center_of(cells)
-	material = FarmSky.caps()
 
 
 ## What it is good for, for the shop.

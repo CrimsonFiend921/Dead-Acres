@@ -29,13 +29,15 @@ func _initialize() -> void:
 			farm._keeper.bury(&"shambo")
 			ok(farm.structures[Vector2i(4, 1)].seconds_left() <= 102, "sooner in the fog")
 		await shot("w_" + weather)
-	# The ground and the roofs show it too.
+	# The ground shows it too.
 	for season: StringName in [&"spring", &"summer", &"autumn", &"winter"]:
 		Seasons.forced = season
 		Daylight.forced_hour = 22.0 if season == &"summer" else 12.0
 		await start(save)
 		await wait(1.0)
 		ok(farm._sky._drift.visible == (season != &"winter") and (farm._ground.snow > 0.0) == (season == &"winter"), "%s on the farm" % season)
+		# Snow on the roofs looked like white edges left by a bad cut.
+		ok(farm.barn.material == null and farm.structures.values().all(func(built: Node2D) -> bool: return built.material == null), "nothing is painted over the buildings")
 		await shot("w_" + season)
 	Seasons.forced = &"summer"
 	Daylight.forced_hour = 12.0

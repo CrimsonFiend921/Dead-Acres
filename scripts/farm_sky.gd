@@ -13,8 +13,6 @@ const WINTER_SNOW := 0.5
 ## How wet the ground still is after the rain.
 const AFTER_RAIN := 0.6
 
-## Everything on the farm that snow lies on shares this.
-static var snow_caps: ShaderMaterial
 
 var weather := Weather.CLEAR
 
@@ -33,13 +31,6 @@ func _init() -> void:
 
 func _ready() -> void:
 	_view.resized.connect(_fit)
-
-
-static func caps() -> ShaderMaterial:
-	if snow_caps == null:
-		snow_caps = ShaderMaterial.new()
-		snow_caps.shader = preload("res://assets/shaders/snow_caps.gdshader")
-	return snow_caps
 
 
 ## How much snow lies on the farm now, from 0 to 1.
@@ -62,7 +53,6 @@ func dress(ground: Ground, at_once := false) -> void:
 	# Fireflies only come out when it gets dark.
 	var floats := weather == Weather.CLEAR and (season != &"summer" or Daylight.is_night())
 	_drift.season = season if floats else &""
-	caps().set_shader_parameter("amount", snow())
 	if at_once:
 		ground.snow = snow()
 		ground.puddles = puddles()

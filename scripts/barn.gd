@@ -4,7 +4,8 @@ extends Node2D
 ## The node's position is the center of its footprint.
 
 const SPAN := Vector2i(2, 2)
-const SPRITE_SCALE := 3.0 * Sprites.SHARP
+## How wide every barn is drawn, whatever the size of its picture.
+const WIDTH := 880.0 * Sprites.SHARP
 ## Where the bottom of the sprite sits, below the center of the footprint.
 const BASE := 128.0
 ## `capacity` is how many crops the barn holds and `army` how many zombies live
@@ -40,19 +41,14 @@ var land_room := 0
 var crops: Dictionary[StringName, int] = {}
 
 
-func _init() -> void:
-	material = FarmSky.caps()
-
-
 static func texture(at_level := 0) -> Texture2D:
 	return LEVELS[at_level]["art"]
 
 
-## Every barn is as wide as the first, however large its picture is. A negative
-## width mirrors the sprite in place.
+## Every barn is equally wide. A negative width mirrors the sprite in place.
 static func sprite_rect(at_level := 0, is_flipped := false) -> Rect2:
 	var art := texture(at_level).get_size()
-	var size := art * (texture().get_width() * SPRITE_SCALE / art.x)
+	var size := art * (WIDTH / art.x)
 	return Rect2(Vector2(-size.x / 2.0, BASE - size.y), size * Vector2(-1 if is_flipped else 1, 1))
 
 

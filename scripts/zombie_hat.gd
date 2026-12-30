@@ -1,7 +1,7 @@
 class_name ZombieHat
 extends Sprite2D
-## A hat from the Closet on a zombie. Follows the head through every picture of
-## the animation it is added to.
+## A hat from the Closet on a zombie, or the hat of the crop that changed it. Follows
+## the head through every picture of the animation it is added to.
 
 ## Width of each kind's head, compared with the one the hats were drawn for.
 const SIZES: Dictionary[StringName, float] = {
@@ -116,7 +116,8 @@ func _init(of: Zombie, wearer: AnimatedSprite2D) -> void:
 func follow() -> void:
 	var shown := _wearer.sprite_frames.get_frame_texture(_wearer.animation, _wearer.frame) as AtlasTexture
 	var pose := shown.atlas.resource_path.get_file().get_basename() if shown else ""
-	visible = not _zombie.hat.is_empty() and HEADS.has(pose)
+	var about: Dictionary = Outfit.CLOTHES.get(_zombie.hat, ZombieTypes.CROP_HATS.get(_zombie.mutation, {}))
+	visible = not about.is_empty() and HEADS.has(pose)
 	_back.hide()
 	if visible:
-		Clothes.set_hat(self, _back, _zombie.hat, shown.margin.position - Sprites.FEET + HEADS[pose], SIZES[_zombie.type])
+		Clothes.set_hat(self, _back, about, shown.margin.position - Sprites.FEET + HEADS[pose], SIZES[_zombie.type])

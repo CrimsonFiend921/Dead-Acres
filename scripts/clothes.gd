@@ -70,10 +70,10 @@ func wear(outfit: Outfit) -> void:
 	_follow()
 
 
-## Sets a hat on a head: `front` over the head, and `back` behind it. `at` is the
+## Sets a hat on a head: `front` over the head, and `back` behind it. `about` is an
+## entry of Outfit.CLOTHES or ZombieTypes.CROP_HATS. `at` is the
 ## top of the head, `size` its size and `tilt` how far it is turned, in degrees.
-static func set_hat(front: Sprite2D, back: Sprite2D, id: StringName, at: Vector2, size: float, tilt := 0.0) -> void:
-	var about := Outfit.CLOTHES[id]
+static func set_hat(front: Sprite2D, back: Sprite2D, about: Dictionary, at: Vector2, size: float, tilt := 0.0) -> void:
 	front.visible = about.has("art")
 	back.visible = front.visible
 	if not front.visible:
@@ -123,4 +123,4 @@ func _follow() -> void:
 	# The body without a shirt or overalls takes the place of the whole picture.
 	_wearer.self_modulate.a = 0.0 if _layers[&"body"].visible else 1.0
 	var head: Vector3 = HEADS.get(picture, Vector3.ZERO)
-	set_hat(_hat, _hat_back, _outfit.worn[&"hat"], corner + Vector2(head.x, head.y), HEAD_SIZE, head.z)
+	set_hat(_hat, _hat_back, Outfit.CLOTHES[_outfit.worn[&"hat"]], corner + Vector2(head.x, head.y), HEAD_SIZE, head.z)
