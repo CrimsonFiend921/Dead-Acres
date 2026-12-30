@@ -13,10 +13,10 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"shop": {"title": "Shop", "art": "buildings/shop.png", "scale": Vector2(0.5, 0.5), "base": 60.0},
 	&"kitchen": {"title": "Kitchen", "art": "buildings/kitchen.png", "scale": Vector2(0.5, 0.5), "base": 62.0},
 	&"greenhouse": {"title": "Greenhouse", "art": "buildings/greenhouse.png", "span": Vector2i(2, 2), "scale": Vector2(1.1, 1.1), "base": 126.0},
-	&"grave": {"title": "Grave", "art": "terrain/grave_plot_fresh.png", "scale": Vector2(0.5635, 0.5635), "base": 78.0},
+	&"grave": {"title": "Grave", "art": "terrain/grave_plot_fresh.png", "scale": Vector2(0.4596, 0.4596), "base": 78.0},
 	&"order_board": {"title": "Order board", "art": "buildings/order_board.png", "scale": Vector2(0.6, 0.6), "base": 33.0},
 	&"sentry_fence": {"title": "Sentry fence", "art": "buildings/sentry_fence.png", "span": Vector2i(2, 2), "scale": Vector2(1.1, 1.1), "base": 128.0},
-	&"zombie_hotel": {"title": "Zombie hotel", "art": "buildings/zombie_hotel.png", "span": Vector2i(3, 3), "scale": Vector2(1.16, 1.16), "base": 200.0},
+	&"zombie_hotel": {"title": "Zombie hotel", "art": "buildings/zombie_hotel.png", "span": Vector2i(3, 3), "scale": Vector2(0.874, 0.874), "base": 200.0},
 	&"wheelbarrow": {"title": "Wheelbarrow", "art": "buildings/wheelbarrow.png", "scale": Vector2(0.62, 0.62), "base": 46.0},
 	&"fence": {"title": "Fence", "art": "decorations/fence_straight.png", "scale": Vector2(0.966, 1.155), "base": 47.0},
 	&"corner": {"title": "Front corner", "art": "decorations/fence_corner.png", "scale": Vector2(0.788, 0.856), "base": 7.0},
@@ -49,7 +49,7 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"frog_pond": {"title": "Frog pond", "art": "decorations/frog_pond.png", "scale": Vector2(0.52, 0.52), "base": 52.0},
 	&"moon_lamp": {"title": "Moon lamp", "art": "decorations/moon_lamp.png", "scale": Vector2(0.55, 0.55), "base": 40.0},
 	&"victory_flag": {"title": "Victory flag", "art": "decorations/victory_flag.png", "scale": Vector2(0.55, 0.55), "base": 40.0},
-	&"garden_gnome": {"title": "Garden gnome", "art": "decorations/garden_gnome.png", "scale": Vector2(0.36, 0.36), "base": 46.0},
+	&"garden_gnome": {"title": "Garden gnome", "art": "decorations/garden_gnome.png", "scale": Vector2(0.3, 0.3), "base": 46.0},
 	&"parcel_pile": {"title": "Parcel pile", "art": "decorations/parcel_pile.png", "scale": Vector2(0.5, 0.5), "base": 48.0},
 }
 
