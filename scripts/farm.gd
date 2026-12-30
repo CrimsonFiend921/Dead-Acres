@@ -2246,5 +2246,5 @@ func _expand() -> void:
 	_menu.close()
 	_saver.save_soon()
 	_hint.text = "Your farm grew to %d x %d!" % [farm_size, farm_size]
-	_view.show_whole_farm()
+	_view.show_new_land()
 

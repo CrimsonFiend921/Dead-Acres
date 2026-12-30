@@ -5,20 +5,18 @@ extends Node2D
 
 const NIGHT := "res://assets/backdrops/grassland_night.webp"
 const DAY := "res://assets/backdrops/grassland_day.webp"
-## How many times wider than the farm the backdrop is. Its bright middle is then
-## about as large as the farm.
-const BACKDROP_SPAN := 4.0
-## On the largest farm it is only as wide as the screen needs, so that it blurs less.
-const LEAST_SPAN := 2.8
+## How many cells wide the backdrop is. It never stretches: the largest farm fills it
+## from side to side, with a bit of grass left.
+const BACKDROP_CELLS := Land.MOST + 2.5
 const GRID_FILL: Array[Color] = [Color(0.8, 1.0, 0.7, 0.16), Color(0.8, 1.0, 0.7, 0.07)]
 const GRID_LINE := Color(0.9, 1.0, 0.8, 0.4)
 const HIGHLIGHT := Color(1, 1, 0.75, 0.3)
 const CELL := preload("res://assets/sprites/terrain/cell.png")
-## On a farm larger than this the backdrop is stretched so far that it blurs. Fine grass
-## then comes over it, in tiles this large.
-const SHARP_SIZE := 11.0
+## Fine grass over the backdrop keeps it sharp close up, in tiles this large.
+const DETAIL := 0.45
+const DETAIL_AT_NIGHT := 0.25
 const GRASS := preload("res://assets/backdrops/grass_detail.webp")
-const GRASS_TILE := 1500.0
+const GRASS_TILE := 1000.0
 const PUDDLES := 9
 const PUDDLE := Color(0.5, 0.72, 0.95, 0.34)
 const SHINE := Color(0.9, 0.97, 1.0, 0.4)
@@ -34,10 +32,10 @@ var farm_size := 0:
 		farm_size = value
 		queue_redraw()
 
-## The farm size the backdrop fits. It follows the farm's own size gradually.
-var backdrop_size := 1.0:
+## The size of the farm in the middle of the backdrop. It follows the farm's own size gradually.
+var centered_on := 1.0:
 	set(value):
-		backdrop_size = value
+		centered_on = value
 		queue_redraw()
 
 ## How wet it is and how much snow lies around, from 0 to 1.
@@ -110,9 +108,8 @@ func _ready() -> void:
 
 ## Where the backdrop is. The view has to stay inside it.
 func backdrop_rect() -> Rect2:
-	var span := remap(clampf(backdrop_size, Land.FIT_SIZE, Land.MOST), Land.FIT_SIZE, Land.MOST, BACKDROP_SPAN, LEAST_SPAN)
-	var side := Vector2.ONE * FarmMap.TILE.x * backdrop_size * span
-	return Rect2(FarmMap.middle(backdrop_size) - side / 2.0, side)
+	var side := Vector2.ONE * FarmMap.TILE.x * BACKDROP_CELLS
+	return Rect2(FarmMap.middle(centered_on) - side / 2.0, side)
 
 
 func _draw() -> void:
@@ -120,11 +117,9 @@ func _draw() -> void:
 		draw_texture_rect(_day, backdrop_rect(), false, light)
 	if _night:
 		draw_texture_rect(_night, backdrop_rect(), false, Color(1, 1, 1, darkness))
-	var blur := clampf((backdrop_size - SHARP_SIZE) / SHARP_SIZE, 0.0, 1.0)
-	if blur > 0.0:
-		var land := backdrop_rect()
-		draw_texture_rect_region(GRASS, land, Rect2(Vector2.ZERO, land.size / GRASS_TILE * GRASS.get_size()),
-			Color(light if _day else Color.WHITE, blur * lerpf(0.6, 0.3, maxf(darkness, 0.0))))
+	var land := backdrop_rect()
+	draw_texture_rect_region(GRASS, land, Rect2(Vector2.ZERO, land.size / GRASS_TILE * GRASS.get_size()),
+		Color(light if _day else Color.WHITE, lerpf(DETAIL, DETAIL_AT_NIGHT, maxf(darkness, 0.0))))
 	_draw_weather()
 	if shows_grid:
 		_draw_grid()

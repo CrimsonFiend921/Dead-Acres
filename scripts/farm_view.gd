@@ -2,22 +2,23 @@ class_name FarmView
 extends RefCounted
 ## What part of the farm the player sees: zooming, pinching and staying on the land.
 
-const MAX_ZOOM := 1.5
-## The farm with this much room beside it fills the width of the screen, so the
-## view zooms out as the farm grows.
+## Closer than this the grass would blur.
+const MAX_ZOOM := 0.95
+## A farm of Land.FIT_SIZE with this much room beside it fills the width of the screen.
 const VIEW_MARGIN := 1.04
 ## Screens taller than this shape show the farm up to this much larger.
 const USUAL_SHAPE := 16.0 / 9.0
 const CLOSEST := 1.16
-## How much further out than that the player can zoom.
+## The player can zoom out until a farm of this size shows, with some more room around.
+const WIDEST_SIZE := 10
 const ZOOM_OUT := 0.8
 ## On a phone on its side the farm fits the height: this much is taken by the bars
 ## at the top, and the buildings in the back stand this much higher than their tiles.
 const BARS := 200.0
 const ROOFS := 260.0
 const ZOOM_SECONDS := 1.2
-## How long the whole of a large farm shows after it grew.
-const LOOK_SECONDS := 1.4
+## How long the new land shows after the farm grew.
+const LOOK_SECONDS := 1.0
 const PAN_SECONDS := 0.5
 ## Something this close to the edge of the screen counts as out of sight.
 const SIDE_EDGE := 90.0
@@ -45,10 +46,9 @@ func is_large() -> bool:
 	return farm.farm_size > Land.FIT_SIZE
 
 
-## Shows the whole farm in the middle of the screen, on a backdrop that fits it. A large
-## one starts at the barn.
+## Shows the farm in the middle of the screen. A large one starts at the barn.
 func fit_view() -> void:
-	farm._ground.backdrop_size = farm.farm_size
+	farm._ground.centered_on = farm.farm_size
 	farm._camera.zoom = Vector2.ONE * _fitting_zoom()
 	farm._camera.position = farm.barn.position if is_large() and farm.barn else _farm_center()
 	keep_in_view()
@@ -59,18 +59,21 @@ func fit_screen() -> void:
 	if farm._camera_tween:
 		farm._camera_tween.kill()
 	var closer := farm._camera.zoom.x / _fitted if _fitted > 0.0 else 1.0
-	farm._ground.backdrop_size = farm.farm_size
+	farm._ground.centered_on = farm.farm_size
 	farm._camera.zoom = Vector2.ONE * clampf(_fitting_zoom() * closer, _widest_zoom(), MAX_ZOOM)
 	keep_in_view()
 
 
 func _fitting_zoom() -> float:
-	_fitted = _zoom_for(mini(farm.farm_size, Land.FIT_SIZE))
+	_fitted = _zoom_for(Land.FIT_SIZE)
 	return _fitted
 
 
+## Not so far out that things get too small to tap, and never past the edge of the backdrop.
 func _widest_zoom() -> float:
-	return _zoom_for(farm.farm_size) * ZOOM_OUT
+	var land := farm._ground.backdrop_rect().size
+	var screen := farm.get_viewport_rect().size
+	return maxf(_zoom_for(clampi(farm.farm_size, Land.FIT_SIZE, WIDEST_SIZE)) * ZOOM_OUT, maxf(screen.x / land.x, screen.y / land.y))
 
 
 func _zoom_for(size: int) -> float:
@@ -137,19 +140,20 @@ func center_view(cells: Rect2i) -> void:
 		_move_to(FarmMap.center_of(cells), farm._camera.zoom.x, PAN_SECONDS)
 
 
-## After buying land the view zooms out, and the backdrop stretches along with it. On a
-## large farm it comes back after a look at the whole of it.
-func show_whole_farm() -> void:
+## After buying land the view stays as close as it was. On a large farm it takes a look at
+## the new corner in front and comes back.
+func show_new_land() -> void:
 	var from := farm._camera.position
 	var zoom := farm._camera.zoom.x
-	_move_to(_farm_center(), _zoom_for(farm.farm_size), ZOOM_SECONDS)
 	if is_large():
+		_move_to(_farm_center() + Vector2(0, FarmMap.TILE.y * (farm.farm_size - Land.FIT_SIZE) / 2.0), zoom, ZOOM_SECONDS)
 		farm._camera_tween.chain().tween_interval(LOOK_SECONDS)
 		farm._camera_tween.chain().tween_property(farm._camera, "position", from, ZOOM_SECONDS)
-		farm._camera_tween.tween_property(farm._camera, "zoom", Vector2.ONE * maxf(zoom, _fitting_zoom()), ZOOM_SECONDS)
+	else:
+		_move_to(_farm_center(), zoom, ZOOM_SECONDS)
 	# On its own, so a touch that stops the view doesn't stop the backdrop.
 	farm.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT) \
-		.tween_property(farm._ground, "backdrop_size", float(farm.farm_size), ZOOM_SECONDS)
+		.tween_property(farm._ground, "centered_on", float(farm.farm_size), ZOOM_SECONDS)
 
 
 func _move_to(position: Vector2, zoom: float, seconds: float) -> void:

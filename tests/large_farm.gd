@@ -83,8 +83,15 @@ func _initialize() -> void:
 	var view: float = farm._camera.zoom.x
 	farm._view.zoom_at(Vector2(540, 1200), 0.01); await frames(2); await shot("lf_32_all")
 	print("draws ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
-	var corners := [FarmMap.to_world(Vector2(31, 0)), FarmMap.to_world(Vector2(0, 31))]
-	ok(corners.all(func(spot: Vector2) -> bool: return farm.get_viewport_rect().has_point(farm._view.screen_spot(spot))), "the whole farm can be seen")
+	ok(farm._view._zoom_for(8) == view, "as close as on a small farm")
+	var land: Rect2 = farm._ground.backdrop_rect()
+	for col: int in [0, 31]:
+		for row: int in [0, 31]: ok(land.grow(-200).has_point(FarmMap.to_world(Vector2(col, row))), "corner %d, %d is on the grass" % [col, row])
+	for way: Vector2 in [Vector2.LEFT, Vector2.UP, Vector2.RIGHT, Vector2.DOWN]:
+		for zoom: float in [0.01, 100.0]:
+			farm._view.zoom_at(Vector2(540, 1200), zoom); farm._camera.position += way * 99999; farm._view.keep_in_view(); await frames(2)
+			ok(land.grow(1).encloses(farm.get_canvas_transform().affine_inverse() * farm.get_viewport_rect()), "no way past the edge")
+			await shot("lf_edge_%s_%s" % [way, zoom > 1.0])
 	await turn(true); await wait(0.3); await shot("lf_32_side"); farm._view.zoom_at(Vector2(1200, 540), 0.01); await frames(2); await shot("lf_32_side_all")
 	ok(farm._ground.backdrop_rect().encloses(Rect2(farm.get_canvas_transform().affine_inverse() * Vector2.ZERO, farm.get_viewport_rect().size / farm._camera.zoom)), "grass all around"); await turn(false)
 	Daylight.forced_hour = 0.0; farm._follow_daylight(); await wait(0.3); await shot("lf_32_night"); Daylight.forced_hour = 12.0; farm._follow_daylight()
@@ -134,5 +141,5 @@ func _initialize() -> void:
 	print("rich soil ms ", time(func() -> void: farm._care.improve_soil(Soil.RICH, 9999)))
 	farm._care.improve_soil(Soil.GOLDEN, 500)
 	ok(farm._care.soils()[0] == 0 and farm._care.soils()[2] == 500, "better soil for all plots at once: %s" % [farm._care.soils()])
-	farm._view.show_whole_farm(); await wait(1.0); print("frame ms soils ", await frame_time()); await shot("lf_soils")
+	farm._view.show_new_land(); await wait(1.0); print("frame ms soils ", await frame_time()); await shot("lf_soils")
 	finish()

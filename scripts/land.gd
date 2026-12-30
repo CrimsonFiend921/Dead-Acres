@@ -12,9 +12,9 @@ const PRICES: Dictionary[int, int] = {
 	24: 1400000, 26: 1900000, 28: 2500000, 30: 3200000, 32: 4000000,
 }
 const MOST := 32
-## The view fits a farm up to this size. On a larger one everything would be too small to
-## tap, so it shows a part, and the player looks around or zooms out.
-const FIT_SIZE := 12
+## A farm of this size fills the width of the screen. Things keep their size on the screen
+## however much land there is, so on a larger farm the player looks around.
+const FIT_SIZE := 8
 ## Larger farms than this bring in more than a barn holds, so every step after it
 ## comes with room for so many more crops.
 const FIRST_ROOM := 10
