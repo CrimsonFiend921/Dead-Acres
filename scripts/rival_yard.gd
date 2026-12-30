@@ -9,8 +9,10 @@ const PAINTED := "res://assets/backdrops/yard_%s%s.webp"
 
 ## Where the ground starts, as a part of the screen's height.
 const HORIZON := 0.36
-## The part of the painted meadow that a raid shows.
-const HOME_ZOOM := 0.7
+## The place that the pictures of the player's own farm leave for the barn: its foot
+## and its width, as parts of the picture.
+const HOME_BARN := Vector3(0.49, 0.518, 0.29)
+const HOME_BARN_WIDE := Vector3(0.5, 0.56, 0.2)
 const LOOKS: Dictionary[StringName, Dictionary] = {
 	&"pete": {"sky": [Color("8fd3f2"), Color("e3f5e1")], "hills": [Color("8fbf5e"), Color("7fb34c")],
 		"grass": Color("93c44c"), "patch": Color("8abb45"), "tuft": Color("5f9133"), "path": Color("c79a62")},
@@ -41,8 +43,6 @@ var rival := Rival.FIRST
 var barn_level := 0
 
 
-## Held here, because at night the farm lets go of it.
-var _meadow: Texture2D
 var _picture: Texture2D
 var _picture_path := ""
 
@@ -52,10 +52,14 @@ func _draw() -> void:
 	if picture:
 		# Fills the screen, and stays the same in the middle.
 		var shown := size / maxf(size.x / picture.get_width(), size.y / picture.get_height())
-		draw_texture_rect_region(picture, Rect2(Vector2.ZERO, size), Rect2((picture.get_size() - shown) / 2.0, shown))
-		return
-	if rival == Raid.HOME:
-		_draw_home()
+		var part := Rect2((picture.get_size() - shown) / 2.0, shown)
+		draw_texture_rect_region(picture, Rect2(Vector2.ZERO, size), part)
+		if rival == Raid.HOME:
+			var barn := Barn.texture(barn_level)
+			var spot := HOME_BARN_WIDE if size.x > size.y else HOME_BARN
+			var zoom := size.x / shown.x
+			_stand(barn, (Vector2(spot.x, spot.y) * picture.get_size() - part.position) * zoom,
+				spot.z * picture.get_width() * zoom / barn.get_width() / Sprites.SHARP)
 		return
 	var look := LOOKS[rival]
 	var sky: Array = look["sky"]
@@ -92,20 +96,6 @@ func painted() -> Texture2D:
 		_picture_path = path
 		_picture = load(path) if ResourceLoader.exists(path) else null
 	return _picture
-
-
-## The player's own meadow, with the barn behind the zombies.
-func _draw_home() -> void:
-	if _meadow == null:
-		_meadow = load(Ground.DAY)
-	var meadow := _meadow
-	var middle := meadow.get_size() / 2.0
-	var part := size * minf(meadow.get_width() / size.x, meadow.get_height() / size.y) * HOME_ZOOM
-	draw_texture_rect_region(meadow, Rect2(Vector2.ZERO, size), Rect2(middle - part / 2.0, part))
-	var barn := Barn.texture(barn_level)
-	_stand(barn, Vector2(size.x * 0.36, size.y * HORIZON + 130), 480.0 / barn.get_width() / Sprites.SHARP)
-	for x in range(int(size.x * 0.62), int(size.x) + 100, 200):
-		_stand(FENCE, Vector2(x + 60, size.y * HORIZON + 100), 1.9)
 
 
 # The middle of every yard is kept clear for the fight.
