@@ -2,7 +2,8 @@ class_name Pets
 extends RefCounted
 ## The dog and the cat: what they do in a battle, how well they are trained, and how
 ## they look. One of them goes along, or both with the double collar. The shop on the
-## farm sells them, see Prices.PETS. How they look changes nothing else.
+## farm sells them, see Prices.PETS. How they look changes nothing else, except for
+## Jay, who sometimes finds a brain.
 
 signal changed
 
@@ -18,6 +19,7 @@ const COLLAR_BRAINS := 100
 const COLLAR_DOLLARS := "$0.99"
 ## The first look of each kind comes with the animal. The others cost gold, or brains
 ## for the special ones, and never real money. A look without pictures isn't shown.
+## "luck" is the chance to find a brain after a won battle.
 const LOOKS: Dictionary[StringName, Dictionary] = {
 	&"dog": {"kind": DOG, "title": "Farm dog"},
 	&"hound": {"kind": DOG, "title": "Hound", "gold": 600},
@@ -28,7 +30,7 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 	&"dalmatian": {"kind": DOG, "title": "Dalmatian", "gold": 1200},
 	&"zombie_dog": {"kind": DOG, "title": "Zombie dog", "brains": 15},
 	&"ghost_dog": {"kind": DOG, "title": "Ghost dog", "brains": 20},
-	&"jay": {"kind": DOG, "title": "Jay", "brains": 500},  # Or with a promo code.
+	&"jay": {"kind": DOG, "title": "Jay", "brains": 500, "luck": 0.1},  # Or with a promo code.
 	&"tabby": {"kind": CAT, "title": "Orange tabby"},
 	&"black_cat": {"kind": CAT, "title": "Black cat", "gold": 600},
 	&"gray_cat": {"kind": CAT, "title": "Gray cat", "gold": 900},
@@ -173,6 +175,13 @@ static func effect_text(kind: StringName, level: int) -> String:
 	if kind == DOG:
 		return "Bites guards. All zombies have %d%% more health." % roundi(at_level(HEALTH, level) * 100.0)
 	return "Hisses at guards. They hit %d%% weaker for a while." % roundi(at_level(WEAKER, level) * 100.0)
+
+
+## What the luck of a look does, or nothing for a look without any.
+static func luck_text(look: StringName) -> String:
+	if not LOOKS[look].has("luck"):
+		return ""
+	return "Has a %d%% chance to find a brain after every battle you win together." % roundi(LOOKS[look]["luck"] * 100.0)
 
 
 ## Those who go, for a battle: the kind, look and level of each.

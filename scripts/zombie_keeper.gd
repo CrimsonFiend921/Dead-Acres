@@ -9,6 +9,8 @@ const TENDED_TIME := 0.9
 const REGROW_TIME := 0.25
 
 var farm: Farm
+## A number from 0 to 1 for the luck of a pet. The tests put their own here.
+var roll := randf
 
 
 func _init(of: Farm) -> void:
@@ -371,6 +373,17 @@ func _promote(line: Array[Zombie]) -> Array[Zombie]:
 	return promoted
 
 
+## A lucky pet that came along may find a brain after a win, on top of everything else.
+## Returns what to say about it.
+func _look_for_brain(battle: Invasion) -> String:
+	for pet in battle.pets:
+		var about := Pets.LOOKS[pet["look"]]
+		if about.has("luck") and roll.call() < about["luck"]:
+			farm.inventory.add_brains(1)
+			return "\n%s was lucky and found a brain!" % about["title"]
+	return ""
+
+
 func _end_invasion(battle: Invasion, is_won: bool, down: Array[Zombie], beaten: int) -> void:
 	var line := battle.line
 	var rival := battle.rival
@@ -412,6 +425,7 @@ func _end_invasion(battle: Invasion, is_won: bool, down: Array[Zombie], beaten: 
 		if not had_endless and EndlessInvasion.is_open(farm.records):
 			news += "\nThe endless invasion is open! Find it in the Invasion menu."
 		farm.records.beat(&"best_loot", gold)
+		news += _look_for_brain(battle)
 	elif gold > 0:
 		news = "The guards held out, but you grabbed %d gold on the way." % gold
 	else:
@@ -451,6 +465,9 @@ func _end_endless(battle: EndlessInvasion, down: Array[Zombie]) -> void:
 	if earned > 0 and not is_paid:
 		news += "\nBrains come back tomorrow."
 	news += _pay_wave_prizes()
+	# Counts as a win once a boss was beaten.
+	if earned > 0:
+		news += _look_for_brain(battle)
 	var prize := farm.endless_week.add(waves)
 	if prize.y > 0:
 		farm._earn_gold(prize.x)
@@ -490,7 +507,7 @@ func _end_raid(battle: Raid, is_won: bool) -> void:
 		farm.records.add(&"raids_beaten")
 		farm.inventory.add_brains(1)
 		farm._earn_gold(gold)
-		news = "They ran home and dropped %d gold and a brain!" % gold
+		news = "They ran home and dropped %d gold and a brain!" % gold + _look_for_brain(battle)
 		farm._hud.add_child(Confetti.new())
 	farm._results_panel.open("You defended your farm!" if is_won else "Not this time", news, battle.line, battle.zombies, promoted)
 	if is_won:

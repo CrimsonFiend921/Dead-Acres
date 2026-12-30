@@ -133,6 +133,7 @@ func choose(id: StringName) -> void:
 func show_choice() -> void:
 	if _outfit == null:
 		return
+	bar.say("")
 	for look in _looks:
 		_looks[look].set_pressed_no_signal(look == chosen or not Pets.LOOKS.has(chosen) and _pets.looks[Pets.LOOKS[look]["kind"]] == look)
 	if Pets.LOOKS.has(chosen):
@@ -159,8 +160,9 @@ func show_choice() -> void:
 
 func _offer_look(about: Dictionary) -> void:
 	tried_on.emit(_outfit)
+	bar.say(Pets.luck_text(chosen))
 	if _pets.owns(chosen):
-		bar.explain("%s is only a look. Your pet stays as strong as it is." % about["title"])
+		bar.explain("%s fights like any other dog." % about["title"] if about.has("luck") else "%s is only a look. Your pet stays as strong as it is." % about["title"])
 		return
 	var in_brains: bool = about.has("brains")
 	bar.offer(about["title"], about["brains"] if in_brains else about["gold"],
