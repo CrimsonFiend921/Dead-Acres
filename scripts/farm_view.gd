@@ -9,6 +9,8 @@ const VIEW_MARGIN := 1.04
 ## Screens taller than this shape show the farm up to this much larger.
 const USUAL_SHAPE := 16.0 / 9.0
 const CLOSEST := 1.16
+## The game opens this much closer than that, on the farmer.
+const OPENING := 1.35
 ## The player can zoom out until a farm of this size shows, with some more room around.
 const WIDEST_SIZE := 10
 const ZOOM_OUT := 0.8
@@ -46,7 +48,15 @@ func is_large() -> bool:
 	return farm.farm_size > Land.FIT_SIZE
 
 
-## Shows the farm in the middle of the screen. A large one starts at the barn.
+## How the game opens: close to the farmer, who is in the middle of the screen.
+func open_on(farmer: Node2D) -> void:
+	farm._ground.centered_on = farm.farm_size
+	farm._camera.zoom = Vector2.ONE * minf(_fitting_zoom() * OPENING, MAX_ZOOM)
+	farm._camera.position = farmer.position + Vector2(0, -Stature.FARMER / 2.0)
+	keep_in_view()
+
+
+## Shows the farm in the middle of the screen, or the barn of a large one.
 func fit_view() -> void:
 	farm._ground.centered_on = farm.farm_size
 	farm._camera.zoom = Vector2.ONE * _fitting_zoom()
@@ -127,17 +137,18 @@ func _farm_center() -> Vector2:
 	return FarmMap.middle(farm.farm_size) + VIEW_OFFSET
 
 
-## Moves back to the whole farm, or on a large one to these cells if they are out of sight.
+## Moves to these cells if they are out of sight, and stays as close as it is.
 func center_view(cells: Rect2i) -> void:
-	if not is_large():
-		_move_to(_farm_center(), _fitting_zoom(), ZOOM_SECONDS)
-		return
+	bring_into_view(FarmMap.center_of(cells))
+
+
+func bring_into_view(point: Vector2) -> void:
 	var screen := farm.get_viewport_rect()
 	var clear := screen.grow_individual(-SIDE_EDGE, -TOP_EDGE, -SIDE_EDGE, -BOTTOM_EDGE)
 	if screen.size.x > screen.size.y:
 		clear = screen.grow(-screen.size.y / 4.0)
-	if not clear.has_point(screen_spot(FarmMap.center_of(cells))):
-		_move_to(FarmMap.center_of(cells), farm._camera.zoom.x, PAN_SECONDS)
+	if not clear.has_point(screen_spot(point)):
+		_move_to(point, farm._camera.zoom.x, PAN_SECONDS)
 
 
 ## After buying land the view stays as close as it was. On a large farm it takes a look at

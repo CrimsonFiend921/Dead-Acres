@@ -259,8 +259,7 @@ func place_structure(cells: Rect2i) -> void:
 		return
 	farm._placed_in_a_row += 1
 	move_preview(next)
-	if farm._view.is_large():
-		farm._view.center_view(farm._marker.cells)
+	farm._view.center_view(farm._marker.cells)
 
 
 func add_structure(id: StringName, cells: Rect2i, is_flipped: bool) -> void:
