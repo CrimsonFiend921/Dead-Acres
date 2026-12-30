@@ -20,7 +20,7 @@ func _initialize() -> void:
 			await wait(0.4)
 			var board: Rect2 = dialog._sign.get_global_rect()
 			ok(board.position.y >= 0 and board.encloses(dialog._title.get_global_rect()) and board.position.y < dialog._panel.get_global_rect().position.y, "the sign hangs on the window: %s" % board)
-			dialog.set_title("A title that is much too long for any sign on this farm, really"); await wait(0.1)
+			dialog.set_title("This is your barn. Drag it where you want it, then tap Place."); await wait(0.1)
 			ok(dialog._sign.size.x <= dialog._panel.size.x and dialog._title.get_minimum_size().y <= dialog._title.size.y, "a long title gets a wider sign with smaller letters")
 			dialog.dismiss(); await wait(0.3)
 	finish()
