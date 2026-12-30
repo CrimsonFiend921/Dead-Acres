@@ -11,10 +11,10 @@ const FARM_SCENE := "res://scenes/farm.tscn"
 const FARM_HEIGHT := 1.255
 ## The words painted on the buttons: where, how large, and what is behind them.
 const TITLES: Dictionary[String, Array] = {
-	"Store": ["Store", Rect2(0.12, 0.66, 0.76, 0.2), 36, Color("9b5d38")],
-	"Invasion": ["Invasion", Rect2(0.12, 0.66, 0.76, 0.2), 36, Color("9b5d38")],
-	"Play": ["Play", Rect2(0.2, 0.33, 0.58, 0.38), 104, Color("f4ab22")],
-	"HighScore": ["High Score", Rect2(0.24, 0.2, 0.7, 0.6), 36, Color("5b3a25")],
+	"Store": ["Store", Rect2(0.13, 0.67, 0.74, 0.18), 36, Color("995a31")],
+	"Invasion": ["Invasion", Rect2(0.13, 0.67, 0.74, 0.18), 36, Color("995a31")],
+	"Play": ["Play", Rect2(0.24, 0.34, 0.52, 0.38), 104, Color("f0b02f")],
+	"HighScore": ["High Score", Rect2(0.26, 0.22, 0.65, 0.56), 36, Color("8b552f")],
 }
 ## With the phone on its side: where the farm starts in the wide backdrop, as a part
 ## of its width. The logo and the buttons are left of it.
@@ -23,7 +23,7 @@ const UPRIGHT := "res://assets/intro/backdrop.png"
 const WIDE_FARM := 0.557
 ## How much of the wide sky may be cut off.
 const WIDE_SKY := 0.1
-const BUTTONS_HEIGHT := 455.0
+const BUTTONS_HEIGHT := 480.0
 const LOGO_WIDTHS := Vector2(800, 1000)
 
 var _play_tween: Tween
