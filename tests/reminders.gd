@@ -18,7 +18,7 @@ func _initialize() -> void:
 	farm._settings_panel.open()
 	await wait(0.4)
 	await shot("r_settings")
-	await tap("Reminders on my phone: off")
+	await tap("Reminders on my phone")
 	ok(GameSettings.has_reminders(), "turned on")
 	GameSettings.set_reminders(false)
 	farm.notification(Node.NOTIFICATION_APPLICATION_PAUSED)

@@ -105,8 +105,8 @@ var _refresh_in := 0.0
 
 
 func _init() -> void:
-	var style := Stall.box(&"board")
-	style.set_content_margin_all(18)
+	var style := Stall.box(&"note")
+	style.set_content_margin_all(34)
 	add_theme_stylebox_override("panel", style)
 	mouse_filter = MOUSE_FILTER_STOP
 	hide()

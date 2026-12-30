@@ -39,7 +39,7 @@ func open(type: StringName, army: Army) -> void:
 func _make_cell(crop: StringName, is_found: bool) -> Control:
 	var cell := PanelContainer.new()
 	cell.custom_minimum_size = CELL
-	cell.add_theme_stylebox_override("panel", HudStyle.box(HudStyle.SELECTED if is_found else HudStyle.PANEL, HudStyle.BORDER, 4))
+	cell.add_theme_stylebox_override("panel", Stall.box(&"slip_gold" if is_found else &"slip_off", 4, 4))
 	var parts := VBoxContainer.new()
 	parts.alignment = BoxContainer.ALIGNMENT_CENTER
 	cell.add_child(parts)

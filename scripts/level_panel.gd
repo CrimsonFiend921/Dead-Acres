@@ -4,11 +4,14 @@ extends Dialog
 
 const PICTURE_SIZE := Vector2(130, 130)
 const COLUMNS := 3
+const RIBBON := Vector2(560, 130)
 const MOST_SHOWN := 9
 const BRAIN := preload("res://assets/sprites/ui/brain_icon.png")
 
 var _rank := HudStyle.label("", 44)
 var _news := HudStyle.label("", 38)
+var _ribbon := Control.new()
+var _ribbon_text := HudStyle.label("New in your game:", 38)
 var _grid := GridContainer.new()
 var _brains := HBoxContainer.new()
 var _brain_text := HudStyle.label("", 38)
@@ -18,8 +21,7 @@ var _next := HudStyle.paragraph("", 32, 700.0)
 
 
 func _init() -> void:
-	super("", "Hooray!")
-	rows.add_child(HudStyle.picture(preload("res://assets/sprites/menus/effect_levelup_starburst.png"), Vector2(420, 260)))
+	super("", "Hooray!", &"level")
 	rows.add_child(_rank)
 	_brains.alignment = BoxContainer.ALIGNMENT_CENTER
 	_brains.add_child(HudStyle.picture(BRAIN, Vector2(56, 56)))
@@ -27,6 +29,15 @@ func _init() -> void:
 	_brains.add_child(_coin)
 	_brains.add_child(_gold_text)
 	rows.add_child(_brains)
+	# The words of a new thing are on a ribbon.
+	_ribbon.custom_minimum_size = RIBBON
+	_ribbon.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_ribbon.draw.connect(func() -> void: _ribbon.draw_texture_rect(Stall.ART[&"ribbon"], Rect2(Vector2.ZERO, RIBBON), false))
+	_ribbon_text.size.x = RIBBON.x
+	_ribbon_text.position.y = RIBBON.y * 0.12
+	HudStyle.outline(_ribbon_text, 12)
+	_ribbon.add_child(_ribbon_text)
+	rows.add_child(_ribbon)
 	rows.add_child(_news)
 	_grid.columns = COLUMNS
 	_grid.size_flags_horizontal = SIZE_SHRINK_CENTER
@@ -120,6 +131,8 @@ func open(level: int, unlocked: Array[StringName]) -> void:
 	_news.text = "New in your game:" if not unlocked.is_empty() else "Your farm is the talk of the valley."
 	if not perk.is_empty():
 		_news.text = Perks.TEXTS[perk]
+	_ribbon.visible = _news.text == _ribbon_text.text
+	_news.visible = not _ribbon.visible
 	for old in _grid.get_children():
 		_grid.remove_child(old)
 		old.queue_free()

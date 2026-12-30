@@ -11,10 +11,11 @@
 [ext_resource type="Script" path="res://scripts/gold_counter.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/stat_bar.gd" id="10"]
 [ext_resource type="Texture2D" path="res://assets/sprites/hud/star.png" id="11"]
-[ext_resource type="Texture2D" path="res://assets/icons/energy.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hud/bolt.png" id="12"]
 [ext_resource type="Texture2D" path="res://assets/sprites/hud/brain.png" id="13"]
-[ext_resource type="Texture2D" path="res://assets/sprites/hud/bar_level.png" id="14"]
-[ext_resource type="Texture2D" path="res://assets/sprites/hud/bar_energy.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/sprites/stall/rail.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/sprites/stall/fill_green.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/sprites/stall/fill_orange.png" id="16"]
 
 [node name="Farm" type="Node2D"]
 script = ExtResource("1")
@@ -59,16 +60,16 @@ size_flags_stretch_ratio = 1.25
 script = ExtResource("10")
 frame = ExtResource("14")
 picture = ExtResource("11")
-color = Color(0.47, 0.74, 0.22, 1)
+fill = ExtResource("15")
 
 [node name="Energy" type="Control" parent="HUD/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 script = ExtResource("10")
-frame = ExtResource("15")
+frame = ExtResource("14")
 picture = ExtResource("12")
-color = Color(0.95, 0.66, 0.13, 1)
+fill = ExtResource("16")
 
 [node name="Gold" type="PanelContainer" parent="HUD/TopBar"]
 layout_mode = 2

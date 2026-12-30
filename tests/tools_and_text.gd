@@ -39,13 +39,13 @@ func _initialize() -> void:
 	# Larger text
 	farm._settings_panel.open()
 	await wait(0.3)
-	await tap("Larger text: off")
+	await tap("Larger text")
 	await wait(0.4)
 	farm = current_scene
 	ok(GameSettings.has_large_text() and farm._settings_panel.visible, "larger text, settings open again")
 	ok(farm.barn.stored() == farm.barn.capacity(), "farm kept")
 	await shot("a_large")
-	await tap("Larger text: on")
+	await tap("Larger text")
 	await wait(0.3)
 	ok(not GameSettings.has_large_text(), "normal text again")
 	finish()

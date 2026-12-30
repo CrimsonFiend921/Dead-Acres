@@ -16,7 +16,7 @@ const GOLD_WIDTH := 120.0
 const PERK_WIDTH := 400.0
 ## For a bonus beside something new.
 const SHARED_WIDTH := 210.0
-const TURN_SIZE := Vector2(250, 84)
+const TURN_SIZE := 104.0
 
 var _level := 1
 var _page := 0
@@ -24,8 +24,8 @@ var _next := 2
 var _progress := HudStyle.label("", 36)
 var _list := VBoxContainer.new()
 var _page_text := HudStyle.label("", 34)
-var _back := HudStyle.button("Back", TURN_SIZE, 34, HudStyle.CARD)
-var _turn := HudStyle.button("Next", TURN_SIZE, 34, HudStyle.CARD)
+var _back := HudStyle.icon_button(preload("res://assets/sprites/stall/round_back.png"), TURN_SIZE)
+var _turn := HudStyle.icon_button(preload("res://assets/sprites/stall/round_next.png"), TURN_SIZE)
 
 
 func _init() -> void:

@@ -20,7 +20,8 @@ func _init() -> void:
 	rows.add_child(_grid)
 
 
-func open(title: String, news: String, line: Array[Zombie], fighters: Array[Fighter], promoted: Array[Zombie]) -> void:
+func open(title: String, news: String, line: Array[Zombie], fighters: Array[Fighter], promoted: Array[Zombie], is_won := true) -> void:
+	set_look(&"victory" if is_won else &"defeat")
 	set_title(title)
 	_news.text = news
 	for old in _grid.get_children():

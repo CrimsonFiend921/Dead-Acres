@@ -15,19 +15,21 @@ const LARGE := 1.18
 const PRESSED_SCALE := 0.95
 ## Boxes with a border this wide are windows.
 const FRAME_WIDTH := 10
+const TALL_BUTTON := 106.0
+const SHORT_BUTTON := 240.0
 const PIECES: Dictionary[Color, StringName] = {CARD: &"slip_light", PANEL: &"slip", SELECTED: &"slip_gold"}
 ## What buttons in these colors are made of. The colored ones have white letters.
 const BUTTONS: Dictionary[Color, StringName] = {
-	CARD: &"plank_light", PANEL: &"plank_tan", SELECTED: &"plank_gold", GO: &"button_go", STOP: &"button"}
+	CARD: &"plank_light", PANEL: &"plank_light", SELECTED: &"plank_gold", GO: &"button_go", STOP: &"button"}
 const COIN := preload("res://assets/sprites/ui/gold_coin.png")
 
 
 ## A panel out of the pieces of the farm stand. A wide border makes it a window in a
-## frame, and the usual colors are boards of light, plain and golden wood.
+## frame of beams, and the usual colors are boards of light, plain and golden wood.
 static func box(fill: Color, border: Color, border_width: int) -> StyleBox:
 	var solid := Color(fill, 1.0)
 	if border_width >= FRAME_WIDTH:
-		return Stall.box(&"frame", border_width, border_width)
+		return Stall.box(&"window_small", border_width, border_width)
 	if not PIECES.has(solid):
 		return flat(fill, border, border_width)
 	var style := Stall.box(PIECES[solid], border_width, border_width)
@@ -150,6 +152,10 @@ static func squash(button: Control) -> void:
 static func style_button(button: Button, color: Color) -> void:
 	var piece := BUTTONS[color]
 	var is_colored := String(piece).begins_with("button")
+	# Nails would stretch on a tall button, and leave no room on a short one.
+	var room := button.custom_minimum_size
+	if (room.y > TALL_BUTTON or (room.x > 0.0 and room.x < SHORT_BUTTON)) and Stall.ART.has(piece + "_plain"):
+		piece += "_plain"
 	if is_colored:
 		Stall.whiten(button)
 	else:
@@ -157,6 +163,8 @@ static func style_button(button: Button, color: Color) -> void:
 	for style_name in ["normal", "hover", "pressed", "disabled"]:
 		var is_off: bool = style_name == "disabled"
 		var style := Stall.box(&"button_off" if is_off and is_colored else piece)
+		if color == PANEL:
+			style.modulate_color = Color(0.93, 0.88, 0.8)
 		if style_name == "pressed":
 			style.modulate_color = Color(0.86, 0.84, 0.82)
 		elif is_off and not is_colored:

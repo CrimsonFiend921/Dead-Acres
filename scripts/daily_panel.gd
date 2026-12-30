@@ -11,8 +11,7 @@ var _claim := HudStyle.button("Open today's present", Vector2(0, 112), 42)
 
 
 func _init() -> void:
-	super("Daily present", "Later")
-	rows.add_child(HudStyle.picture(preload("res://assets/sprites/ui/gift_box.png"), Vector2(170, 170)))
+	super("Daily present", "Later", &"present")
 	_grid.columns = 4
 	_grid.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_grid.add_theme_constant_override("h_separation", 14)
@@ -38,12 +37,12 @@ func _make_day(index: int, today: int) -> Control:
 	var card := PanelContainer.new()
 	card.custom_minimum_size = CARD
 	card.add_theme_stylebox_override("panel",
-		HudStyle.box(HudStyle.SELECTED if index == today else HudStyle.PANEL, HudStyle.BORDER, 5))
+		Stall.box(&"tile_today" if index == today else &"tile_past" if index < today else &"tile", 5, 5))
 	var parts := VBoxContainer.new()
 	parts.alignment = BoxContainer.ALIGNMENT_CENTER
 	parts.add_child(HudStyle.label("Day %d" % (index + 1), 30))
 	parts.add_child(HudStyle.picture(DailyReward.picture(present), Vector2(92, 92)))
 	parts.add_child(HudStyle.label("x%s" % HudStyle.number(present["amount"]), 32))
 	card.add_child(parts)
-	card.modulate.a = 0.4 if index < today else 1.0
+	parts.modulate.a = 0.5 if index < today else 1.0
 	return card

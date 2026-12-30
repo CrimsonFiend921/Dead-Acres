@@ -19,12 +19,12 @@ var _time := HudStyle.label("", 28)
 func _init(slot_size: Vector2) -> void:
 	custom_minimum_size = slot_size
 	focus_mode = FOCUS_NONE
-	HudStyle.style_button(self, HudStyle.CARD)
+	_show_place(&"slot_empty")
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_portrait.mouse_filter = MOUSE_FILTER_IGNORE
-	_portrait.position = Vector2(8, 8)
-	_portrait.size = slot_size - Vector2(16, 16)
+	_portrait.position = Vector2(12, 12)
+	_portrait.size = slot_size - Vector2(24, 24)
 	add_child(_portrait)
 	_mutation.position = Vector2(2, 2)
 	_meal.position = Vector2(slot_size.x - MARK_SIZE.x - 2, 2)
@@ -46,6 +46,7 @@ func show_zombie(shown: Zombie) -> void:
 	disabled = zombie == null
 	for mark: Control in [_portrait, _mutation, _meal, _job, _stars, _time]:
 		mark.visible = zombie != null
+	_show_place(&"slot_empty" if zombie == null else &"slot_out" if zombie.is_out() else &"slot")
 	if zombie == null:
 		return
 	_portrait.texture = ZombieTypes.portrait(zombie.type)
@@ -55,6 +56,15 @@ func show_zombie(shown: Zombie) -> void:
 	_stars.stars = zombie.rank()
 	_job.visible = zombie.is_helping and not zombie.is_out()
 	_time.text = PlotSign.brief_time(zombie.seconds_out()) if zombie.is_out() else ""
+
+
+## A little stall for the zombie: free, taken, or nailed shut while it rests.
+func _show_place(piece: StringName) -> void:
+	for style_name in ["normal", "hover", "pressed", "disabled"]:
+		var style := Stall.box(piece)
+		if style_name == "pressed":
+			style.modulate_color = Color(0.86, 0.84, 0.82)
+		add_theme_stylebox_override(style_name, style)
 
 
 static func _crop(id: StringName) -> Texture2D:

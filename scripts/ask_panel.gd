@@ -13,7 +13,7 @@ var _then := Callable()
 
 
 func _init() -> void:
-	super()
+	super("", "Close", &"small")
 	rows.add_child(_picture)
 	rows.add_child(_text)
 	rows.add_child(_action)

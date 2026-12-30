@@ -61,7 +61,7 @@ func _draw() -> void:
 	for index in MOST:
 		var slot := Rect2(Vector2(index * (SLOT.x + GAP), 0), SLOT)
 		var is_filled := index < zombies.size()
-		draw_style_box(HudStyle.box(HudStyle.SELECTED if is_filled else Color(HudStyle.PANEL, 0.7), HudStyle.BORDER, 5), slot)
+		draw_style_box(Stall.box(&"slot_chosen" if is_filled else &"slot_empty"), slot)
 		if is_filled and not (index == _dragged and _has_moved):
 			_draw_zombie(zombies[index], slot.position)
 		var corner := slot.position + Vector2(12, 34)

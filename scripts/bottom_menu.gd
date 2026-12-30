@@ -6,8 +6,8 @@ extends Control
 ## As wide as the stand gets, on a phone held upright and on one on its side.
 const WIDEST := 1080.0
 const WIDEST_SIDE := 1800.0
-## From the edge of the stand to what is in it, on a phone on its side.
-const SIDE_PADDING := 112.0
+## From the posts to what is in it, on a phone on its side.
+const SIDE_PADDING := 8.0
 ## Kept free above it, for the bars at the top.
 const HEADROOM := 250.0
 const SIDE_HEADROOM := 14.0
@@ -16,11 +16,8 @@ const GOLD_ROOM := 340.0
 const MIRROR_ROOM := Mirror.SIZE.x + 40.0
 const EDGE := 12.0
 ## Between the page and the stone base.
-const FOOT := 22.0
-const CLOSE_SIZE := 100.0
-## The middle of the Close button, on the end of the beam: from the right and from the top,
-## as parts of the height of the roof.
-const CLOSE_AT := Vector2(0.24, 0.4)
+const FOOT := 16.0
+const CLOSE_SIZE := 116.0
 const SLIDE_SECONDS := 0.2
 
 ## The menu to open as soon as the farm appears, or empty.
@@ -148,7 +145,7 @@ func _fit() -> void:
 		_stall.size.x = minf(free, WIDEST_SIDE)
 		# In the middle of the screen, unless something is in the way there.
 		_stall.position.x = clampf((screen.x - _stall.size.x) / 2.0, left, left + free - _stall.size.x)
-		room.x = _stall.size.x - SIDE_PADDING * 2.0
+		room.x = _stall.inner_width() - SIDE_PADDING * 2.0
 	else:
 		_stall.size.x = minf(screen.x, WIDEST)
 		_stall.position.x = (screen.x - _stall.size.x) / 2.0
@@ -170,7 +167,7 @@ func _fit() -> void:
 		page.position = _stall.position + Vector2(0, head)
 		page.size = Vector2(_stall.size.x, needed)
 	_close.size = Vector2.ONE * CLOSE_SIZE
-	_close.position = _stall.position + Vector2(_stall.size.x, _stall.roof_height() * CLOSE_AT.y) + Vector2(_stall.roof_height() * -CLOSE_AT.x, 0) - _close.size / 2.0
+	_close.position = _stall.position + _stall.close_spot() - _close.size / 2.0
 	_mirror.position = Vector2(_stall.position.x - Mirror.SIZE.x - 14.0, screen.y - Mirror.SIZE.y - 190.0) if _is_wide \
 			else _stall.position + Vector2(24, -Mirror.SIZE.y - 34.0)
 	_set_raised(_raised)
@@ -186,7 +183,7 @@ func _content(menu: StringName) -> Control:
 func _add_close_button() -> void:
 	var button := _close
 	button.name = "Close"
-	button.icon = preload("res://assets/sprites/ui/close.png")
+	button.icon = preload("res://assets/sprites/stall/round_close.png")
 	button.expand_icon = true
 	button.focus_mode = FOCUS_NONE
 	for style_name in ["normal", "hover", "pressed"]:

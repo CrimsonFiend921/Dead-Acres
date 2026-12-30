@@ -6,15 +6,15 @@ extends Button
 
 const CARD_SIZE := Vector2(296, 322)
 ## The plaque looks out from under the card this far.
-const PLAQUE_BELOW := 20.0
-const PICTURE_RECT := Rect2(42, 38, 212, 152)
-const NAME_RECT := Rect2(28, 192, 240, 50)
+const PLAQUE_BELOW := 22.0
+const PICTURE_RECT := Rect2(40, 38, 216, 150)
+const NAME_RECT := Rect2(30, 190, 236, 50)
 const NAME_SIZE := 34
 ## With a detail under the name both move up, and the picture gets lower.
 const LOW_PICTURE := 126.0
 const HIGH_NAME_TOP := 164.0
 const DETAIL_RECT := Rect2(28, 208, 240, 36)
-const PLAQUE := Vector2(212, 72)
+const PLAQUE := Vector2(208, 74)
 const NOTE_SIZE := 34
 const BRAINS := " brains"
 ## Notes about what the player has. "You have 3" and "2 grown" are such notes too.
@@ -182,7 +182,7 @@ func set_badge(count: int) -> void:
 
 func _dress() -> void:
 	var look := &"card_locked" if disabled else _look
-	var plaque := &"button_off" if disabled or _is_pale or _look == &"card_locked" else &"button_go" if _look == &"card_owned" else &"button"
+	var plaque := &"plate_locked" if disabled or _is_pale or _look == &"card_locked" else &"plate_owned" if _look == &"card_owned" else &"plate"
 	if _worn == look + plaque:
 		return
 	_worn = look + plaque
@@ -190,4 +190,7 @@ func _dress() -> void:
 		var style := Stall.box(&"card_chosen" if style_name in [&"pressed", &"hover_pressed"] else look, 0, 0)
 		style.expand_margin_bottom = -PLAQUE_BELOW
 		add_theme_stylebox_override(style_name, style)
-	_plaque.add_theme_stylebox_override("panel", Stall.box(plaque, 4, 4))
+	var plate := Stall.box(plaque, 4, 0)
+	# The hooks are at the top.
+	plate.content_margin_top = 12.0
+	_plaque.add_theme_stylebox_override("panel", plate)

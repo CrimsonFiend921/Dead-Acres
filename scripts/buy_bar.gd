@@ -42,6 +42,10 @@ func _init() -> void:
 	_buy.add_theme_constant_override("icon_max_width", 58)
 	_buy.add_theme_constant_override("h_separation", 6)
 	HudStyle.style_button(_buy, HudStyle.GO)
+	for style_name in ["normal", "hover", "pressed"]:
+		var paint := Stall.box(&"button_buy")
+		paint.modulate_color = (_buy.get_theme_stylebox(style_name) as StyleBoxTexture).modulate_color
+		_buy.add_theme_stylebox_override(style_name, paint)
 	for style_name in ["normal", "hover", "pressed", "disabled"]:
 		_buy.get_theme_stylebox(style_name).content_margin_right = 18.0
 	HudStyle.squash(_buy)

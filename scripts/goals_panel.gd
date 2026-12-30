@@ -302,11 +302,9 @@ func _make_bar(count: int, needed: int) -> Control:
 	bar.show_percentage = false
 	bar.mouse_filter = MOUSE_FILTER_IGNORE
 	var trough := HudStyle.flat(StatBar.TROUGH, HudStyle.BORDER, 4)
-	var fill := HudStyle.flat(HudStyle.GO, HudStyle.BORDER, 4)
-	for style: StyleBoxFlat in [trough, fill]:
-		style.set_corner_radius_all(20)
+	trough.set_corner_radius_all(20)
 	bar.add_theme_stylebox_override("background", trough)
-	bar.add_theme_stylebox_override("fill", fill)
+	bar.add_theme_stylebox_override("fill", Stall.box(&"fill_green"))
 	var text := HudStyle.label("%s / %s" % [HudStyle.number(count), HudStyle.number(needed)], 26)
 	HudStyle.outline(text, 10)
 	text.set_anchors_and_offsets_preset(PRESET_FULL_RECT)

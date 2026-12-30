@@ -32,6 +32,10 @@ const SIDE_TOP := 226.0
 const BOTTOM := 40.0
 const SIDE_BOTTOM := 24.0
 const GAP := 16
+const BADGE := preload("res://assets/sprites/stall/badge.png")
+const PANEL_PADDING := 58.0
+const SHUTTERS: Array[Texture2D] = [preload("res://assets/sprites/stall/shutter_left.png"), preload("res://assets/sprites/stall/shutter_right.png")]
+const FINGERS := preload("res://assets/sprites/stall/fingers.png")
 const PRESSED_SCALE := 0.9
 ## The pictures leave this part free for the wooden sign with the name.
 const TITLE_PART := Rect2(0.02, 0.765, 0.96, 0.235)
@@ -200,8 +204,9 @@ func show_reached_goals(count: int) -> void:
 
 func _add_panel() -> void:
 	var style := HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 10)
-	style.set_content_margin_all(48)
+	style.set_content_margin_all(PANEL_PADDING)
 	_panel.add_theme_stylebox_override("panel", style)
+	_panel.draw.connect(_draw_shutters)
 	var parts := VBoxContainer.new()
 	parts.add_theme_constant_override("separation", 24)
 	_panel.add_child(parts)
@@ -223,6 +228,18 @@ func _add_panel() -> void:
 	_panel.hide()
 
 
+## The shutters of the window stand open beside it, and somebody holds on to its sill.
+func _draw_shutters() -> void:
+	var room := _panel.size
+	var tall := room.y * 0.62
+	for side in 2:
+		var shutter: Texture2D = SHUTTERS[side]
+		var wide := tall * shutter.get_width() / shutter.get_height()
+		_panel.draw_texture_rect(shutter, Rect2(12.0 + 22.0 - wide if side == 0 else room.x - 34.0, room.y * 0.17, wide, tall), false)
+	for x: float in [130.0, room.x - 130.0 - FINGERS.get_width()]:
+		_panel.draw_texture(FINGERS, Vector2(x, room.y - 58.0))
+
+
 func _make_small(menu: StringName) -> Button:
 	var button := HudStyle.button(TITLES[menu], SMALL_SIZE, 34, HudStyle.CARD)
 	button.add_theme_font_size_override("font_size", HudStyle.fitting_size(TITLES[menu], 34, SMALL_SIZE.x - 88.0 - 2.0 * SMALL_MARGIN))
@@ -242,8 +259,11 @@ func _make_small(menu: StringName) -> Button:
 
 func _add_goals_mark(button: Control, at: Vector2) -> void:
 	var mark := HudStyle.label("", 38)
-	mark.add_theme_stylebox_override("normal", HudStyle.box(HudStyle.GO, HudStyle.TEXT, 5))
-	mark.custom_minimum_size = Vector2(62, 62)
+	var badge := StyleBoxTexture.new()
+	badge.texture = BADGE
+	mark.add_theme_stylebox_override("normal", badge)
+	HudStyle.outline(mark, 12)
+	mark.custom_minimum_size = Vector2(66, 66)
 	mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	mark.position = at
 	mark.hide()

@@ -32,7 +32,11 @@ func _initialize() -> void:
 	await click(at(Vector2i(4,1))); ok(farm.dog.finds == 1 and [farm.inventory.gold, farm.inventory.brains, farm.inventory._amounts] != before, farm._hint.text)
 	farm.dog.point_at(Vector2i(4,1)); farm._builder.add_plot(Vector2i(4,1)); farm._saver.save_soon(); ok(farm.dog.spot == Ground.NO_CELL and farm.dog.finds == 1, "spot built over")
 	await tap("Close") if false else null
-	farm._settings_panel.open(); await wait(0.3); await shot("s5_settings"); await tap("+"); farm._settings_panel.dismiss()
+	farm._settings_panel.open(); await wait(0.3); await shot("s5_settings"); 
+	var slider: Control = farm._settings_panel._sliders["Music"]
+	await click(slider.get_global_rect().get_center()); ok(GameSettings.volume("Music") == 50, "a tap in the middle of the slider: %d" % GameSettings.volume("Music"))
+	await click(slider.get_global_rect().get_center() + Vector2(slider.get_global_rect().size.x / 2.0 - 4.0, 0)); ok(GameSettings.volume("Music") == 100, "and at its end")
+	farm._settings_panel.dismiss()
 	farm._saver._is_save_due = true; farm._saver.save_now(); farm._go_home(); await frames(5)
 	await click(current_scene.get_node("Buttons/HighScore").get_global_rect().get_center()); await wait(0.4); ok(current_scene._records_panel.visible, "records"); await shot("s5_records")
 	current_scene._records_panel.dismiss()

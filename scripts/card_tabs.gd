@@ -213,6 +213,6 @@ func _make_button(tab: String) -> Button:
 	for color_name in ["font_color", "font_hover_color"]:
 		button.add_theme_color_override(color_name, HudStyle.CARD)
 	for style_name in ["normal", "hover", "pressed", "hover_pressed"]:
-		button.add_theme_stylebox_override(style_name, Stall.box(&"plank_light" if "pressed" in style_name else &"plank"))
+		button.add_theme_stylebox_override(style_name, Stall.box(&"tab_open" if "pressed" in style_name else &"tab"))
 	button.pressed.connect(show_tab.bind(tab))
 	return button

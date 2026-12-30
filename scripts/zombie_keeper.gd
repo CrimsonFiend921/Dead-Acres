@@ -418,7 +418,7 @@ func _end_invasion(battle: Invasion, is_won: bool, down: Array[Zombie], beaten: 
 		news = "The guards held out this time."
 	farm._earn_gold(gold)
 	news += _bury(down)
-	farm._results_panel.open("Victory!" if is_won else "Not this time", news, line, battle.zombies, promoted)
+	farm._results_panel.open("Victory!" if is_won else "Not this time", news, line, battle.zombies, promoted, is_won)
 	if is_won:
 		farm._hud.add_child(Confetti.new())
 		farm._gain_xp(farm._boosted_xp(Rival.xp(rival, wins, battle.rank)))
@@ -492,7 +492,7 @@ func _end_raid(battle: Raid, is_won: bool) -> void:
 		farm._earn_gold(gold)
 		news = "They ran home and dropped %d gold and a brain!" % gold
 		farm._hud.add_child(Confetti.new())
-	farm._results_panel.open("You defended your farm!" if is_won else "Not this time", news, battle.line, battle.zombies, promoted)
+	farm._results_panel.open("You defended your farm!" if is_won else "Not this time", news, battle.line, battle.zombies, promoted, is_won)
 	if is_won:
 		farm._gain_xp(farm._boosted_xp(Raid.xp(battle.rival, battle.wins)))
 

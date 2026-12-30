@@ -12,10 +12,15 @@ signal new_farm_wanted
 ## The text size changed, and this panel should open again after a reload.
 static var _is_reopening := false
 
-const STEP := 20
+const STEP := 10
+const ROUND_SIZE := 92.0
+const LESS := preload("res://assets/sprites/stall/round_less.png")
+const MORE := preload("res://assets/sprites/stall/round_more.png")
+const SWITCH_ON := preload("res://assets/sprites/stall/switch_on.png")
+const SWITCH_OFF := preload("res://assets/sprites/stall/switch_off.png")
 const NAMES: Dictionary[String, String] = {"Effects": "Sounds", "Music": "Music"}
 
-var _levels: Dictionary[String, Label] = {}
+var _sliders: Dictionary[String, VolumeSlider] = {}
 var _restart := HudStyle.button("", Vector2(370, 104), 32, HudStyle.STOP)
 var _new_farm := _make_switch("New farm with a bonus")
 var _vibration := _make_switch()
@@ -143,7 +148,7 @@ func _make_promo_code() -> Control:
 		_code.add_theme_color_override(color, HudStyle.TEXT)
 	_code.add_theme_color_override("font_placeholder_color", HudStyle.FADED_TEXT)
 	for state: String in ["normal", "focus"]:
-		_code.add_theme_stylebox_override(state, HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 4))
+		_code.add_theme_stylebox_override(state, Stall.box(&"field", 26, 10))
 	_code.text_submitted.connect(func(_text: String) -> void: _enter_code())
 	row.add_child(_code)
 	var use := HudStyle.button("Use", Vector2(184, 92), 38)
@@ -186,29 +191,33 @@ static func _make_switch(text := "") -> Button:
 
 func _make_volume(bus: String) -> Control:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 20)
+	row.add_theme_constant_override("separation", 12)
 	var title := HudStyle.label(NAMES[bus], 42)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	title.custom_minimum_size.x = 260
+	title.custom_minimum_size.x = 200
 	row.add_child(title)
+	var slider := VolumeSlider.new()
+	_sliders[bus] = slider
+	slider.moved.connect(_set_volume.bind(bus))
 	for step: int in [-STEP, STEP]:
-		var button := HudStyle.button("-" if step < 0 else "+", Vector2(130, 100), 56)
-		button.pressed.connect(func() -> void:
-			GameSettings.set_volume(bus, GameSettings.volume(bus) + step)
-			Sound.apply_volumes()
-			_show())
+		var button := HudStyle.icon_button(LESS if step < 0 else MORE, ROUND_SIZE)
+		HudStyle.squash(button)
+		button.pressed.connect(func() -> void: _set_volume(GameSettings.volume(bus) + step, bus))
 		row.add_child(button)
 		if step < 0:
-			_levels[bus] = HudStyle.label("", 42)
-			_levels[bus].custom_minimum_size.x = 170
-			row.add_child(_levels[bus])
+			row.add_child(slider)
 	return row
 
 
+func _set_volume(percent: int, bus: String) -> void:
+	GameSettings.set_volume(bus, percent)
+	Sound.apply_volumes()
+	_show()
+
+
 func _show() -> void:
-	for bus in _levels:
-		var volume := GameSettings.volume(bus)
-		_levels[bus].text = "Off" if volume == 0 else "%d%%" % volume
+	for bus in _sliders:
+		_sliders[bus].percent = GameSettings.volume(bus)
 	_show_switch(_vibration, "Vibration", GameSettings.vibrates())
 	_show_switch(_tutorials, "Tutorials", GameSettings.tutorials())
 	_show_switch(_reminders, "Reminders on my phone", GameSettings.has_reminders())
@@ -218,8 +227,14 @@ func _show() -> void:
 
 
 func _show_switch(button: Button, title: String, is_on: bool) -> void:
-	button.text = "%s: %s" % [title, "on" if is_on else "off"]
-	HudStyle.style_button(button, HudStyle.GO if is_on else HudStyle.PANEL)
+	button.text = title
+	button.icon = SWITCH_ON if is_on else SWITCH_OFF
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	button.add_theme_constant_override("icon_max_width", 104)
+	for style_name in ["normal", "hover", "pressed"]:
+		var style := button.get_theme_stylebox(style_name)
+		style.content_margin_left = 20
+		style.content_margin_right = 16
 
 
 ## This can't be undone, so it takes three taps.

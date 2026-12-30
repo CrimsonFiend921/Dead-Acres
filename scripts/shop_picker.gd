@@ -36,9 +36,9 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 	add_bar()
 	for style_name in ["normal", "hover", "pressed"]:
 		_packs.get_theme_stylebox(style_name).content_margin_right = 24
-	_packs.icon = preload("res://assets/sprites/ui/arrow.png")
+	_packs.icon = preload("res://assets/sprites/stall/round_next.png")
 	_packs.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_packs.add_theme_constant_override("icon_max_width", 34)
+	_packs.add_theme_constant_override("icon_max_width", 48)
 	bar.add_extra(_packs)
 	var seeds: Array[PictureCard] = []
 	for id in crops:

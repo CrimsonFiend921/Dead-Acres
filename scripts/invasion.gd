@@ -146,6 +146,8 @@ func _ready() -> void:
 			if _hint.text == greeting:
 				_hint.text = TAP_HINT).set_delay(TEAM_SECONDS)
 	var retreat := HudStyle.button("Retreat", Vector2(280, 96), 38, HudStyle.CARD)
+	retreat.icon = preload("res://assets/sprites/stall/round_stop.png")
+	retreat.add_theme_constant_override("icon_max_width", 64)
 	retreat.pressed.connect(retreat_now)
 	var speed := HudStyle.button("", Vector2(180, 96), 38, HudStyle.CARD)
 	speed.pressed.connect(func() -> void:
@@ -192,6 +194,8 @@ func _process(delta: float) -> void:
 
 func _show_speed(button: Button) -> void:
 	button.text = "%dx" % (FAST if is_fast else 1)
+	button.icon = preload("res://assets/sprites/stall/round_faster.png")
+	button.add_theme_constant_override("icon_max_width", 64)
 	HudStyle.style_button(button, HudStyle.SELECTED if is_fast else HudStyle.CARD)
 
 

@@ -7,6 +7,7 @@ signal chosen(person: StringName)
 const TITLES: Dictionary[StringName, String] = {&"man": "Man", &"woman": "Woman"}
 
 var _buttons: Dictionary[StringName, Button] = {}
+var _is_low := false
 
 
 ## `card` is the size of each card. A low one shows only the face.
@@ -14,6 +15,7 @@ func _init(card: Vector2) -> void:
 	alignment = ALIGNMENT_CENTER
 	add_theme_constant_override("separation", 20)
 	var is_low := card.y < 300.0
+	_is_low = is_low
 	for person in Outfit.PEOPLE:
 		var button := HudStyle.button(TITLES[person], card, 38, HudStyle.PANEL)
 		button.toggle_mode = true
@@ -44,7 +46,13 @@ func show_chosen(person: StringName) -> void:
 	for id in _buttons:
 		_buttons[id].set_pressed_no_signal(id == person)
 		for style: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
-			(_buttons[id].get_theme_stylebox(style) as StyleBoxTexture).texture = Stall.ART[&"plank_gold" if id == person else &"plank_tan"]
+			var piece := (&"plank_gold_plain" if id == person else &"plank_light_plain") if _is_low else &"tile_today" if id == person else &"tile"
+			var box: StyleBoxTexture = _buttons[id].get_theme_stylebox(style)
+			box.texture = Stall.ART[piece]
+			box.texture_margin_left = Stall.EDGES[piece].x
+			box.texture_margin_right = Stall.EDGES[piece].x
+			box.texture_margin_top = Stall.EDGES[piece].y
+			box.texture_margin_bottom = Stall.EDGES[piece].y
 
 
 func _picture(person: StringName, is_low: bool) -> Texture2D:

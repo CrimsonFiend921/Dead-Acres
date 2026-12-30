@@ -7,19 +7,21 @@ signal tapped
 
 const HEIGHT := 78.0
 const TROUGH := Color("5a3826")
-## The wood around the fill, and how round the fill is inside it.
-const WOOD := Vector2(12, 11)
-const ROUND := 20
+## The wood around the fill, at the sides and above and below.
+const WOOD := Vector2(20, 17)
 ## The bar starts under the picture, which is taller than the bar.
 const BAR_LEFT := 46.0
 const BAR_INSET := 5.0
 const PICTURE_SIZE := Vector2(84, 84)
+## The round ends of the fill keep their shape.
+const FILL_END := 18.0
 const FILL_SECONDS := 0.35
 const TEXT_SIZE := 34
 
 @export var frame: Texture2D
 @export var picture: Texture2D
-@export var color := Color.WHITE
+## What fills the bar.
+@export var fill: Texture2D
 
 ## How full the bar is, from 0 to 1.
 var _filled := 0.0:
@@ -84,9 +86,8 @@ func _draw() -> void:
 	# The picture covers the left end, so the fill counts from its right edge.
 	var hidden := PICTURE_SIZE.x - inside.position.x + 2.0
 	inside.size.x = hidden + (inside.size.x - hidden) * _filled
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = color
-	fill.set_corner_radius_all(ROUND)
-	fill.border_color = color.lightened(0.35)
-	fill.border_width_top = 6
-	draw_style_box(fill, inside)
+	var style := StyleBoxTexture.new()
+	style.texture = fill
+	style.texture_margin_left = FILL_END
+	style.texture_margin_right = FILL_END
+	draw_style_box(style, inside)
