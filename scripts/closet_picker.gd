@@ -11,9 +11,9 @@ signal tried_on(outfit: Outfit)
 ## Grey pictures, shown in the color of the clothes.
 const PICTURES: Dictionary[StringName, Texture2D] = {
 	&"hat": preload("res://assets/sprites/hats/farm_cap.png"),
-	&"shirt": preload("res://assets/standins/clothes/shirt.svg"),
-	&"overalls": preload("res://assets/standins/clothes/overalls.svg"),
-	&"tool": preload("res://assets/standins/clothes/fork.svg"),
+	&"shirt": preload("res://assets/sprites/clothes/shirt.png"),
+	&"overalls": preload("res://assets/sprites/clothes/overalls.png"),
+	&"tool": preload("res://assets/sprites/clothes/fork.png"),
 }
 
 var _cards: Dictionary[StringName, PictureCard] = {}
@@ -30,13 +30,24 @@ func _init() -> void:
 		for id in Outfit.of_kind(kind):
 			var about := Outfit.CLOTHES[id]
 			var card := PictureCard.new(about["title"], about.get("art", about.get("picture", PICTURES[kind])))
-			if about.has("color"):
+			if kind == &"tool":
+				card.paint_picture(_metal(about))
+			elif about.has("color"):
 				card.tint_picture(about["color"])
 				card.paint_picture(Outfit.fabric(id, PICTURES[kind].get_width() / 7.0))
 			make_choice(id, card)
 			_cards[id] = card
 			cards.append(card)
 		add_tab(Outfit.KINDS[kind], cards)
+
+
+## Only the metal of a tool has its color, not the handle.
+static func _metal(about: Dictionary) -> ShaderMaterial:
+	var painted := ShaderMaterial.new()
+	painted.shader = preload("res://assets/shaders/tool_metal.gdshader")
+	painted.set_shader_parameter("metal", about["color"])
+	painted.set_shader_parameter("rainbow", about.get("pattern", "") == "rainbow")
+	return painted
 
 
 func refresh(outfit: Outfit, inventory: Inventory) -> void:

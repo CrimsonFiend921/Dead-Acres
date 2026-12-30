@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvk0x06t2qpoi"
-path="res://.godot/imported/fork.svg-baec76ea8a2d41b8bd565c7fed4a917b.ctex"
+uid="uid://br6aq7u5v1po5"
+path="res://.godot/imported/shirt.png-01c5ff3e58c2dab556952b57f1204e63.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/standins/clothes/fork.svg"
-dest_files=["res://.godot/imported/fork.svg-baec76ea8a2d41b8bd565c7fed4a917b.ctex"]
+source_file="res://assets/sprites/clothes/shirt.png"
+dest_files=["res://.godot/imported/shirt.png-01c5ff3e58c2dab556952b57f1204e63.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

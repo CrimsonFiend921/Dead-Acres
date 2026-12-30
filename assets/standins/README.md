@@ -19,7 +19,6 @@ larger with the same proportions. Then remove its line here.
 | `../sprites/terrain/{rich,golden}_plot_{dry,empty,wet}.png` | 283 x 147, or larger like all `dirt_plot_*.png` | Rich and golden soil before plowing, plowed and watered: the first soil in other colors |
 | `../sprites/buildings/{well,kitchen,greenhouse,sentry_fence}_{2,3}.png` | Like the first picture of each, or larger | The upgraded buildings: the first picture with blue or gold paint and a sign with stars. The game shows them as wide as the first one |
 | `../intro/backdrop_wide.png` | As it is | The title screen on its side |
-| `clothes/shirt.svg`, `overalls.svg`, `fork.svg` | 320 x 320 | Closet cards, in white and grey. The game colors them |
 
 Clothes drawn as full farmer pictures, one set for each outfit, would look
 better than coloring. Draw them over the farmers in long johns, in the same 7 poses.
