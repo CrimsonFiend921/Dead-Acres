@@ -20,6 +20,8 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 		"grass": Color("86bb62"), "patch": Color("7bb05a"), "tuft": Color("4f8446"), "path": Color("b48bb0")},
 	&"bristle": {"sky": [Color("f2925c"), Color("ffe2a0")], "hills": [Color("c4804e"), Color("b06c42")],
 		"grass": Color("dcb263"), "patch": Color("d0a355"), "tuft": Color("a67c38"), "path": Color("a9713f")},
+	&"brack": {"sky": [Color("7fb8b0"), Color("e0ecc0")], "hills": [Color("5f8a62"), Color("4f7a5a")],
+		"grass": Color("7f9a52"), "patch": Color("6f8c4c"), "tuft": Color("4a6b38"), "path": Color("8a7a4a")},
 }
 
 const HOUSE := preload("res://assets/sprites/buildings/farmhouse.png")
@@ -34,6 +36,7 @@ const ROCK := preload("res://assets/sprites/decorations/rock.png")
 const DEAD_TREE := preload("res://assets/sprites/decorations/dead_spooky_tree.png")
 const HAY := preload("res://assets/sprites/decorations/hay_bale.png")
 const PUMPKIN := preload("res://assets/sprites/crops/pumpkin_mature.png")
+const POND := preload("res://assets/sprites/decorations/frog_pond.png")
 const CORN := preload("res://assets/sprites/crops/corn_mature.png")
 
 
@@ -85,6 +88,8 @@ func _draw() -> void:
 			_furnish_orchard(ground)
 		&"bristle":
 			_furnish_ranch(ground)
+		&"brack":
+			_furnish_swamp(ground)
 		_:
 			_furnish_farm(ground)
 
@@ -137,6 +142,19 @@ func _furnish_ranch(ground: float) -> void:
 	_stand(DEAD_TREE, Vector2(size.x - 90, front + 60), 2.6)
 	for i in _across(180):
 		_stand(HAY if i % 2 == 0 else ROCK, Vector2(90 + i * 180, front + 110 + i % 2 * 40), 1.6)
+
+
+func _furnish_swamp(ground: float) -> void:
+	for i in _across(170) / 2 + 1:
+		_stand(DEAD_TREE, Vector2(70 + i * 170, ground + 30 + i % 2 * 40), 2.4 + i % 2 * 0.6)
+	for x in range(0, int(size.x * 0.5), 200):
+		_stand(FENCE, Vector2(x + 90, ground + 96), 1.9)
+	_stand(HOUSE, Vector2(size.x * 0.78, ground + 130), 3.2)
+	_stand(POND, Vector2(size.x * 0.46, ground + 190), 1.9)
+	var front := size.y - 250.0
+	_stand(POND, Vector2(size.x - 130, front + 70), 1.8)
+	for i in _across(180):
+		_stand(BUSH if i % 2 == 0 else ROCK, Vector2(90 + i * 180, front + 110 + i % 2 * 40), 1.6)
 
 
 ## How many things fit side by side at this distance, up to the one in the corner.

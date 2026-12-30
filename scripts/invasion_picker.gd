@@ -7,7 +7,7 @@ signal teams_pressed
 
 ## Fewer zombies than this never leave the farm.
 const FEWEST := 3
-const FARM_SIZE := Vector2(244, 92)
+const FARM_SIZE := Vector2(192, 92)
 const SLOT_SIZE := Vector2(116, 120)
 const GO_SIZE := Vector2(640, 104)
 const TEAMS_SIZE := Vector2(300, 104)
@@ -40,7 +40,7 @@ func _init() -> void:
 	add_theme_constant_override("separation", 14)
 	var farms := HBoxContainer.new()
 	farms.alignment = BoxContainer.ALIGNMENT_CENTER
-	farms.add_theme_constant_override("separation", 14)
+	farms.add_theme_constant_override("separation", 12)
 	for id: StringName in Rival.ALL.keys() + [EndlessInvasion.ID]:
 		var farm := HudStyle.button("", FARM_SIZE, 30, HudStyle.CARD)
 		farm.pressed.connect(func() -> void:
@@ -114,14 +114,18 @@ func _show() -> void:
 	for id in _farms:
 		var is_endless := id == EndlessInvasion.ID
 		var missing := EndlessInvasion.wins_missing(_records) if is_endless else Rival.wins_missing(id, _records)
-		var before: StringName = Rival.ALL.keys()[-1] if is_endless else Rival.before(id)
+		var before: StringName = EndlessInvasion.AFTER if is_endless else Rival.before(id)
 		_farms[id].text = ("Endless" if is_endless else Rival.ALL[id]["short"]) if missing == 0 else "Win %d more at\n%s" % [
 			missing, Rival.ALL[before]["short"]]
 		# A farm further on says what it takes once the one before is open.
 		if missing > 0 and not Rival.is_open(before, _records):
 			_farms[id].text = "???"
+		if not is_endless and Rewards.level < Rival.level_of(id):
+			missing = 1
+			_farms[id].text = "Level %d" % Rival.level_of(id)
 		_farms[id].disabled = missing > 0
-		_farms[id].add_theme_font_size_override("font_size", 30 if missing == 0 else 25)
+		var longest: String = Array(_farms[id].text.split("\n")).reduce(func(a: String, b: String) -> String: return a if a.length() > b.length() else b)
+		_farms[id].add_theme_font_size_override("font_size", HudStyle.fitting_size(longest, 30 if missing == 0 else 25, FARM_SIZE.x - 24.0))
 		HudStyle.style_button(_farms[id], HudStyle.SELECTED if id == rival else HudStyle.CARD)
 	if rival == EndlessInvasion.ID:
 		var best := _records.count(&"best_wave")
@@ -131,6 +135,8 @@ func _show() -> void:
 	var left := brain_days.left()
 	_about.text += "\n" + ("Brains come back tomorrow." if left == 0 else "Brains for one more win today." if left == 1
 		else "Brains for %d more wins today." % left)
+	if Rival.ALL.has(rival) and Rival.ALL[rival].has("twist"):
+		_about.text += "\n" + Rival.ALL[rival]["twist"]
 	_rank.visible = Rival.open_rank(rival, _records) > 0
 	_rank.text = "Rank %d" % _records.rank_at(rival)
 	HudStyle.style_button(_rank, HudStyle.SELECTED if _records.rank_at(rival) > 0 else HudStyle.CARD)

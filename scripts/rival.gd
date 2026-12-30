@@ -3,7 +3,8 @@ extends RefCounted
 ## The neighbors that zombies invade. Each farm gets better guarded after every
 ## win on it. All starting values, to tune by playing.
 
-## `needs` wins on the farm before it open the next one. `hands` guard it at
+## `needs` wins on the farm before it open the next one, and the player needs its level in Unlocks.
+## `shields` hold off what is thrown, except from those who throw themselves. `hands` guard it at
 ## first, and `power` makes them stronger than the first farm's. Every
 ## `thrower_every`th stays back and throws tomatoes. They wear what is `worn` there. The `boss` comes out last.
 const ALL: Dictionary[StringName, Dictionary] = {
@@ -20,6 +21,12 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"worn": [&"shirt_black", &"overalls_red"], "gold": 260, "gold_step": 35, "brains": 3, "xp": 70,
 		"boss": {"title": "Baron Bristle", "health": 9.0, "damage": 2.4, "speed": 0.7, "pause": 1.8,
 			"reach": 1.4, "splash": 1.8, "worn": [&"hat_top", &"shirt_black", &"overalls_gold"]}},
+	&"brack": {"title": "Captain Brack's swamp", "short": "Captain Brack",
+		"needs": 3, "hands": 6, "most_hands": 12, "power": 2.9, "thrower_every": 4, "shields": true,
+		"twist": "Their shields stop most of what is thrown from afar.",
+		"worn": [&"shirt_stripes", &"overalls_green"], "gold": 500, "gold_step": 45, "brains": 3, "xp": 130,
+		"boss": {"title": "Captain Brack", "health": 8.0, "damage": 1.9, "speed": 0.8, "pause": 1.6,
+			"reach": 1.6, "splash": 1.6, "worn": [&"hat_cap", &"shirt_stripes", &"overalls_brown"]}},
 }
 const FIRST := &"pete"
 
@@ -47,7 +54,11 @@ static func before(id: StringName) -> StringName:
 
 
 static func is_open(id: StringName, records: Records) -> bool:
-	return wins_missing(id, records) == 0
+	return wins_missing(id, records) == 0 and Rewards.level >= level_of(id)
+
+
+static func level_of(id: StringName) -> int:
+	return Unlocks.level_of(id)
 
 
 ## How many more wins on the farm before it open this one.

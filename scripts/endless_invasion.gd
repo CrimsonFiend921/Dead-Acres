@@ -6,6 +6,7 @@ extends Invasion
 const ID := &"endless"
 ## Opens after this many wins at the last neighbor's.
 const NEEDS := 1
+const AFTER := &"bristle"
 ## The guards of the first wave, and one more every so many waves.
 const FIRST_GUARDS := 3
 const MORE_EVERY := 2
@@ -18,6 +19,8 @@ const DAMAGE_GROWTH := 1.06
 const GUARD_SECONDS := 1.2
 ## The owner of a farm leads every fifth wave.
 const BOSS_EVERY := 5
+## Whose guards come, in turns.
+const FARMS: Array[StringName] = [&"pete", &"plum", &"bristle"]
 const BOSSES: Array[StringName] = [&"plum", &"bristle"]
 ## The part of their health that zombies get back between two waves.
 const REST := 0.25
@@ -53,7 +56,7 @@ static func is_open(records: Records) -> bool:
 
 
 static func wins_missing(records: Records) -> int:
-	return maxi(0, NEEDS - records.wins_at(Rival.ALL.keys()[-1]))
+	return maxi(0, NEEDS - records.wins_at(AFTER))
 
 
 @warning_ignore("integer_division")
@@ -126,7 +129,7 @@ func _clear() -> void:
 			fighter.rest(REST)
 			fighter.waits_at = GROUND.x * WAITING_PLACE
 	@warning_ignore("integer_division")
-	_show_yard(Rival.ALL.keys()[(wave - 1) / BOSS_EVERY % Rival.ALL.size()])
+	_show_yard(FARMS[(wave - 1) / BOSS_EVERY % FARMS.size()])
 	_hint.text = "Wave %d is coming!" % wave
 	_hand_in = REST_SECONDS
 	_show_counts()

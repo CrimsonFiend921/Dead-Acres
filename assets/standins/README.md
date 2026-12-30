@@ -12,6 +12,7 @@ larger with the same proportions. Then remove its line here.
 | `../sprites/crops/{beet,ghost_pepper}_*.png` | Like `garlic_*` and `chili_*` | Garlic and chili in other colors |
 | `../sprites/dishes/{beet_burger,ghost_curry}.png` | 256 x 256 | The bread with beet slices, and the chili bowl in pale blue |
 | `../sprites/decorations/garden_gnome.png` | About 210 x 330 | The garden gnome that zombies find on errands |
+| `../sprites/effects/barrel_lid.png` | About 180 x 200 | The shield of Captain Brack's guards |
 | `../sprites/zombies/{sprig,rooty,cobb,beamer}_*.png` | About 260 x 240 | Poses made from one picture each. Good enough to keep |
 | `../icons/upgrade.png` | 256 x 256 | The Upgrade button: the game's own piece of land with a green arrow |
 | `../sprites/hud/upgrade_{boots,gloves,rake,tank,graves}.png` | 240 x 240 | Upgrades of the farmer and the zombies in the Upgrade menu |
@@ -28,6 +29,7 @@ Drawn by code, so there is no file yet:
 | Where | Size to make | Shows |
 | --- | --- | --- |
 | `scripts/rival_yard.gd` | 2400 x 1350, see `../backdrops/README.md` | The three neighbors' farms for a phone on its side |
+| `scripts/rival_yard.gd` | 2160 x 4800 and 2400 x 1350 | Captain Brack's swamp, `yard_brack.webp` and `yard_brack_wide.webp` |
 | Mutated zombies, `scripts/farm_zombie.gd` | Like `../sprites/zombies/*.png` | Now each zombie is tinted and wears the crop on its head |
 
 The woman's `joy_1` is not used, because her fork changes hands.

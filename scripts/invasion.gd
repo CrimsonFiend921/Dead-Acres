@@ -31,6 +31,8 @@ const CHARGE := 1.6
 const BURST := 1.5
 const POUND := 1.2
 const STORM := 1.0
+## Where a guard holds the shield, from its feet, for one who looks to the right.
+const SHIELD_AT := Vector2(26, -62)
 const TAP_HINT := "Tap zombies that dream of brains or have a bolt!"
 ## How long the battle greets a team before it says what to do.
 const TEAM_SECONDS := 4.0
@@ -288,8 +290,12 @@ func _make_guard(index: int) -> Fighter:
 
 
 func _dressed_guard(stats: Dictionary, index: int, is_boss: bool) -> Fighter:
-	return Fighter.boss(stats, Rival.ALL[rival]["boss"]) if is_boss else Fighter.farmhand(
-		stats, Rival.is_thrower(rival, index), Rival.ALL[rival]["worn"], Outfit.PEOPLE[index % 2])
+	var is_thrower := not is_boss and Rival.is_thrower(rival, index)
+	var guard := Fighter.boss(stats, Rival.ALL[rival]["boss"]) if is_boss else Fighter.farmhand(
+		stats, is_thrower, Rival.ALL[rival]["worn"], Outfit.PEOPLE[index % 2])
+	if Rival.ALL[rival].has("shields") and not is_thrower:
+		guard.take_shield(SHIELD_AT * (1.5 if is_boss else 1.0))
+	return guard
 
 
 func _clear() -> void:
@@ -307,7 +313,7 @@ func _add(fighter: Fighter, side: Array[Fighter], x: float) -> void:
 
 
 func _hit(target: Fighter, by: Fighter) -> void:
-	if by.reach > 2.0:
+	if by.is_far_off():
 		_throw(by, target)
 		if by.zombie and by.zombie.type == &"cobb":
 			var others: Array[Fighter] = hands.filter(func(hand: Fighter) -> bool:
@@ -341,7 +347,7 @@ func _throw(by: Fighter, target: Fighter) -> void:
 func _land(by: Fighter, target: Fighter) -> void:
 	var was_down := target.is_down
 	var ambush := AMBUSH if by.zombie and by.zombie.type == &"rooty" and target.health == target.most_health else 1.0
-	by.dealt += target.take_damage(by.damage * ambush * randf_range(1.0 - LUCK, 1.0 + LUCK))
+	by.dealt += target.take_damage(by.damage * ambush * randf_range(1.0 - LUCK, 1.0 + LUCK), by.is_far_off())
 	if by.zombie and target.is_down and not was_down:
 		Sound.buzz()
 	Sound.play("fall" if target.is_down and not was_down else "hit", 0.15)
@@ -452,7 +458,7 @@ func use_move(by: Fighter) -> void:
 
 func _hurt_all(by: Fighter, targets: Array[Fighter], strength: float) -> void:
 	for target in targets:
-		by.dealt += target.take_damage(by.damage * strength)
+		by.dealt += target.take_damage(by.damage * strength, by.is_far_off())
 		_flash(target.position + Vector2(0, -90))
 
 

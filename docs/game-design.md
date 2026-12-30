@@ -475,6 +475,7 @@ owns always work, and farms from before 0.57.0 keep all that they had reached.
 | 44, 58 | Better kitchen, best kitchen |
 | 46 | Beet |
 | 60 | Zombie errands |
+| 50 | Captain Brack's swamp |
 | 46, 62 | Better greenhouse, best greenhouse |
 | 48, 66 | Better sentry, best sentry |
 | 70 | Ghost pepper |
@@ -538,7 +539,7 @@ its price on top of the crop itself (`GOLDEN_CHANCE` and `GOLDEN_PRICE` in
 
 ### Invasion maps
 
-Three, set in `scripts/rival.gd`. Each farm gets better guarded with every win on
+Four, set in `scripts/rival.gd`. Each farm gets better guarded with every win on
 it, up to 20 wins. Each win adds 14% to the guards' health and 9% to their damage.
 Every two wins or so bring one more guard.
 
@@ -547,9 +548,13 @@ Every two wins or so bring one more guard.
 | Old Pete's farm | Start | 3 to 10 | 1x | 60, +20 per win | 1 | 15 |
 | Grandpa Plum's orchard | 3 wins at Old Pete's | 5 to 11, half throw tomatoes | 1.65x | 140, +25 per win | 2 | 35 |
 | Baron Bristle's ranch | 3 wins at Grandpa Plum's | 6 to 12 | 1.75x | 260, +35 per win | 3 | 70 |
+| Captain Brack's swamp | 3 wins at Baron Bristle's and level 50 | 6 to 12 | 2.9x | 500, +45 per win | 3 | 130 |
 
 Grandpa Plum comes out last, throws pumpkins and has 5 times a guard's health.
-Baron Bristle hits everyone close by and has 9 times the health.
+Baron Bristle hits everyone close by and has 9 times the health. Captain Brack has 8 times
+the health, and everyone there except the throwers holds a shield: only 35% of the harm from
+Corny, Cobb and their special moves gets past it. In simulated battles at level 50 a mixed
+army beats the farm after 20 wins, and one full of throwers doesn't.
 
 Old Pete's farm in numbers:
 

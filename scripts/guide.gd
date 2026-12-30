@@ -40,6 +40,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"challenges": "Three small challenges are waiting here every day. Finish all of them for a bonus. New ones come at midnight.",
 	&"crop_of_day": "Every day one crop sells for twice as much. Look for the x2 in your seeds, and for the price in your barn.",
 	&"brain_days": "The first three wins of a day bring brains. After that you still win gold and XP. Brains come back at midnight.",
+	&"shields": "Captain Brack's swamp is open! The guards there hold shields, which stop most of what is thrown from afar. Send zombies who fight up close.",
 	&"ranks": "You beat this neighbor so often that you can raise the rank now. Tap Rank in the Invasion menu for stronger guards and more loot.",
 	&"teams": "Some zombies are stronger together. Send a whole team, and everyone in the line gets its bonus. Tap a team to put it first.",
 	&"errands": "New: zombies who have nothing to do can run errands. They leave for 8 hours and bring back gold, seeds or something rare. Zombies with more stars bring more.",

@@ -20,6 +20,10 @@ const ANGER := 1.6
 ## Seconds of fighting until a zombie can use its special move.
 const CHARGE_SECONDS := 9.0
 const SHIELD := 0.5
+## The part of thrown things that gets past a shield.
+const PAST_SHIELD := 0.35
+const SHIELD_PICTURE := preload("res://assets/sprites/effects/barrel_lid.png")
+const SHIELD_WIDTH := 76.0
 const SLEEP_TINT := Color(0.8, 0.65, 1.0)
 
 var health := 1.0
@@ -35,6 +39,8 @@ var is_focused := false
 ## The zombie of the army behind this fighter, or null for a farmhand.
 var zombie: Zombie
 var is_thrower := false
+## Holds a shield against what is thrown.
+var has_shield := false
 ## What a farmhand with a long reach throws.
 var thrown := &"tomato"
 ## Only for a boss: the name, and how far hits splash, in tiles.
@@ -152,8 +158,23 @@ func _dress(worn: Array) -> void:
 	clothes.wear(outfit)
 
 
+## The lid of a barrel in front of a guard.
+func take_shield(at: Vector2) -> void:
+	has_shield = true
+	var lid := Sprite2D.new()
+	lid.texture = SHIELD_PICTURE
+	lid.scale = Vector2.ONE * SHIELD_WIDTH / SHIELD_PICTURE.get_width() / _size
+	lid.position = at / _size
+	_sprite.add_child(lid)
+
+
 func is_dreaming() -> bool:
 	return dream > 0.0
+
+
+## Whether it throws things rather than hitting by hand.
+func is_far_off() -> bool:
+	return reach > 2.0
 
 
 func is_charged() -> bool:
@@ -228,9 +249,11 @@ func wake() -> void:
 
 
 ## Returns how much health that cost.
-func take_damage(amount: float) -> float:
+func take_damage(amount: float, is_thrown := false) -> float:
 	if is_down:
 		return 0.0
+	if is_thrown and has_shield:
+		amount *= PAST_SHIELD
 	amount *= armor * (SHIELD if shield > 0.0 else 1.0)
 	var lost := minf(amount, health)
 	health -= amount

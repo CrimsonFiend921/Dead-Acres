@@ -728,6 +728,8 @@ func _follow_daylight() -> void:
 		_guide.suggest(&"soil")
 	if experience.level >= Unlocks.level_of(Errands.ID) and not army.zombies.is_empty():
 		_guide.suggest(Errands.ID)
+	if Rival.is_open(&"brack", records):
+		_guide.suggest(&"shields")
 	if experience.level >= Unlocks.level_of(ZombieTypes.FARMHAND):
 		_guide.suggest(ZombieTypes.FARMHAND)
 	if experience.level >= Unlocks.level_of(&"sprig"):
