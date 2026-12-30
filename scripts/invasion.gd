@@ -293,8 +293,13 @@ func _make_guard(index: int) -> Fighter:
 
 func _dressed_guard(stats: Dictionary, index: int, is_boss: bool, throws: bool) -> Fighter:
 	var is_thrower := not is_boss and throws
-	var guard := Fighter.boss(stats, Rival.ALL[rival]["boss"]) if is_boss else Fighter.farmhand(
-		stats, is_thrower, Rival.ALL[rival]["worn"], Outfit.PEOPLE[index % 2])
+	var guard: Fighter
+	if is_boss:
+		guard = Fighter.boss(stats, Rival.ALL[rival]["boss"])
+	elif not is_thrower and index % 2 == 0:
+		guard = Fighter.bucket_guard(stats)
+	else:
+		guard = Fighter.farmhand(stats, is_thrower, Rival.ALL[rival]["worn"], Outfit.PEOPLE[index % 2])
 	if Rival.ALL[rival].has("shields") and not is_thrower:
 		guard.take_shield(SHIELD_AT * (1.5 if is_boss else 1.0))
 	return guard

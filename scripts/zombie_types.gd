@@ -111,6 +111,10 @@ const CROP_HATS: Dictionary[StringName, Dictionary] = {
 		"front": preload("res://assets/sprites/hats/crop_eggplant_front.png"), "seat": Vector2(186, 222), "size": 0.95},
 	&"garlic": {"art": preload("res://assets/sprites/hats/crop_garlic.png"),
 		"front": preload("res://assets/sprites/hats/crop_garlic_front.png"), "seat": Vector2(180, 210), "size": 0.95},
+	&"beet": {"art": preload("res://assets/sprites/hats/crop_beet.png"),
+		"front": preload("res://assets/sprites/hats/crop_beet_front.png"), "seat": Vector2(195, 270), "size": 0.95},
+	&"ghost_pepper": {"art": preload("res://assets/sprites/hats/crop_ghost_pepper.png"),
+		"front": preload("res://assets/sprites/hats/crop_ghost_pepper_front.png"), "seat": Vector2(230, 206), "size": 0.95},
 }
 ## How likely a crop beside the grave changes a zombie.
 const MUTATION_CHANCE := 0.5

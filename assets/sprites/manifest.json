@@ -533,6 +533,31 @@
       ],
       "fps": 6,
       "loop": false
+    },
+    "guard_idle": {
+      "frames": [
+        "farmer/guard_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "guard_walk": {
+      "frames": [
+        "farmer/guard_walk_1.png",
+        "farmer/guard_walk_2.png",
+        "farmer/guard_walk_3.png",
+        "farmer/guard_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "guard_jab": {
+      "frames": [
+        "farmer/guard_jab_1.png",
+        "farmer/guard_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
     }
   },
   "crop_stages": {
@@ -2219,6 +2244,91 @@
       "width": 128,
       "height": 190,
       "category": "zombies"
+    },
+    "farmer/guard_idle.png": {
+      "width": 238,
+      "height": 338,
+      "category": "farmer"
+    },
+    "farmer/guard_walk_1.png": {
+      "width": 297,
+      "height": 327,
+      "category": "farmer"
+    },
+    "farmer/guard_walk_2.png": {
+      "width": 298,
+      "height": 332,
+      "category": "farmer"
+    },
+    "farmer/guard_walk_3.png": {
+      "width": 299,
+      "height": 325,
+      "category": "farmer"
+    },
+    "farmer/guard_walk_4.png": {
+      "width": 299,
+      "height": 331,
+      "category": "farmer"
+    },
+    "farmer/guard_jab_1.png": {
+      "width": 304,
+      "height": 322,
+      "category": "farmer"
+    },
+    "farmer/guard_jab_2.png": {
+      "width": 380,
+      "height": 315,
+      "category": "farmer"
+    },
+    "crops/beet_seed_packet.png": {
+      "width": 159,
+      "height": 190,
+      "category": "crops"
+    },
+    "crops/beet_sprout.png": {
+      "width": 218,
+      "height": 176,
+      "category": "crops"
+    },
+    "crops/beet_mid.png": {
+      "width": 228,
+      "height": 249,
+      "category": "crops"
+    },
+    "crops/beet_mature.png": {
+      "width": 223,
+      "height": 296,
+      "category": "crops"
+    },
+    "crops/beet_harvested.png": {
+      "width": 148,
+      "height": 216,
+      "category": "crops"
+    },
+    "crops/ghost_pepper_seed_packet.png": {
+      "width": 160,
+      "height": 190,
+      "category": "crops"
+    },
+    "crops/ghost_pepper_sprout.png": {
+      "width": 209,
+      "height": 199,
+      "category": "crops"
+    },
+    "crops/ghost_pepper_mid.png": {
+      "width": 253,
+      "height": 283,
+      "category": "crops"
+    },
+    "crops/ghost_pepper_mature.png": {
+      "width": 252,
+      "height": 296,
+      "category": "crops"
+    },
+    "crops/ghost_pepper_harvested.png": {
+      "width": 216,
+      "height": 209,
+      "category": "crops"
     }
   },
   "feet": {
@@ -2781,6 +2891,34 @@
     "zombies/wisp_emerge_2.png": [
       76.1,
       154
+    ],
+    "farmer/guard_idle.png": [
+      97,
+      335
+    ],
+    "farmer/guard_walk_1.png": [
+      110,
+      324
+    ],
+    "farmer/guard_walk_2.png": [
+      110,
+      329
+    ],
+    "farmer/guard_walk_3.png": [
+      110,
+      322
+    ],
+    "farmer/guard_walk_4.png": [
+      104,
+      328
+    ],
+    "farmer/guard_jab_1.png": [
+      100,
+      319
+    ],
+    "farmer/guard_jab_2.png": [
+      100,
+      312
     ]
   }
 }

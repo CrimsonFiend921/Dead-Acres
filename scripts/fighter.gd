@@ -141,6 +141,11 @@ static func farmhand(stats: Dictionary, throws: bool, worn: Array, who: StringNa
 	return fighter
 
 
+## The neighbor with a bucket on the head, who helps on every farm.
+static func bucket_guard(stats: Dictionary) -> Fighter:
+	return Fighter.new("guard", 1.3, stats)
+
+
 ## The owner of the farm: larger, with a hat and a name.
 static func boss(stats: Dictionary, about: Dictionary) -> Fighter:
 	var fighter := Fighter.new("man", 2.0, stats)

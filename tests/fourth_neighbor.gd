@@ -28,6 +28,7 @@ func _initialize() -> void:
 	ok(battle != null and battle.rival == &"brack", "the battle starts")
 	while battle.hands.size() < 4: battle._send_hand()
 	ok(battle.hands.map(func(f: Fighter) -> bool: return f.has_shield) == [true, true, true, false], "all but the thrower hold a shield")
+	ok(battle.hands.map(func(f: Fighter) -> bool: return f._sprite.sprite_frames == Sprites.character("guard")) == [true, false, true, false], "every other one is the neighbor with the bucket")
 	var guard: Fighter = battle.hands[0]
 	var lost: Array = [guard.take_damage(10.0), guard.take_damage(10.0, true)]
 	ok(is_equal_approx(lost[0], 10.0) and is_equal_approx(lost[1], 3.5), "a shield stops most of what is thrown: %s" % str(lost))
