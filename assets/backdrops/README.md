@@ -9,7 +9,7 @@ wide as the farm.
 clock of the phone decides which one shows, one fades into the other at dawn and
 dusk, and `scripts/daylight.gd` colors the light in between.
 
-`yard_pete.webp` and `yard_plum.webp` (1350 x 2400) are Jon's pictures of the first two
-neighbors' farms, behind an invasion. Others belong beside them: `yard_bristle` and
-`yard_home`, and each with `_wide` (2400 x 1350) for a phone on its side. Where one is
+`yard_pete.webp`, `yard_plum.webp` and `yard_bristle.webp` (1350 x 2400) are Jon's
+pictures of the neighbors' farms, behind an invasion. `yard_home` belongs beside them,
+for a raid, and each with `_wide` (2400 x 1350) for a phone on its side. Where one is
 missing, `scripts/rival_yard.gd` draws a stand-in.
