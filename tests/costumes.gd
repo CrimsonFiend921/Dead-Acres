@@ -1,0 +1,37 @@
+extends "res://tests/base.gd"
+## Whole costumes from the Closet: trying on, buying, taking off, saving.
+func _initialize() -> void:
+	var costumes: Script = load("res://scripts/costumes.gd")
+	var is_early: bool = costumes.drawn().is_empty()
+	var about := {"farm_size": 6, "gold": 5000, "brains": 310, "level": 8, "guide_done": true, "present_day": "2099-01-01", "farmer": "man"}
+	if is_early:
+		await start(about)
+		ok(not farm._closet._pages.has("Costumes"), "no empty tab before the first one is drawn")
+	costumes.all_drawn = true
+	await start(about)
+	farm._toggle_menu(&"closet"); farm._closet.show_tab("Costumes"); await wait(0.4); await shot("costumes_tab")
+	ok(farm._closet._costumes[&"zombie"].visible, "the zombie costume is for sale")
+	ok(not farm._closet._costumes[&"gold"].visible, "nothing that needs Google Play yet")
+	farm._closet.choose(&"zombie"); await wait(0.2); await shot("costumes_try")
+	ok(farm._menu._mirror._farmer._clothes._outfit.costume == &"zombie", "the mirror shows it")
+	ok(farm.outfit.costume.is_empty() and farm.inventory.brains == 310, "trying it on is free")
+	farm._closet.bar.pressed.emit(); await wait(0.2)
+	ok(farm.outfit.costume == &"zombie" and farm.inventory.brains == 160, "it costs 150 brains")
+	ok(not farm._farmer._clothes._hat.visible, "and hides the other clothes")
+	farm._dress(&"zombie"); ok(farm.inventory.brains == 160, "only once")
+	farm._dress(&"demon"); ok(farm.outfit.costume == &"zombie" and farm.inventory.brains == 160, "too few brains for the demon")
+	farm._dress(&"gold"); ok(not farm.outfit.owns(&"gold"), "no way to get what Google Play will sell")
+	farm.outfit.be(&"woman"); ok(farm.outfit.costume == &"zombie", "it is for the man and the woman")
+	ok(costumes.portrait(&"zombie", &"woman") != null, "with a picture")
+	for pose: StringName in [&"idle", &"walk", &"dig", &"plant", &"pick", &"celebrate", &"jab"]:
+		for id: StringName in costumes.ALL:
+			for person: StringName in [&"man", &"woman"]:
+				if not Sprites.character(costumes.character(id, person)).has_animation(pose): ok(false, "%s %s has no %s" % [id, person, pose])
+	farm._saver.save_now(); await start(SaveFile.read())
+	ok(farm.outfit.costume == &"zombie" and farm.outfit.owns(&"zombie"), "it is saved")
+	farm._dress(&"hat_none"); ok(farm.outfit.costume.is_empty() and farm.outfit.is_worn(&"hat_none"), "clothes take it off")
+	farm._dress(&"zombie"); farm._dress(&"no_costume")
+	ok(farm.outfit.costume.is_empty() and farm.outfit.worn[&"hat"] == &"hat_none", "taking it off leaves the clothes as they were")
+	ok(farm.inventory.brains == 160, "for free")
+	costumes.all_drawn = false
+	finish()

@@ -95,6 +95,12 @@ func _follow() -> void:
 	var shown := _wearer.sprite_frames.get_frame_texture(_wearer.animation, _wearer.frame) as AtlasTexture
 	if shown == null:
 		return
+	# A costume has everything in its own pictures.
+	if not _outfit.costume.is_empty() or "/costumes/" in shown.atlas.resource_path:
+		for layer: Sprite2D in _layers.values() + [_hat, _hat_back]:
+			layer.hide()
+		_wearer.self_modulate.a = 1.0
+		return
 	# Such as "man_walk_1".
 	var picture := shown.atlas.resource_path.get_file().get_basename()
 	var who := picture.get_slice("_", 0)

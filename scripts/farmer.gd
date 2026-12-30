@@ -39,7 +39,7 @@ func _ready() -> void:
 
 
 func wear(outfit: Outfit) -> void:
-	var frames := Sprites.character(String(outfit.person_shown()))
+	var frames := Sprites.character(Costumes.character(outfit.costume, outfit.person_shown()))
 	if sprite_frames != frames:
 		sprite_frames = frames
 		play(&"idle")

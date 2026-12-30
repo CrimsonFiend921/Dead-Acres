@@ -623,6 +623,8 @@ func _toggle_menu(menu: StringName) -> void:
 	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty(), plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()), _ripe_cells().size(), _bare_cells().size(),
 		_care.dry_cells().size(), experience.level)
 	_menu.open(menu)
+	if menu == &"closet" and not Costumes.drawn().is_empty():
+		_guide.mark_seen(&"costumes")
 
 
 ## Leaves only the farm on the screen.
@@ -793,6 +795,8 @@ func _follow_daylight() -> void:
 		_guide.suggest(&"shields")
 	if dog and Rival.is_open(Rival.FIRST, records) and army.zombies.size() >= InvasionPicker.FEWEST:
 		_guide.suggest(&"pet_fights")
+	if not Costumes.drawn().is_empty() and experience.level >= 5:
+		_guide.suggest(&"costumes")
 	if experience.level >= Unlocks.level_of(ZombieTypes.FARMHAND):
 		_guide.suggest(ZombieTypes.FARMHAND)
 	if experience.level >= Unlocks.level_of(&"sprig"):
@@ -1166,8 +1170,10 @@ func _celebrate_level() -> void:
 
 
 func _dress(id: StringName) -> void:
-	var about := Outfit.CLOTHES[id]
 	if not outfit.owns(id):
+		var about: Dictionary = Costumes.ALL[id] if Costumes.ALL.has(id) else Outfit.CLOTHES[id]
+		if about.has("paid"):
+			return
 		# The Buy button stays grey without enough of it.
 		if about.has("gold") and not inventory.spend(about["gold"]) or about.has("brains") and not inventory.spend_brains(about["brains"]):
 			return

@@ -70,6 +70,11 @@ func set_pale(pale: bool) -> void:
 	_note.modulate.a = 0.5 if pale else 1.0
 
 
+## Another picture on the same card, given like the first one.
+func show_picture(texture: Variant) -> void:
+	_picture.show_picture(texture)
+
+
 func tint_picture(color: Color) -> void:
 	_picture.modulate = color
 

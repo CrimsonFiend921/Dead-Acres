@@ -69,6 +69,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"zomb_gro": "The shop now sells bags of Zomb-Gro, in the Farm tab. One bag saves a growing crop half of its time.",
 	&"pets": "Pets help in every invasion. The dog gives your zombies more health, and the cat makes guards hit weaker. Choose who comes along, and train them with gold.",
 	&"pet_fights": "New: your dog fights along in invasions! Tap it on your farm, or look in the Invasion menu, to train it.",
+	&"costumes": "New in the Closet: whole costumes for your farmer! They are only a look. Save up your brains for the one you like best.",
 	&"farmhand": "The Zombies menu now sells a rare seed. It grows a farmhand who plows, plants and harvests for you. Each seed costs more than the last.",
 	&"brain_berry": "Brain berry seeds are rare. Harvests hide one now and then, and nobody sells them. Every ripe berry has a brain in it!",
 	&"planted": "A new kind of zombie: Sprig never leaves the soil and pushes it along. Zombies like this take longer to grow, and they are worth it.",

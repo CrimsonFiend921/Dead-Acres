@@ -264,6 +264,10 @@ original. Nothing from the original game is reused.
 - **Breeds and coats:** only a look, chosen in the Closet. Usual ones cost gold (600 to 1,500),
   special ones 15 to 20 brains, never real money. A look without pictures isn't shown. New ones
   need pictures from `cut.py` in the art folder and a line in `scripts/stature.gd`.
+- **Costumes:** whole outfits for the man and the woman (`scripts/costumes.gd`), only a look, in
+  the Closet. One purchase covers both. Zombie 150 brains, ghost 200, demon 250, grim reaper 300:
+  these have to be saved up for. Gold and vampire will come with Google Play. A costume hides all
+  other clothes, and putting on clothes takes it off. One without pictures isn't shown.
 - **Farm dog:** sold in the shop. Up to 3 times a day it barks at a spot, and a
   tap there digs up gold, seeds or, rarely, a brain.
 - **Tutorials:** a card and a bouncing zombie hand lead new players through every first

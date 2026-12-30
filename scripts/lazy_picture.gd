@@ -12,10 +12,15 @@ func _init(picture: Variant) -> void:
 	expand_mode = EXPAND_IGNORE_SIZE
 	stretch_mode = STRETCH_KEEP_ASPECT_CENTERED
 	mouse_filter = MOUSE_FILTER_IGNORE
-	if picture is Callable:
-		_look_up = picture
-	else:
+	show_picture(picture)
+
+
+func show_picture(picture: Variant) -> void:
+	_look_up = picture if picture is Callable else Callable()
+	if picture is Texture2D:
 		texture = picture
+	elif is_inside_tree():
+		_notification(NOTIFICATION_VISIBILITY_CHANGED)
 
 
 func _notification(what: int) -> void:

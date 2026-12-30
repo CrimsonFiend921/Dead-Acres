@@ -69,6 +69,10 @@ func add_page(tab: String, page: Control) -> void:
 	var button := _make_button(tab)
 	_buttons[tab] = button
 	_tabs.add_child(button)
+	# The more tabs, the narrower they get.
+	var room := (WIDTH + GAP) / _buttons.size() - GAP - 26.0
+	for name in _buttons:
+		_buttons[name].add_theme_font_size_override("font_size", HudStyle.fitting_size(name, 36, minf(room, 165.0)))
 	_pages[tab] = page
 	page.custom_minimum_size.y = PAGE_HEIGHT + (PEEK if peeks else 0.0)
 	add_child(page)
@@ -145,7 +149,6 @@ func _make_button(tab: String) -> Button:
 	button.toggle_mode = true
 	button.button_group = _group
 	button.focus_mode = FOCUS_NONE
-	button.add_theme_font_size_override("font_size", HudStyle.fitting_size(tab, 36, 165))
 	HudStyle.color_text(button)
 	for style_name in ["normal", "hover"]:
 		button.add_theme_stylebox_override(style_name, HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 4))

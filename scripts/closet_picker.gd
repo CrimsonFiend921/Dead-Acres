@@ -19,9 +19,11 @@ const PICTURES: Dictionary[StringName, Texture2D] = {
 }
 
 const PETS_TAB := "Pets"
+const COSTUMES_TAB := "Costumes"
 
 var _cards: Dictionary[StringName, PictureCard] = {}
 var _looks: Dictionary[StringName, PictureCard] = {}
+var _costumes: Dictionary[StringName, PictureCard] = {}
 var _outfit: Outfit
 var _inventory: Inventory
 var _pets: Pets
@@ -45,6 +47,15 @@ func _init() -> void:
 			_cards[id] = card
 			cards.append(card)
 		add_tab(Outfit.KINDS[kind], cards)
+	if not Costumes.drawn().is_empty():
+		var cards: Array[PictureCard] = []
+		for id: StringName in [Costumes.NONE] + Costumes.drawn():
+			var title: String = "No costume" if id == Costumes.NONE else Costumes.ALL[id]["title"]
+			var card := PictureCard.new(title, Costumes.portrait.bind(id, Outfit.PEOPLE[0]))
+			make_choice(id, card)
+			_costumes[id] = card
+			cards.append(card)
+		add_tab(COSTUMES_TAB, cards)
 	# With only one look for each there is nothing to choose.
 	if Pets.drawn_looks().size() > Pets.ready_kinds().size():
 		var cards: Array[PictureCard] = []
@@ -81,6 +92,19 @@ func refresh(outfit: Outfit, inventory: Inventory, pets: Pets) -> void:
 			card.set_price(about["gold"])
 		else:
 			card.set_note("%d brains" % about["brains"])
+	for id in _costumes:
+		var card := _costumes[id]
+		var about: Dictionary = Costumes.ALL.get(id, {})
+		card.visible = outfit.owns(id) or about.has("brains") or PaidItems.can_be_bought()
+		card.show_picture(Costumes.portrait.bind(id, outfit.person_shown()))
+		if outfit.is_worn(id):
+			card.set_note("Wearing")
+		elif outfit.owns(id):
+			card.set_note("Wear it")
+		elif about.has("brains"):
+			card.set_note("%d brains" % about["brains"])
+		else:
+			card.set_note("Soon")
 	for look in _looks:
 		var card := _looks[look]
 		var about := Pets.LOOKS[look]
@@ -116,6 +140,8 @@ func show_choice() -> void:
 		_offer_look(Pets.LOOKS[chosen])
 		return
 	var is_offer := not chosen.is_empty() and not _outfit.owns(chosen)
+	for id in _costumes:
+		_costumes[id].set_pressed_no_signal(id == chosen if is_offer else _outfit.is_worn(id))
 	for id in _cards:
 		# What the farmer wears stands out until something is tried on.
 		_cards[id].set_pressed_no_signal(id == chosen if is_offer else _outfit.is_worn(id))
@@ -123,7 +149,10 @@ func show_choice() -> void:
 	if not is_offer:
 		bar.explain("Tap something to try it on.")
 		return
-	var about := Outfit.CLOTHES[chosen]
+	var about: Dictionary = Costumes.ALL[chosen] if Costumes.ALL.has(chosen) else Outfit.CLOTHES[chosen]
+	if about.has("paid"):
+		bar.explain("This one comes with Google Play, soon.")
+		return
 	var in_brains: bool = about.has("brains")
 	bar.offer("Trying on: %s" % about["title"], about["brains"] if in_brains else about["gold"],
 		_inventory.brains if in_brains else _inventory.gold, in_brains)

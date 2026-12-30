@@ -85,8 +85,11 @@ const PATTERNS: Array[String] = ["stripes", "plaid", "dots", "rainbow"]
 var person: StringName = &""
 ## What is worn, for each kind.
 var worn: Dictionary[StringName, StringName] = {}
+## One of Costumes.ALL over all of that, or empty.
+var costume: StringName = &""
 
 var _owned: Array[StringName] = []
+var _costumes: Array[StringName] = []
 
 
 func _init() -> void:
@@ -132,20 +135,31 @@ func hats() -> Array[StringName]:
 
 
 func owns(id: StringName) -> bool:
+	if id == Costumes.NONE or Costumes.ALL.has(id):
+		return id == Costumes.NONE or id in _costumes
 	return is_free(id) or id in _owned
 
 
 func is_worn(id: StringName) -> bool:
-	return worn[CLOTHES[id]["kind"]] == id
+	if not CLOTHES.has(id):
+		return costume == (&"" if id == Costumes.NONE else id)
+	return costume.is_empty() and worn[CLOTHES[id]["kind"]] == id
 
 
 func add(id: StringName) -> void:
-	_owned.append(id)
+	(_costumes if Costumes.ALL.has(id) else _owned).append(id)
 
 
+## Clothes take the costume off.
 func wear(id: StringName) -> void:
-	worn[CLOTHES[id]["kind"]] = id
+	_put_on(id)
 	changed.emit()
+
+
+func _put_on(id: StringName) -> void:
+	costume = id if Costumes.ALL.has(id) else &""
+	if CLOTHES.has(id):
+		worn[CLOTHES[id]["kind"]] = id
 
 
 ## A copy with one more thing on, to look at.
@@ -153,12 +167,12 @@ func with(id: StringName) -> Outfit:
 	var copy := Outfit.new()
 	copy.person = person
 	copy.worn = worn.duplicate()
-	copy.worn[CLOTHES[id]["kind"]] = id
+	copy._put_on(id)
 	return copy
 
 
 func to_save() -> Dictionary:
-	return {"farmer": person, "clothes": _owned, "worn": worn}
+	return {"farmer": person, "clothes": _owned, "worn": worn, "costumes": _costumes, "costume": costume}
 
 
 func restore(data: Dictionary) -> void:
@@ -171,4 +185,9 @@ func restore(data: Dictionary) -> void:
 	for id: String in data.get("worn", {}).values():
 		if CLOTHES.has(id) and owns(StringName(id)):
 			worn[CLOTHES[id]["kind"]] = StringName(id)
+	for id: String in data.get("costumes", []):
+		if Costumes.ALL.has(StringName(id)):
+			_costumes.append(StringName(id))
+	var last := StringName(data.get("costume", ""))
+	costume = last if last in _costumes and Costumes.is_drawn(last) else &""
 	changed.emit()
