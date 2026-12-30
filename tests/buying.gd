@@ -5,6 +5,9 @@ func _initialize() -> void:
 	farm.experience.level = 20; farm.inventory.gold = 1000; farm.inventory.brains = 4; farm._builder.place_barn(Rect2i(0, 0, 2, 2)); farm.inventory.changed.emit()
 	# Clothes.
 	farm._toggle_menu(&"closet"); await wait(0.5); await shot("b_closet")
+	for id: StringName in farm.outfit.CLOTHES:
+		var about: Dictionary = farm.outfit.CLOTHES[id]
+		if about.has("art"): ok(about.has("front") and about.has("seat") and about.has("size"), "%s sits on a head" % id)
 	await tap("Party hat"); await wait(0.2); await shot("b_try")
 	ok(farm.inventory.gold == 1000 and not farm.outfit.owns(&"hat_party"), "a tap buys nothing")
 	ok(not farm.outfit.is_worn(&"hat_party") and farm._menu._mirror._farmer._clothes._outfit.is_worn(&"hat_party"), "only tried on")

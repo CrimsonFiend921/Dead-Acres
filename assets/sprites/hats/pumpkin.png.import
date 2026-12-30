@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c4dprdxkqddmx"
-path="res://.godot/imported/top_hat.svg-4c29bd4ffac2e84192be2552d6d8d9b0.ctex"
+uid="uid://pugt5kiq1137"
+path="res://.godot/imported/pumpkin.png-4ee1153eb51fa600d1556cc46672c201.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/standins/hats/top_hat.svg"
-dest_files=["res://.godot/imported/top_hat.svg-4c29bd4ffac2e84192be2552d6d8d9b0.ctex"]
+source_file="res://assets/sprites/hats/pumpkin.png"
+dest_files=["res://.godot/imported/pumpkin.png-4ee1153eb51fa600d1556cc46672c201.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

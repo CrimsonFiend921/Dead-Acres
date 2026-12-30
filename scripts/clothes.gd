@@ -6,10 +6,7 @@ extends Node2D
 
 const LAYERS := "res://assets/sprites/farmer/layers/%s_%s_%s.png"
 const HAT_SCALE := 0.25 / Sprites.SHARP
-## Where the hats' pictures start, compared with the head they were drawn on,
-## the point of them that sits on top of a head, and how much they are turned.
-const HAT_CORNER := Vector2(-19, -76)
-const HAT_SEAT := Vector2(92, 53)
+## How much the hats' pictures are turned.
 const HAT_TILT := 14.0
 ## The size of a person's hats, next to the one they were drawn for.
 const HEAD_SIZE := 0.86
@@ -78,17 +75,16 @@ func wear(outfit: Outfit) -> void:
 static func set_hat(front: Sprite2D, back: Sprite2D, id: StringName, at: Vector2, size: float, tilt := 0.0) -> void:
 	var about := Outfit.CLOTHES[id]
 	front.visible = about.has("art")
-	back.visible = about.has("front")
+	back.visible = front.visible
 	if not front.visible:
 		return
-	front.texture = about.get("front", about["art"])
+	front.texture = about["front"]
 	back.texture = about["art"]
 	for part: Sprite2D in [front, back]:
 		part.centered = false
-		part.scale = Vector2.ONE * HAT_SCALE * size * about.get("size", 1.0)
-		part.offset = -about["seat"] if about.has("seat") else (HAT_CORNER - HAT_SEAT) / HAT_SCALE
-		# The first hats were drawn for a head without hair.
-		part.position = at + Vector2(0, 0.0 if about.has("seat") else 12.0 * size).rotated(deg_to_rad(tilt))
+		part.scale = Vector2.ONE * HAT_SCALE * size * about["size"]
+		part.offset = -about["seat"]
+		part.position = at
 		part.rotation_degrees = HAT_TILT + tilt
 
 

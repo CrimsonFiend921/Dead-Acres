@@ -15,16 +15,22 @@ const KINDS: Dictionary[StringName, String] = {
 ## ones that end in "none" take that kind off. Long johns cover the shirt.
 ## `gold` or `brains` is the price. Hats have a picture, the rest a color.
 ## `front` is the part of a hat in front of the head, `seat` the point in it that
-## sits on top of the head, and `size` how large it is next to the first hats.
+## sits on top of the head, and `size` how large it is drawn.
 const CLOTHES: Dictionary[StringName, Dictionary] = {
 	&"hat_farm": {"kind": &"hat", "title": "Farm cap", "picture": preload("res://assets/sprites/hats/farm_cap.png")},
 	&"hat_none": {"kind": &"hat", "title": "No hat", "picture": preload("res://assets/sprites/hats/none.png")},
-	&"hat_straw": {"kind": &"hat", "title": "Straw hat", "gold": 80, "art": preload("res://assets/standins/hats/straw.png")},
-	&"hat_cap": {"kind": &"hat", "title": "Red cap", "gold": 80, "art": preload("res://assets/standins/hats/cap.svg")},
-	&"hat_party": {"kind": &"hat", "title": "Party hat", "gold": 200, "art": preload("res://assets/standins/hats/party.svg")},
-	&"hat_pumpkin": {"kind": &"hat", "title": "Pumpkin", "gold": 400, "art": preload("res://assets/standins/hats/pumpkin.svg")},
-	&"hat_top": {"kind": &"hat", "title": "Top hat", "gold": 800, "art": preload("res://assets/standins/hats/top_hat.svg")},
-	&"hat_crown": {"kind": &"hat", "title": "Crown", "brains": 10, "art": preload("res://assets/standins/hats/crown.svg")},
+	&"hat_straw": {"kind": &"hat", "title": "Straw hat", "gold": 80, "art": preload("res://assets/sprites/hats/straw.png"),
+		"front": preload("res://assets/sprites/hats/straw_front.png"), "seat": Vector2(240, 120), "size": 0.95},
+	&"hat_cap": {"kind": &"hat", "title": "Red cap", "gold": 80, "art": preload("res://assets/sprites/hats/cap.png"),
+		"front": preload("res://assets/sprites/hats/cap_front.png"), "seat": Vector2(183, 139), "size": 0.85},
+	&"hat_party": {"kind": &"hat", "title": "Party hat", "gold": 200, "art": preload("res://assets/sprites/hats/party.png"),
+		"front": preload("res://assets/sprites/hats/party_front.png"), "seat": Vector2(132, 243), "size": 0.75},
+	&"hat_pumpkin": {"kind": &"hat", "title": "Pumpkin", "gold": 400, "art": preload("res://assets/sprites/hats/pumpkin.png"),
+		"front": preload("res://assets/sprites/hats/pumpkin_front.png"), "seat": Vector2(195, 189), "size": 1.08},
+	&"hat_top": {"kind": &"hat", "title": "Top hat", "gold": 800, "art": preload("res://assets/sprites/hats/top_hat.png"),
+		"front": preload("res://assets/sprites/hats/top_hat_front.png"), "seat": Vector2(201, 198), "size": 0.95},
+	&"hat_crown": {"kind": &"hat", "title": "Crown", "brains": 10, "art": preload("res://assets/sprites/hats/crown.png"),
+		"front": preload("res://assets/sprites/hats/crown_front.png"), "seat": Vector2(204, 174), "size": 0.75},
 	&"hat_chef": {"kind": &"hat", "title": "Chef hat", "gold": 150, "art": preload("res://assets/sprites/hats/chef.png"),
 		"front": preload("res://assets/sprites/hats/chef_front.png"), "seat": Vector2(215, 143), "size": 0.9},
 	&"hat_cowboy": {"kind": &"hat", "title": "Cowboy hat", "gold": 500, "art": preload("res://assets/sprites/hats/cowboy.png"),
