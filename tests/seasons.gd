@@ -18,7 +18,7 @@ func _initialize() -> void:
 		await start(SAVE.duplicate(true))
 		farm._toggle_menu(&"shop")
 		await wait(0.4)
-		ok(farm._shop._cards.has(crop) and farm._shop._cards.size() == (39 if season == &"winter" else 38), "%s sells %s, %d cards" % [season, crop, farm._shop._cards.size()])
+		ok(farm._shop._cards.has(crop) and farm._shop._cards.size() == (41 if season == &"winter" else 40), "%s sells %s, %d cards" % [season, crop, farm._shop._cards.size()])
 		await shot("s_store_" + season)
 		farm._buy(crop)
 		farm._toggle_menu(&"seeds")

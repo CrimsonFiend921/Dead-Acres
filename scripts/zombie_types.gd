@@ -85,6 +85,8 @@ const MUTATIONS: Dictionary[StringName, Dictionary] = {
 	&"chili": {"title": "Fiery", "text": "30% stronger", "damage": 1.3, "tint": Color("ff9a80")},
 	&"eggplant": {"title": "Velvety", "text": "45% more health", "health": 1.45, "tint": Color("c9a0e8")},
 	&"garlic": {"title": "Stinky", "text": "25% more health, 20% stronger", "health": 1.25, "damage": 1.2, "tint": Color("f0ead0")},
+	&"beet": {"title": "Beefy", "text": "50% more health, 15% stronger", "health": 1.5, "damage": 1.15, "tint": Color("f59ab8")},
+	&"ghost_pepper": {"title": "Ghostly", "text": "35% faster, 40% stronger", "speed": 1.35, "damage": 1.4, "tint": Color("cfe6ff")},
 	&"brain_berry": {"title": "Brainy", "text": "25% more health, faster and stronger", "health": 1.25, "speed": 1.25, "damage": 1.25, "tint": Color("ffa8dc")},
 }
 ## How likely a crop beside the grave changes a zombie.
@@ -105,6 +107,8 @@ const MEALS: Dictionary[StringName, Dictionary] = {
 	&"chili": {"text": "+55% damage", "damage": 1.55},
 	&"eggplant": {"text": "+55% health", "health": 1.55},
 	&"garlic": {"text": "-45% harm", "armor": 0.55},
+	&"beet": {"text": "+70% health", "health": 1.7},
+	&"ghost_pepper": {"text": "Hits much faster", "pause": 0.55},
 	&"brain_berry": {"text": "+70% damage", "damage": 1.7},
 }
 

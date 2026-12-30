@@ -161,7 +161,7 @@ original. Nothing from the original game is reused.
   It uses the player's own seeds, or else buys a pack. A brain finishes it right away.
   What a full barn has no room for waits inside (`scripts/greenhouse.gd`).
 - **Kitchen:** from level 8. It takes crops from the barn and cooks one dish at a
-  time, from carrot juice in 2 minutes to garlic bread in four hours. A windmill
+  time, from carrot juice in 2 minutes to ghost curry in eight hours. A windmill
   on the farm makes every dish 25% faster. A tap on the finished
   dish sells it for about twice what its crops are worth, with the XP for harvesting them again. A brain
   finishes it right away. Recipes are in `scripts/recipes.gd`.
@@ -268,7 +268,7 @@ original. Nothing from the original game is reused.
   soil, farmer, buildings and zombies. Buildings lists each upgrade that a building on
   the farm is ready for, and the next barn. Tapping a building still works too. The
   farmer and the zombies get better step by step (`scripts/knacks.gd`), from level 8
-  to 72, for 5.5 million gold together:
+  to 72, for 4.5 million gold together:
 
   | Upgrade | Steps | What it does |
   | --- | --- | --- |
@@ -323,6 +323,8 @@ or a farm saved before there was gold, starts with 50 gold.
 | Chili | 100 | 3 h | 80 | 27 |
 | Eggplant | 140 | 5 h | 112 | 38 |
 | Garlic | 200 | 8 h | 165 | 55 |
+| Beet | 300 | 12 h | 260 | 85 |
+| Ghost pepper | 500 | 20 h | 440 | 140 |
 
 ### Weekly events
 
@@ -375,6 +377,8 @@ fork charge, stabs everyone in front.
 | Chili | Fiery: 30% stronger | 55% stronger |
 | Eggplant | Velvety: 45% more health | 55% more health |
 | Garlic | Stinky: 25% more health, 20% stronger | 45% less harm |
+| Beet | Beefy: 50% more health, 15% stronger | 70% more health |
+| Ghost pepper | Ghostly: 35% faster, 40% stronger | Hits much faster |
 | Brain berry | Brainy: 25% more health, faster and stronger | 70% stronger |
 
 Brain berry seeds are never sold. From level 28 on, 1 or 2 harvests in 100 hide one.
@@ -469,8 +473,10 @@ owns always work, and farms from before 0.57.0 keep all that they had reached.
 | 40 | Gold Shambo |
 | 42, 54 | Better well, best well |
 | 44, 58 | Better kitchen, best kitchen |
+| 46 | Beet |
 | 46, 62 | Better greenhouse, best greenhouse |
 | 48, 66 | Better sentry, best sentry |
+| 70 | Ghost pepper |
 | 40, 46, 52, 58, 64, 70 | Land for 12 x 12, 14, 16, 18, 20 and 22 |
 | 76, 82, 88, 94, 100 | Land for 24 x 24, 26, 28, 30 and 32 |
 
@@ -545,7 +551,7 @@ A lost invasion pays 4 gold for every farmhand beaten.
 
 - **Growing rewards** (`scripts/rewards.gd`): presents, the sentry fence and prizes are
   worth a number of the player's best crop. Loot from invasions and raids grows with the
-  square root of its price, to 2.3 times with garlic. Orders are twice as large from level 20, three times
+  square root of its price, to 2.3 times with garlic and 3.7 times with ghost peppers. Orders are twice as large from level 20, three times
   from 30 and five times from 50. Their XP stays as it was.
 - **Brains for three wins a day** (`scripts/brain_days.gd`): later wins pay gold and XP.
   Before, 2 brains for new energy brought home ten or more, without end.

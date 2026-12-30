@@ -600,6 +600,20 @@
       "crops/brain_berry_mid.png",
       "crops/brain_berry_mature.png",
       "crops/brain_berry_harvested.png"
+    ],
+    "beet": [
+      "crops/beet_seed_packet.png",
+      "crops/beet_sprout.png",
+      "crops/beet_mid.png",
+      "crops/beet_mature.png",
+      "crops/beet_harvested.png"
+    ],
+    "ghost_pepper": [
+      "crops/ghost_pepper_seed_packet.png",
+      "crops/ghost_pepper_sprout.png",
+      "crops/ghost_pepper_mid.png",
+      "crops/ghost_pepper_mature.png",
+      "crops/ghost_pepper_harvested.png"
     ]
   },
   "sprites": {

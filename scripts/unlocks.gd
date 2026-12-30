@@ -68,6 +68,7 @@ const LEVELS: Dictionary[StringName, int] = {
 	&"land_12": 40,
 	&"well_2": 42,
 	&"kitchen_2": 44,
+	&"beet": 46,
 	&"greenhouse_2": 46,
 	&"land_14": 46,
 	&"sentry_fence_2": 48,
@@ -79,6 +80,7 @@ const LEVELS: Dictionary[StringName, int] = {
 	&"greenhouse_3": 62,
 	&"land_20": 64,
 	&"sentry_fence_3": 66,
+	&"ghost_pepper": 70,
 	&"land_22": 70,
 	&"land_24": 76,
 	&"land_26": 82,
@@ -89,7 +91,7 @@ const LEVELS: Dictionary[StringName, int] = {
 
 
 ## New since then, so nobody had them.
-const SINCE: Array[StringName] = [&"sprig", &"rooty", &"cobb", &"beamer", &"brain_berry",
+const SINCE: Array[StringName] = [&"sprig", &"rooty", &"cobb", &"beamer", &"brain_berry", &"beet", &"ghost_pepper",
 	&"rich_soil", &"golden_soil", &"boots", &"gloves", &"rake", &"tank", &"soft_graves",
 	&"land_12", &"land_14", &"land_16", &"land_18", &"land_20", &"land_22",
 	&"land_24", &"land_26", &"land_28", &"land_30", &"land_32",

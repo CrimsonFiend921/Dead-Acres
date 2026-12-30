@@ -103,7 +103,7 @@ func _initialize() -> void:
 	ok(sentry.level == 1 and sentry.seconds_left() <= 21600, "the next visitor comes sooner")
 	farm._upgrade(sentry); sentry.finish_now(); other.finish_now(); gold = farm.inventory.gold
 	farm._visit(sentry); await wait(1.2)
-	ok(farm.inventory.gold == gold + 24 * 165, "three times the gold: %d" % (farm.inventory.gold - gold))
+	ok(farm.inventory.gold == gold + 24 * 440, "three times the gold: %d" % (farm.inventory.gold - gold))
 	ok(not other.is_ready() and other.seconds_left() > 28000, "a second fence waits for the next visitor")
 	farm._level_panel.open(44, Unlocks.at_level(44)); await wait(0.4); await shot("u_level"); farm._level_panel.dismiss()
 	farm.experience.level = 41; farm._levels_panel.open(farm.experience); await wait(0.4); await shot("u_levels"); farm._levels_panel.dismiss()

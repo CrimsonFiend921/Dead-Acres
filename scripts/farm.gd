@@ -23,6 +23,8 @@ const CROPS: Dictionary[StringName, String] = {
 	&"chili": "Chili",
 	&"eggplant": "Eggplant",
 	&"garlic": "Garlic",
+	&"beet": "Beet",
+	&"ghost_pepper": "Ghost pepper",
 	&"brain_berry": "Brain berry",
 }
 ## Quick crops for playing now, slow ones for coming back later.
@@ -40,6 +42,8 @@ const GROW_SECONDS: Dictionary[StringName, float] = {
 	&"chili": 3 * 60 * 60.0,
 	&"eggplant": 5 * 60 * 60.0,
 	&"garlic": 8 * 60 * 60.0,
+	&"beet": 12 * 60 * 60.0,
+	&"ghost_pepper": 20 * 60 * 60.0,
 	&"brain_berry": 6 * 60 * 60.0,
 }
 ## From this level the game tells about seasons and holidays.

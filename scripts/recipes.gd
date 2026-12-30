@@ -15,6 +15,8 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"hot_chili": {"title": "Hot chili", "wants": {&"chili": 3, &"tomato": 2}, "seconds": 2 * 60 * 60.0, "gold": 540, "xp": 95},
 	&"eggplant_bake": {"title": "Eggplant bake", "wants": {&"eggplant": 3, &"potato": 2}, "seconds": 3 * 60 * 60.0, "gold": 780, "xp": 135},
 	&"garlic_bread": {"title": "Garlic bread", "wants": {&"garlic": 3, &"sunflower": 4}, "seconds": 4 * 60 * 60.0, "gold": 1000, "xp": 175},
+	&"beet_burger": {"title": "Beet burger", "wants": {&"beet": 3, &"sunflower": 4}, "seconds": 6 * 60 * 60.0, "gold": 1600, "xp": 265},
+	&"ghost_curry": {"title": "Ghost curry", "wants": {&"ghost_pepper": 3, &"garlic": 2, &"potato": 2}, "seconds": 8 * 60 * 60.0, "gold": 3400, "xp": 555},
 }
 
 
