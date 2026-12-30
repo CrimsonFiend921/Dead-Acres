@@ -63,7 +63,7 @@ const DRAWN: Dictionary[String, float] = {
 	"bristle": 333.0,
 	"dog": 242.0,
 	"tabby": 278.0,
-	"jay": 302.0,
+	"jay": 283.0,
 	"gray_cat": 302.0,
 	"calico": 301.0,
 	"black_cat": 300.0,
