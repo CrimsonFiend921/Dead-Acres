@@ -24,6 +24,7 @@ var has_clip := true
 var _elapsed := 0.0
 var _held := 0.0
 var _has_ended := false
+var _intro: PackedScene
 
 @onready var _back: ColorRect = $Back
 @onready var _clip: VideoStreamPlayer = $Clip
@@ -35,7 +36,9 @@ func _ready() -> void:
 	_back.color = ProjectSettings.get_setting("application/boot_splash/bg_color", Color.BLACK)
 	resized.connect(_fit_to_screen)
 	_clip.finished.connect(func() -> void: _has_ended = true)
-	ResourceLoader.load_threaded_request(INTRO_SCENE)
+	# Loaded while Godot's screen still shows, so that nothing disturbs the clip. In the
+	# background it would give errors when the game is closed before it is done.
+	_intro = load(INTRO_SCENE)
 	# The first frame after opening counts as a long one, and would skip the start.
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -106,9 +109,9 @@ func leave() -> void:
 	get_tree().root.add_child.call_deferred(layer)
 	await layer.ready
 	var tween := layer.create_tween()
+	var intro := _intro
 	tween.tween_property(cover, "color:a", 1.0, FADE_SECONDS)
 	tween.tween_callback(func() -> void:
-		var intro: PackedScene = ResourceLoader.load_threaded_get(INTRO_SCENE)
 		layer.get_tree().change_scene_to_packed(intro))
 	# The title screen's first frames take longer, which would eat the fade.
 	tween.tween_interval(0.1)
