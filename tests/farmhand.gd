@@ -4,7 +4,7 @@ func _initialize() -> void:
 	var graves := []
 	for i in 3: graves.append({"id": "grave", "col": 1 + i * 2, "row": 6, "flipped": false})
 	var plots := [{"col": 3, "row": 3, "state": "EMPTY", "crop": "", "planted_at": 0.0}, {"col": 4, "row": 3, "state": "READY", "crop": "carrot", "planted_at": 0.0}]
-	await start({"farm_size": 7, "guide_done": true, "gold": 9000, "level": 10, "barn": {"col": 0, "row": 0, "crops": {}}, "plots": plots, "structures": graves})
+	await start({"farm_size": 10, "guide_done": true, "gold": 9000, "level": 10, "barn": {"col": 0, "row": 0, "crops": {}}, "plots": plots, "structures": graves})
 	farm._toggle_menu(&"zombies"); farm._zombies.show_tab("Bury"); await wait(0.4)
 	await shot("h_menu"); await tap("Farmhand seed"); await tap("Buy"); await wait(0.4)
 	ok(farm.inventory.gold == 8500, "the first seed costs 500"); farm._keeper.bury(&"farmhand"); farm._keeper.bury(&"farmhand")

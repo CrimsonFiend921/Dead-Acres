@@ -48,6 +48,10 @@ func bury(type: StringName) -> void:
 	if grave == null:
 		farm._menu.say("Place an empty grave first.")
 		return
+	farm._count_graves()
+	if not farm.army.has_room_for(type):
+		farm._menu.say("Your farm has no room for another %s." % ZombieTypes.title(type))
+		return
 	if not farm.inventory.spend(ZombieTypes.price(type, farm.army.seeds)):
 		return
 	if type == ZombieTypes.FARMHAND:
@@ -84,6 +88,7 @@ func _find_mutation(cell: Vector2i) -> StringName:
 func _raise(grave: Grave) -> void:
 	if farm.army.is_full():
 		farm._hint.text = "Your farm is full: %d zombies. A bigger barn makes room." % farm.army.zombies.size()
+		farm._guide.suggest(&"full_farm")
 		grave.wobble()
 		return
 	var zombie := grave.raise()
@@ -93,6 +98,7 @@ func _raise(grave: Grave) -> void:
 	farm.records.add(&"zombies_grown")
 	if not zombie.mutation.is_empty():
 		farm.records.add(&"mutants_grown")
+		farm._guide.suggest(&"mutant")
 	var size := farm.army.found(zombie.type).size()
 	var prize := farm.army.collect(zombie)
 	var is_find := farm.army.found(zombie.type).size() > size
@@ -118,6 +124,12 @@ func show_zombie(zombie: Zombie) -> void:
 		if (tip != Zombie.TRAINING or farm._zombie_panel.can_train) and not farm._zombie_panel.has_tip():
 			farm._zombie_panel.set_tip(farm._guide.first_time(tip))
 			farm._guide.mark_seen(tip)
+	if not farm._zombie_panel.has_tip():
+		match farm._lessons.walks.current:
+			&"walk_job":
+				farm._zombie_panel.set_tip("Give it a job: tap the button that says Off duty.")
+			&"walk_feeding":
+				farm._zombie_panel.set_tip("Tap a crop to feed it. The text under it says how it helps.")
 
 
 func refresh_panel() -> void:
@@ -321,6 +333,7 @@ func _fight(battle: Invasion) -> void:
 				battle.lessons.append(lesson)
 	battle.finished.connect(_come_home)
 	farm._sky.hide()
+	farm.show_forest(false)
 	Sound.play_ambience("")
 	farm.add_child(battle)
 	farm._hud.hide()
@@ -336,6 +349,7 @@ func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 	farm._invasion = null
 	Sound.play_music("farm")
 	farm._sky.show()
+	farm.show_forest(true)
 	if farm._sky.weather == Weather.RAIN:
 		Sound.play_ambience("rain")
 	farm._hud.show()
@@ -348,6 +362,10 @@ func _come_home(is_won: bool, down: Array[Zombie], beaten: int) -> void:
 		_end_raid(battle, is_won)
 	else:
 		_end_invasion(battle, is_won, down, beaten)
+	if not down.is_empty():
+		farm._guide.suggest(&"knocked_out")
+	if farm.energy.amount < InvasionPicker.FEWEST * Energy.PER_ZOMBIE:
+		farm._guide.suggest(&"no_energy")
 	farm.army.changed.emit()
 	farm._saver.save_soon()
 
@@ -370,6 +388,8 @@ func _promote(line: Array[Zombie]) -> Array[Zombie]:
 		zombie.wins += 1
 		if zombie.rank() > rank:
 			promoted.append(zombie)
+	if not promoted.is_empty():
+		farm._guide.suggest(&"stars")
 	return promoted
 
 

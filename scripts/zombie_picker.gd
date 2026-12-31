@@ -59,7 +59,10 @@ func refresh(army: Army, gold: int, level: int) -> void:
 		var about := ZombieTypes.ALL[type]
 		var price := ZombieTypes.price(type, army.seeds)
 		_cards[type].set_price(price, PlotSign.brief_time(int(about["seconds"])) + " ")
-		_cards[type].set_pale(gold < price)
+		_cards[type].set_detail("%d of %d" % [army.count(type), army.most(type)])
+		if not army.has_room_for(type):
+			_cards[type].set_note("No room")
+		_cards[type].set_pale(gold < price or not army.has_room_for(type))
 	show_choice()
 	if is_visible_in_tree():
 		_show_army()
@@ -78,8 +81,17 @@ func show_choice() -> void:
 	# There is nothing to buy beside the army.
 	bar.visible = _pages.has(GRAVES) and _pages[GRAVES].visible
 	if _army == null or not _cards.has(chosen) or _cards[chosen].disabled:
+		bar.say("")
 		bar.explain("Tap one to see who it is and what it costs.")
 		return
+	var count := "You have %d of %d." % [_army.count(chosen), _army.most(chosen)]
+	var can_grow := Land.after(_army.farm_size) > 0
+	if not _army.has_room_for(chosen):
+		bar.say(count)
+		bar.explain("More land makes room for another %s. It's under Upgrade in the menu." % ZombieTypes.title(chosen) if can_grow
+				else "Your farm has no room for another %s." % ZombieTypes.title(chosen))
+		return
+	bar.say(count + " " + "More land makes room for more." if can_grow else count)
 	bar.offer(ZombieTypes.ALL[chosen]["ability"], ZombieTypes.price(chosen, _army.seeds), _gold)
 
 
@@ -112,6 +124,14 @@ func _show_army() -> void:
 		slot.show_zombie(_army.zombies[index] if index < _army.zombies.size() else null)
 	for index in _slots.get_child_count():
 		_slots.get_child(index).visible = index < maxi(_army.capacity, _army.zombies.size())
+
+
+## Where to tap for a zombie in the army, or on the tab that leads there.
+func spot_of_zombie(zombie: Zombie) -> Rect2:
+	for slot: ZombieSlot in _slots.get_children():
+		if slot.zombie == zombie:
+			return spot_of(slot)
+	return Pointer.NOWHERE
 
 
 func spot(id: StringName) -> Rect2:

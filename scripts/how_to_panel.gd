@@ -5,32 +5,59 @@ extends Dialog
 
 const WIDTH := 860.0
 const PICTURE_SIZE := Vector2(96, 96)
+## What the sign, the button and the edges take of an upright screen.
+const AROUND := 620.0
 ## A picture under assets/, a title and what to do. The season clock is drawn, so it has none.
 const PARTS: Array[Array] = [
 	["icons/building.png", "Plots", "Tap the planks at the bottom right, then Building and Plot. Tap every spot where you want one."],
 	["icons/seeds.png", "Crops", "Tap a plot to plow it, and again to pick a seed. Tap or swipe more plots to plant them too, then tap Done. Tap ripe crops to harvest."],
-	["sprites/hud/coin.png", "Gold", "Your harvest goes to the barn. Tap the barn to sell it."],
+	["sprites/tools/watering_can.png", "Faster crops", "Tap a growing crop to water it, once each. A well beside it, Zomb-Gro and richer soil help as well."],
+	["sprites/hud/coin.png", "Gold", "Your harvest goes to the barn. Tap the barn to sell it. Matching crops side by side pay 10% more."],
 	["icons/store.png", "Shop and Store", "The shop on your farm sells seeds and buildings. The Store at the top right has boosters."],
 	["sprites/hud/star.png", "Levels", "Harvests, orders and invasions give XP. Every second level brings something new. Tap the star to see what."],
-	["icons/zombies.png", "Zombies", "Buy a grave, tap it and bury someone. Tap a zombie to feed it or give it a job."],
-	["icons/invasion.png", "Invasions", "Send at least 3 zombies to a neighbor. Each one uses 5 energy, which comes back over time."],
+	["sprites/buildings/order_board.png", "Orders and dishes", "Neighbors pay extra for what they order on the board. A kitchen turns crops into dishes that sell for much more."],
+	["icons/zombies.png", "Zombies", "Buy a grave, tap it and bury someone. A zombie can feed on crops before an invasion, or do a job on your farm. Tap it under Zombies."],
+	["sprites/hats/crop_carrot.png", "Changed zombies", "Plant a crop right beside a grave, so that both share an edge. Then bury someone while it still stands there. It has a 1 in 2 chance to change the zombie. Every crop does something else."],
+	["sprites/terrain/grave_plot_fresh.png", "Room for zombies", "The barn decides how many zombies you can have, and your land how many of each kind. More land makes room for more."],
+	["icons/invasion.png", "Invasions", "Send at least 3 zombies to a neighbor. Each one uses 5 energy, which comes back over time. Beaten zombies come back after a rest."],
+	["sprites/pets/dog_sit.png", "Pets", "The dog gives your zombies more health, and the cat makes guards hit weaker. You buy them in your shop."],
 	["sprites/hud/brain.png", "Brains", "They are rare. Win invasions, reach goals and gain levels to get them."],
+	["icons/goals.png", "Goals", "Goals, daily challenges and the event of the week pay gold and brains. Collect them under Goals."],
+	["sprites/hud/reward_land.png", "Better for good", "Under Upgrade you buy more land, richer soil, a quicker farmer and better buildings. The forest makes room for new land."],
 	["sprites/hud/edit.png", "Move things", "Tap the pencil under the Store, then what you want to move, rotate or delete."],
 	["", "Seasons", "The round clock at the top left shows the season. Crops grow faster in their own season and sell for more in the others. Tap the clock to see which."],
 ]
 
 
+var _parts_list := VBoxContainer.new()
+var _list := ScrollContainer.new()
+
+
 func _init() -> void:
 	super("How to play")
-	rows.add_theme_constant_override("separation", 12)
+	_parts_list.add_theme_constant_override("separation", 12)
+	_list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_list.scroll_deadzone = 20
+	_list.mouse_filter = MOUSE_FILTER_PASS
+	_list.add_child(_parts_list)
+	rows.add_child(_list)
 	for part in PARTS:
-		rows.add_child(_make_part(part[0], part[1], part[2]))
-	rows.add_child(HudStyle.paragraph("Drag with one finger to look around, and spread two fingers to zoom in.", 30, WIDTH))
+		_parts_list.add_child(_make_part(part[0], part[1], part[2]))
+	_parts_list.add_child(HudStyle.paragraph("Drag with one finger to look around, and spread two fingers to zoom in.", 30, WIDTH))
+
+
+## It scrolls inside of the window on a phone held upright, and with it on its side.
+func _fit_height() -> void:
+	if is_inside_tree():
+		var needed := _parts_list.get_combined_minimum_size()
+		_list.custom_minimum_size = Vector2(needed.x + 24.0, needed.y if Shape.is_wide(self) else minf(needed.y, get_viewport_rect().size.y - AROUND))
+	super()
 
 
 func _make_part(picture: String, title: String, text: String) -> Control:
 	var card := PanelContainer.new()
 	card.custom_minimum_size.x = WIDTH
+	card.mouse_filter = MOUSE_FILTER_PASS
 	var style := HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 5)
 	style.set_content_margin_all(12)
 	style.content_margin_left = 24

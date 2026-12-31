@@ -152,6 +152,9 @@ original. Nothing from the original game is reused.
   menu behind the planks (`scripts/upgrade_picker.gd`, `scripts/land.gd`), one step after
   the other. Up to 10 x 10 a step adds one column and one row, from there on two of each, up to 32 x 32
   at level 100. Every step past 10 x 10 also gives the barn room for 50 more crops.
+- **Forest:** all land the player doesn't own is wild forest (`scripts/forest.gd`), with a
+  picture of its own in autumn and in winter. Buying land clears that part of it. Nobody can tap it,
+  farmer, zombies and pets stay out of it, and only somebody placing a thing there is told to buy land.
 - **Large farms:** past 12 x 12 the view shows a part of the farm, starting at the barn, and
   the player drags or zooms out to the whole of it. The Building menu gets a Field, 4 x 4 plots at once.
   The farmer hurries when the line is long: twice as fast with 40 more jobs, up to 12 times, so a full
@@ -237,6 +240,9 @@ original. Nothing from the original game is reused.
 - **Mutations:** a crop growing right beside a grave when the corpse is buried
   has a 1 in 2 chance to change the zombie. Each crop has its own mutation. The
   zombie wears that crop as a hat, unless it has one from the Closet.
+- **Room for zombies:** the barn and the hotel set how many zombies there can be, and the land
+  how many of each kind (`ZombieTypes.ROOM`): 4 Shambos but 1 Brutus at the start, more with each
+  step of land. The cards show "3 of 4". Zombies over the limit from older saves stay.
 - **Army:** the zombies stroll around the farm. The Zombies menu shows them all,
   and a tap on one feeds it, gives it a job, or lets it go.
 - **Farm jobs:** a helper works by itself while the app is open, one plot every
@@ -328,6 +334,9 @@ original. Nothing from the original game is reused.
   Each menu, the barn, the order board and more explain themselves the first time
   they are opened, and the first dreaming zombie and the first charged zombie stop
   the battle until the player taps them. Texts are in `scripts/guide.gd`.
+- **Walk-throughs:** after the first steps the hand leads through every bigger thing once it is
+  possible (`scripts/walk_throughs.gd`): seeds, placing buildings, orders, zombie jobs, feeding, changing a zombie
+  with a crop, goals, land, kitchen and greenhouse. "Not now" skips one, and How to play sums them all up.
 - **Settings:** volume for sounds and music, vibration, tutorials, keeping the
   screen on, larger text, a place for the Google Play ID (there is no sign-in yet), and starting
   a new farm, which takes three taps. Turning tutorials off and on explains

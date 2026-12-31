@@ -43,6 +43,12 @@ func _check() -> void:
 		farm._guide.suggest(&"brains")
 	if farm.plots.size() >= 6:
 		farm._guide.suggest(&"looking")
+	if farm._guide.is_done:
+		farm._guide.suggest(&"forest")
+		if farm.plots.size() >= 4:
+			farm._guide.suggest(&"side_by_side")
+	if farm.records.count(&"zombies_grown") >= 2:
+		farm._guide.suggest(&"kinds")
 	var next := Land.after(farm.farm_size)
 	if next > 0 and Land.level_of(next) <= farm.experience.level and not farm._builder.has_room():
 		farm._guide.suggest(&"land")

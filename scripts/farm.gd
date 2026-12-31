@@ -195,6 +195,8 @@ var _is_erased := false
 var _open_grave: Grave
 var _walkers: Dictionary[Zombie, FarmZombie] = {}
 var _paths := Paths.new(self)
+## The wild land behind the farm, and in front of it.
+var _forests: Array[Forest] = [Forest.new(false), Forest.new(true)]
 var _luck := RandomNumberGenerator.new()
 ## Who still has to look for a way after the last change to the farm.
 var _in_the_way: Array[Node2D] = []
@@ -459,6 +461,10 @@ func _ready() -> void:
 		_waiting_panel.open(_waiting.lines(), mixed_harvest.text() if mixed_harvest.count() > 0 else ""))
 	_corner.add_child(_waiting_button)
 	_hud.layer = 2
+	for forest in _forests:
+		add_child(forest)
+	move_child(_forests[0], $World.get_index())
+	move_child(_forests[1], $World.get_index() + 1)
 	add_child(_sky)
 	Experience.part = 1.0
 	_saver.load_save()
@@ -736,6 +742,7 @@ func _show_inventory() -> void:
 	if is_in_bulk or _menu.current.is_empty() and _chores.is_long():
 		_show_seed()
 		return
+	_count_graves()
 	_zombies.refresh(army, inventory.gold, experience.level)
 	_raid.refresh(army, energy, records)
 	_seeds.refresh(inventory, experience.level)
@@ -746,6 +753,15 @@ func _show_inventory() -> void:
 	_store.refresh(boosters, inventory, energy, shortcuts, paid_items, pets, experience.level)
 	_closet.refresh(outfit, inventory, pets)
 	_raid.show_pets(pets, inventory)
+
+
+## Tells the army who still lies in a grave, because those take up room as well.
+func _count_graves() -> void:
+	army.farm_size = farm_size
+	army.buried.clear()
+	for structure: Structure in structures.values():
+		if structure is Grave and not structure.is_empty():
+			army.buried[structure.type] = army.buried.get(structure.type, 0) + 1
 
 
 ## Updates the menus and who strolls around the farm.
@@ -864,6 +880,8 @@ func _follow_daylight() -> void:
 	_light.color = Daylight.color()
 	_ground.light = Daylight.land_color()
 	_ground.season = Seasons.now()
+	for forest in _forests:
+		forest.season = Seasons.now()
 	if not is_equal_approx(_ground.darkness, Daylight.darkness()):
 		_ground.darkness = Daylight.darkness()
 	for structure: Structure in structures.values():
@@ -1502,6 +1520,7 @@ func _apply_tutorials() -> void:
 func _add_guide() -> void:
 	_guide.next_step = _lessons.next_step
 	_guide.tip_spot = _lessons.tip_spot
+	_guide.skipped.connect(_lessons.walks.skip)
 	_guide.tip_seen.connect(func() -> void: _is_tip_new = true)
 	_guide.turned_off.connect(func() -> void:
 		_hint.text = "Settings can turn the tutorials on again.")
@@ -1707,6 +1726,14 @@ func _dig_up_find(cell: Vector2i) -> void:
 
 func _show_farm() -> void:
 	_ground.farm_size = farm_size
+	for forest in _forests:
+		forest.surround(farm_size, _ground.land_around(farm_size))
+
+
+## Nobody sees it behind an invasion.
+func show_forest(is_seen: bool) -> void:
+	for forest in _forests:
+		forest.visible = is_seen
 
 
 ## Touches arrive here as mouse events (Godot emulates them by default).
@@ -1809,7 +1836,7 @@ func _drag(motion: InputEventMouseMotion) -> void:
 		_swipe(motion.position - motion.relative, motion.position)
 		return
 	if _grab != Ground.NO_CELL:
-		_builder.move_preview(_cell_at(motion.position) - _grab)
+		_builder.drag_to(_cell_at(motion.position) - _grab)
 		return
 	_camera.position -= motion.relative / _camera.zoom
 	_view.keep_in_view()
@@ -1886,6 +1913,8 @@ func _tap(cell: Vector2i) -> void:
 				_confirm()
 			elif _is_on_farm(cell):
 				_builder.move_preview(cell)
+			else:
+				_builder.tell_about_land()
 		Mode.EDIT:
 			_builder.tap_editing(cell)
 		Mode.DIG:
@@ -1909,8 +1938,6 @@ func _tap(cell: Vector2i) -> void:
 			# Nothing stands here. Plots come from the Building menu, not from a tap.
 			if _guide.is_done:
 				_guide.suggest(&"plots")
-		Mode.WORK when Land.after(farm_size) > 0:
-			_hint.text = "Buy more land under Upgrade in the menu to use this spot."
 
 
 ## A tap on something the player built.
@@ -2182,6 +2209,7 @@ func _refuse(cell: Vector2i, state: int) -> bool:
 		_say_seeds_are_out(_seeds.selected)
 	elif barn:
 		_hint.text = "Your barn is full. Tap it to sell."
+		_guide.suggest(&"full_barn")
 	else:
 		_waiting_harvest = cell
 		_builder.start_placing(BuildPicker.BARN)
@@ -2421,6 +2449,7 @@ func _store_crop(crop_id: StringName) -> bool:
 		return false
 	if not barn.store(crop_id):
 		_hint.text = "Your barn is full. Tap it to sell."
+		_guide.suggest(&"full_barn")
 		return false
 	return true
 

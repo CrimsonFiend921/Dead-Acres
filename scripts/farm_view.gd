@@ -2,8 +2,10 @@ class_name FarmView
 extends RefCounted
 ## What part of the farm the player sees: zooming, pinching and staying on the land.
 
-## Closer than this the grass would blur.
+## The view never opens or fits closer than this, where the grass is at its sharpest.
 const MAX_ZOOM := 0.95
+## With two fingers the player comes this close, just before the pictures would blur.
+const CLOSEST_ZOOM := 1.7
 ## A farm of Land.FIT_SIZE with this much room beside it fills the width of the screen.
 const VIEW_MARGIN := 1.04
 ## Screens taller than this shape show the farm up to this much larger.
@@ -70,7 +72,7 @@ func fit_screen() -> void:
 		farm._camera_tween.kill()
 	var closer := farm._camera.zoom.x / _fitted if _fitted > 0.0 else 1.0
 	farm._ground.centered_on = farm.farm_size
-	farm._camera.zoom = Vector2.ONE * clampf(_fitting_zoom() * closer, _widest_zoom(), MAX_ZOOM)
+	farm._camera.zoom = Vector2.ONE * clampf(_fitting_zoom() * closer, _widest_zoom(), CLOSEST_ZOOM)
 	keep_in_view()
 
 
@@ -117,7 +119,7 @@ func pinch(drag: InputEventScreenDrag) -> void:
 func zoom_at(screen_point: Vector2, factor: float) -> void:
 	var from_center := screen_point - farm.get_viewport_rect().size / 2.0
 	var before := farm._camera.zoom.x
-	var after := clampf(before * factor, _widest_zoom(), MAX_ZOOM)
+	var after := clampf(before * factor, _widest_zoom(), CLOSEST_ZOOM)
 	farm._camera.zoom = Vector2.ONE * after
 	farm._camera.position += from_center / before - from_center / after
 	keep_in_view()

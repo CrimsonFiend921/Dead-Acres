@@ -4,6 +4,7 @@ extends RefCounted
 ## points.
 
 var farm: Farm
+var walks: WalkThroughs
 
 ## The last thing on the farm that the hand pointed at.
 var _shown := Vector2.INF
@@ -11,10 +12,11 @@ var _shown := Vector2.INF
 
 func _init(of: Farm) -> void:
 	farm = of
+	walks = WalkThroughs.new(of)
 
 
 ## Where to point for something on the farm. The view moves there once if it is out of sight.
-func _spot(point: Vector2) -> Vector2:
+func spot(point: Vector2) -> Vector2:
 	if not _shown.is_equal_approx(point):
 		_shown = point
 		if farm._fingers.is_empty():
@@ -54,8 +56,18 @@ func tip_spot(tip: StringName) -> Rect2:
 	return Pointer.NOWHERE
 
 
-## The next thing a new player has to do, for the tutorial. See Guide.next_step.
+## What the hand points at next, see Guide.next_step. While a new player only has to wait,
+## there is time to try something else.
 func next_step() -> Dictionary:
+	var step: Dictionary = {} if farm._guide.is_done else _first_steps()
+	if step.has("at") or farm.records.count(&"gold_earned") == 0:
+		return step
+	var walk := walks.next_step()
+	return step if walk.is_empty() else walk
+
+
+## The next thing a new player has to do.
+func _first_steps() -> Dictionary:
 	if farm.barn == null:
 		return _lead_to_building(BuildPicker.BARN, "This is your barn. Drag it where you want it, then tap Place.",
 			"Your first barn is free. Tap Barn.",
@@ -68,7 +80,7 @@ func next_step() -> Dictionary:
 		return _teach_harvest()
 	if not has_sold:
 		return {"text": "Your harvest is in the barn. Tap the barn to see your crops and sell them.",
-			"at": _spot(farm.barn.position + Vector2(0, -90))}
+			"at": spot(farm.barn.position + Vector2(0, -90))}
 	if farm.records.count(&"zombies_grown") == 0:
 		if not farm._has(BuildPicker.SHOP) and farm._can_build_shop():
 			return _lead_to_building(BuildPicker.SHOP, "This is your shop. Drag it where you want it, then tap Place.",
@@ -98,11 +110,11 @@ func _lead_to_building(id: StringName, place_text: String, card_text: String, ic
 		return {"text": card_text, "at": farm._building.spot(id), "in_menu": true}
 	if not farm._menu.current.is_empty():
 		return {"text": "%s Close this menu first." % icon_text, "at": farm._menu.close_spot(), "in_menu": true}
-	return _lead_to_icon(&"building", icon_text)
+	return lead_to_icon(&"building", icon_text)
 
 
 ## Points at the planks, and then at the icon in their menu.
-func _lead_to_icon(menu: StringName, text: String) -> Dictionary:
+func lead_to_icon(menu: StringName, text: String) -> Dictionary:
 	if farm._icons.is_open:
 		return {"text": text, "at": farm._icons.spot(menu), "in_menu": true}
 	return {"text": "%s It's behind these planks." % text, "at": farm._icons.planks_spot()}
@@ -111,7 +123,7 @@ func _lead_to_icon(menu: StringName, text: String) -> Dictionary:
 func _teach_harvest() -> Dictionary:
 	if farm.plots.is_empty():
 		if farm.mode == Farm.Mode.PLACE:
-			return {"text": "Crops grow on plots. Tap the grass where you want one.", "at": _spot(FarmMap.center_of(farm._marker.cells))}
+			return {"text": "Crops grow on plots. Tap the grass where you want one.", "at": spot(FarmMap.center_of(farm._marker.cells))}
 		return _lead_to_building(BuildPicker.PLOT, "", "Plots are free. Tap Plot.",
 			"Now make a plot to grow crops on. Tap Building.")
 	if farm.mode == Farm.Mode.PLACE:
@@ -119,7 +131,7 @@ func _teach_harvest() -> Dictionary:
 	# The plot that has come furthest.
 	var plot: Plot = farm.plots.values().reduce(func(best: Plot, other: Plot) -> Plot:
 		return other if other.state > best.state else best)
-	var at := _spot(plot.position + Vector2(0, -20))
+	var at := spot(plot.position + Vector2(0, -20))
 	if plot.is_lined_up:
 		return {"text": "The farmer is on the way. Every plot takes a moment."}
 	match plot.state:
@@ -133,7 +145,7 @@ func _teach_harvest() -> Dictionary:
 			return {"text": "The soil is ready. Tap it again to pick a seed.", "at": at}
 		Plot.State.READY:
 			return {"text": "Your %s is ripe! Tap it to harvest it." % Farm.CROPS[plot.crop_id].to_lower(),
-				"at": _spot(plot.position + plot.crop_middle())}
+				"at": spot(plot.position + plot.crop_middle())}
 	if farm.holds_seed:
 		return {"text": "Planted! You still have seeds in your hand for more plots. Tap Done to put them away.", "at": farm._icons.done_spot()}
 	# A good moment to look around: nothing to do for half a minute.
@@ -141,7 +153,7 @@ func _teach_harvest() -> Dictionary:
 	if farm._care.offers_water(plot):
 		return {"text": "This is how long it still needs. Tap the watering can to help it along!", "at": farm._care.water_spot()}
 	return {"text": "Your %s is growing. Tap it to see how long it still needs." % Farm.CROPS[plot.crop_id].to_lower(),
-		"at": _spot(plot.position + plot.crop_middle())}
+		"at": spot(plot.position + plot.crop_middle())}
 
 
 ## The shop on the farm, or Vector2.INF.
@@ -165,9 +177,9 @@ func _teach_graves() -> Dictionary:
 			return {"text": "Zombies grow in graves. Tap Grave, and then Buy.", "at": farm._shop.spot_to_buy(Grave.ID), "in_menu": true}
 		if farm.inventory.gold < Prices.in_store(Grave.ID):
 			return {"text": "Time to grow zombies! A grave costs %d gold. Harvest and sell a few more crops." % Prices.in_store(Grave.ID)}
-		return {"text": "Time to grow zombies! They need a grave. Tap your shop.", "at": _spot(_shop_point()) if _shop_point().is_finite() else Vector2.INF}
+		return {"text": "Time to grow zombies! They need a grave. Tap your shop.", "at": spot(_shop_point()) if _shop_point().is_finite() else Vector2.INF}
 	var grave: Grave = graves[0]
-	var at := _spot(grave.position + Vector2(0, -60))
+	var at := spot(grave.position + Vector2(0, -60))
 	if grave.is_empty():
 		if farm._menu.current == &"zombies":
 			return {"text": "Choose who to bury, and tap Buy. Shambo is a good first zombie.", "at": farm._zombies.spot_to_buy(&"shambo"), "in_menu": true}
@@ -188,4 +200,4 @@ func _teach_invasion() -> Dictionary:
 	if farm._menu.current == &"invasion":
 		return {"text": "Your zombies fight by themselves, first in line first. Tap Invade when you're ready.",
 			"at": farm._raid.go_spot(), "in_menu": true}
-	return _lead_to_icon(&"invasion", "Your army is ready! Tap Invasion to raid Old Pete's farm.")
+	return lead_to_icon(&"invasion", "Your army is ready! Tap Invasion to raid Old Pete's farm.")

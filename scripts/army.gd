@@ -16,10 +16,28 @@ const PRIZES: Dictionary[int, int] = {4: 3, 8: 5, 12: 8, 16: 20}
 var seeds := 0
 ## How many zombies the farm has room for. The barn sets it.
 var capacity := 8
+## The size of the farm, which decides how many of each kind there can be.
+var farm_size := Land.START
+## How many of each kind still lie in their graves.
+var buried: Dictionary[StringName, int] = {}
 
 
 func is_full() -> bool:
 	return zombies.size() >= capacity
+
+
+## All zombies of this kind, with those that still lie in their graves.
+func count(type: StringName) -> int:
+	return buried.get(type, 0) + zombies.reduce(func(sum: int, zombie: Zombie) -> int: return sum + int(zombie.type == type), 0)
+
+
+func most(type: StringName) -> int:
+	return ZombieTypes.most(type, farm_size)
+
+
+## Whether the farm has room for one more of this kind. Nobody loses one they have already.
+func has_room_for(type: StringName) -> bool:
+	return count(type) < most(type)
 
 
 func found(type: StringName) -> Array:

@@ -6,12 +6,16 @@ extends PanelContainer
 
 signal turned_off
 signal tip_seen
+## The player doesn't want to try this now.
+signal skipped
 
 const TEXT_WIDTH := 540.0
 const REFRESH_SECONDS := 0.15
 ## The tour sits lower on a phone held upright, so the hand fits between it and the bars.
 const TOUR_DROP := 150.0
 
+## Tips that nothing in particular leads to, so everything else goes first.
+const CAN_WAIT: Array[StringName] = [&"forest", &"side_by_side", &"kinds"]
 ## Shown the first time, by menu, dialog or event. The last lessons take place in
 ## the invasion itself, see Invasion.
 const TIPS: Dictionary[StringName, String] = {
@@ -106,6 +110,25 @@ const TIPS: Dictionary[StringName, String] = {
 	&"opened_plant_all": "New in Tools: plant all your plowed plots at once.",
 	&"opened_windmill": "New in your shop: a windmill. Your kitchens cook 25% faster with it.",
 	&"opened_zombie_hotel": "New in your shop: a zombie hotel. It has beds for 10 more zombies.",
+	&"walk_seeds": "Well done! Every seed packet has seeds for a few plots. The better the crop, the longer it grows and the more it pays.",
+	&"walk_build": "Well done! The shop has more buildings for you. Tap one on your farm at any time to see what it does.",
+	&"walk_order": "Well done! New orders come in all the time. Swap one if you don't like it.",
+	&"walk_job": "Well done! Every kind of zombie has a job of its own. It keeps working while you are away, and it can still join invasions.",
+	&"walk_feeding": "Well done! Every crop helps in its own way, for one invasion. Carrots make zombies faster, potatoes tougher and corn stronger.",
+	&"walk_changing": "Well done! With some luck, a changed zombie rises. What counts is the crop beside the grave when you bury it, so now you can harvest. Every crop makes a change of its own. The Zompedia collects them.",
+	&"walk_goal": "Well done! Every goal has a next step with a larger reward. Three new challenges wait there every day.",
+	&"walk_land": "Your farm has grown! More land has room for more plots and buildings, and also for more zombies of each kind.",
+	&"walk_kitchen": "Well done! Tap the kitchen again when the dish is ready, and the gold is yours.",
+	&"walk_greenhouse": "Well done! Tap the greenhouse again when everything is ripe. The harvest goes to your barn.",
+	&"forest": "Wild forest grows all around your farm. When you buy more land under Upgrade, it makes room.",
+	&"kinds": "Your farm has room for only so many zombies of each kind. The card shows how many you have. More land makes room for more.",
+	&"full_farm": "No more zombies fit on your farm. Upgrade your barn to make room, or let one go: tap it under Zombies.",
+	&"full_barn": "Your barn is full, so nothing more can be harvested. Tap it to sell something. A silo or a bigger barn holds more.",
+	&"knocked_out": "Beaten zombies aren't lost. They rest in the ground for a while and come back by themselves. A brain wakes one right away.",
+	&"no_energy": "Your zombies are tired. Energy comes back by itself, a little every few minutes. The Store sells more.",
+	&"side_by_side": "Matching crops side by side pay 10% more. So plant the same crop in a row!",
+	&"mutant": "This zombie has changed! The crop beside its grave made it stronger. Tap it under Zombies to see how.",
+	&"stars": "One of your zombies won a star! Every star makes it stronger for good. It gets them by winning invasions.",
 	&"dream": "",
 	&"bolt": "",
 	&"land": "Your farm is filling up. You can buy more land under Upgrade in the menu.",
@@ -159,6 +182,10 @@ func _init() -> void:
 		mark_seen(_tip)
 		refresh())
 	_skip.pressed.connect(func() -> void:
+		if _tip.is_empty():
+			skipped.emit()
+			refresh()
+			return
 		for id in TOUR:
 			mark_seen(id)
 		refresh())
@@ -182,8 +209,14 @@ func mark_seen(id: StringName) -> void:
 
 ## Shows a tip when the player has a moment, unless it was seen before.
 func suggest(id: StringName) -> void:
-	if id not in seen and id not in _queue:
+	if id in seen or id in _queue:
+		return
+	# Whatever just happened goes before what can wait.
+	var at := _queue.find_custom(func(other: StringName) -> bool: return other in CAN_WAIT)
+	if at < 0 or id in CAN_WAIT:
 		_queue.append(id)
+	else:
+		_queue.insert(at, id)
 
 
 ## Goes around the screen once, before any other tip.
@@ -236,7 +269,7 @@ func refresh() -> void:
 	if _is_busy or not GameSettings.tutorials() or not next_step.is_valid():
 		_say("")
 		return
-	var step: Dictionary = {} if is_done else next_step.call()
+	var step: Dictionary = next_step.call()
 	if not _menu.is_empty() and TIPS.has(_menu) and _menu not in seen and not step.get("in_menu", false):
 		_tip = _menu
 	elif _menu.is_empty() and not _queue.is_empty() and (_spot_of(_queue[0]).position.is_finite() if _queue[0] in TOUR else not step.has("at")):
@@ -244,7 +277,7 @@ func refresh() -> void:
 	if not _tip.is_empty():
 		_say(TIPS[_tip], _spot_of(_tip))
 	elif _menu.is_empty() or step.get("in_menu", false):
-		_say(step.get("text", ""), step.get("at", Vector2.INF))
+		_say(step.get("text", ""), step.get("at", Vector2.INF), step.get("skips", false))
 	else:
 		_say("")
 
@@ -274,11 +307,12 @@ func sit() -> void:
 	offset_bottom = top + drop
 
 
-func _say(text: String, at: Variant = Vector2.INF) -> void:
+func _say(text: String, at: Variant = Vector2.INF, can_skip := false) -> void:
 	visible = not text.is_empty()
 	_got_it.visible = not _tip.is_empty()
 	_got_it.text = "Next" if _tip in TOUR and _tip != TOUR.back() else "Got it"
-	_skip.visible = _tip in TOUR and _tip != TOUR.back()
+	_skip.visible = _tip in TOUR and _tip != TOUR.back() or _tip.is_empty() and can_skip
+	_skip.text = "Not now" if _tip.is_empty() else "Skip the tour"
 	_off.visible = _tip.is_empty()
 	if _text.text != text:
 		_text.text = text

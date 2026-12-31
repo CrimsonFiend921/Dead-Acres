@@ -35,6 +35,9 @@ const BUSH := preload("res://assets/sprites/decorations/bush.png")
 const ROCK := preload("res://assets/sprites/decorations/rock.png")
 const DEAD_TREE := preload("res://assets/sprites/decorations/dead_spooky_tree.png")
 const HAY := preload("res://assets/sprites/decorations/hay_bale.png")
+## How much smaller the pictures that were redrawn sharper are drawn here.
+const SHRINK: Dictionary[Texture2D, float] = {HOUSE: 0.504, SILO: 0.607, TREE: 0.504, SCARECROW: 0.642,
+	WELL: 0.602, BUSH: 0.506, ROCK: 0.506, DEAD_TREE: 0.514, HAY: 0.505}
 const PUMPKIN := preload("res://assets/sprites/crops/pumpkin_mature.png")
 const POND := preload("res://assets/sprites/decorations/frog_pond.png")
 const CORN := preload("res://assets/sprites/crops/corn_mature.png")
@@ -168,5 +171,5 @@ func _spot(rng: RandomNumberGenerator, ground: float) -> Vector2:
 
 ## Draws a picture with its bottom center at `foot`.
 func _stand(art: Texture2D, foot: Vector2, scaled: float) -> void:
-	var drawn := art.get_size() * scaled * Sprites.SHARP
+	var drawn := art.get_size() * scaled * Sprites.SHARP * float(SHRINK.get(art, 1.0))
 	draw_texture_rect(art, Rect2(foot - Vector2(drawn.x / 2.0, drawn.y), drawn), false)

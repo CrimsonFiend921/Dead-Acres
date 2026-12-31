@@ -55,6 +55,8 @@ func start(d := {}) -> void:
 	await frames(3)
 	if shows_news: await wait(0.4)
 	farm = current_scene
+	if not teaches:
+		for tip in farm._guide.CAN_WAIT: farm._guide.mark_seen(tip); farm._guide._queue.erase(tip)
 	GameSettings.set_tutorials(teaches); farm._guide.is_done = not teaches; farm._guide.refresh()
 	farm.golden_chance = 0.0
 	farm._chores.has_pace = takes_time

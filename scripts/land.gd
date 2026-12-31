@@ -33,6 +33,11 @@ static func after(size: int) -> int:
 	return 0
 
 
+## How many times the land grew to reach this size.
+static func steps(size: int) -> int:
+	return PRICES.keys().filter(func(step: int) -> bool: return step <= size).size()
+
+
 static func price(size: int) -> int:
 	return PRICES.get(size, 0)
 
@@ -62,4 +67,6 @@ static func room(size: int) -> int:
 ## What the player gets by going from one size to the next.
 static func about(from: int, to: int) -> String:
 	var words := "Room for %d more plots or buildings." % (to * to - from * from)
+	var kinds := ZombieTypes.ALL.keys().filter(func(type: StringName) -> bool: return ZombieTypes.most(type, to) > ZombieTypes.most(type, from)).size()
+	words += "\nYou can keep more of %d kinds of zombies." % kinds
 	return words if room(to) == room(from) else words + "\nYour barn holds %d more crops." % (room(to) - room(from))

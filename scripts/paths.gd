@@ -13,8 +13,6 @@ enum Step { WALK, HOP, DIVE }
 const PARTS := 4
 ## Buildings keep a quarter of a cell free around them.
 const HALF := 2
-## So many cells of grass around the farm belong to it for walking.
-const OUTSIDE := 1
 ## Across a plot is that much longer, in the middle and next to it.
 const TRAMPLE := [15.0, 6.0]
 const THROUGH_GATE := 1.5
@@ -171,7 +169,7 @@ func free_near(at: Vector2) -> Vector2:
 	return at if point == NOWHERE or point == _point(at) else _to_world(point)
 
 
-## Open grass somewhere on the farm. On a full farm it is outside, along the edge.
+## Open grass somewhere on the farm. On a full farm it is between the plots.
 func random_spot(luck: RandomNumberGenerator) -> Vector2:
 	refresh()
 	var spot := Vector2.ZERO
@@ -179,8 +177,7 @@ func random_spot(luck: RandomNumberGenerator) -> Vector2:
 		spot = Vector2(luck.randf(), luck.randf()) * (farm.farm_size - 1)
 		if _is_open(spot) and (attempt > 7 or not _is_crowded(FarmMap.to_world(spot))):
 			return FarmMap.to_world(spot)
-	spot = Vector2(farm.farm_size + 0.2, luck.randf() * farm.farm_size)
-	return free_near(FarmMap.to_world(spot if luck.randf() < 0.5 else Vector2(spot.y, spot.x)))
+	return free_near(FarmMap.to_world(spot))
 
 
 ## Like random_spot(), but one that can be reached from here without jumping any
@@ -222,7 +219,8 @@ func stand_by(cells: Rect2i, from: Vector2) -> Array:
 		return _to_world(spot).distance_to(_to_world(best)) + (0.0 if maxi(absi(spot.x), absi(spot.y)) == out else 9999.0)
 	spots.sort_custom(func(one: Vector2i, other: Vector2i) -> bool: return price.call(one) < price.call(other))
 	var start := _free_near(_work, from)
-	var found := best if spots.is_empty() else spots[0]
+	# With no room around it, still on the farm.
+	var found := (middle + best).clamp(_work.region.position, _work.region.end - Vector2i.ONE) - middle if spots.is_empty() else spots[0]
 	if start != NOWHERE:
 		for spot in spots:
 			if not _work.get_id_path(start, middle + spot).is_empty():
@@ -232,7 +230,8 @@ func stand_by(cells: Rect2i, from: Vector2) -> Array:
 
 
 func _build() -> void:
-	var edge := HALF + OUTSIDE * PARTS
+	# Nobody leaves the land that the player owns.
+	var edge := HALF
 	for grid: AStarGrid2D in [_stroll, _work]:
 		grid.clear()
 		grid.region = Rect2i(Vector2i.ONE * -edge, Vector2i.ONE * ((farm.farm_size - 1) * PARTS + 2 * edge + 1))

@@ -75,6 +75,14 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"job": "Haunts the field: golden crops come up half again as often."},
 }
 
+## How many of each kind the smallest farm has room for, and how many times the land has to
+## grow until it has room for one more. Common zombies need less of it than strong ones.
+const ROOM: Dictionary[StringName, Array] = {
+	&"shambo": [4, 1], &"tommy": [3, 1], &"corny": [3, 1], &"punkin": [2, 1], &"shroomy": [2, 2],
+	&"brutus": [1, 2], &"farmhand": [1, 2], &"sprig": [1, 2], &"rooty": [1, 2], &"cobb": [1, 3],
+	&"beamer": [1, 3], &"wisp": [1, 4],
+}
+
 ## What growing beside a crop can do to a zombie. The numbers multiply its own.
 const MUTATIONS: Dictionary[StringName, Dictionary] = {
 	&"carrot": {"title": "Crunchy", "text": "25% faster", "speed": 1.25, "tint": Color("ffc79a")},
@@ -151,6 +159,12 @@ const MEALS: Dictionary[StringName, Dictionary] = {
 	&"ghost_pepper": {"text": "Hits much faster", "pause": 0.55},
 	&"brain_berry": {"text": "+70% damage", "damage": 1.7},
 }
+
+
+## How many zombies of this kind a farm of this size has room for.
+static func most(type: StringName, farm_size: int) -> int:
+	@warning_ignore("integer_division")
+	return ROOM[type][0] + Land.steps(farm_size) / ROOM[type][1]
 
 
 ## What the next one costs, when the player has bought `bought` farmhand seeds.

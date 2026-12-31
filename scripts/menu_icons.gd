@@ -87,6 +87,7 @@ const PICTURES: Dictionary[StringName, Texture2D] = {
 }
 
 var _buttons: Dictionary[StringName, TextureButton] = {}
+var _small: Dictionary[StringName, Button] = {}
 var _seed := TextureRect.new()
 var _goals_marks: Array[Label] = []
 ## Whether the menu behind the planks is open.
@@ -232,7 +233,7 @@ func done_spot() -> Rect2:
 
 ## Where the arrow of the tutorial points for this icon.
 func spot(menu: StringName) -> Rect2:
-	return _buttons[menu].get_global_rect().grow(-24)
+	return _small[menu].get_global_rect().grow(-16) if _small.has(menu) else _buttons[menu].get_global_rect().grow(-24)
 
 
 func seed_spot() -> Rect2:
@@ -302,6 +303,7 @@ func _make_small(menu: StringName) -> Button:
 	button.expand_icon = true
 	button.add_theme_constant_override("icon_max_width", 72)
 	button.pressed.connect(icon_pressed.emit.bind(menu))
+	_small[menu] = button
 	return button
 
 

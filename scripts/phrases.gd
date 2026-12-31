@@ -78,6 +78,10 @@ func _find(text: String) -> String:
 		return _in_case_of(plain, _exact[plain.to_lower()]) + _end_of(text)
 	if "\n" in plain:
 		return "\n".join(Array(text.split("\n")).map(translate))
+	# A row of sentences that are all known goes before a phrase like "%s and %s".
+	var sentences := _split(plain)
+	if sentences.size() > 1 and sentences.all(func(sentence: String) -> bool: return _exact.has(sentence.to_lower())):
+		return " ".join(sentences.map(translate)) + _end_of(text)
 	for pattern in _patterns:
 		var gaps: RegExMatch = pattern[0].search(plain)
 		# "%s!" only fits a name, not a row of sentences.
@@ -95,6 +99,10 @@ func _find(text: String) -> String:
 	if _word.search(plain):
 		missing[plain] = true
 	return text
+
+
+func _split(text: String) -> Array:
+	return Array(text.replace(". ", ".\n").replace("! ", "!\n").replace("? ", "?\n").split("\n"))
 
 
 func _fill(translation: String, gaps: RegExMatch) -> String:

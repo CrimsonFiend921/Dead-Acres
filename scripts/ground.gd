@@ -137,8 +137,12 @@ func _ready() -> void:
 
 ## Where the backdrop is. The view has to stay inside it.
 func backdrop_rect() -> Rect2:
+	return land_around(centered_on)
+
+
+static func land_around(size: float) -> Rect2:
 	var side := Vector2.ONE * FarmMap.TILE.x * BACKDROP_CELLS
-	return Rect2(FarmMap.middle(centered_on) - side / 2.0, side)
+	return Rect2(FarmMap.middle(size) - side / 2.0, side)
 
 
 func _draw() -> void:

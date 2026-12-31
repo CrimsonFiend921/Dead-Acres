@@ -102,6 +102,21 @@ func move_preview(cell: Vector2i) -> void:
 		farm._hint.text = "Drag the %s where you want it." % BuildPicker.title(farm.placing).to_lower()
 
 
+## Follows the finger, also where the player owns no land yet.
+func drag_to(cell: Vector2i) -> void:
+	move_preview(cell)
+	if farm._marker.cells.position != cell:
+		tell_about_land()
+
+
+## Only said while something is on its way to a spot outside of the farm.
+func tell_about_land() -> void:
+	if is_deleting:
+		return
+	farm._hint.text = "This land isn't yours yet. Buy more under Upgrade in the menu." if Land.after(farm.farm_size) > 0 \
+			else "Your farm ends here. Try another spot."
+
+
 ## The cells to light up while something is on its way to `cell`: whatever helps
 ## a plot there, or everything a well or scarecrow there would reach.
 func _helpful_cells(id: StringName, cell: Vector2i) -> Array[Vector2i]:
@@ -394,6 +409,8 @@ func tap_editing(cell: Vector2i) -> void:
 		pick_up(cell)
 	elif farm._moving and farm._is_on_farm(cell):
 		_carry_to(cell)
+	elif farm._moving:
+		tell_about_land()
 
 
 func _is_changed() -> bool:
