@@ -13,6 +13,8 @@ var has_challenges := false
 var has_events := false
 ## The crop that sells for twice as much today, which is picked at random.
 var has_crop_of_day := false
+## Crops that grow faster in their season and sell for more outside of it.
+var has_season_bonus := false
 ## The rule of the endless invasion this week.
 var has_week_rule := false
 ## A raid by the neighbors, which comes with a question.
@@ -41,6 +43,7 @@ func start(d := {}) -> void:
 	save_as(d)
 	if not has_events: load("res://scripts/weekly_events.gd").forced = &"none"
 	load("res://scripts/crop_of_day.gd").forced = &"" if has_crop_of_day else &"none"
+	load("res://scripts/seasons.gd").has_bonuses = has_season_bonus
 	load("res://scripts/endless_week.gd").forced = &"" if has_week_rule else &"none"
 	await frames()
 	# LANGUAGE_TO_TEST=es plays in Spanish and lists what has no translation.

@@ -6,7 +6,9 @@ extends Dialog
 const WIDTH := 820.0
 const DIAL := 440.0
 const PICTURE_SIZE := Vector2(110, 110)
-## The crop comes first, then the weather, then how the farm looks.
+const CROP_SIZE := Vector2(84, 84)
+const UNKNOWN := Color(0.2, 0.16, 0.14, 0.75)
+## The crop that is only sold then comes first, then the weather, then how the farm looks.
 const EFFECTS: Dictionary[StringName, Array] = {
 	&"spring": ["The shop sells strawberry seeds only in spring.",
 		"Rain falls now and then. Growing crops ripen 10% sooner.", "Petals float over your farm when it is clear."],
@@ -71,6 +73,7 @@ func show_season(which: StringName) -> void:
 	var texts: Array = EFFECTS[which]
 	var level := Unlocks.level_of(crop)
 	_effects.add_child(_make_row(Sprites.crop(crop), texts[0], "From level %d" % level if level > _level else ""))
+	_effects.add_child(_make_crops(which))
 	_effects.add_child(_make_row(Weather.picture(Weather.SNOW if which == &"winter" else Weather.RAIN), texts[1]))
 	_effects.add_child(_make_row(Sprites.texture(LOOKS[which]), texts[2]))
 
@@ -101,4 +104,27 @@ func _make_row(picture: Texture2D, text: String, note := "") -> Control:
 		var words := HudStyle.paragraph(line, 34 if line == text else 28, WIDTH - PICTURE_SIZE.x - 60.0)
 		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		lines.add_child(words)
+	return card
+
+
+## The crops that grow faster in this season. Those the player can't plant yet are dark.
+func _make_crops(which: StringName) -> Control:
+	var card := _make_row(HudStyle.COIN, "All other crops sell for 20% more.")
+	var row := card.get_child(0) as HBoxContainer
+	var words := row.get_child(1) as VBoxContainer
+	var title := HudStyle.paragraph("These crops grow 25% faster:", 34, WIDTH - PICTURE_SIZE.x - 60.0)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	words.add_child(title)
+	words.move_child(title, 0)
+	var crops := HBoxContainer.new()
+	crops.name = "Crops"
+	crops.add_theme_constant_override("separation", 10)
+	for id in Seasons.OF_CROP:
+		if Seasons.OF_CROP[id] == which:
+			var picture := HudStyle.picture(Sprites.crop(id), CROP_SIZE)
+			if Unlocks.level_of(id) > _level:
+				picture.modulate = UNKNOWN
+			crops.add_child(picture)
+	words.add_child(crops)
+	words.move_child(crops, 1)
 	return card

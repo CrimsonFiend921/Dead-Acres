@@ -16,6 +16,9 @@ const HIGH_NAME_TOP := 164.0
 const DETAIL_RECT := Rect2(28, 208, 240, 36)
 const PLAQUE := Vector2(208, 74)
 const NOTE_SIZE := 34
+const SEASON_SIZE := Vector2(66, 66)
+const BONUS_SIZE := Vector2(40, 40)
+const QUICK := preload("res://assets/sprites/hud/timer.png")
 const BRAINS := " brains"
 ## Notes about what the player has. "You have 3" and "2 grown" are such notes too.
 const OWNED: Array[String] = ["Yours", "Wearing", "Wear it", "Chosen", "Choose it", "Free", "Built", "Complete", "Your farm"]
@@ -33,6 +36,9 @@ var _brain := HudStyle.picture(preload("res://assets/sprites/ui/brain_icon.png")
 var _price := HudStyle.label("", NOTE_SIZE)
 var _detail: Label
 var _badge := HudStyle.label("", 38)
+## The season of a crop, and under it what that means now: faster, or more gold.
+var _season: TextureRect
+var _bonus: TextureRect
 var _lock := HudStyle.picture(preload("res://assets/sprites/ui/lock.png"), Vector2(64, 80))
 ## What the note says about the card.
 var _look := &"card"
@@ -171,6 +177,8 @@ func set_price(price: int, before := "") -> void:
 func set_locked(level: int) -> void:
 	set_note("Level %d" % level)
 	set_enabled(false)
+	if _season:
+		_season.hide()
 	_lock.show()
 
 
@@ -178,6 +186,23 @@ func set_locked(level: int) -> void:
 func set_badge(count: int) -> void:
 	_badge.text = "x%d" % count
 	_badge.visible = count > 0
+
+
+## The sign of a crop's season at the upper right, with a small picture of its bonus now.
+func set_season(season: StringName, is_quick: bool, is_scarce: bool) -> void:
+	if _season == null:
+		_season = HudStyle.picture(Seasons.picture(season), SEASON_SIZE)
+		_season.position = Vector2(CARD_SIZE.x - SEASON_SIZE.x - 20.0, 22)
+		_season.size = SEASON_SIZE
+		add_child(_season)
+		_bonus = HudStyle.picture(QUICK, BONUS_SIZE)
+		_bonus.position = Vector2(SEASON_SIZE.x - BONUS_SIZE.x + 10.0, SEASON_SIZE.y - 16.0)
+		_bonus.size = BONUS_SIZE
+		_season.add_child(_bonus)
+	_season.show()
+	_season.texture = Seasons.picture(season)
+	_bonus.visible = is_quick or is_scarce
+	_bonus.texture = QUICK if is_quick else HudStyle.COIN
 
 
 func _dress() -> void:

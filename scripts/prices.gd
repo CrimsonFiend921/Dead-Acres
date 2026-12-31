@@ -101,7 +101,12 @@ const PETS: Dictionary[StringName, int] = {DOG: 300, Pets.CAT: 300}
 
 ## What one stored crop sells for right now.
 static func of_crop(id: StringName) -> int:
-	return roundi(CROPS[id] * boost * (CropOfDay.TIMES if id == special else 1))
+	return roundi(in_season(id) * boost * (CropOfDay.TIMES if id == special else 1))
+
+
+## Its price with what the season does to it. Even a cheap crop gets at least one gold more.
+static func in_season(id: StringName) -> int:
+	return maxi(roundi(CROPS[id] * Seasons.SCARCE_PRICE), CROPS[id] + 1) if Seasons.is_scarce(id) else CROPS[id]
 
 
 ## What one purchase in the shop costs.

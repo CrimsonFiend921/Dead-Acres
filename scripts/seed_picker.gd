@@ -51,6 +51,7 @@ func refresh(inventory: Inventory, level: int) -> void:
 		if not _cards[id].visible:
 			continue
 		_cards[id].set_badge(CropOfDay.TIMES if id == Prices.special else 0)
+		_cards[id].set_season(Seasons.of(id), Seasons.is_quick(id), Seasons.is_scarce(id))
 		if id == Prices.FREE_SEED:
 			_cards[id].set_note("Free")
 		elif inventory.has_seed(id):
@@ -71,7 +72,7 @@ static func _place(crop_id: StringName) -> int:
 ## How long it grows, and what one seed earns.
 func describe(crop_id: StringName) -> String:
 	var cost := 0.0 if not Prices.SEED_PACKS.has(crop_id) else float(Prices.in_store(crop_id)) / Prices.pack_size(crop_id)
-	return "%s, +%d gold" % [PlotSign.brief_time(int(_grow_seconds[crop_id])), roundi(Prices.of_crop(crop_id) - cost)]
+	return "%s, +%d gold" % [PlotSign.brief_time(int(_grow_seconds[crop_id] * Seasons.grow_time(crop_id))), roundi(Prices.of_crop(crop_id) - cost)]
 
 
 ## Lays the cards out for this much room. The list around them scrolls.

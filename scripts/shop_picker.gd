@@ -95,6 +95,8 @@ func refresh(inventory: Inventory, level: int, farm_size: int) -> void:
 		if Unlocks.level_of(id) > level:
 			card.set_locked(Unlocks.level_of(id))
 			continue
+		if Prices.SEED_PACKS.has(id):
+			card.set_season(Seasons.of(id), Seasons.is_quick(id), Seasons.is_scarce(id))
 		var bought := packs_of(id)
 		var count := Prices.pack_size(id) * bought
 		card.set_price(Prices.in_store(id) * bought, "" if count == 1 else ("%d for" if bought == 1 else "x%d") % count)
@@ -108,9 +110,13 @@ static func about(id: StringName) -> String:
 	if USES.has(id):
 		return USES[id]
 	if Prices.SEED_PACKS.has(id):
-		var time := PlotSign.brief_time(int(Farm.GROW_SECONDS[id]))
+		var time := PlotSign.brief_time(int(Farm.GROW_SECONDS[id] * Seasons.grow_time(id)))
+		if Seasons.is_quick(id):
+			time += ", 25% faster this season"
 		if id == Prices.special:
-			return "Ripe in %s. Crop of the day: each one sells for %d gold." % [time, Prices.CROPS[id] * CropOfDay.TIMES]
+			return "Ripe in %s. Crop of the day: each one sells for %d gold." % [time, Prices.in_season(id) * CropOfDay.TIMES]
+		if Seasons.is_scarce(id):
+			return "Ripe in %s. Out of season: each one sells for %d instead of %d gold." % [time, Prices.in_season(id), Prices.CROPS[id]]
 		return "Ripe in %s. Each one sells for %d gold." % [time, Prices.CROPS[id]]
 	return Structure.about(id)
 

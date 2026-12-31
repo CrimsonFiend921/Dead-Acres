@@ -1,7 +1,7 @@
 extends "res://tests/base.gd"
 ## Crops get stars for many harvests, and golden ones turn up now and then.
 func _initialize() -> void:
-	await start({"farm_size": 7, "level": 11, "gold": 0, "owned": {"potato": 5}, "present_day": "2099-01-01", "tips_seen": ["goals", "season_clock", "reminders", "training"],
+	await start({"farm_size": 7, "level": 11, "gold": 0, "owned": {"potato": 5}, "present_day": "2099-01-01", "tips_seen": ["goals", "season_clock", "season_crops", "reminders", "training"],
 		"crop_counts": {"corn": 49, "carrot": 1700, "tomato": 299, "potato": 5000, "chili": 45}, "records": {"crops_harvested": 7002},
 		"barn": {"col": 0, "row": 0, "crops": {}},
 		"plots": [{"col": 3, "row": 3, "state": "READY", "crop": "corn", "planted_at": 0}, {"col": 4, "row": 3, "state": "PLOWED", "crop": "", "planted_at": 0}]})

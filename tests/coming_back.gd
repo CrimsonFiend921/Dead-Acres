@@ -5,7 +5,7 @@ func _initialize() -> void:
 	var now := Time.get_unix_time_from_system()
 	var z := Zombie.new(&"shambo"); z.is_helping = true; z.nature = &"busy"; z.wins = 5
 	await start({"farm_size": 8, "level": 100, "gold": 6000, "farmer": "man", "army": [z.to_save(), Zombie.new(&"corny").to_save(), Zombie.new(&"tommy").to_save()], "guide_done": true, "present_day": "2099-01-01", "saved_at": now - 30000,
-		"tips_seen": ["season_clock", "reminders", "weather", "night", "zomb_gro", "farmhand"],
+		"tips_seen": ["season_clock", "season_crops", "reminders", "weather", "night", "zomb_gro", "farmhand"],
 		"records": {"gold_earned": 12345678, "crops_harvested": 45678, "zombies_grown": 4, "invasions_won": 4}, "wins_at": {"pete": 3, "plum": 3, "bristle": 1},
 		"barn": {"col": 0, "row": 0, "crops": {"corn": 4}}, "plots": [{"col": 3, "row": 3, "state": "GROWING", "crop": "corn", "planted_at": now - 9000, "grow_seconds": 300}]})
 	await wait(0.5); await shot("t_home"); ok(farm._homecoming_panel.visible and not farm._ask_panel.visible, "one dialog at a time"); farm._homecoming_panel.dismiss(); await wait(0.6)

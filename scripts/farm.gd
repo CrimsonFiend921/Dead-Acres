@@ -498,6 +498,7 @@ func _ready() -> void:
 		BottomMenu.opening = &""
 	if experience.level >= SEASON_LEVEL:
 		_guide.suggest(&"season_clock")
+		_guide.suggest(&"season_crops")
 		if not GameSettings.has_reminders():
 			_guide.suggest(&"reminders")
 		if not GameSettings.saves_battery():
@@ -791,6 +792,8 @@ func _follow_season() -> void:
 	season = next
 	_season_dial.queue_redraw()
 	_show_inventory()
+	if _barn_panel.visible:
+		_barn_panel.refresh(barn, inventory.gold, _kept_crops(), experience.level)
 	_saver.save_soon()
 	if is_new and _guide.is_done and _invasion == null:
 		var has_crop := Unlocks.level_of(Seasons.CROPS[next]) <= experience.level
@@ -2135,7 +2138,7 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 			_refuse(cell, before)
 		return false
 	if before == Plot.State.PLOWED:
-		plot.grow_seconds = GROW_SECONDS[seed_id]
+		plot.grow_seconds = GROW_SECONDS[seed_id] * Seasons.grow_time(seed_id)
 		var well := Neighbors.find_helper(structures, cell, &"well")
 		if well != Ground.NO_CELL:
 			plot.grow_seconds *= Neighbors.WELL_TIME[structures[well].level]

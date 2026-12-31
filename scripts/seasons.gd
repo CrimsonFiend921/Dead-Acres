@@ -17,6 +17,23 @@ const CROPS: Dictionary[StringName, StringName] = {
 	&"spring": &"strawberry", &"summer": &"melon", &"autumn": &"grapes", &"winter": &"frost_cabbage",
 }
 
+## The season in which every other crop grows in real life. Then it ripens sooner, and in
+## all other seasons it is scarce and sells for more. It never gets slower or cheaper. Brain
+## berries are made up, so they fill the winter.
+const OF_CROP: Dictionary[StringName, StringName] = {
+	&"carrot": &"spring", &"potato": &"spring",
+	&"sunflower": &"summer", &"corn": &"summer", &"tomato": &"summer", &"chili": &"summer",
+	&"eggplant": &"summer", &"ghost_pepper": &"summer",
+	&"pumpkin": &"autumn", &"beet": &"autumn",
+	&"garlic": &"winter", &"brain_berry": &"winter",
+}
+## The part of its time a crop needs when it is planted in its season.
+const GROW_TIME := 0.75
+## How many times its price it sells for in the other seasons.
+const SCARCE_PRICE := 1.2
+
+## For tests: whether crops grow faster and sell for more.
+static var has_bonuses := true
 ## For tests: this season, whatever the date is.
 static var forced: StringName = &""
 
@@ -51,3 +68,27 @@ static func days_until(season: StringName, time: float) -> int:
 ## Whether the Store sells this crop now. Most crops belong to no season.
 static func sells(crop_id: StringName) -> bool:
 	return not CROPS.values().has(crop_id) or CROPS[now()] == crop_id
+
+
+## The season a crop belongs to, whether it is only sold then or just grows better.
+static func of(crop_id: StringName) -> StringName:
+	return CROPS.find_key(crop_id) if CROPS.values().has(crop_id) else OF_CROP[crop_id]
+
+
+## Whether it ripens sooner when it is planted now.
+static func is_quick(crop_id: StringName) -> bool:
+	return has_bonuses and OF_CROP.get(crop_id, &"") == now()
+
+
+## Whether it sells for more now.
+static func is_scarce(crop_id: StringName) -> bool:
+	return has_bonuses and OF_CROP.has(crop_id) and OF_CROP[crop_id] != now()
+
+
+## The part of its time that a crop planted now needs.
+static func grow_time(crop_id: StringName) -> float:
+	return GROW_TIME if is_quick(crop_id) else 1.0
+
+
+static func picture(season: StringName) -> Texture2D:
+	return Sprites.texture("hud/season_%s.png" % season)
