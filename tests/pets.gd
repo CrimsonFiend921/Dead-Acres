@@ -30,8 +30,18 @@ func _initialize() -> void:
 	farm.placing = &"cat_house"; farm._builder.place_structure(Rect2i(3, 3, 1, 1)); await wait(0.2)
 	ok(farm.cat != null, "the cat moves in when it is placed")
 	ok(farm.pets.going == [&"cat"], "one at a time: the new one goes")
+	ok("your dog stays home" in farm._hint.text or OS.get_environment("LANGUAGE_TO_TEST") == "es", "and the game says who stays home: %s" % farm._hint.text)
+	farm._pets_panel._switches[&"dog"].pressed.emit(); ok(farm.pets.going == [&"dog"], "the switch sends the dog again")
+	farm._choose_look(&"tabby"); ok(farm.pets.going == [&"dog"], "a look in the Closet doesn't touch the switch")
 	farm._menu.close()
 	farm._open_pets(); await wait(0.3); await shot("pets_panel_2")
+	var on: Texture2D = load("res://scripts/settings_panel.gd").SWITCH_ON
+	var switches: Dictionary = farm._pets_panel._switches
+	ok(switches[&"dog"].visible and not farm._pets_panel._go[&"dog"].visible, "a switch says whether the dog fights along")
+	ok(switches[&"dog"].icon == on and switches[&"cat"].icon != on, "on for the dog, off for the cat")
+	switches[&"dog"].pressed.emit(); ok(farm.pets.going.is_empty() and switches[&"dog"].icon != on, "switched off, it stays home")
+	switches[&"cat"].pressed.emit(); switches[&"dog"].pressed.emit()
+	ok(switches[&"dog"].icon == on and switches[&"cat"].icon != on, "without the collar, one goes off when the other goes on")
 	farm._pets_panel._collar.pressed.emit(); await wait(0.4)
 	ok(farm._store.chosen == &"double_collar", "the way to the collar"); await shot("pets_collar")
 	ok(farm.inventory.brains == 130, "nothing is paid yet")
@@ -58,6 +68,7 @@ func _initialize() -> void:
 	farm._keeper.invade(line); await wait(0.5)
 	var battle: Node = farm._invasion
 	ok(battle.companions.size() == 2, "both are there")
+	ok(battle.companions.all(func(pet: Node) -> bool: return pet._name.is_visible_in_tree() and not pet._name.text.is_empty()), "each with its name")
 	await wait(3.0); await shot("pets_battle_1")
 	var first: Node = battle.zombies[0]
 	ok(is_equal_approx(first.most_health, line[0].stat("health") * 1.06), "the dog gives 6% more health at level 2")

@@ -22,7 +22,7 @@ const PARTS: Array[Array] = [
 	["sprites/hats/crop_carrot.png", "Changed zombies", "Plant a crop right beside a grave, so that both share an edge. Then bury someone while it still stands there. It has a 1 in 5 chance to change the zombie. Every crop does something else, such as making it faster or tougher, and later crops make stronger zombies. The Zompedia collects them."],
 	["sprites/terrain/grave_plot_fresh.png", "Room for zombies", "The barn decides how many zombies you can have, and your land how many of each kind. More land makes room for more."],
 	["icons/invasion.png", "Invasions", "Send at least 3 zombies to a neighbor. Each one uses 5 energy, which comes back over time. Beaten zombies come back after a rest."],
-	["sprites/pets/dog_sit.png", "Pets", "The dog gives your zombies more health, and the cat makes guards hit weaker. Your shop has a house for each. Place it, and the pet moves in. Tap a pet or its house to train it with gold. At level 5 and 10 its house gets a better look."],
+	["sprites/pets/dog_sit.png", "Pets", "The dog gives your zombies more health, and the cat makes guards hit weaker. Your shop has a house for each. Place it, and the pet moves in. Tap a pet or its house to train it with gold, or to switch on that it fights in invasions. At level 5 and 10 its house gets a better look."],
 	["sprites/ui/raid.png", "Raids", "From level 16, neighbors come to get their gold back. Your zombies chase them off. It costs no energy, and you can lose nothing."],
 	["sprites/hud/brain.png", "Brains", "They are rare. Win invasions, reach goals and gain levels to get them."],
 	["icons/goals.png", "Goals", "Goals, daily challenges and the event of the week pay gold and brains. Collect them under Goals."],

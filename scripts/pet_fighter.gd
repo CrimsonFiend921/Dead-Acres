@@ -25,6 +25,8 @@ var is_over := false
 
 var _sprite := AnimatedSprite2D.new()
 var _snore := HudStyle.label("Zzz", 44)
+## Its name, so that nobody misses it between the zombies.
+var _name := HudStyle.label("", 34)
 var _size := 1.0
 var _awake := AWAKE_SECONDS
 var _nap := 0.0
@@ -43,6 +45,12 @@ func _init(about: Dictionary) -> void:
 	_sprite.offset = -Sprites.FEET
 	_sprite.scale = Vector2.ONE * _size
 	add_child(_sprite)
+	_name.text = Pets.LOOKS[look]["title"]
+	HudStyle.outline(_name, 12)
+	_name.size = Vector2(300, 44)
+	_name.position = Vector2(-150, 6)
+	_name.z_index = 1
+	add_child(_name)
 	HudStyle.outline(_snore, 12)
 	_snore.position = Vector2(20, -170)
 	_snore.hide()
