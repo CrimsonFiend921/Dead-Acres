@@ -315,7 +315,8 @@ original. Nothing from the original game is reused.
   sells them, and zombies can't borrow them. Farms from before get the hats of what they have grown.
 - **Pet houses:** a pet moves in when its house is bought (300 gold, level 6) and placed. It roams
   the farm and naps at home. The house changes at training level 5 and 10 (`Pets.HOUSE_LEVELS`).
-  Tapping the pet or its house opens the training. Farms that had a pet get its house as a gift.
+  Tapping the pet or its house opens the training, and the on/off switch for fighting in invasions.
+  In battle its name stands under it. Farms that had a pet get its house as a gift.
 - **Pets in invasions:** one pet comes along, or the dog and the cat together with the double
   collar (100 brains once, later also $0.99 with Google Play). Nobody hits a pet: it fights for
   16 seconds and then naps for 6. The dog gives all zombies 5% more health and bites for 18%

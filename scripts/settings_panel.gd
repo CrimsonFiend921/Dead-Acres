@@ -22,14 +22,14 @@ const NAMES: Dictionary[String, String] = {"Effects": "Sounds", "Music": "Music"
 
 var _sliders: Dictionary[String, VolumeSlider] = {}
 var _restart := HudStyle.button("", Vector2(370, 104), 32, HudStyle.STOP)
-var _new_farm := _make_switch("New farm with a bonus")
-var _vibration := _make_switch()
-var _tutorials := _make_switch()
-var _reminders := _make_switch()
-var _screen := _make_switch()
+var _new_farm := make_switch("New farm with a bonus")
+var _vibration := make_switch()
+var _tutorials := make_switch()
+var _reminders := make_switch()
+var _screen := make_switch()
 var _battery := HudStyle.button("", Vector2(760, 92), 32, HudStyle.PANEL)
-var _text := _make_switch()
-var _language := _make_switch("Language: English")
+var _text := make_switch()
+var _language := make_switch("Language: English")
 var _farmer := FarmerChoice.new(Vector2(370, 128))
 var _credits := CreditsPanel.new()
 var _how_to := HowToPanel.new()
@@ -192,8 +192,8 @@ func _make_google_play() -> Control:
 
 
 ## One of two in a row. A long name takes two lines.
-static func _make_switch(text := "") -> Button:
-	var button := HudStyle.button(text, Vector2(370, 118), 32, HudStyle.PANEL)
+static func make_switch(text := "", size := Vector2(370, 118)) -> Button:
+	var button := HudStyle.button(text, size, 32, HudStyle.PANEL)
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return button
 
@@ -227,15 +227,15 @@ func _set_volume(percent: int, bus: String) -> void:
 func _show() -> void:
 	for bus in _sliders:
 		_sliders[bus].percent = GameSettings.volume(bus)
-	_show_switch(_vibration, "Vibration", GameSettings.vibrates())
-	_show_switch(_tutorials, "Tutorials", GameSettings.tutorials())
-	_show_switch(_reminders, "Reminders on my phone", GameSettings.has_reminders())
-	_show_switch(_screen, "Keep the screen on", GameSettings.keeps_screen_on())
-	_show_switch(_battery, "Save battery, with fewer effects", GameSettings.saves_battery())
-	_show_switch(_text, "Larger text", GameSettings.has_large_text())
+	show_switch(_vibration, "Vibration", GameSettings.vibrates())
+	show_switch(_tutorials, "Tutorials", GameSettings.tutorials())
+	show_switch(_reminders, "Reminders on my phone", GameSettings.has_reminders())
+	show_switch(_screen, "Keep the screen on", GameSettings.keeps_screen_on())
+	show_switch(_battery, "Save battery, with fewer effects", GameSettings.saves_battery())
+	show_switch(_text, "Larger text", GameSettings.has_large_text())
 
 
-func _show_switch(button: Button, title: String, is_on: bool) -> void:
+static func show_switch(button: Button, title: String, is_on: bool) -> void:
 	button.text = title
 	button.icon = SWITCH_ON if is_on else SWITCH_OFF
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT

@@ -1649,6 +1649,8 @@ func _move_in(kind: StringName) -> void:
 		_bring_cat()
 		_hint.text = "A cat moved in! It comes along to your next invasion."
 	pets.join(kind)
+	if Pets.KINDS.any(func(other: StringName) -> bool: return inventory.amount(other) > 0 and other not in pets.going):
+		_hint.text = "The dog fights in your invasions now, and your cat stays home." if kind == Pets.DOG else "The cat fights in your invasions now, and your dog stays home."
 	_guide.suggest(&"pet_training")
 	var pet: FarmPet = dog if kind == Pets.DOG else cat
 	if pet and house.is_finite():

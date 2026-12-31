@@ -15,12 +15,12 @@ var _names: Dictionary[StringName, Label] = {}
 var _effects: Dictionary[StringName, Label] = {}
 var _pictures: Dictionary[StringName, TextureRect] = {}
 var _go: Dictionary[StringName, Button] = {}
+## Whether each of them fights along.
+var _switches: Dictionary[StringName, Button] = {}
 var _train: Dictionary[StringName, Button] = {}
 var _cards: Dictionary[StringName, Control] = {}
 var _about := HudStyle.paragraph("", 32, WIDTH)
 var _collar := HudStyle.button("Get the double collar", Vector2(WIDTH, 100), 36)
-var _pets: Pets
-var _inventory: Inventory
 
 
 func _init() -> void:
@@ -43,8 +43,6 @@ func open(pets: Pets, inventory: Inventory, level: int) -> void:
 
 
 func refresh(pets: Pets, inventory: Inventory, level: int) -> void:
-	_pets = pets
-	_inventory = inventory
 	var has_both := Pets.KINDS.all(func(kind: StringName) -> bool: return inventory.amount(kind) > 0)
 	_about.text = "Pets never get hurt. They fight for a while, and then they take a nap."
 	if pets.has_collar:
@@ -63,12 +61,14 @@ func refresh(pets: Pets, inventory: Inventory, level: int) -> void:
 			_effects[kind].text += "\n" + luck
 		if is_here and pets.next_house_level(kind) > 0:
 			_effects[kind].text += "\nAt level %d its house gets a better look." % pets.next_house_level(kind)
-		_go[kind].text = ("Comes along" if kind in pets.going else "Stays home") if is_here else ("Get a dog house" if kind == Pets.DOG else "Get a cat house")
+		_go[kind].visible = not is_here
+		_go[kind].text = "Get a dog house" if kind == Pets.DOG else "Get a cat house"
 		_go[kind].add_theme_font_size_override("font_size", HudStyle.fitting_size(_go[kind].text, 34, HALF.x - 50.0))
-		_go[kind].disabled = not is_here and Unlocks.level_of(Pets.house_of(kind)) > level
+		_go[kind].disabled = Unlocks.level_of(Pets.house_of(kind)) > level
 		if _go[kind].disabled:
 			_go[kind].text = "Level %d" % Unlocks.level_of(Pets.house_of(kind))
-		HudStyle.style_button(_go[kind], HudStyle.GO if is_here and kind in pets.going else HudStyle.PANEL)
+		_switches[kind].visible = is_here
+		SettingsPanel.show_switch(_switches[kind], "Fights in invasions", kind in pets.going)
 		var price := pets.training_price(kind)
 		_train[kind].visible = is_here
 		_train[kind].disabled = price == 0 or not inventory.has_unlimited_gold and inventory.gold < price
@@ -103,14 +103,15 @@ func _make_card(kind: StringName) -> Control:
 	_go[kind] = HudStyle.button("", HALF, 34, HudStyle.PANEL)
 	_go[kind].name = "Go_%s" % kind
 	_go[kind].pressed.connect(func() -> void:
-		if _inventory.amount(kind) > 0:
-			go_pressed.emit(kind)
-		else:
-			dismiss()
-			shop_pressed.emit(kind))
+		dismiss()
+		shop_pressed.emit(kind))
+	_switches[kind] = SettingsPanel.make_switch("", HALF)
+	_switches[kind].name = "Switch_%s" % kind
+	_switches[kind].pressed.connect(func() -> void: go_pressed.emit(kind))
 	_train[kind] = HudStyle.button("", HALF, 32)
 	_train[kind].name = "Train_%s" % kind
 	_train[kind].pressed.connect(func() -> void: train_pressed.emit(kind))
 	buttons.add_child(_go[kind])
+	buttons.add_child(_switches[kind])
 	buttons.add_child(_train[kind])
 	return card
