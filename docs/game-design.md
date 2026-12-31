@@ -393,9 +393,9 @@ original. Nothing from the original game is reused.
 - **Wind and dust:** crops sway together, and plowing raises dust.
 - **Luck in battle:** every hit does up to 30% more or less harm.
 - **Studio clip:** the Crimson Games clip plays once each time the game opens, after
-  Godot's screen and before the intro screen. A tap skips it, and Home on the farm
-  leads to the intro screen without it. Its sound follows the volume of
-  the sound effects. There is one clip for each way of holding the phone.
+  Godot's screen and before the intro screen. It always plays through, and Home on
+  the farm leads to the intro screen without it. Its sound follows the volume of the
+  sound effects. There is one clip for each way of holding the phone.
 - **Roadmap:** a button in the plank menu opens a page to scroll through, with a large picture and
   a poster under it for every update that is planned, downwards on an upright phone and to the right on
   one on its side, without dates (`scripts/roadmap_panel.gd`): Undead Barnyard, Pretty Paths, Haunted Orchard,
