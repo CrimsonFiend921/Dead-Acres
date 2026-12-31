@@ -4,15 +4,15 @@ const STUDIO := "res://scenes/studio.tscn"
 func open() -> Control:
 	change_scene_to_file(STUDIO); await frames(4)
 	return current_scene as Control
-func whole(studio: Control) -> bool:
-	return studio.get_rect().grow(0.5).encloses(studio._clip.get_rect())
-## Where the name and the horns are in each version, in its own pixels.
-const KEEP := {false: Rect2(14, 120, 516, 485), true: Rect2(380, 32, 516, 485)}
+## Where the name is in each clip, in its own pixels.
+const KEEP := {false: Rect2(60, 825, 975, 290), true: Rect2(500, 405, 940, 275)}
 func keeps(studio: Control, sideways: bool) -> bool:
 	var fit: float = studio._clip.size.x / studio._clip.get_video_texture().get_width(); var part: Rect2 = KEEP[sideways]
 	return studio.get_rect().encloses(Rect2(studio._clip.position + part.position * fit, part.size * fit))
 func fills(studio: Control) -> bool:
-	return studio._clip.get_rect().grow(0.5).encloses(studio.get_rect())
+	var all: Rect2 = studio._clip.get_rect()
+	for mirror: Control in studio._mirrors: all = all.merge(mirror.get_rect())
+	return all.grow(0.5).encloses(studio.get_rect())
 func reach(studio: Control, second: float) -> void:
 	for i in 400:
 		if studio._clip.stream_position >= second: return
@@ -26,15 +26,16 @@ func _initialize() -> void:
 		await turn(sideways)
 		var studio: Control = await open()
 		await reach(studio, 0.7)
-		ok(studio._clip.is_playing() and fills(studio), "%s: the demon fills the screen %s in %s" % [name, studio._clip.get_rect(), studio.size]); await shot("studio_1_" + name)
+		ok(studio._clip.is_playing() and fills(studio), "%s: the clip fills the screen %s in %s" % [name, studio._clip.get_rect(), studio.size]); await shot("studio_1_" + name)
 		ok(studio._clip.bus == &"Effects" and studio._clip.stream != null and AudioServer.get_bus_index("Effects") > 0, "%s: its sound follows the sound setting" % name)
-		await reach(studio, 4.0)
-		ok(keeps(studio, sideways), "%s: the horns and the name show whole" % name); await shot("studio_2_" + name)
+		ok(studio._clip.stream.resource_path.get_file() == "clip_%s.ogv" % name, "%s: its own clip" % name)
+		await reach(studio, 2.5)
+		ok(keeps(studio, sideways), "%s: the name shows whole" % name); await shot("studio_2_" + name)
 		# Other phones and tablets.
 		for shape: float in [0.42, 0.45, 0.5, 0.5625, 0.75]:
 			studio.set_anchors_preset(Control.PRESET_TOP_LEFT)
 			studio.size = Vector2(2000, 2000 * shape) if sideways else Vector2(2000 * shape, 2000); studio._fit_to_screen()
-			ok(keeps(studio, sideways), "%s: whole on a screen of %s" % [name, studio.size])
+			ok(keeps(studio, sideways) and fills(studio), "%s: whole on a screen of %s" % [name, studio.size])
 		studio.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		for i in 400:
 			if studio.is_leaving: break
@@ -44,8 +45,8 @@ func _initialize() -> void:
 		ok(current_scene.name == "Intro", "%s: the title screen follows" % name); await shot("studio_4_" + name)
 		ok(root.find_children("*", "CanvasLayer", false, false).is_empty(), "%s: nothing is left lying over it" % name)
 	# Turning the phone in the middle.
-	await turn(false); var turned: Control = await open(); await reach(turned, 0.5); await turn(true)
-	ok(whole(turned) and turned._clip.is_playing(), "turning the phone keeps it playing"); await shot("studio_turned")
+	await turn(false); var turned: Control = await open(); await reach(turned, 2.0); await turn(true)
+	ok(turned._clip.is_playing() and turned._is_sideways and fills(turned) and keeps(turned, true) and absf(turned._clip.stream_position - 2.0) < 0.3, "turning the phone goes on with the other clip at %s" % turned._clip.stream_position); await frames(10); await shot("studio_turned")
 	# A tap, and more taps.
 	await click(root.get_visible_rect().get_center()); ok(turned.is_leaving, "a tap skips it")
 	await click(root.get_visible_rect().get_center()); await wait(0.8)

@@ -72,13 +72,12 @@ For the game as it is now. Google may word its questions differently.
 | Government, financial, health, news | No to all |
 | Category | Simulation |
 
-**Target audience:** the studio's clip shows a realistic demon with teeth and glowing eyes, and
-Google wants content for children to suit children. So 13 and over fits better than 9 to 12.
+**Target audience:** 13 and over, as the owner chose. The realistic demon, which was the reason,
+is no longer in the studio's clip.
 The cartoon pictures may still make Google say that the game
 [appeals to children](https://support.google.com/googleplay/android-developer/answer/9867159).
 Then either the pictures change, or children are included, which brings in the
-[Families rules](https://support.google.com/googleplay/android-developer/answer/9893335)
-and needs a friendlier clip.
+[Families rules](https://support.google.com/googleplay/android-developer/answer/9893335).
 
 **Age laws in some US states:** Texas, California, Alabama, Utah and Louisiana have passed laws
 under which apps ask the store for a player's age range. The start dates differ, and courts are still
@@ -92,7 +91,7 @@ deciding on some. The game doesn't ask for it today. Decide before the public re
 | Violence | Yes, cartoon | Zombies and guards hit each other with fists, forks and vegetables |
 | Against people | Yes, human-looking guards | They turn red for a moment, fall over and fade away |
 | Blood, gore, dying in pain | No | Nobody bleeds, and everyone comes back |
-| Scary content | Yes | The realistic demon in the clip at the start. In the game only friendly zombies, graves and pink cartoon brains |
+| Scary content | No | Only friendly cartoon zombies, graves and pink brains. The clip at the start shows the studio's name in flames |
 | Sex, nudity | No | The farmer can wear long johns |
 | Bad language | No | |
 | Alcohol, tobacco, drugs | No | |
