@@ -1,5 +1,5 @@
 extends "res://tests/base.gd"
-# The studio's clip: it plays before the title screen, a tap skips it, and it never comes back.
+# The studio's clip: it plays before the title screen, touching doesn't skip it, and it never comes back.
 const STUDIO := "res://scenes/studio.tscn"
 func open() -> Control:
 	change_scene_to_file(STUDIO); await frames(4)
@@ -47,10 +47,19 @@ func _initialize() -> void:
 	# Turning the phone in the middle.
 	await turn(false); var turned: Control = await open(); await reach(turned, 2.0); await turn(true)
 	ok(turned._clip.is_playing() and turned._is_sideways and fills(turned) and keeps(turned, true) and absf(turned._clip.stream_position - 2.0) < 0.3, "turning the phone goes on with the other clip at %s" % turned._clip.stream_position); await frames(10); await shot("studio_turned")
-	# A tap, and more taps.
-	await click(root.get_visible_rect().get_center()); ok(turned.is_leaving, "a tap skips it")
-	await click(root.get_visible_rect().get_center()); await wait(0.8)
-	ok(current_scene.name == "Intro", "the title screen after a tap")
+	await wait(0.2)
+	# Touching never skips it: from before it starts, taps, a held finger, a swipe, a key.
+	var middle := root.get_visible_rect().get_center()
+	change_scene_to_file(STUDIO); await frames(2); var kept: Control = current_scene
+	await click(middle); await reach(kept, 0.4); await click(middle)
+	ok(is_instance_valid(kept) and not kept.is_leaving, "a touch while the game opens skips nothing")
+	if is_instance_valid(kept) and not kept.is_leaving:
+		await reach(kept, 2.0); await click(middle); await click(middle)
+		press(middle, true); await wait(0.6); press(middle, false); await drag(middle, middle + Vector2(0, 300))
+		var key := InputEventKey.new(); key.keycode = KEY_SPACE; key.pressed = true; root.push_input(key); await frames(2)
+		ok(not kept.is_leaving, "taps, a held finger, a swipe and a key skip nothing")
+		await reach(kept, 4.8); ok(not kept.is_leaving, "the clip plays to its end"); await wait(1.0)
+	ok(current_scene.name == "Intro", "the title screen after that")
 	# A clip that can't be played.
 	var broken: Control = load(STUDIO).instantiate(); broken.has_clip = false; change_scene_to_node(broken); await wait(1.0)
 	ok(current_scene.name == "Intro", "without a clip the title screen comes right away")
