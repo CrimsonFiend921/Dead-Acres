@@ -10,6 +10,7 @@ sheets into individual transparent PNG frames Claude can animate in Godot.
 | `farmer/` | Zombie farmer (idle, walk, planting, celebrating), farmhand defender (idle, jab, walk), farm dog (bark, run), shopkeeper portrait |
 | `zombies/` | 7 zombie types, each with grave, emerge 1-2, idle, walk 1-4, attack 1-2, plus a UI portrait badge: Shambo, Drizzle, Pip, Mort, Brutus, Farmhand, Sprig |
 | `crops/` | 6 crops x 5 growth stages (seed packet, sprout, mid, mature, harvested): carrot, pumpkin, corn, tomato, potato, sunflower |
+| `graves/` | A clawing hand for each of the 19 crops, for a ripe grave whose zombie the crop changed. All zombies share them, the soil is 280 wide and ends 6 above the lower edge |
 | `terrain/` | Grass tile, dirt plots (empty, sprouting, harvest ready), grave plots (fresh, spooky), dirt path, pond tile |
 | `buildings/` | Barn, farmhouse, silo, well, scarecrow |
 | `decorations/` | Fences (straight, corner, gate), oak tree, dead spooky tree, flower patches, rock, bush, hay bale, wooden sign |

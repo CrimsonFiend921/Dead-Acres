@@ -124,7 +124,12 @@ func _raise(grave: Grave) -> void:
 	var zombie := grave.raise()
 	Sound.play("rise")
 	var is_first := farm.army.add(zombie)
-	farm._walkers[zombie].position = grave.position + Vector2(0, 40)
+	var walker: FarmZombie = farm._walkers[zombie]
+	walker.position = grave.position + Vector2(0, 40)
+	if not zombie.mutation.is_empty():
+		walker.is_rising = true
+		walker.hide()
+		farm.create_tween().tween_callback(_welcome.bind(walker, zombie, is_first)).set_delay(Grave.CLIMB)
 	farm.records.add(&"zombies_grown")
 	if not zombie.mutation.is_empty():
 		farm.records.add(&"mutants_grown")
@@ -142,11 +147,23 @@ func _raise(grave: Grave) -> void:
 		farm._guide.suggest(&"collection")
 	if prize > 0:
 		farm._hint.text += "\nPrize: %d brains!" % prize
-	if is_first:
-		farm._ask_panel.tell("New zombie: %s!" % ZombieTypes.title(zombie.type),
-			ZombieTypes.picture(zombie.type), "%s\nFind it in Zombies and in the Zompedia." % ZombieTypes.ALL[zombie.type]["ability"])
+	if is_first and zombie.mutation.is_empty():
+		_introduce(zombie)
 	farm._gain_xp(xp)
 	farm._saver.save_soon()
+
+
+## Once a changed zombie has climbed out, it walks on the farm like the others.
+func _welcome(walker: FarmZombie, zombie: Zombie, is_first: bool) -> void:
+	if is_instance_valid(walker):
+		walker.is_rising = false
+	if is_first and farm._invasion == null:
+		_introduce(zombie)
+
+
+func _introduce(zombie: Zombie) -> void:
+	farm._ask_panel.tell("New zombie: %s!" % ZombieTypes.title(zombie.type),
+		ZombieTypes.picture(zombie.type), "%s\nFind it in Zombies and in the Zompedia." % ZombieTypes.ALL[zombie.type]["ability"])
 
 
 func show_zombie(zombie: Zombie) -> void:

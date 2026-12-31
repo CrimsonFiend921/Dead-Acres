@@ -244,7 +244,9 @@ original. Nothing from the original game is reused.
   app is closed.
 - **Mutations:** a crop growing right beside a grave when the corpse is buried
   has a 1 in 5 chance to change the zombie. The first one, which the walk-through
-  leads to, always works. The Bury tab says which crop is there. Each crop has its own mutation. The
+  leads to, always works. The Bury tab says which crop is there. Each crop has its own mutation. A
+  ripe grave then shows a clawing hand of that crop (`sprites/graves/`), the same for every kind, and
+  after the tap the zombie climbs out in its two rising poses. The
   zombie wears that crop as a hat, unless it has one from the Closet. Later every pair of
   zombie and crop gets a picture of its own.
 - **Room for zombies:** the barn and the hotel set how many zombies there can be, and the land

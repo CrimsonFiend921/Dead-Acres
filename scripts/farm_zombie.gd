@@ -14,6 +14,8 @@ const WORK_EVERY := 12.0
 const WORK_SECONDS := 0.7
 
 var zombie: Zombie
+## Still climbing out of its grave, which shows it until then.
+var is_rising := false
 var _size: float
 var paths: Paths
 
@@ -51,7 +53,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	visible = not zombie.is_out() and not zombie.is_away
+	visible = not zombie.is_out() and not zombie.is_away and not is_rising
 	if not zombie.is_helping or not visible or _is_working:
 		return
 	_work_in -= delta
