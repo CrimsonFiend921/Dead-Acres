@@ -15,6 +15,8 @@ func _initialize() -> void:
 		ok(sideways or settings._panel.size.y <= settings.size.y, "the settings fit")
 		find_button("Credits").pressed.emit(); await wait(0.4); await shot("credits_%s" % sideways)
 		ok(settings._credits.is_visible_in_tree() and settings._credits._panel.size.y <= settings._credits.size.y, "the credits fit")
+		var logo: Array = settings._credits.find_children("*", "TextureRect", true, false).filter(func(part: TextureRect) -> bool: return part.texture == settings._credits.LOGO)
+		ok(logo.size() == 1 and logo[0].is_visible_in_tree() and settings._credits._panel.get_global_rect().encloses(logo[0].get_global_rect()), "the studio's logo shows whole")
 		settings._credits.dismiss(); await wait(0.3)
 		ok(settings.visible and not settings._credits.visible, "back to the settings")
 		await tap("Privacy"); await wait(0.4); await shot("privacy_%s" % sideways)
