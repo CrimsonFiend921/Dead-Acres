@@ -14,22 +14,29 @@ const STOPS: Array[Dictionary] = [
 	{"id": &"the_farm_opens", "top": 0.24, "when": When.DONE, "title": "The farm opens!",
 		"feature": "Growing crops, raising zombies and invading the neighbors", "text": "This is the farm you are playing now."},
 	{"id": &"undead_barnyard", "when": When.NEXT, "title": "Undead Barnyard",
-		"feature": "Farm animals: chickens, cows, pigs and sheep", "text": "They eat your crops and give you eggs, milk and more to sell or cook."},
+		"feature": "Farm animals: chickens, cows, pigs and sheep", "text": "They eat your crops and give you eggs, milk and more to sell or cook.", "also": RECIPES},
 	{"id": &"pretty_paths", "when": When.LATER, "title": "Pretty Paths",
 		"feature": "Paths of dirt, stone and old bones", "text": "Lay them across your grass and make yours the proudest farm around."},
 	{"id": &"haunted_orchard", "when": When.LATER, "title": "Haunted Orchard",
-		"feature": "Fruit trees and beehives", "text": "The trees bear fruit again and again, and hives beside flowers make more honey."},
+		"feature": "Fruit trees and beehives", "text": "The trees bear fruit again and again, and hives beside flowers make more honey.", "also": CROPS},
 	{"id": &"ghostly_pond", "top": 0.15, "when": When.LATER, "title": "Ghostly Pond",
-		"feature": "Fishing in your own pond", "text": "Which ghost fish bite depends on the season, the weather and the time of day."},
+		"feature": "Fishing in your own pond", "text": "Which ghost fish bite depends on the season, the weather and the time of day.", "also": RECIPES},
 	{"id": &"midnight_market", "when": When.LATER, "title": "Midnight Market",
-		"feature": "A ghost trader who visits one night a week", "text": "The ghost wants no gold, only eggs, honey and fish, and trades them for rare things."},
+		"feature": "A ghost trader who visits one night a week", "text": "The ghost wants no gold, only eggs, honey and fish, and trades them for rare things.", "also": CROPS},
 	{"id": &"frostbite_peak", "top": 0.25, "when": When.LATER, "title": "Frostbite Peak",
-		"feature": "A fifth neighbor to invade, high up in the snow", "text": "Climb up, beat a new boss and bring home a new kind of zombie."},
+		"feature": "A fifth neighbor to invade, high up in the snow", "text": "Climb up, beat a new boss and bring home a new kind of zombie.", "also": CROPS},
 ]
+## What every update brings besides its feature.
+const EXTRAS: Array[String] = [
+	"• 2+ NEW Player & Pet Costumes",
+	"• NEW Farm decoration and items",
+]
+## What only some of them bring, see "also" of a stop.
+const CROPS := "• Fresh NEW crops and Zombies"
+const RECIPES := "• NEW craftable recipes"
 const BADGES: Dictionary[When, String] = {When.DONE: "Out now", When.NEXT: "Coming next", When.LATER: "Later"}
 const COLORS: Dictionary[When, Color] = {When.DONE: Color("6f9a35"), When.NEXT: Color("d9731c"), When.LATER: Color("966e46")}
 const FEATURE := Color("6f9a35")
-const EXTRAS := Color("8a5a9c")
 const WIDTH := 860.0
 const FRAME := 14.0
 ## On a phone on its side a picture and its poster fit the height together, so the picture is
@@ -190,13 +197,29 @@ func _make_poster(stop: Dictionary) -> Control:
 	poster.add_child(lines)
 	lines.add_child(HudStyle.paragraph(stop["title"], 38 if _is_wide else 54, room))
 	lines.add_child(_make_feature(stop["feature"], room))
-	lines.add_child(HudStyle.paragraph(stop["text"], 26 if _is_wide else 34, room))
-	# Every update brings these. The first stop is the game as it came out.
-	if stop["id"] != &"the_farm_opens":
-		var extras := _make_label("New costumes and decorations included", EXTRAS)
-		extras.size_flags_horizontal = SIZE_SHRINK_CENTER
-		lines.add_child(extras)
+	var is_out_since_the_start: bool = stop["id"] == &"the_farm_opens"
+	# Sideways there is no room for both the text and the list.
+	if not _is_wide or is_out_since_the_start:
+		lines.add_child(HudStyle.paragraph(stop["text"], 26 if _is_wide else 34, room))
+	if not is_out_since_the_start:
+		lines.add_child(_make_extras(stop))
 	return poster
+
+
+## The list of what the update brings besides its feature.
+func _make_extras(stop: Dictionary) -> Control:
+	var list := VBoxContainer.new()
+	list.mouse_filter = MOUSE_FILTER_PASS
+	list.add_theme_constant_override("separation", 0 if _is_wide else 4)
+	list.size_flags_horizontal = SIZE_SHRINK_CENTER
+	var extras := EXTRAS.duplicate()
+	if stop.has("also"):
+		extras.append(stop["also"])
+	for extra in extras:
+		var line := HudStyle.label(extra, 28 if _is_wide else 38)
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		list.add_child(line)
+	return list
 
 
 ## What the update adds to the game: a colored label and the feature's name under it, or beside

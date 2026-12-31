@@ -401,8 +401,9 @@ original. Nothing from the original game is reused.
   one on its side, without dates (`scripts/roadmap_panel.gd`): Undead Barnyard, Pretty Paths, Haunted Orchard,
   Ghostly Pond, Midnight Market and Frostbite Peak. When an update is out, its stop turns to "Out now"
   and the next one to "Coming next". Every poster names the update's new feature and
-  says that new costumes and decorations are included, without naming them. Every update brings at
-  least two costumes and some decorations.
+  lists, without names, what every update brings besides: at least two new costumes for the player
+  and the pets, and new farm decorations and items. Haunted Orchard, Midnight Market and Frostbite
+  Peak also bring new crops and zombies, and Undead Barnyard and Ghostly Pond new craftable recipes.
 - **High Score:** the player's own records, opened from the intro screen.
 - **Sound:** short effects for every action, and a groan now and then. One piece
   of music for the farm and one for invasions, credited in Settings, Credits. Where
