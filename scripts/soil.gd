@@ -24,6 +24,8 @@ const DRY: Array[Texture2D] = [
 	preload("res://assets/sprites/terrain/dirt_plot_dry.png"),
 	preload("res://assets/sprites/terrain/rich_plot_dry.png"),
 	preload("res://assets/sprites/terrain/golden_plot_dry.png")]
+## The first one with two small stones and a tuft of straw, for a few of the plots.
+const STONES := preload("res://assets/sprites/terrain/dirt_plot_dry_stones.png")
 const PLOWED: Array[Texture2D] = [
 	preload("res://assets/sprites/terrain/dirt_plot_empty.png"),
 	preload("res://assets/sprites/terrain/rich_plot_empty.png"),

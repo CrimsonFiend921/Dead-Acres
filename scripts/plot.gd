@@ -405,7 +405,7 @@ func _sunk() -> Vector2:
 func _draw_soil() -> void:
 	var place := soil_rect()
 	place.position += _sunk()
-	_soil.draw_texture_rect((Soil.DRY if state == State.EMPTY else Soil.WET if is_watered else Soil.PLOWED)[soil], place, false)
+	_soil.draw_texture_rect(Soil.STONES if has_stones() else (Soil.DRY if state == State.EMPTY else Soil.WET if is_watered else Soil.PLOWED)[soil], place, false)
 	if is_fed:
 		_soil.draw_texture_rect(GRAINS, place, false)
 	if has_worm():
@@ -416,6 +416,11 @@ func _draw_soil() -> void:
 ## A worm lives in some of the rich plots, always the same ones.
 func has_worm() -> bool:
 	return soil == Soil.RICH and posmod(cell.x * 3 + cell.y * 5, 11) == 0
+
+
+## Stones lie on some of the unplowed plots, always the same ones, so a field stays calm.
+func has_stones() -> bool:
+	return soil == Soil.PLAIN and state == State.EMPTY and posmod(cell.x * 3 + cell.y * 5, 7) == 0
 
 
 ## The outline is only there for the plots that need one.

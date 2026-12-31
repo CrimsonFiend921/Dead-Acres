@@ -63,6 +63,18 @@ func _initialize() -> void:
 		for spot in 100:
 			some.cell = Vector2i(spot % 10, spot / 10)
 			worms[soil] += int(some.has_worm())
+	# Stones lie on a few of the plain plots, until they are plowed.
+	var stones := [0, 0, 0]
+	for soil in 3:
+		some.soil = soil
+		for spot in 100:
+			some.cell = Vector2i(spot % 10, spot / 10)
+			some.state = Plot.State.EMPTY
+			stones[soil] += int(some.has_stones())
+			some.state = Plot.State.PLOWED
+			stones[soil] += 100 * int(some.has_stones())
+	ok(stones[0] in range(8, 22) and stones[1] == 0 and stones[2] == 0, "stones in a hundred plots: %s" % [stones])
+	ok(Soil.STONES.get_size() == Soil.DRY[0].get_size() and Soil.DRY[0].get_size() == Soil.PLOWED[0].get_size(), "all soils have one size")
 	some.free()
 	ok(worms[0] == 0 and worms[1] in range(5, 15) and worms[2] == 0, "worms in a hundred plots: %s" % [worms])
 	farm._care.offer_soil(farm.plots[Vector2i(7, 8)]); await wait(0.4)
