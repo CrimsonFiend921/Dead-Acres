@@ -1,9 +1,16 @@
 class_name Seasons
 extends RefCounted
-## The seasons, by the date on the phone.
+## The seasons. Each one lasts a week, from Monday to Sunday by the clock of the phone, so
+## a year on the farm takes four weeks. They follow from the time alone, like the weather.
 
-const BY_MONTH: Array[StringName] = [&"winter", &"winter", &"spring", &"spring", &"spring", &"summer",
-	&"summer", &"summer", &"autumn", &"autumn", &"autumn", &"winter"]
+const ORDER: Array[StringName] = [&"spring", &"summer", &"autumn", &"winter"]
+const TITLES: Dictionary[StringName, String] = {
+	&"spring": "Spring", &"summer": "Summer", &"autumn": "Autumn", &"winter": "Winter",
+}
+const DAY := 86400.0
+const DAYS := 7
+## Makes the week of December 28, 2026, the first one with this pace, a winter as before.
+const FIRST_WEEK := 1
 
 ## Each season has a crop that is sold only then.
 const CROPS: Dictionary[StringName, StringName] = {
@@ -19,10 +26,26 @@ static func now() -> StringName:
 
 
 static func at(time: float) -> StringName:
+	return forced if not forced.is_empty() else ORDER[floori(turn(time))]
+
+
+## How far around the year is, from 0 at the first minute of spring up to 4.
+static func turn(time: float) -> float:
 	if not forced.is_empty():
-		return forced
-	var local: float = time + Time.get_time_zone_from_system()["bias"] * 60.0
-	return BY_MONTH[Time.get_datetime_dict_from_unix_time(int(local))["month"] - 1]
+		return ORDER.find(forced) + 0.5
+	var days: float = (time + Time.get_time_zone_from_system()["bias"] * 60.0) / DAY
+	var week := WeeklyEvents.week_of(floori(days))
+	# Day 0 was a Thursday, so weeks begin three days before it.
+	return posmod(week + FIRST_WEEK, ORDER.size()) + fposmod(days + 3.0, DAYS) / DAYS
+
+
+## Until this season begins, or until it ends if it is the one now.
+static func days_until(season: StringName, time: float) -> int:
+	var now_at := turn(time)
+	var away := ORDER.find(season) - now_at
+	if season == ORDER[floori(now_at)]:
+		away += 1.0
+	return ceili(fposmod(away, ORDER.size()) * DAYS - 0.0001)
 
 
 ## Whether the Store sells this crop now. Most crops belong to no season.

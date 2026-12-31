@@ -2,7 +2,7 @@ extends "res://tests/base.gd"
 ## At the last level the player can begin again, a little better off.
 func _initialize() -> void:
 	var best := Zombie.new(&"brutus"); best.wins = 20; best.training = 7; best.name = "Big Bob"
-	await start({"farm_size": 9, "level": 99, "gold": 9000, "brains": 50, "present_day": "2099-01-01", "farmer": "woman", "barn_level": 2, "tips_seen": ["season", "reminders", "night", "goals"],
+	await start({"farm_size": 9, "level": 99, "gold": 9000, "brains": 50, "present_day": "2099-01-01", "farmer": "woman", "barn_level": 2, "tips_seen": ["season_clock", "reminders", "night", "goals"],
 		"records": {"crops_harvested": 9000, "invasions_won": 80}, "crop_counts": {"corn": 900}, "wins_at": {"pete": 20, "plum": 20, "bristle": 20},
 		"barn": {"col": 0, "row": 0, "crops": {}}, "army": [Zombie.new(&"tommy").to_save(), best.to_save()], "trophies": ["raider", "green_thumb", "legend"],
 		"plots": [{"col": 3, "row": 3, "state": "READY", "crop": "corn", "planted_at": 0}]})

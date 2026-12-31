@@ -27,7 +27,7 @@ original. Nothing from the original game is reused.
   the zombies' stamina: invasions use it up, and one point of 100 comes back
   every 90 seconds, also while the app is closed. Farming never costs energy.
 - **Farm screen:** besides the bars at the top, only the Store, the pencil that edits the
-  farm, the weather while there is some, the seed in use (bottom left, opens the
+  farm, the season clock, the weather while there is some, the seed in use (bottom left, opens the
   seeds) and the three planks (bottom right). The planks open a menu with everything
   else: Seeds, Building, Tools, Zombies, Invasion, Closet (the farmer's outfits),
   Zompedia, Goals, High Score, Settings and Home. Most of them open a menu that slides
@@ -173,6 +173,13 @@ original. Nothing from the original game is reused.
   the background, it plans up to four notifications: all crops ripe, first zombie,
   first dish, energy full. Nothing within 5 minutes, and nothing between 10 pm and
   8 am. (`scripts/reminders.gd`, Android part in `addons/reminders/`)
+- **Season clock:** each season lasts a week, from Monday to Sunday by the phone's clock, so
+  a year on the farm takes four weeks. It follows from the date alone and is the same for
+  everyone. The round clock at the top has a quarter for each season and a hand that goes
+  around (`scripts/season_dial.gd`). A tap opens a window with the season now, the days left,
+  and what each season does; a tap on another quarter shows that one
+  (`scripts/season_panel.gd`). A message tells when a new season has begun. Holidays keep
+  their real dates.
 - **Seasons:** each has a crop that the shop sells only then: strawberry (spring),
   melon (summer), grapes (autumn), frost cabbage (winter). All open at level 4, take 20
   minutes, cost 30 gold for 5, sell for 24 and give 9 XP. (`scripts/seasons.gd`)

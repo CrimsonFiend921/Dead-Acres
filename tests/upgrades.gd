@@ -25,7 +25,7 @@ func _initialize() -> void:
 	var plots := []
 	for cell in [[5, 5], [4, 6], [9, 9]]:
 		plots.append({"col": cell[0], "row": cell[1], "state": "PLOWED", "crop": "", "planted_at": 0})
-	var seen := ["season", "store", "reminders", "battery", "night", "looking", "land", "brains", "zomb_gro", "farmhand", "weather", "swiping", "kitchen", "greenhouse", "brain_berry", "chores", "training"]
+	var seen := ["season_clock", "store", "reminders", "battery", "night", "looking", "land", "brains", "zomb_gro", "farmhand", "weather", "swiping", "kitchen", "greenhouse", "brain_berry", "chores", "training"]
 	await start({"farm_size": 10, "level": 41, "early_level": 0, "gold": 1000000, "present_day": "2099-01-01", "barn_level": 3, "tips_seen": seen,
 		"barn": {"col": 0, "row": 0, "crops": {"carrot": 100}}, "plots": plots, "structures": [
 			{"id": "well", "col": 6, "row": 6, "flipped": false}, {"id": "kitchen", "col": 4, "row": 1, "flipped": false},
