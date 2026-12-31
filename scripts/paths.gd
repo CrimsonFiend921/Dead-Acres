@@ -173,7 +173,8 @@ func free_near(at: Vector2) -> Vector2:
 func random_spot(luck: RandomNumberGenerator) -> Vector2:
 	refresh()
 	var spot := Vector2.ZERO
-	for attempt in 12:
+	# Enough tries that a farm with some open grass never ends up between its plots.
+	for attempt in 40:
 		spot = Vector2(luck.randf(), luck.randf()) * (farm.farm_size - 1)
 		if _is_open(spot) and (attempt > 7 or not _is_crowded(FarmMap.to_world(spot))):
 			return FarmMap.to_world(spot)
