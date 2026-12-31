@@ -6,8 +6,9 @@ extends Node2D
 const NIGHT := "night"
 const DAY := "day"
 ## How much land one tile covers, in world units. It repeats without a seam, so the grass
-## is as sharp on the largest farm as on the first one.
-const GRASS_SIZE := 2048.0
+## is as sharp on the largest farm as on the first one. Each has a little more than one
+## pixel per unit, for phones that show more than one.
+const GRASS_SIZE := 1536.0
 ## The moon makes the dark night grass a little brighter, so that everything stands out.
 const MOONLIGHT := 1.25
 ## How many cells wide the land is: the largest farm, with a bit of grass left.

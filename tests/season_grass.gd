@@ -10,6 +10,8 @@ func _initialize() -> void:
 	for season in Seasons.ORDER:
 		for time: String in [Ground.DAY, Ground.NIGHT]:
 			ok(ResourceLoader.exists(Ground.path_of(time, season)), "%s has grass by %s" % [season, time])
+			ok(seam(load(Ground.path_of(time, season)).get_image()) < 1.5, "%s by %s repeats without a seam" % [season, time])
+	ok(Ground.GRASS_SIZE <= 1536.0, "the grass is fine, not large")
 	Ground.art = "user://grass_%s%s.res"
 	for key: String in COLORS:
 		var image := Image.create(8, 8, false, Image.FORMAT_RGB8)
@@ -37,3 +39,15 @@ func _initialize() -> void:
 
 func is_color(grass: Texture2D, key: String) -> bool:
 	return grass != null and grass.get_image().get_pixel(4, 4).is_equal_approx(Color8(COLORS[key].r8, COLORS[key].g8, COLORS[key].b8))
+
+
+## How much the grass changes from one edge of the tile to the other, next to how much it changes
+## from any pixel to the next. About 1 when nobody can see where the tile ends.
+func seam(grass: Image) -> float:
+	var last := grass.get_width() - 1
+	var over := 0.0
+	var inside := 0.0
+	for at in range(0, last, 2):
+		over += absf(grass.get_pixel(0, at).v - grass.get_pixel(last, at).v) + absf(grass.get_pixel(at, 0).v - grass.get_pixel(at, last).v)
+		inside += absf(grass.get_pixel(900, at).v - grass.get_pixel(901, at).v) + absf(grass.get_pixel(at, 900).v - grass.get_pixel(at, 901).v)
+	return over / inside

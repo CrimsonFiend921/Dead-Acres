@@ -1,8 +1,8 @@
 # Backdrops
 
-`grass_day.webp` and `grass_night.webp` (2048 x 2048) are Jon's tiles of the land. They repeat
-without a seam, and one covers 2048 world units, so one pixel is about one pixel of a phone at
-the closest zoom. The clock of the phone decides which one shows, one fades into the other at
+`grass_day.webp` and `grass_night.webp` (2048 x 2048) are the tiles of the land. They are made from
+Jon's pictures at a quarter of their size, as a patchwork without big patches, so nobody sees them
+repeat. They have no seam, and one covers 1536 world units (`Ground.GRASS_SIZE`). The clock of the phone decides which one shows, one fades into the other at
 dawn and dusk, and `scripts/daylight.gd` colors the light in between.
 
 A season can have its own pair, such as `grass_day_winter.webp` and `grass_night_winter.webp`,
