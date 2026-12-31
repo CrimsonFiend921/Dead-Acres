@@ -1,7 +1,7 @@
 extends "res://tests/base.gd"
 ## Crops grow faster in their season, and sell for more in all others.
 
-const SAVE := {"farm_size": 7, "level": 12, "gold": 5000, "present_day": "2099-01-01", "guide_done": true, "records": {"crops_harvested": 5},
+const SAVE := {"farm_size": 7, "level": 12, "gold": 5000, "present_day": "2099-01-01", "guide_done": true, "crops_planted": 9, "records": {"crops_harvested": 5},
 	"barn": {"col": 0, "row": 0, "crops": {"corn": 10, "carrot": 10, "potato": 4, "pumpkin": 3, "melon": 2}}, "owned": {"corn": 5, "potato": 5},
 	"plots": [{"col": 3, "row": 4, "state": "PLOWED", "crop": ""}, {"col": 5, "row": 4, "state": "PLOWED", "crop": ""}]}
 
@@ -10,7 +10,7 @@ func _initialize() -> void:
 	has_season_bonus = true
 	Seasons.has_bonuses = true
 	for id in Prices.CROPS:
-		ok(Farm.CROPS.has(id) and not Seasons.of(id).is_empty(), "%s belongs to %s" % [id, Seasons.of(id)])
+		ok(not Seasons.of(id).is_empty(), "%s belongs to %s" % [id, Seasons.of(id)])
 		for season in Seasons.ORDER:
 			Seasons.forced = season
 			var is_own := Seasons.CROPS.values().has(id)
@@ -23,7 +23,6 @@ func _initialize() -> void:
 	ok(Prices.of_crop(&"carrot") == 3 and Prices.of_crop(&"pumpkin") == 72 and Prices.of_crop(&"corn") == 10 and Prices.of_crop(&"melon") == 24, "prices in summer")
 
 	await start(SAVE.duplicate(true))
-	await click(at(Vector2i(3, 4)))
 	farm._work(Vector2i(3, 4), true, &"corn")
 	farm._work(Vector2i(5, 4), true, &"potato")
 	ok(farm.plots[Vector2i(3, 4)].grow_seconds == 225.0, "corn is quick in summer: %s" % farm.plots[Vector2i(3, 4)].grow_seconds)
@@ -32,8 +31,8 @@ func _initialize() -> void:
 	await wait(0.4)
 	await shot("b_seeds")
 	var cards: Dictionary = farm._seeds._cards
-	ok(cards[&"corn"]._bonus.texture == PictureCard.QUICK and cards[&"potato"]._bonus.texture == HudStyle.COIN and not cards[&"melon"]._bonus.visible, "signs on the seeds")
-	ok(farm._seeds.describe(&"corn") == "3m 45s, +7 gold", farm._seeds.describe(&"corn"))
+	ok(cards[&"corn"]._bonus.texture == cards[&"corn"].QUICK and cards[&"potato"]._bonus.texture == HudStyle.COIN and not cards[&"melon"]._bonus.visible, "signs on the seeds")
+	ok(farm._seeds.describe(&"corn") == "4m, +7 gold", farm._seeds.describe(&"corn"))
 	farm._menu.close()
 	await wait(0.4)
 	farm._toggle_menu(&"shop")

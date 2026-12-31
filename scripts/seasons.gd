@@ -46,6 +46,13 @@ static func at(time: float) -> StringName:
 	return forced if not forced.is_empty() else ORDER[floori(turn(time))]
 
 
+## Counts the weeks, so that this winter isn't taken for the one four weeks ago.
+static func week() -> int:
+	if not forced.is_empty():
+		return ORDER.find(forced)
+	return WeeklyEvents.week_of(floori((Time.get_unix_time_from_system() + Time.get_time_zone_from_system()["bias"] * 60.0) / DAY))
+
+
 ## How far around the year is, from 0 at the first minute of spring up to 4.
 static func turn(time: float) -> float:
 	if not forced.is_empty():

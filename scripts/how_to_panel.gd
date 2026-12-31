@@ -16,7 +16,7 @@ const PARTS: Array[Array] = [
 	["icons/invasion.png", "Invasions", "Send at least 3 zombies to a neighbor. Each one uses 5 energy, which comes back over time."],
 	["sprites/hud/brain.png", "Brains", "They are rare. Win invasions, reach goals and gain levels to get them."],
 	["sprites/hud/edit.png", "Move things", "Tap the pencil at the top left, then what you want to move, rotate or delete."],
-	["", "Seasons", "The round clock at the top left shows the season. Tap it to see what each season does."],
+	["", "Seasons", "The round clock at the top left shows the season. Crops grow faster in their own season and sell for more in the others. Tap the clock to see which."],
 ]
 
 

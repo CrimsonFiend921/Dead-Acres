@@ -49,5 +49,7 @@ func _initialize() -> void:
 	zombie.free()
 	# With "nearest", every enlarged picture shows its pixels as hard squares.
 	ok(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter") == Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "pictures are enlarged smoothly")
-	ok(load(Ground.DAY).get_width() == 2048 and load(Ground.NIGHT).get_width() == 2048, "the grass keeps its full size")
+	for season: StringName in Seasons.ORDER:
+		for time: String in [Ground.DAY, Ground.NIGHT]:
+			ok(load(Ground.path_of(time, season)).get_width() == 2048, "the grass keeps its full size: %s by %s" % [season, time])
 	finish()

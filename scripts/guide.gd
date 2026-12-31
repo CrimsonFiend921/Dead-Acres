@@ -252,6 +252,11 @@ func _spot_of(tip: StringName) -> Rect2:
 	return tip_spot.call(tip) if tip_spot.is_valid() else Pointer.NOWHERE
 
 
+## Whether the tour around the screen is still going on.
+func is_touring() -> bool:
+	return GameSettings.tutorials() and _queue.any(func(tip: StringName) -> bool: return tip in TOUR)
+
+
 ## Whether it leads the player right now, rather than showing a tip.
 func is_leading() -> bool:
 	return visible and _tip.is_empty()

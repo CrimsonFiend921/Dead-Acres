@@ -95,6 +95,7 @@ func save_now() -> void:
 	var data := {
 		"saved_at": Time.get_unix_time_from_system(),
 		"season": farm.season,
+		"season_week": farm.season_week,
 		"farm_size": farm.farm_size, "crops_planted": farm.crops_planted,
 		"plots": saved_plots, "structures": saved_structures,
 		"guide_done": farm._guide.is_done, "tips_seen": farm._guide.seen, "tips_waiting": farm._guide.waiting(), "barn_level": farm.barn_level, "bonus_change": farm._bonus_change,
@@ -145,6 +146,7 @@ func load_save() -> void:
 	farm.farm_size = clampi(int(data.get("farm_size", 0)), Land.START, Land.MOST)
 	farm.left_at = data.get("saved_at", 0.0)
 	farm.season = StringName(data.get("season", ""))
+	farm.season_week = int(data.get("season_week", -1))
 	farm.crops_planted = int(data.get("crops_planted", 0))
 	farm.records.restore(data)
 	farm.inventory.restore(data)

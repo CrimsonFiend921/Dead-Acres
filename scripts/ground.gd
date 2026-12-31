@@ -3,8 +3,8 @@ extends Node2D
 ## The land under the farm: grass in tiles, and a grid that only shows while the
 ## player places or moves something.
 
-const NIGHT := "res://assets/backdrops/grass_night.webp"
-const DAY := "res://assets/backdrops/grass_day.webp"
+const NIGHT := "night"
+const DAY := "day"
 ## How much land one tile covers, in world units. It repeats without a seam, so the grass
 ## is as sharp on the largest farm as on the first one.
 const GRASS_SIZE := 2048.0
@@ -47,6 +47,19 @@ var snow := 0.0:
 		snow = value
 		queue_redraw()
 
+## A season can have its own grass, day and night. The others share the usual one.
+var season: StringName = &"":
+	set(value):
+		if season == value:
+			return
+		var before := path_of(DAY, season)
+		season = value
+		if path_of(DAY, season) != before:
+			_day = null
+			_night = null
+			darkness = darkness
+		queue_redraw()
+
 ## The light on the grass by day.
 var light := Color.WHITE:
 	set(value):
@@ -57,9 +70,11 @@ var light := Color.WHITE:
 var darkness := -1.0:
 	set(value):
 		darkness = value
+		if darkness < 0.0:
+			return
 		# Only what shows stays in memory, because these pictures are large.
-		_day = null if darkness >= 1.0 else _day if _day else _take(DAY)
-		_night = null if darkness <= 0.0 else _night if _night else _take(NIGHT)
+		_day = null if darkness >= 1.0 else _day if _day else _take(path_of(DAY, season))
+		_night = null if darkness <= 0.0 else _night if _night else _take(path_of(NIGHT, season))
 		queue_redraw()
 
 var shows_grid := false:
@@ -74,6 +89,8 @@ var highlighted := NO_CELL:
 		highlighted = value
 		queue_redraw()
 
+## Where the grass is: day or night, then nothing or "_winter" and so on.
+static var art := "res://assets/backdrops/grass_%s%s.webp"
 ## The backdrops the first screen loads ahead.
 static var _ahead: Array[String] = []
 
@@ -83,9 +100,20 @@ var _night: Texture2D
 
 ## Loads what the farm needs right now while the player still looks at the first screen.
 static func load_ahead() -> void:
-	for path: String in ([DAY] if Daylight.darkness() < 1.0 else []) + ([NIGHT] if Daylight.darkness() > 0.0 else []):
+	for time: String in ([DAY] if Daylight.darkness() < 1.0 else []) + ([NIGHT] if Daylight.darkness() > 0.0 else []):
+		var path := path_of(time, Seasons.now())
 		if path not in _ahead and ResourceLoader.load_threaded_request(path) == OK:
 			_ahead.append(path)
+
+
+## The grass of this season, or the usual one until both its pictures are there: day fades
+## into night, so one alone would jump.
+static func path_of(time: String, of_season: StringName) -> String:
+	return art % [time, "_" + of_season if has_own(of_season) else ""]
+
+
+static func has_own(of_season: StringName) -> bool:
+	return not of_season.is_empty() and [DAY, NIGHT].all(func(time: String) -> bool: return ResourceLoader.exists(art % [time, "_" + of_season]))
 
 
 static func _take(path: String) -> Texture2D:
@@ -138,7 +166,8 @@ func _draw_weather() -> void:
 	luck.seed = 9
 	var reach := farm_size + 5.0
 	var more := maxf(1.0, pow(reach / (USUAL_SIZE + 5.0), 2.0))
-	if snow > 0.0:
+	# Painted winter grass has its snow already.
+	if snow > 0.0 and not has_own(season):
 		var soft := Plot.puff()
 		for index in roundi(SNOW_PATCHES * more):
 			var at := FarmMap.to_world(Vector2(luck.randf(), luck.randf()) * reach * 1.5 - Vector2.ONE * (2.5 + reach * 0.25))

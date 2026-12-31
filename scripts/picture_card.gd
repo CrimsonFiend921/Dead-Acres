@@ -17,7 +17,7 @@ const DETAIL_RECT := Rect2(28, 208, 240, 36)
 const PLAQUE := Vector2(208, 74)
 const NOTE_SIZE := 34
 const SEASON_SIZE := Vector2(66, 66)
-const BONUS_SIZE := Vector2(40, 40)
+const BONUS_SIZE := Vector2(52, 52)
 const QUICK := preload("res://assets/sprites/hud/timer.png")
 const BRAINS := " brains"
 ## Notes about what the player has. "You have 3" and "2 grown" are such notes too.
@@ -196,7 +196,7 @@ func set_season(season: StringName, is_quick: bool, is_scarce: bool) -> void:
 		_season.size = SEASON_SIZE
 		add_child(_season)
 		_bonus = HudStyle.picture(QUICK, BONUS_SIZE)
-		_bonus.position = Vector2(SEASON_SIZE.x - BONUS_SIZE.x + 10.0, SEASON_SIZE.y - 16.0)
+		_bonus.position = Vector2(SEASON_SIZE.x - BONUS_SIZE.x + 10.0, SEASON_SIZE.y - 18.0)
 		_bonus.size = BONUS_SIZE
 		_season.add_child(_bonus)
 	_season.show()

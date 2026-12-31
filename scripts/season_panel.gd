@@ -19,6 +19,10 @@ const EFFECTS: Dictionary[StringName, Array] = {
 	&"winter": ["The shop sells frost cabbage seeds only in winter.",
 		"Snow falls instead of rain. Growing crops ripen 10% sooner.", "Snow lies on your grass all week."],
 }
+## The title when a season has just begun.
+const NEWS: Dictionary[StringName, String] = {
+	&"spring": "Spring is here!", &"summer": "Summer is here!", &"autumn": "Autumn is here!", &"winter": "Winter is here!",
+}
 const LOOKS: Dictionary[StringName, String] = {
 	&"spring": "drift/petal_pink.png", &"summer": "drift/firefly.png", &"autumn": "drift/leaf_oak.png", &"winter": "weather/snow.png",
 }
@@ -51,7 +55,14 @@ func _init() -> void:
 	dial.season_tapped.connect(show_season)
 
 
+## Tells that a new season has begun.
+func announce(level: int) -> void:
+	open(level)
+	set_title(NEWS[season])
+
+
 func open(level: int) -> void:
+	set_title("Seasons")
 	_level = level
 	show_season(Seasons.now())
 	popup()

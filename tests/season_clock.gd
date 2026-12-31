@@ -31,7 +31,7 @@ func _initialize() -> void:
 	for season in Seasons.ORDER:
 		await click(panel.dial.get_global_transform() * panel.dial.spot_of(season))
 		await wait(0.2)
-		ok(panel.season == season and panel._name.text == Seasons.TITLES[season] and panel._effects.get_child_count() == 3, "shows " + season)
+		ok(panel.season == season and panel._name.text == Seasons.TITLES[season] and panel._effects.get_child_count() == 4, "shows " + season)
 		ok(panel._when.text.begins_with("It is now" if season == &"winter" else "It begins"), panel._when.text)
 		await shot("c_" + season)
 	await turn(true)
@@ -44,31 +44,84 @@ func _initialize() -> void:
 	await turn(false)
 	await wait(0.4)
 
-	# Spring begins while the shop is open.
+	# Spring begins while the shop is open. The window waits until it is closed.
 	farm._toggle_menu(&"shop")
 	await wait(0.4)
 	farm._shop.choose(&"frost_cabbage")
 	Seasons.forced = &"spring"
 	farm._follow_season()
-	ok("Spring begins" in farm._hint.text, farm._hint.text)
+	await wait(0.2)
 	ok(farm._shop._cards[&"strawberry"].visible and not farm._shop._cards[&"frost_cabbage"].visible, "the shop changes its seeds")
 	ok(farm._shop.bar._buy.disabled or not farm._shop.bar._buy.is_visible_in_tree(), "and can't sell the old ones")
+	ok(not panel.visible, "no window over the shop")
 	farm._menu.close()
-	farm._saver.save_on_leaving()
-	# And while the game is closed.
-	Seasons.forced = &"summer"
-	await start(SaveFile.read())
-	ok("Summer begins" in farm._hint.text, farm._hint.text)
+	await wait(0.6)
+	ok(panel.visible and panel._title.text in ["Spring is here!", tr("Spring is here!")] and panel.season == &"spring", "tells about spring: " + panel._title.text)
 	await shot("c_news")
-	var early := SAVE.duplicate(true)
-	early["level"] = 1
-	early["season"] = "summer"
-	Seasons.forced = &"autumn"
-	await start(early)
-	ok(farm._hint.text == "Autumn begins on your farm!", "no seeds promised at level 1")
+	await turn(true)
+	await wait(0.4)
+	await shot("c_news_wide")
+	await turn(false)
+	await wait(0.4)
+	panel.dismiss()
+	await wait(1.0)
+	ok(not panel.visible, "only once")
 	await click(dial_center())
 	await wait(0.4)
-	await shot("c_early")
+	ok(panel._title.text != "Spring is here!", "the clock keeps its own title")
+	panel.dismiss()
+	await wait(0.4)
+	farm._saver.save_on_leaving()
+	farm._saver.save_now()
+	var saved := SaveFile.read()
+	await start(saved.duplicate(true))
+	await wait(0.4)
+	ok(not farm._season_panel.visible, "nor when the game opens again in the same season")
+	# A battle and the placing of something come first.
+	Seasons.forced = &"summer"
+	farm.mode = farm.Mode.EDIT
+	await wait(0.4)
+	ok(not farm._season_panel.visible, "it waits while things are moved")
+	farm.mode = farm.Mode.WORK
+	await wait(0.4)
+	ok(farm._season_panel.visible and farm._season_panel.season == &"summer", "then it comes")
+	# Two seasons went by with the game closed: only the one now counts.
+	Seasons.forced = &"winter"
+	await start(saved.duplicate(true))
+	await wait(0.4)
+	ok(farm._season_panel.visible and farm._season_panel._title.text == "Winter is here!", "told when the player is back")
+	farm._season_panel.dismiss()
+	await wait(1.0)
+	ok(not farm._season_panel.visible and farm.season_week == Seasons.week() and int(SaveFile.read()["season_week"]) == Seasons.week(), "once, and saved")
+	# The same season a year later is another one.
+	farm.season_week = 40
+	await wait(0.4)
+	ok(farm._season_panel.visible, "next year's winter is news again")
+	# Saves from before the window know the season only.
+	var older := SAVE.duplicate(true)
+	older["season"] = "winter"
+	await start(older)
+	await wait(0.4)
+	ok(not farm._season_panel.visible, "an older save in its own season stays quiet")
+	older["season"] = "autumn"
+	await start(older)
+	await wait(0.4)
+	ok(farm._season_panel.visible, "and hears about the next one")
+
+	# A new farm hears nothing, and the tour comes first.
+	teaches = true
+	await start({})
+	await wait(0.4)
+	ok(not farm._season_panel.visible and farm.season_week == Seasons.week(), "nothing on a new farm")
+	farm._builder.place_barn(Rect2i(0, 0, 2, 2))
+	farm._guide.start_tour()
+	Seasons.forced = &"spring"
+	await wait(0.4)
+	ok(not farm._season_panel.visible, "it waits for the tour")
+	farm._guide._queue.clear()
+	await wait(0.4)
+	ok(farm._season_panel.visible, "and comes after it")
+	teaches = false
 	finish()
 
 

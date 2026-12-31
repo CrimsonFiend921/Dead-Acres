@@ -48,12 +48,6 @@ const GROW_SECONDS: Dictionary[StringName, float] = {
 }
 ## From this level the game tells about seasons and holidays.
 const SEASON_LEVEL := 4
-const SEASON_NEWS: Dictionary[StringName, String] = {
-	&"spring": "Spring begins! The shop has strawberry seeds until Sunday.",
-	&"summer": "Summer begins! The shop has melon seeds until Sunday.",
-	&"autumn": "Autumn begins! The shop has grape seeds until Sunday.",
-	&"winter": "Winter begins! The shop has frost cabbage seeds until Sunday.",
-}
 
 ## How far a finger may slide, in pixels, and still count as a tap.
 const TAP_SLOP := 24.0
@@ -254,6 +248,8 @@ var _season_panel := SeasonPanel.new()
 var _pencil: BaseButton
 ## The season the player last saw, or empty on a new farm.
 var season: StringName = &""
+## The week whose season the player was told about, or -1 before there is one.
+var season_week := -1
 ## Tells about the weather, unless it is clear.
 var _weather_button := HudStyle.icon_button(null, CORNER_BUTTON_SIZE)
 var _waiting_panel := WaitingPanel.new()
@@ -784,26 +780,39 @@ func _farmer_home() -> Vector2:
 	return FarmMap.to_world(home)
 
 
-## Tells when another season has begun, also after a while away.
+## Changes what depends on the season. _announce_season() tells about it.
 func _follow_season() -> void:
 	var next := Seasons.now()
+	# A new farm begins in some season, and older saves only know which one it was.
+	if season_week < 0 and (season.is_empty() or season == next):
+		season_week = Seasons.week()
 	if next == season:
 		return
-	var is_new := not season.is_empty()
 	season = next
 	_season_dial.queue_redraw()
 	_show_inventory()
 	if _barn_panel.visible:
 		_barn_panel.refresh(barn, inventory.gold, _kept_crops(), experience.level)
 	_saver.save_soon()
-	if is_new and _guide.is_done and _invasion == null:
-		var has_crop := Unlocks.level_of(Seasons.CROPS[next]) <= experience.level
-		_hint.text = SEASON_NEWS[next] if has_crop else "%s begins on your farm!" % Seasons.TITLES[next]
+
+
+## Shows the new season once in every week that begins, or when the player is back. It waits
+## for the tour, for battles and for whatever else is open.
+func _announce_season() -> bool:
+	if season_week == Seasons.week() or not _is_welcomed or barn == null or _is_busy() or _photo_mode or _guide.is_touring():
+		return false
+	_follow_season()
+	season_week = Seasons.week()
+	_season_panel.announce(experience.level)
+	Sound.play("level_up", 0.0)
+	_saver.save_now()
+	return true
 
 
 func _follow_daylight() -> void:
 	_light.color = Daylight.color()
 	_ground.light = Daylight.land_color()
+	_ground.season = Seasons.now()
 	if not is_equal_approx(_ground.darkness, Daylight.darkness()):
 		_ground.darkness = Daylight.darkness()
 	for structure: Structure in structures.values():
@@ -1479,7 +1488,7 @@ func _process(delta: float) -> void:
 	# One instruction at a time.
 	_hint.waits = _guide.is_leading() or is_covered or _icons.is_open or not _menu.current.is_empty()
 	_hint.stays = mode != Mode.WORK
-	if not is_covered:
+	if not is_covered and not _announce_season():
 		_announce_raid()
 		if _is_welcomed and not _is_busy() and not _ask_panel.visible:
 			_keeper.greet_errands()

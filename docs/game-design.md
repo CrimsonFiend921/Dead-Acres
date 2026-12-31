@@ -185,8 +185,21 @@ original. Nothing from the original game is reused.
   everyone. The round clock at the top has a quarter for each season and a hand that goes
   around (`scripts/season_dial.gd`). A tap opens a window with the season now, the days left,
   and what each season does; a tap on another quarter shows that one
-  (`scripts/season_panel.gd`). A message tells when a new season has begun. Holidays keep
-  their real dates.
+  (`scripts/season_panel.gd`). The same window opens by itself once for every season that
+  begins, or when the player is back; after a longer break only for the season now. It waits
+  for the tour, battles and open menus. Holidays keep their real dates.
+- **Crops in and out of season:** every other crop also has the season it grows in for real
+  (`Seasons.OF_CROP`; brain berries are made up and fill the winter). Planted in its season
+  it needs 25% less time, and in the other three it sells for 20% more. Nothing is ever
+  slower or cheaper than its usual numbers. A round sign on the seed cards shows the season,
+  with a stopwatch or a coin for the bonus there is now.
+  Checked against the economy by calculation: selling right away brings about 15% more gold
+  on average, and keeping everything for the best season about 5% on top of that, limited by
+  the room in the barn. Orders (1.5 times the price), the daily order and dishes still pay
+  more, and all rewards go by the usual prices.
+- **Grass of each season:** `grass_day_winter.webp` and `grass_night_winter.webp` in
+  `assets/backdrops/` replace the usual grass in winter as soon as both are there, and the
+  same goes for the other seasons (`scripts/ground.gd`).
 - **Seasons:** each has a crop that the shop sells only then: strawberry (spring),
   melon (summer), grapes (autumn), frost cabbage (winter). All open at level 4, take 20
   minutes, cost 30 gold for 5, sell for 24 and give 9 XP. (`scripts/seasons.gd`)
