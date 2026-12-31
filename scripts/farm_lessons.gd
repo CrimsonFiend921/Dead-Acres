@@ -22,6 +22,36 @@ func _spot(point: Vector2) -> Vector2:
 	return farm._view.screen_spot(point)
 
 
+## Where the hand points for a tip. See Guide.tip_spot.
+func tip_spot(tip: StringName) -> Rect2:
+	if farm.mode != Farm.Mode.WORK or not farm._icons.is_visible_in_tree() or farm._icons.is_open or not farm._menu.current.is_empty():
+		return Pointer.NOWHERE
+	match tip:
+		&"tour_level":
+			return farm._level.get_global_rect()
+		&"tour_energy":
+			return farm._energy.get_global_rect()
+		&"tour_money":
+			return farm._gold.get_global_rect().merge(farm._brains.get_global_rect())
+		&"tour_edit":
+			return farm._pencil.get_global_rect()
+		&"tour_clock", &"season_clock":
+			return farm._season_dial.get_global_rect()
+		&"tour_store", &"shortcuts":
+			return farm._icons.spot(&"store")
+		&"tour_seeds":
+			return farm._icons.seed_spot()
+		&"tour_menu", &"plots", &"land", &"knacks", &"endless", &"opened_harvest_all", &"opened_water_all", &"opened_plant_all", &"opened_training", &"opened_land_9":
+			return farm._icons.planks_spot()
+		&"weather":
+			return farm._weather_button.get_global_rect() if farm._weather_button.is_visible_in_tree() else Pointer.NOWHERE
+	if tip.begins_with(Guide.NEW):
+		var shop := _shop_point()
+		if shop.is_finite() and farm.get_viewport_rect().has_point(farm._view.screen_spot(shop)):
+			return Rect2(farm._view.screen_spot(shop), Vector2.ZERO)
+	return Pointer.NOWHERE
+
+
 ## The next thing a new player has to do, for the tutorial. See Guide.next_step.
 func next_step() -> Dictionary:
 	if farm.barn == null:
@@ -77,12 +107,13 @@ func _lead_to_icon(menu: StringName, text: String) -> Dictionary:
 
 
 func _teach_harvest() -> Dictionary:
-	if farm.mode == Farm.Mode.PLACE:
-		return {"text": "Crops grow on plots. Tap Place to put one here.", "at": farm._actions.confirm_spot()}
 	if farm.plots.is_empty():
-		var spot := farm._builder.find_spot(Vector2i.ONE)
-		return {"text": "Now make a plot to grow crops on. Tap the grass.",
-			"at": _spot(FarmMap.to_world(spot)) if spot != Ground.NO_CELL else Vector2.INF}
+		if farm.mode == Farm.Mode.PLACE:
+			return {"text": "Crops grow on plots. Tap the grass where you want one.", "at": _spot(FarmMap.center_of(farm._marker.cells))}
+		return _lead_to_building(BuildPicker.PLOT, "", "Plots are free. Tap Plot.",
+			"Now make a plot to grow crops on. Tap Building.")
+	if farm.mode == Farm.Mode.PLACE:
+		return {"text": "Tap more spots if you want more plots. Then tap Done.", "at": farm._actions.done_spot()}
 	# The plot that has come furthest.
 	var plot: Plot = farm.plots.values().reduce(func(best: Plot, other: Plot) -> Plot:
 		return other if other.state > best.state else best)
@@ -97,16 +128,19 @@ func _teach_harvest() -> Dictionary:
 		Plot.State.READY:
 			return {"text": "Your %s is ripe! Tap it to harvest it." % Farm.CROPS[plot.crop_id].to_lower(),
 				"at": _spot(plot.position + plot.crop_middle())}
+	# A good moment to look around: nothing to do for half a minute.
+	farm._guide.start_tour()
 	if farm._care.offers_water(plot):
 		return {"text": "This is how long it still needs. Tap the watering can to help it along!", "at": farm._care.water_spot()}
 	return {"text": "Your %s is growing. Tap it to see how long it still needs." % Farm.CROPS[plot.crop_id].to_lower(),
 		"at": _spot(plot.position + plot.crop_middle())}
 
 
-func _shop_spot() -> Vector2:
+## The shop on the farm, or Vector2.INF.
+func _shop_point() -> Vector2:
 	for structure: Structure in farm.structures.values():
 		if structure.id == BuildPicker.SHOP:
-			return _spot(structure.position + Vector2(0, -60))
+			return structure.position + Vector2(0, -60)
 	return Vector2.INF
 
 
@@ -123,7 +157,7 @@ func _teach_graves() -> Dictionary:
 			return {"text": "Zombies grow in graves. Tap Grave, and then Buy.", "at": farm._shop.spot_to_buy(Grave.ID), "in_menu": true}
 		if farm.inventory.gold < Prices.in_store(Grave.ID):
 			return {"text": "Time to grow zombies! A grave costs %d gold. Harvest and sell a few more crops." % Prices.in_store(Grave.ID)}
-		return {"text": "Time to grow zombies! They need a grave. Tap your shop.", "at": _shop_spot()}
+		return {"text": "Time to grow zombies! They need a grave. Tap your shop.", "at": _spot(_shop_point()) if _shop_point().is_finite() else Vector2.INF}
 	var grave: Grave = graves[0]
 	var at := _spot(grave.position + Vector2(0, -60))
 	if grave.is_empty():

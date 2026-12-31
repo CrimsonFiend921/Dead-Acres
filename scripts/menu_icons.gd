@@ -191,6 +191,10 @@ func spot(menu: StringName) -> Rect2:
 	return _buttons[menu].get_global_rect().grow(-24)
 
 
+func seed_spot() -> Rect2:
+	return _seed_button.get_global_rect()
+
+
 func planks_spot() -> Rect2:
 	return _planks.get_global_rect().grow(-24)
 

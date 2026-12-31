@@ -43,8 +43,9 @@ original. Nothing from the original game is reused.
   cards. Decorations never cover a text or a button.
 - **Farm grid:** the farm is open grass on one isometric tile grid, and
   everything standing on it was placed by the player. The grid only shows while
-  something is being placed or edited. Tapping empty grass
-  previews a plot, which the player confirms or cancels. Plots have states
+  something is being placed or edited. A tap on empty grass does nothing. Plots
+  come from the Building menu: after choosing Plot there, every tap on a free spot puts
+  one down, until the player taps Done. They are free. Plots have states
   (empty, plowed, planted, growing, ready) and stay in place after harvest.
   Anything placed can be deleted again.
 - **Art:** Jon's sheets from 2026-12-29 are drawn at almost twice the size the game was

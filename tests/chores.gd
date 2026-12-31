@@ -7,7 +7,7 @@ func _initialize() -> void:
 	# A new farm, from the first plot to the harvest.
 	await start({}); farm._builder.start_placing(&"barn"); await wait(0.6); await tap("Place"); await wait(1.0)
 	var c := Vector2i(3, 3)
-	await click(at(c)); await click(at(c)); await wait(1.5)
+	farm._builder.start_placing(&"plot"); await wait(0.6); await click(at(c)); farm._cancel(); await wait(1.5)
 	await click(at(c)); ok(farm.plots[c].state == 0 and farm.plots[c].is_lined_up, "a tap sends the farmer")
 	await click(at(c)); await wait(4.0)
 	ok(farm.plots[c].is_growing() and not farm.plots[c].is_lined_up, "two taps plow and plant, one after the other")

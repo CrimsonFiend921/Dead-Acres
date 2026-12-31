@@ -97,7 +97,7 @@ func save_now() -> void:
 		"season": farm.season,
 		"farm_size": farm.farm_size, "crops_planted": farm.crops_planted,
 		"plots": saved_plots, "structures": saved_structures,
-		"guide_done": farm._guide.is_done, "tips_seen": farm._guide.seen, "barn_level": farm.barn_level, "bonus_change": farm._bonus_change,
+		"guide_done": farm._guide.is_done, "tips_seen": farm._guide.seen, "tips_waiting": farm._guide.waiting(), "barn_level": farm.barn_level, "bonus_change": farm._bonus_change,
 	}
 	data.merge(farm.inventory.to_save())
 	data.merge(farm.experience.to_save())
@@ -205,6 +205,9 @@ func load_save() -> void:
 	farm._guide.is_done = data.get("guide_done", false) and farm.records.count(&"crops_harvested") > 0
 	for id: String in data.get("tips_seen", []):
 		farm._guide.mark_seen(StringName(id))
+	for id: String in data.get("tips_waiting", []):
+		if Guide.TIPS.has(StringName(id)):
+			farm._guide.suggest(StringName(id))
 	if farm.inventory.amount(Prices.DOG) > 0:
 		farm._bring_dog()
 		farm.dog.restore(data)

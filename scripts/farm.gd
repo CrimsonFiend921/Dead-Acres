@@ -251,6 +251,7 @@ var _sky := FarmSky.new()
 ## The clock at the top, and the window it opens.
 var _season_dial := SeasonDial.new(CORNER_BUTTON_SIZE)
 var _season_panel := SeasonPanel.new()
+var _pencil: BaseButton
 ## The season the player last saw, or empty on a new farm.
 var season: StringName = &""
 ## Tells about the weather, unless it is clear.
@@ -314,7 +315,6 @@ func _ready() -> void:
 	_hint.sit_above(HINT_BOTTOM)
 	_hud.add_child(_care)
 	_hud.move_child(_care, _icons.get_index() + 1)
-	_hint.text = "Tap the grass to place a plot."
 	_seeds.setup(CROPS, GROW_SECONDS)
 	_seeds.seed_selected.connect(func(id: StringName) -> void:
 		_menu.close()
@@ -436,7 +436,7 @@ func _ready() -> void:
 	_actions.cancelled.connect(_cancel)
 	_actions.rotated.connect(_builder.rotate)
 	_actions.deleted.connect(_builder.delete)
-	_add_corner_button(preload("res://assets/sprites/hud/edit.png"), _toggle_edit)
+	_pencil = _add_corner_button(preload("res://assets/sprites/hud/edit.png"), _toggle_edit)
 	_season_dial.name = "Season"
 	_season_dial.season_tapped.connect(func(_season: StringName) -> void:
 		_guide.mark_seen(&"season_clock")
@@ -583,10 +583,11 @@ func _go_back() -> void:
 		get_tree().quit()
 
 
-func _add_corner_button(picture: Texture2D, action: Callable) -> void:
+func _add_corner_button(picture: Texture2D, action: Callable) -> BaseButton:
 	var button := HudStyle.icon_button(picture, CORNER_BUTTON_SIZE)
 	button.pressed.connect(action)
 	_corner.add_child(button)
+	return button
 
 
 ## The pencil starts editing the farm, and ends it.
@@ -1207,6 +1208,7 @@ func _celebrate_level() -> void:
 	Sound.play("level_up", 0.0)
 	_order_panel.hide()
 	_level_panel.open(experience.level, unlocked)
+	_guide.tell_unlocked(unlocked)
 	_throw_confetti()
 
 
@@ -1438,6 +1440,7 @@ func _apply_tutorials() -> void:
 
 func _add_guide() -> void:
 	_guide.next_step = _lessons.next_step
+	_guide.tip_spot = _lessons.tip_spot
 	_guide.tip_seen.connect(func() -> void: _is_tip_new = true)
 	_guide.turned_off.connect(func() -> void:
 		_hint.text = "Settings can turn the tutorials on again.")
@@ -1456,7 +1459,7 @@ func _add_guide() -> void:
 ## What the hand of the tutorial stays off.
 func _busy_places() -> Array[Rect2]:
 	var places: Array[Rect2] = [_guide.get_global_rect()]
-	for part: Control in [_level, _energy, _gold, _brains]:
+	for part: Control in [_level, _energy, _gold, _brains, _season_dial]:
 		places.append(part.get_global_rect())
 	if not _menu.current.is_empty():
 		places.append_array(_menu.head_rects())
@@ -1676,7 +1679,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_grab = cell - _marker.cells.position
 		_is_swiping = false
 		var is_working := mode == Mode.WORK and _menu.current.is_empty() and not _icons.is_open
-		_ground.highlighted = cell if is_working and _is_on_farm(cell) else Ground.NO_CELL
+		_ground.highlighted = cell if is_working and _builder.cells_at(cell).has_area() else Ground.NO_CELL
 		if is_working and plots.has(cell):
 			_pressed_plot = plots[cell]
 			_pressed_plot.pressed = true
@@ -1777,9 +1780,7 @@ func _target_at(screen_point: Vector2) -> Vector2i:
 	var cell := _cell_at(screen_point)
 	if mode == Mode.EDIT and _moving == null and not _builder.cells_at(cell).has_area():
 		return _builder.picture_at(get_canvas_transform().affine_inverse() * screen_point, cell)
-	if mode != Mode.WORK and not (mode == Mode.PLACE and placing == BuildPicker.PLOT):
-		return cell
-	if mode == Mode.PLACE and _marker.cells.has_point(cell):
+	if mode != Mode.WORK:
 		return cell
 	if plots.has(cell) and plots[cell].state == Plot.State.READY:
 		return cell
@@ -1810,9 +1811,8 @@ func _is_on_farm(cell: Vector2i) -> bool:
 
 func _tap(cell: Vector2i) -> void:
 	match mode:
-		Mode.PLACE when placing == BuildPicker.PLOT and (plots.has(cell) or barn_cells.has_point(cell)):
-			_stop()
-			_tap(cell)
+		Mode.PLACE when placing == BuildPicker.PLOT and _is_on_farm(cell):
+			_builder.tap_plot(cell)
 		Mode.PLACE:
 			if _marker.cells.has_point(cell):
 				_confirm()
@@ -1833,9 +1833,9 @@ func _tap(cell: Vector2i) -> void:
 		Mode.WORK when _is_on_pet(_press_position):
 			_open_pets()
 		Mode.WORK when _is_on_farm(cell):
-			mode = Mode.PLACE
-			placing = BuildPicker.PLOT
-			_builder.move_preview(cell)
+			# Nothing stands here. Plots come from the Building menu, not from a tap.
+			if _guide.is_done:
+				_guide.suggest(&"plots")
 		Mode.WORK when Land.after(farm_size) > 0:
 			_hint.text = "Buy more land under Upgrade in the menu to use this spot."
 
@@ -2066,6 +2066,7 @@ func _confirm() -> void:
 			match placing:
 				BuildPicker.PLOT:
 					_builder.place_plot(_marker.cells.position)
+					_view.center_view(_marker.cells)
 				BuildPicker.FIELD:
 					_builder.place_field(_marker.cells)
 				BuildPicker.BARN:
