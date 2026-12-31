@@ -1,7 +1,9 @@
 class_name GoldCounter
 extends PanelContainer
 ## How much gold or how many brains the player has, at the top right of the farm
-## screen, on a wooden frame that grows with the number.
+## screen, on a wooden frame that grows with the number. A tap opens the Store.
+
+signal tapped
 
 const FRAME := preload("res://assets/sprites/hud/counter.png")
 ## The frame starts under the picture, which is taller than the frame.
@@ -25,7 +27,7 @@ const COUNT_SECONDS := 0.6
 
 
 func _ready() -> void:
-	mouse_filter = MOUSE_FILTER_IGNORE
+	mouse_filter = MOUSE_FILTER_STOP
 	var style := StyleBoxEmpty.new()
 	style.content_margin_right = 28
 	add_theme_stylebox_override("panel", style)
@@ -36,6 +38,13 @@ func _ready() -> void:
 	HudStyle.outline(_amount, 12)
 	row.add_child(_amount)
 	add_child(row)
+
+
+## Leads to the Store.
+func _gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click and click.button_index == MOUSE_BUTTON_LEFT and not click.pressed:
+		tapped.emit()
 
 
 func _draw() -> void:

@@ -122,7 +122,8 @@ func _fill(translation: String, gaps: RegExMatch) -> String:
 
 ## Names inside a sentence are written small.
 static func _in_case_of(english: String, translation: String) -> String:
-	if english[0] == english[0].to_lower():
+	# A text that starts with a number keeps the translation as it is.
+	if english[0] == english[0].to_lower() and english[0] != english[0].to_upper():
 		return translation[0].to_lower() + translation.substr(1)
 	return translation
 

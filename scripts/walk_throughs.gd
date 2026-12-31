@@ -71,6 +71,14 @@ func skip() -> void:
 	_end(false)
 
 
+## Leaves out everything that the player did or could have done while the tutorials were off.
+func catch_up() -> void:
+	for id in ALL:
+		if farm.experience.level >= OLD_HAND or _is_known(id) or _is_possible(id):
+			farm._guide.mark_seen(id)
+	_end(false)
+
+
 func _end(is_done: bool) -> void:
 	if is_done:
 		farm._guide.suggest(current)

@@ -33,7 +33,7 @@ func _initialize() -> void:
 	farm.energy.amount = 30; await wait(0.1); await tap("Buy"); await wait(0.1); ok(farm.energy.amount == 100 and farm.inventory.brains == 25, "energy is back")
 	await tap("Good prices"); await tap("Buy"); await tap("Fast crops"); await tap("Buy"); await tap("Quick hands"); await tap("Buy"); await wait(0.2)
 	ok(farm.inventory.gold == 5000 - 160 * farm.experience.level, "160 gold for each level")
-	for tab in ["Looks", "Brains", "Gold"]: ok(not farm._store._buttons.has(tab), "no empty tab: %s" % tab)
+	ok(not farm._store._buttons.has("Looks") and farm._store._buttons.has("Brains") and farm._store._buttons.has("Gold"), "brains and gold are shown, looks not yet")
 	ok(not PaidItems.can_be_bought(), "no payments")
 	await close(); await wait(0.3); await shot("s_clock")
 	ok(farm._icons.clock.get_children().filter(func(row): return row.visible).size() == 4, "four signs under the Store")

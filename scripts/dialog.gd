@@ -294,6 +294,12 @@ func has_tip() -> bool:
 	return _tip.visible
 
 
+## The page that is open on top of this one, or null.
+func top_page() -> Dialog:
+	var pages := get_children().filter(func(child: Node) -> bool: return child is Dialog and child.visible)
+	return null if pages.is_empty() else pages[-1]
+
+
 func popup() -> void:
 	_is_leaving = false
 	modulate.a = 1.0

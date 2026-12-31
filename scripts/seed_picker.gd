@@ -24,10 +24,7 @@ func setup(crops: Dictionary[StringName, String], grow_seconds: Dictionary[Strin
 	add_theme_constant_override("h_separation", CardTabs.GAP)
 	add_theme_constant_override("v_separation", CardTabs.GAP)
 	var group := ButtonGroup.new()
-	# In the order they open up, and those of one level by their price.
-	var sorted := crops.keys()
-	sorted.sort_custom(func(a: StringName, b: StringName) -> bool: return _place(a) < _place(b))
-	for id: StringName in sorted:
+	for id in in_order():
 		var card := PictureCard.new(crops[id], packet.bind(id))
 		card.mouse_filter = MOUSE_FILTER_PASS
 		card.toggle_mode = true
@@ -68,6 +65,13 @@ func refresh(inventory: Inventory, level: int) -> void:
 			_cards[id].set_price(Prices.in_store(id), "%d for" % Prices.pack_size(id))
 		_cards[id].set_detail(describe(id))
 		_cards[id].set_enabled(true)
+
+
+## All crops in the order they open up, and those of one level by their price.
+static func in_order() -> Array[StringName]:
+	var sorted: Array[StringName] = Prices.CROPS.keys()
+	sorted.sort_custom(func(a: StringName, b: StringName) -> bool: return _place(a) < _place(b))
+	return sorted
 
 
 static func _place(crop_id: StringName) -> int:

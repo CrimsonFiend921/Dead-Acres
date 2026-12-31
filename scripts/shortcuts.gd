@@ -12,10 +12,10 @@ const WATER := CropCare.WATER_ALL
 const BUNDLE := &"all_shortcuts"
 ## `dollars` is what Google Play will ask for. Nothing can be paid that way yet.
 const ALL: Dictionary[StringName, Dictionary] = {
-	HARVEST: {"title": "Harvest button", "text": "Harvest everything with one tap on your farm.", "dollars": "$1.99"},
-	PLANT: {"title": "Plant button", "text": "Plant everything with one tap on your farm.", "dollars": "$1.99"},
-	WATER: {"title": "Water button", "text": "Water everything with one tap on your farm.", "dollars": "$1.99"},
-	BUNDLE: {"title": "All three", "text": "One button does all three. You save 20%.", "dollars": "$4.79"},
+	HARVEST: {"title": "Harvest all", "text": "Harvest everything with one tap on your farm.", "dollars": "$1.99"},
+	PLANT: {"title": "Plant all", "text": "Plant everything with one tap on your farm.", "dollars": "$1.99"},
+	WATER: {"title": "Water all", "text": "Water everything with one tap on your farm.", "dollars": "$1.99"},
+	BUNDLE: {"title": "Harvest, plant & water bundle", "text": "One button that harvests, plants and waters everything. You save 20%.", "dollars": "$4.79"},
 }
 const JOBS: Array[StringName] = [HARVEST, PLANT, WATER]
 const BRAINS := 500

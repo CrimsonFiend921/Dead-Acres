@@ -4,7 +4,8 @@ extends RefCounted
 ## steps, and the next step shows once the one before is collected. All
 ## starting values, to tune by playing.
 
-## `text` is the goal, with room for the number. `record` is what Records counts.
+## `text` is the goal, with room for the number. `record` is what Records counts,
+## or `crop` the one whose harvests count.
 ## `from` is what the player needs for it, so that nothing asks for what is still
 ## locked.
 ## Every step is a number to reach, then the gold and the brains it pays.
@@ -13,6 +14,12 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"steps": [[25, 40, 0], [100, 100, 1], [500, 300, 2], [2000, 1000, 5], [10000, 10000, 10], [30000, 50000, 20]]},
 	&"pumpkins": {"text": "Harvest %d pumpkins", "record": &"pumpkins_harvested", "from": &"pumpkin",
 		"steps": [[10, 100, 0], [100, 400, 2], [500, 1200, 5]]},
+	&"artichokes": {"text": "Harvest %d artichokes", "crop": &"artichoke", "from": &"artichoke",
+		"steps": [[25, 1500, 1], [150, 6000, 4], [750, 20000, 8]]},
+	&"pineapples": {"text": "Harvest %d pineapples", "crop": &"pineapple", "from": &"pineapple",
+		"steps": [[25, 3000, 2], [150, 12000, 5], [750, 35000, 10]]},
+	&"dragon_fruits": {"text": "Harvest %d dragon fruits", "crop": &"dragon_fruit", "from": &"dragon_fruit",
+		"steps": [[25, 5000, 3], [150, 20000, 8], [750, 60000, 15]]},
 	&"gold": {"text": "Earn %d gold", "record": &"gold_earned",
 		"steps": [[500, 0, 1], [2500, 0, 2], [10000, 0, 4], [50000, 0, 10], [500000, 0, 15], [2000000, 0, 20], [5000000, 0, 30]]},
 	&"orders": {"text": "Fill %d orders", "record": &"orders_filled", "from": &"order_board",
@@ -84,7 +91,8 @@ func title(id: StringName) -> String:
 
 
 func count(id: StringName) -> int:
-	return mini(_records.count(ALL[id]["record"]), current(id)[0])
+	var about := ALL[id]
+	return mini(_records.crop_count(about["crop"]) if about.has("crop") else _records.count(about["record"]), current(id)[0])
 
 
 func is_reached(id: StringName) -> bool:

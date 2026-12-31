@@ -192,7 +192,7 @@ Take new screenshots when the game looks different.
 
 ## Payments (later)
 
-The Store shows special looks, brains and gold as coming soon (`scripts/paid_items.gd`).
+The Store shows the packs of brains and gold as coming soon, but no special looks (`scripts/paid_items.gd`).
 Selling them needs, in this order: a payments profile and the products below in the
 owner's Play Console, the Google Play Billing plugin in the game, prices that come from
 Google, and a new answer for **Purchases** in the forms and the store text. Until then
@@ -202,6 +202,6 @@ Google, and a new answer for **Purchases** in the forms and the store text. Unti
 |---|---|---|
 | Jar, bucket, cart of brains | $0.99, $4.99, $9.99 | 30, 180, 400 brains |
 | Pouch, pot, chest of gold | $0.99, $2.99, $4.99 | 150, 550, 1,100 of the player's best crop in gold, each once a day |
-| Harvest, plant, water button | $1.99 each | One-tap button, bought once |
-| All three buttons | $4.79 | "Do the round", bought once |
+| Harvest all, Plant all, Water all | $1.99 each | One-tap button, bought once |
+| Harvest, plant & water bundle | $4.79 | "Do the round", bought once |
 | Four special looks | Not decided | |

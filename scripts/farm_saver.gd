@@ -27,7 +27,7 @@ func save_soon() -> void:
 		return
 	var is_long := farm._chores.is_long()
 	if not is_long or Time.get_ticks_msec() - _checked_at > CHECK_DELAY * 1000.0:
-		_check()
+		look_for_news()
 	if _is_save_due:
 		return
 	_is_save_due = true
@@ -35,7 +35,7 @@ func save_soon() -> void:
 
 
 ## What a change to the farm may have reached or made possible.
-func _check() -> void:
+func look_for_news() -> void:
 	_checked_at = Time.get_ticks_msec()
 	farm._show_goals()
 	farm._win_trophies()

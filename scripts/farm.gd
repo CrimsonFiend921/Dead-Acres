@@ -219,6 +219,7 @@ var _pets_panel := PetsPanel.new()
 var _moon_panel := MoonPanel.new()
 var _rule_panel := RulePanel.new()
 var _collection_panel := CollectionPanel.new()
+var _plant_panel := PlantPanel.new()
 ## The rule the player wants on the new farm.
 var _next_rule: StringName = &""
 var _soil_panel := SoilPanel.new()
@@ -381,6 +382,7 @@ func _ready() -> void:
 	_zompedia.zombie_pressed.connect(_keeper.describe_zombie)
 	_zompedia.collection_pressed.connect(_keeper.show_collection)
 	_zompedia.mutation_pressed.connect(_keeper.describe_mutation)
+	_zompedia.plant_pressed.connect(func(crop_id: StringName) -> void: _plant_panel.open(crop_id, records, outfit, experience.level))
 	army.changed.connect(_show_army)
 	_raid.invade_pressed.connect(_keeper.invade)
 	_raid.lines_changed.connect(_saver.save_soon)
@@ -429,7 +431,7 @@ func _ready() -> void:
 			if dialog.visible:
 				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
 	_settings_panel.closed.connect(_apply_tutorials)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _errands_panel, _pets_panel, _waiting_panel, _moon_panel, _rule_panel, _collection_panel, _soil_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel, _season_panel, _roadmap_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _errands_panel, _pets_panel, _waiting_panel, _moon_panel, _rule_panel, _collection_panel, _plant_panel, _soil_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel, _season_panel, _roadmap_panel]:
 		_hud.add_child(dialog)
 	_add_guide()
 	inventory.changed.connect(_show_inventory)
@@ -447,6 +449,10 @@ func _ready() -> void:
 	_soil_panel.bought.connect(_care.improve_soil)
 	_level.mouse_filter = Control.MOUSE_FILTER_STOP
 	_level.tapped.connect(func() -> void: _levels_panel.open(experience))
+	_energy.mouse_filter = Control.MOUSE_FILTER_STOP
+	_energy.tapped.connect(_open_store.bind(StorePicker.BOOSTERS, Boosters.ENERGY))
+	_gold.tapped.connect(_open_store.bind(PaidItems.GOLD))
+	_brains.tapped.connect(_open_store.bind(PaidItems.BRAINS))
 	_actions.confirmed.connect(_confirm)
 	_actions.cancelled.connect(_cancel)
 	_actions.rotated.connect(_builder.rotate)
@@ -594,7 +600,11 @@ func _go_back() -> void:
 	elif _photo_mode:
 		_photo_mode.back()
 	elif not dialogs.is_empty():
-		dialogs[-1].dismiss()
+		# Pages such as How to play open on top of their dialog.
+		var last: Dialog = dialogs[-1]
+		while last.top_page():
+			last = last.top_page()
+		last.dismiss()
 	elif _icons.is_open:
 		_icons.set_open(false)
 	elif not _menu.current.is_empty():
@@ -663,6 +673,8 @@ func _toggle_menu(menu: StringName) -> void:
 	_show_inventory()
 	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty(), plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()), _ripe_cells().size(), _bare_cells().size(),
 		_care.dry_cells().size(), experience.level)
+	if menu == &"zompedia":
+		_zompedia.show_plants(records, experience.level)
 	_menu.open(menu)
 	if menu == &"closet" and not Costumes.drawn().is_empty():
 		_guide.mark_seen(&"costumes")
@@ -1535,8 +1547,16 @@ func _start_over() -> void:
 
 func _apply_tutorials() -> void:
 	_sky.visible = not GameSettings.saves_battery()
-	if GameSettings.take_explain_again():
-		_guide.start_over()
+	if GameSettings.take_catch_up():
+		# On a farm that is just beginning, the first steps simply go on.
+		if crops_planted > 0:
+			_guide.is_done = _guide.is_done or records.count(&"invasions_won") > 0
+			# Tips for what is there already come up now, to be skipped with the rest.
+			_follow_daylight()
+			_saver.look_for_news()
+			_guide.catch_up(experience.level, Unlocks.level_of)
+			_lessons.walks.catch_up()
+			_hint.text = "Tutorials are on. To look up what you missed, open How to play in Settings."
 		_saver.save_soon()
 
 
@@ -1745,10 +1765,14 @@ func _choose_look(look: StringName) -> void:
 
 
 func _show_collar() -> void:
+	_open_store(StorePicker.SHORTCUTS, Pets.COLLAR)
+
+
+## Opens the Store on one of its tabs, such as with a tap on the gold, brains or energy at the top.
+func _open_store(tab: String, id: StringName = &"") -> void:
 	if _menu.current != &"store":
 		_toggle_menu(&"store")
-	_store.show_tab(StorePicker.SHORTCUTS)
-	_store.choose(Pets.COLLAR)
+	_store.show_on(tab, id)
 
 
 func _buy_collar() -> void:

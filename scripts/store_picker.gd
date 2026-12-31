@@ -10,7 +10,9 @@ signal collar_bought
 
 const BOOSTERS := "Boosters"
 const SHORTCUTS := "Shortcuts"
+const PAID_TABS: Array[String] = [PaidItems.BRAINS, PaidItems.GOLD]
 const SOON := "Coming soon. It can't be bought yet."
+const ALL_SOON := "Coming soon. Nothing here can be bought yet."
 
 var _boosters: Boosters
 var _shortcuts: Shortcuts
@@ -22,7 +24,7 @@ var _level := 1
 var _cards: Dictionary[StringName, PictureCard] = {}
 
 
-func setup(with_paid := PaidItems.can_be_bought()) -> void:
+func setup() -> void:
 	add_bar()
 	var cards: Array[PictureCard] = []
 	for id in Boosters.ALL:
@@ -31,16 +33,19 @@ func setup(with_paid := PaidItems.can_be_bought()) -> void:
 	var buttons: Array[PictureCard] = []
 	for id in Shortcuts.ALL:
 		buttons.append(_make_card(id, Shortcuts.ALL[id]["title"], Shortcuts.picture.bind(id)))
+		if id == Shortcuts.BUNDLE:
+			buttons.back().use_two_lines()
 	if Pets.ready_kinds() == Pets.KINDS:
 		buttons.append(_make_card(Pets.COLLAR, Pets.COLLAR_TITLE, Pets.COLLAR_PICTURE))
 	add_tab(SHORTCUTS, buttons)
-	# Tabs with nothing to buy yet would only be in the way.
-	for tab: String in [PaidItems.LOOKS, PaidItems.BRAINS, PaidItems.GOLD] if with_paid else []:
+	# The looks have no price yet, so they stay away for now.
+	for tab in PAID_TABS:
 		var paid: Array[PictureCard] = []
 		for id in PaidItems.ALL:
 			if PaidItems.ALL[id]["tab"] == tab:
 				var card := _make_card(id, PaidItems.ALL[id]["title"], PaidItems.picture.bind(id))
-				card.set_note(PaidItems.ALL[id].get("dollars", "Soon"))
+				# Until it can be paid for, every card says so.
+				card.set_note(PaidItems.ALL[id]["dollars"] if PaidItems.can_be_bought() else "Soon: %s" % PaidItems.ALL[id]["dollars"])
 				paid.append(card)
 		add_tab(tab, paid)
 
@@ -83,12 +88,24 @@ func refresh(boosters: Boosters, inventory: Inventory, energy: Energy, shortcuts
 			card.set_enabled(true)
 			card.set_note("%d brains" % Pets.COLLAR_BRAINS)
 			card.set_pale(inventory.brains < Pets.COLLAR_BRAINS)
+	for id in PaidItems.ALL:
+		if _cards.has(id):
+			_cards[id].set_detail(PaidItems.holds(id))
 	show_choice()
+
+
+## Opens on this tab, and on something in it if `id` is given.
+func show_on(tab: String, id: StringName = &"") -> void:
+	show_tab(tab)
+	if not id.is_empty():
+		choose(id)
 
 
 func show_choice() -> void:
 	bar.say("")
-	if chosen.is_empty() or _inventory == null:
+	if chosen.is_empty() and not PaidItems.can_be_bought() and PAID_TABS.any(func(tab: String) -> bool: return _pages.has(tab) and _pages[tab].visible):
+		bar.explain(ALL_SOON)
+	elif chosen.is_empty() or _inventory == null:
 		bar.explain("Tap something to see what it does.")
 	elif PaidItems.ALL.has(chosen):
 		bar.say(PaidItems.text(chosen))

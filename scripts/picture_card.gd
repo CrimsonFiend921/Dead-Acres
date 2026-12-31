@@ -13,6 +13,9 @@ const NAME_SIZE := 34
 ## With a detail under the name both move up, and the picture gets lower.
 const LOW_PICTURE := 126.0
 const HIGH_NAME_TOP := 164.0
+## A name in two lines, between the lower picture and the hooks of the plaque.
+const TWO_LINES := Rect2(26, 160, 244, 78)
+const TWO_LINES_SIZE := 28
 const DETAIL_RECT := Rect2(28, 208, 240, 36)
 const PLAQUE := Vector2(208, 74)
 const NOTE_SIZE := 34
@@ -95,6 +98,20 @@ func rename(title: String) -> void:
 	_name.add_theme_font_size_override("font_size", HudStyle.fitting_size(title, NAME_SIZE, NAME_RECT.size.x - 12.0))
 	_name.position = Vector2(NAME_RECT.position.x, NAME_RECT.position.y if _detail == null else HIGH_NAME_TOP)
 	_name.size = NAME_RECT.size
+
+
+## For a long name: in two lines, under a lower picture. It gets smaller until it fits.
+func use_two_lines() -> void:
+	_picture.size.y = LOW_PICTURE
+	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_name.add_theme_constant_override("line_spacing", -4)
+	var words := String(TranslationServer.translate(text))
+	var letters := HudStyle.text_size(TWO_LINES_SIZE)
+	while letters > 16 and ThemeDB.fallback_font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, TWO_LINES.size.x - 12.0, letters).y > TWO_LINES.size.y:
+		letters -= 1
+	_name.add_theme_font_size_override("font_size", letters)
+	_name.position = TWO_LINES.position
+	_name.size = TWO_LINES.size
 
 
 func set_enabled(enabled: bool) -> void:
