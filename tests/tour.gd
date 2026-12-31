@@ -27,7 +27,7 @@ func _initialize() -> void:
 	ok(farm.experience.level >= 6 and &"opened_silo" in guide.waiting() and &"opened_dog" in guide.waiting(), "level %d: %s" % [farm.experience.level, guide.waiting()])
 	farm._level_panel.dismiss(); await wait(0.6); guide._queue.erase(&"opened_silo"); guide._queue.push_front(&"opened_silo"); guide.refresh(); await wait(0.2)
 	ok(guide._tip == &"opened_silo" and guide.pointer.visible, "points at the shop: " + guide._text.text); await shot("tour_new")
-	farm._saver.save_now(); ok("opened_dog" in SaveFile.read()["tips_waiting"], "the others are kept for the next time")
+	farm._saver._is_save_due = true; farm._saver.save_now(); ok("opened_dog" in SaveFile.read()["tips_waiting"], "the others are kept for the next time")
 	for id: StringName in guide.TIPS:
 		if id.begins_with(guide.NEW): ok(Unlocks.LEVELS.has(StringName(id.trim_prefix(guide.NEW))), "%s belongs to a level" % id)
 	# The switch, which also starts all of it over.

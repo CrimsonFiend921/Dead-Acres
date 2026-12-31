@@ -174,6 +174,12 @@ original. Nothing from the original game is reused.
   the background, it plans up to four notifications: all crops ripe, first zombie,
   first dish, energy full. Nothing within 5 minutes, and nothing between 10 pm and
   8 am. (`scripts/reminders.gd`, Android part in `addons/reminders/`)
+- **Learning the game:** the hand leads a new player from the barn to the first invasion
+  (`scripts/farm_lessons.gd`). While the first crop grows, a tour points at everything on the
+  screen, one short note each (`Guide.TOUR`). A new level that brings a building, a pet or
+  a tool is followed by a tip that points at where it is (`opened_…` in `Guide.TIPS`). A switch in
+  Settings turns all of it off, and turning it on again starts it over. Settings also has a
+  page on how to play (`scripts/how_to_panel.gd`).
 - **Season clock:** each season lasts a week, from Monday to Sunday by the phone's clock, so
   a year on the farm takes four weeks. It follows from the date alone and is the same for
   everyone. The round clock at the top has a quarter for each season and a hand that goes
