@@ -23,17 +23,17 @@ func _initialize() -> void:
 		ok(stature.HEIGHTS[String(type)] <= 1.25, "%s is no giant next to the farmer" % type)
 
 	await start({"guide_done": true, "farmer": "woman", "present_day": "2099-01-01", "level": 10,
-		"barn": {"col": 0, "row": 0, "crops": {}}, "army": [Zombie.new(&"tommy").to_save()]})
+		"barn": {"col": 0, "row": 0, "crops": {}}, "army": [Zombie.new(&"shambo").to_save()]})
 	var farmer: float = stature.DRAWN["woman"] * absf(farm._farmer.scale.y)
 	ok(farmer <= 1.25 * DOOR * load("res://scripts/barn.gd").WIDTH, "the farmer is not much taller than the barn door")
 	ok(farmer >= 0.85 * DOOR * load("res://scripts/barn.gd").WIDTH, "the farmer is not much smaller than the door")
 	var walker: Node2D = farm._walkers.values()[0]
-	ok(absf(stature.DRAWN["tommy"] * walker.scale.y / farmer - 0.98) < 0.02, "a zombie is about as tall as the farmer")
+	ok(absf(stature.DRAWN["shambo"] * walker.scale.y / farmer - 0.95) < 0.02, "a zombie is about as tall as the farmer")
 
 	var stats := {"health": 1.0, "damage": 1.0, "speed": 1.0, "pause": 1.0, "reach": 1.0}
 	var guard: Node2D = fighters.farmhand(stats, [], &"man")
-	var zombie: Node2D = fighters.from_zombie(Zombie.new(&"tommy"), false)
-	ok(absf(stature.DRAWN["man"] * guard._size * 0.98 - stature.DRAWN["tommy"] * zombie._size) < 2.0, "guards and zombies meet eye to eye")
+	var zombie: Node2D = fighters.from_zombie(Zombie.new(&"shambo"), false)
+	ok(absf(stature.DRAWN["man"] * guard._size * 0.95 - stature.DRAWN["shambo"] * zombie._size) < 2.0, "guards and zombies meet eye to eye")
 	var thrower: Node2D = fighters.thrower(stats)
 	ok(thrower.is_thrower and thrower._sprite.sprite_frames == Sprites.character("thrower"), "the one with the colander throws")
 	thrower.free()

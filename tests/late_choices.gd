@@ -3,7 +3,7 @@ extends "res://tests/base.gd"
 
 
 func _initialize() -> void:
-	var army := range(14).map(func(i: int) -> Dictionary: return Zombie.new([&"shambo", &"brutus", &"tommy"][i % 3]).to_save())
+	var army := range(14).map(func(i: int) -> Dictionary: return Zombie.new([&"shambo", &"brutus", &"drizzle"][i % 3]).to_save())
 	var plots := range(60).map(func(i: int) -> Dictionary: return {"col": 1 + i % 10, "row": 4 + i / 10, "state": "PLOWED", "crop": "", "planted_at": 0})
 	var trophies: Array = load("res://tests/long_game.gd").TROPHIES
 	var data := {"farm_size": 12, "level": 40, "gold": 200000, "brains": 50, "barn_level": 2, "farmer": "man", "army": army, "energy": 100, "trophies": trophies, "guide_done": true,

@@ -9,6 +9,8 @@ const ELSEWHERE: Dictionary[StringName, StringName] = {
 	Grave.ID: &"zombies", &"shambo": &"zombies", Knacks.BOOTS: &"knacks", &"zomb_gro": &"zomb_gro",
 	ZombieTypes.FARMHAND: ZombieTypes.FARMHAND, &"sprig": &"planted", &"rich_soil": &"soil", Errands.ID: Errands.ID, &"brack": &"shields",
 }
+## The crops of the late levels, which are worth it for the zombies they make.
+const STRONG_CROPS: Array[StringName] = [&"garlic", &"artichoke", &"beet", &"pineapple", &"ghost_pepper", &"dragon_fruit"]
 const TOOLS: Dictionary[StringName, String] = {
 	&"harvest_all": "It lines up every ripe crop with one tap.",
 	&"water_all": "It waters all your growing crops with one tap.",
@@ -21,8 +23,11 @@ static func text(id: StringName) -> String:
 	if ELSEWHERE.has(id):
 		return ""
 	if ZombieTypes.ALL.has(id):
-		return _lines("New zombie: %s" % ZombieTypes.title(id), ZombieTypes.ALL[id]["ability"],
+		return _lines("New zombie: %s" % ZombieTypes.title(id), "On the farm: %s" % ZombieTypes.ALL[id]["job"],
 			"Tap an empty grave to bury one, for %s gold." % HudStyle.number(ZombieTypes.ALL[id]["price"]))
+	if STRONG_CROPS.has(id):
+		return _lines("New seeds: %s" % Farm.CROPS[id], "Plant some beside a grave: the later a crop, the stronger the zombies it can make.",
+			"Tap your shop to buy them, for %s gold a pack." % HudStyle.number(Prices.in_store(id)))
 	if Land.is_land(id):
 		var size := int(String(id).trim_prefix("land_"))
 		return _lines("New: More land", "Your farm can grow to %s." % Land.title(size), _under_upgrade("Land", Land.price(size)))

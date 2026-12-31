@@ -10,7 +10,7 @@ func dialog(d: Dialog, name: String) -> void:
 	d.dismiss(); await wait(0.2)
 func _initialize() -> void:
 	var now := Time.get_unix_time_from_system(); var zs := []
-	for t in ["brutus","tommy","corny","shambo","punkin","shroomy","shambo","tommy"]: zs.append(Zombie.new(StringName(t)).to_save())
+	for t in ["brutus","drizzle","pip","shambo","shroomy","shroomy","shambo","drizzle"]: zs.append(Zombie.new(StringName(t)).to_save())
 	var plots := []; var crops := ["carrot","corn","tomato","potato","sunflower","pumpkin"]
 	for i in 12: plots.append({"col":2+i%4,"row":3+i/4,"state":"GROWING","crop":crops[i%6],"planted_at":now-(999999 if i<6 else 20)})
 	await start({"farm_size":7,"level":20,"xp":100,"gold":123456,"brains":5,"guide_done":true,"barn":{"col":0,"row":0,"level":1,"crops":{"carrot":30,"corn":3,"tomato":5,"potato":4,"pumpkin":2,"garlic":1,"chili":1}},"army":zs,"energy":60,"present_day":"2099-01-01",

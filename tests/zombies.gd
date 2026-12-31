@@ -13,10 +13,10 @@ func _initialize() -> void:
 		"structures": [{"id":"grave","col":2,"row":4,"flipped":false},{"id":"grave","col":4,"row":1,"flipped":false},{"id":"grave","col":5,"row":1,"flipped":false},{"id":"grave","col":6,"row":1,"flipped":true},{"id":"grave","col":6,"row":3,"flipped":true}]})
 	farm._level_panel.hide()
 	await click(at(Vector2i(2,4))); await wait(0.4); await shot("s3_bury")
-	await tap("Tommy"); await tap("Buy"); await frames(3)
+	await tap("Drizzle"); await tap("Buy"); await frames(3)
 	var g: Grave = farm.structures[Vector2i(2,4)]
-	ok(g.type == &"tommy" and farm.inventory.gold == 1960, "buried")
-	farm._keeper.bury(&"brutus"); farm._keeper.bury(&"shroomy"); farm._keeper.bury(&"punkin")
+	ok(g.type == &"drizzle" and farm.inventory.gold == 1960, "buried")
+	farm._keeper.bury(&"brutus"); farm._keeper.bury(&"shroomy"); farm._keeper.bury(&"shroomy")
 	(farm.structures[Vector2i(4,1)] as Grave).buried_at -= 9000
 	(farm.structures[Vector2i(5,1)] as Grave).finish_now()
 	await wait(0.4); await shot("s3_farm")
@@ -46,6 +46,6 @@ func _initialize() -> void:
 	await shot("s3_help")
 	farm._light.color = Daylight.color(mid + 22*3600); await shot("s3_night")
 	farm._saver._is_save_due = true; farm._saver.save_now(); change_scene_to_file("res://scenes/farm.tscn"); await frames(4); farm = current_scene
-	ok(farm.army.zombies.size() == 8 and farm.army.zombies[2].is_out() and farm.army.zombies[0].title() == "Juicy Tommy" and farm.army.zombies[0].meal == &"carrot", "reload army")
+	ok(farm.army.zombies.size() == 8 and farm.army.zombies[2].is_out() and farm.army.zombies[0].title() == "Juicy Drizzle" and farm.army.zombies[0].meal == &"carrot", "reload army")
 	ok(farm.structures[Vector2i(4,1)].type == &"brutus", "reload grave")
 	finish()

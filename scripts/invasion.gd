@@ -34,17 +34,10 @@ const STORM := 1.0
 const TAP_HINT := "Tap zombies that dream of brains or have a bolt!"
 ## How long the battle greets a team before it says what to do.
 const TEAM_SECONDS := 4.0
-const BITE := 4.0
-const BIG_POP := 1.2
-const AMBUSH := 2.0
-const DAZZLE_SECONDS := 2.0
-const SCARE_SECONDS := 6.0
-const SCARED := 0.5
 ## Parts of the health that Spring rain gives back, and of the harm that heals with every hit.
 const RAIN := 0.25
 const FRESH := 0.5
 const STORM_TARGETS := 4
-const SHIELD_SECONDS := 5.0
 const SLEEP_SECONDS := 3.0
 const KNOCK_BACK := 80.0
 const THROW_SPEED := 900.0
@@ -65,8 +58,8 @@ const NIGHT_COLOR := Color(0.26, 0.42, 0.62)
 
 ## What a special move sounds like. The moves that hit are not listed.
 const MOVE_SOUNDS: Dictionary[StringName, String] = {
-	&"shroomy": "move_trick", &"beamer": "move_trick", &"wisp": "move_trick",
-	&"shambo": "move_help", &"punkin": "move_help", &"sprig": "move_help",
+	&"shroomy": "move_trick",
+	&"shambo": "move_help", &"sprig": "move_help",
 }
 
 ## Things the battle stops for once, until the player does them.
@@ -384,22 +377,19 @@ func _add(fighter: Fighter, side: Array[Fighter], x: float) -> void:
 func _hit(target: Fighter, by: Fighter) -> void:
 	if by.is_far_off():
 		_throw(by, target)
-		if by.zombie and by.zombie.type == &"cobb":
-			var others: Array[Fighter] = hands.filter(func(hand: Fighter) -> bool:
-				return hand != target and not hand.is_down and hand.position.distance_to(by.position) < by.reach * Fighter.TILE)
-			if not others.is_empty():
-				_throw(by, others[0])
 		return
 	_land(by, target)
 
 
-## Corny's kernels and the guards' tomatoes fly for a moment.
+## Pip's seeds and the guards' tomatoes fly for a moment.
 func _throw(by: Fighter, target: Fighter) -> void:
 	Sound.play("throw")
 	var thrown := Sprite2D.new()
-	var crop := &"corn" if by.zombie else by.thrown
-	thrown.texture = Sprites.crop(crop)
-	thrown.scale = Vector2.ONE * 0.5 * Sprites.crop_scale(crop)
+	if by.zombie:
+		thrown.texture = preload("res://assets/sprites/effects/seeds.png")
+	else:
+		thrown.texture = Sprites.crop(by.thrown)
+		thrown.scale = Vector2.ONE * 0.5 * Sprites.crop_scale(by.thrown)
 	thrown.position = by.position + Vector2(0, -110)
 	thrown.z_index = 1
 	_field.add_child(thrown)
@@ -415,18 +405,15 @@ func _throw(by: Fighter, target: Fighter) -> void:
 
 func _land(by: Fighter, target: Fighter) -> void:
 	var was_down := target.is_down
-	var ambush := AMBUSH if by.zombie and by.zombie.type == &"rooty" and target.health == target.most_health else 1.0
-	var scared := SCARED if by.scare > 0.0 else 1.0
-	if by.weak > 0.0:
-		scared *= 1.0 - by.weaker_by
-	by.dealt += target.take_damage(by.damage * ambush * scared * randf_range(1.0 - LUCK, 1.0 + LUCK), by.is_far_off())
+	var weakened := 1.0 - by.weaker_by if by.weak > 0.0 else 1.0
+	by.dealt += target.take_damage(by.damage * weakened * randf_range(1.0 - LUCK, 1.0 + LUCK), by.is_far_off())
 	if by.zombie and target.is_down and not was_down:
 		Sound.buzz()
 	Sound.play("fall" if target.is_down and not was_down else "hit", 0.15)
 	_flash(target.position + Vector2(0, -90))
 	if by.zombie:
 		match by.zombie.type:
-			&"tommy":
+			&"drizzle":
 				for other in hands:
 					if other != target and other.position.distance_to(target.position) < SPLASH_REACH * Fighter.TILE:
 						by.dealt += other.take_damage(by.damage * SPLASH)
@@ -482,17 +469,14 @@ func use_move(by: Fighter) -> void:
 			for fighter in zombies:
 				if not fighter.is_down:
 					fighter.wake()
-		&"tommy":
+		&"drizzle":
 			_hurt_all(by, close, BURST)
-		&"corny":
+		&"pip":
 			var targets: Array[Fighter] = hands.filter(func(hand: Fighter) -> bool: return not hand.is_down)
 			targets.sort_custom(func(a: Fighter, b: Fighter) -> bool:
 				return a.position.distance_to(by.position) < b.position.distance_to(by.position))
 			for target: Fighter in targets.slice(0, STORM_TARGETS):
 				_throw(by, target)
-		&"punkin":
-			for fighter in zombies:
-				fighter.shield = SHIELD_SECONDS
 		&"shroomy":
 			for hand in close:
 				hand.sleep = SLEEP_SECONDS
@@ -509,19 +493,6 @@ func use_move(by: Fighter) -> void:
 			for fighter in zombies:
 				if not fighter.is_down:
 					fighter.rest(RAIN)
-		&"rooty":
-			var toughest: Array[Fighter] = hands.filter(func(hand: Fighter) -> bool: return not hand.is_down)
-			toughest.sort_custom(func(a: Fighter, b: Fighter) -> bool: return a.health > b.health)
-			_hurt_all(by, toughest.slice(0, 1), BITE)
-		&"cobb":
-			_hurt_all(by, hands.filter(func(hand: Fighter) -> bool: return not hand.is_down), BIG_POP)
-		&"beamer":
-			for hand in hands:
-				if not hand.is_down:
-					hand.sleep = DAZZLE_SECONDS
-		&"wisp":
-			for hand in hands:
-				hand.scare = SCARE_SECONDS
 	by.charge = 0.0
 	moves_used += 1
 	Sound.play(MOVE_SOUNDS.get(by.zombie.type, "move_hit"))

@@ -43,105 +43,6 @@
       "fps": 6,
       "loop": false
     },
-    "punkin_emerge": {
-      "frames": [
-        "zombies/punkin_emerge_1.png",
-        "zombies/punkin_emerge_2.png"
-      ],
-      "fps": 4,
-      "loop": false
-    },
-    "punkin_idle": {
-      "frames": [
-        "zombies/punkin_idle.png"
-      ],
-      "fps": 2,
-      "loop": true
-    },
-    "punkin_walk": {
-      "frames": [
-        "zombies/punkin_walk_1.png",
-        "zombies/punkin_walk_2.png",
-        "zombies/punkin_walk_3.png",
-        "zombies/punkin_walk_4.png"
-      ],
-      "fps": 8,
-      "loop": true
-    },
-    "punkin_attack": {
-      "frames": [
-        "zombies/punkin_attack_1.png",
-        "zombies/punkin_attack_2.png"
-      ],
-      "fps": 6,
-      "loop": false
-    },
-    "tommy_emerge": {
-      "frames": [
-        "zombies/tommy_emerge_1.png",
-        "zombies/tommy_emerge_2.png"
-      ],
-      "fps": 4,
-      "loop": false
-    },
-    "tommy_idle": {
-      "frames": [
-        "zombies/tommy_idle.png"
-      ],
-      "fps": 2,
-      "loop": true
-    },
-    "tommy_walk": {
-      "frames": [
-        "zombies/tommy_walk_1.png",
-        "zombies/tommy_walk_2.png",
-        "zombies/tommy_walk_3.png",
-        "zombies/tommy_walk_4.png"
-      ],
-      "fps": 8,
-      "loop": true
-    },
-    "tommy_attack": {
-      "frames": [
-        "zombies/tommy_attack_1.png",
-        "zombies/tommy_attack_2.png"
-      ],
-      "fps": 6,
-      "loop": false
-    },
-    "corny_emerge": {
-      "frames": [
-        "zombies/corny_emerge_1.png",
-        "zombies/corny_emerge_2.png"
-      ],
-      "fps": 4,
-      "loop": false
-    },
-    "corny_idle": {
-      "frames": [
-        "zombies/corny_idle.png"
-      ],
-      "fps": 2,
-      "loop": true
-    },
-    "corny_walk": {
-      "frames": [
-        "zombies/corny_walk_1.png",
-        "zombies/corny_walk_2.png",
-        "zombies/corny_walk_3.png",
-        "zombies/corny_walk_4.png"
-      ],
-      "fps": 8,
-      "loop": true
-    },
-    "corny_attack": {
-      "frames": [
-        "zombies/corny_attack_1.png",
-        "zombies/corny_attack_2.png"
-      ],
-      "fps": 6,
-      "loop": false
-    },
     "shroomy_emerge": {
       "frames": [
         "zombies/shroomy_emerge_1.png",
@@ -352,72 +253,6 @@
       "fps": 5,
       "loop": true
     },
-    "rooty_emerge": {
-      "frames": [
-        "zombies/rooty_emerge_1.png",
-        "zombies/rooty_emerge_2.png"
-      ],
-      "fps": 4,
-      "loop": false
-    },
-    "rooty_idle": {
-      "frames": [
-        "zombies/rooty_idle.png"
-      ],
-      "fps": 2,
-      "loop": true
-    },
-    "rooty_walk": {
-      "frames": [
-        "zombies/rooty_walk_1.png",
-        "zombies/rooty_walk_2.png",
-        "zombies/rooty_walk_3.png",
-        "zombies/rooty_walk_4.png"
-      ],
-      "fps": 8,
-      "loop": true
-    },
-    "rooty_attack": {
-      "frames": [
-        "zombies/rooty_attack_1.png",
-        "zombies/rooty_attack_2.png"
-      ],
-      "fps": 6,
-      "loop": false
-    },
-    "cobb_emerge": {
-      "frames": [
-        "zombies/cobb_emerge_1.png",
-        "zombies/cobb_emerge_2.png"
-      ],
-      "fps": 4,
-      "loop": false
-    },
-    "cobb_idle": {
-      "frames": [
-        "zombies/cobb_idle.png"
-      ],
-      "fps": 2,
-      "loop": true
-    },
-    "cobb_walk": {
-      "frames": [
-        "zombies/cobb_walk_1.png",
-        "zombies/cobb_walk_2.png",
-        "zombies/cobb_walk_3.png",
-        "zombies/cobb_walk_4.png"
-      ],
-      "fps": 8,
-      "loop": true
-    },
-    "cobb_attack": {
-      "frames": [
-        "zombies/cobb_attack_1.png",
-        "zombies/cobb_attack_2.png"
-      ],
-      "fps": 6,
-      "loop": false
-    },
     "sprig_emerge": {
       "frames": [
         "zombies/sprig_emerge_1.png",
@@ -447,72 +282,6 @@
       "frames": [
         "zombies/sprig_attack_1.png",
         "zombies/sprig_attack_2.png"
-      ],
-      "fps": 6,
-      "loop": false
-    },
-    "beamer_emerge": {
-      "frames": [
-        "zombies/beamer_emerge_1.png",
-        "zombies/beamer_emerge_2.png"
-      ],
-      "fps": 4,
-      "loop": false
-    },
-    "beamer_idle": {
-      "frames": [
-        "zombies/beamer_idle.png"
-      ],
-      "fps": 2,
-      "loop": true
-    },
-    "beamer_walk": {
-      "frames": [
-        "zombies/beamer_walk_1.png",
-        "zombies/beamer_walk_2.png",
-        "zombies/beamer_walk_3.png",
-        "zombies/beamer_walk_4.png"
-      ],
-      "fps": 8,
-      "loop": true
-    },
-    "beamer_attack": {
-      "frames": [
-        "zombies/beamer_attack_1.png",
-        "zombies/beamer_attack_2.png"
-      ],
-      "fps": 6,
-      "loop": false
-    },
-    "wisp_emerge": {
-      "frames": [
-        "zombies/wisp_emerge_1.png",
-        "zombies/wisp_emerge_2.png"
-      ],
-      "fps": 4,
-      "loop": false
-    },
-    "wisp_idle": {
-      "frames": [
-        "zombies/wisp_idle.png"
-      ],
-      "fps": 2,
-      "loop": true
-    },
-    "wisp_walk": {
-      "frames": [
-        "zombies/wisp_walk_1.png",
-        "zombies/wisp_walk_2.png",
-        "zombies/wisp_walk_3.png",
-        "zombies/wisp_walk_4.png"
-      ],
-      "fps": 8,
-      "loop": true
-    },
-    "wisp_attack": {
-      "frames": [
-        "zombies/wisp_attack_1.png",
-        "zombies/wisp_attack_2.png"
       ],
       "fps": 6,
       "loop": false
@@ -1926,6 +1695,72 @@
       ],
       "fps": 10,
       "loop": true
+    },
+    "drizzle_emerge": {
+      "frames": [
+        "zombies/drizzle_emerge_1.png",
+        "zombies/drizzle_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "drizzle_idle": {
+      "frames": [
+        "zombies/drizzle_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "drizzle_walk": {
+      "frames": [
+        "zombies/drizzle_walk_1.png",
+        "zombies/drizzle_walk_2.png",
+        "zombies/drizzle_walk_3.png",
+        "zombies/drizzle_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "drizzle_attack": {
+      "frames": [
+        "zombies/drizzle_attack_1.png",
+        "zombies/drizzle_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "pip_emerge": {
+      "frames": [
+        "zombies/pip_emerge_1.png",
+        "zombies/pip_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "pip_idle": {
+      "frames": [
+        "zombies/pip_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "pip_walk": {
+      "frames": [
+        "zombies/pip_walk_1.png",
+        "zombies/pip_walk_2.png",
+        "zombies/pip_walk_3.png",
+        "zombies/pip_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "pip_attack": {
+      "frames": [
+        "zombies/pip_attack_1.png",
+        "zombies/pip_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
     }
   },
   "crop_stages": {
@@ -2040,6 +1875,27 @@
       "crops/ghost_pepper_mid.png",
       "crops/ghost_pepper_mature.png",
       "crops/ghost_pepper_harvested.png"
+    ],
+    "artichoke": [
+      "crops/artichoke_seed_packet.png",
+      "crops/artichoke_sprout.png",
+      "crops/artichoke_mid.png",
+      "crops/artichoke_mature.png",
+      "crops/artichoke_harvested.png"
+    ],
+    "pineapple": [
+      "crops/pineapple_seed_packet.png",
+      "crops/pineapple_sprout.png",
+      "crops/pineapple_mid.png",
+      "crops/pineapple_mature.png",
+      "crops/pineapple_harvested.png"
+    ],
+    "dragon_fruit": [
+      "crops/dragon_fruit_seed_packet.png",
+      "crops/dragon_fruit_sprout.png",
+      "crops/dragon_fruit_mid.png",
+      "crops/dragon_fruit_mature.png",
+      "crops/dragon_fruit_harvested.png"
     ]
   },
   "sprites": {
@@ -3846,114 +3702,6 @@
       45.5,
       176
     ],
-    "zombies/punkin_emerge_1.png": [
-      98.0,
-      114
-    ],
-    "zombies/punkin_emerge_2.png": [
-      98.0,
-      159
-    ],
-    "zombies/punkin_idle.png": [
-      54.0,
-      189
-    ],
-    "zombies/punkin_walk_1.png": [
-      66.5,
-      186
-    ],
-    "zombies/punkin_walk_2.png": [
-      60.5,
-      186
-    ],
-    "zombies/punkin_walk_3.png": [
-      66.0,
-      185
-    ],
-    "zombies/punkin_walk_4.png": [
-      60.5,
-      185
-    ],
-    "zombies/punkin_attack_1.png": [
-      72.5,
-      165
-    ],
-    "zombies/punkin_attack_2.png": [
-      74.0,
-      167
-    ],
-    "zombies/tommy_emerge_1.png": [
-      98.5,
-      113
-    ],
-    "zombies/tommy_emerge_2.png": [
-      98.5,
-      158
-    ],
-    "zombies/tommy_idle.png": [
-      59.0,
-      186
-    ],
-    "zombies/tommy_walk_1.png": [
-      57.5,
-      186
-    ],
-    "zombies/tommy_walk_2.png": [
-      58.0,
-      185
-    ],
-    "zombies/tommy_walk_3.png": [
-      58.0,
-      185
-    ],
-    "zombies/tommy_walk_4.png": [
-      59.5,
-      185
-    ],
-    "zombies/tommy_attack_1.png": [
-      62.0,
-      181
-    ],
-    "zombies/tommy_attack_2.png": [
-      65.5,
-      176
-    ],
-    "zombies/corny_emerge_1.png": [
-      99.0,
-      126
-    ],
-    "zombies/corny_emerge_2.png": [
-      98.5,
-      167
-    ],
-    "zombies/corny_idle.png": [
-      60.0,
-      190
-    ],
-    "zombies/corny_walk_1.png": [
-      50.5,
-      187
-    ],
-    "zombies/corny_walk_2.png": [
-      56.5,
-      187
-    ],
-    "zombies/corny_walk_3.png": [
-      54.0,
-      188
-    ],
-    "zombies/corny_walk_4.png": [
-      59.5,
-      187
-    ],
-    "zombies/corny_attack_1.png": [
-      46.0,
-      187
-    ],
-    "zombies/corny_attack_2.png": [
-      58.5,
-      184
-    ],
     "zombies/shroomy_emerge_1.png": [
       99.0,
       106
@@ -4170,185 +3918,41 @@
       143,
       407
     ],
-    "zombies/rooty_idle.png": [
-      74.0,
-      166
-    ],
-    "zombies/rooty_walk_1.png": [
-      74.0,
-      160
-    ],
-    "zombies/rooty_walk_2.png": [
-      66.0,
-      178
-    ],
-    "zombies/rooty_walk_3.png": [
-      69.0,
-      164
-    ],
-    "zombies/rooty_walk_4.png": [
-      81.0,
-      169
-    ],
-    "zombies/rooty_attack_1.png": [
-      112.0,
-      146
-    ],
-    "zombies/rooty_attack_2.png": [
-      66.0,
-      184
-    ],
-    "zombies/rooty_emerge_1.png": [
-      74.0,
-      80
-    ],
-    "zombies/rooty_emerge_2.png": [
-      85.0,
-      123
-    ],
-    "zombies/cobb_idle.png": [
-      80.0,
-      172
-    ],
-    "zombies/cobb_walk_1.png": [
-      80.0,
-      166
-    ],
-    "zombies/cobb_walk_2.png": [
-      66.0,
-      182
-    ],
-    "zombies/cobb_walk_3.png": [
-      76.0,
-      169
-    ],
-    "zombies/cobb_walk_4.png": [
-      86.0,
-      175
-    ],
-    "zombies/cobb_attack_1.png": [
-      114.0,
-      148
-    ],
-    "zombies/cobb_attack_2.png": [
-      66.0,
-      185
-    ],
-    "zombies/cobb_emerge_1.png": [
-      80.0,
-      86
-    ],
-    "zombies/cobb_emerge_2.png": [
-      89.0,
-      126
-    ],
     "zombies/sprig_idle.png": [
-      63.0,
-      150
+      80.0,
+      225
     ],
     "zombies/sprig_walk_1.png": [
-      63.0,
-      145
+      71.5,
+      225
     ],
     "zombies/sprig_walk_2.png": [
-      66.0,
-      162
+      71.0,
+      224
     ],
     "zombies/sprig_walk_3.png": [
-      63.0,
-      149
+      74.0,
+      224
     ],
     "zombies/sprig_walk_4.png": [
-      66.0,
-      151
+      72.5,
+      224
     ],
     "zombies/sprig_attack_1.png": [
-      98.0,
-      140
+      69.5,
+      223
     ],
     "zombies/sprig_attack_2.png": [
-      66.0,
-      171
+      69.5,
+      222
     ],
     "zombies/sprig_emerge_1.png": [
-      71.0,
-      64
+      122.0,
+      151
     ],
     "zombies/sprig_emerge_2.png": [
-      68.0,
-      107
-    ],
-    "zombies/beamer_idle.png": [
-      73.0,
-      174
-    ],
-    "zombies/beamer_walk_1.png": [
-      74.0,
-      166
-    ],
-    "zombies/beamer_walk_2.png": [
-      66.0,
-      178
-    ],
-    "zombies/beamer_walk_3.png": [
-      70.0,
-      169
-    ],
-    "zombies/beamer_walk_4.png": [
-      78.0,
-      178
-    ],
-    "zombies/beamer_attack_1.png": [
-      107.0,
-      154
-    ],
-    "zombies/beamer_attack_2.png": [
-      66.0,
-      177
-    ],
-    "zombies/beamer_emerge_1.png": [
-      73.0,
-      88
-    ],
-    "zombies/beamer_emerge_2.png": [
-      81.0,
-      131
-    ],
-    "zombies/wisp_idle.png": [
-      75.4,
-      173
-    ],
-    "zombies/wisp_walk_1.png": [
-      75.4,
-      167
-    ],
-    "zombies/wisp_walk_2.png": [
-      76.1,
-      180
-    ],
-    "zombies/wisp_walk_3.png": [
-      75.4,
-      162
-    ],
-    "zombies/wisp_walk_4.png": [
-      75.7,
-      150
-    ],
-    "zombies/wisp_attack_1.png": [
-      87.0,
-      158
-    ],
-    "zombies/wisp_attack_2.png": [
-      75.4,
-      172
-    ],
-    "zombies/wisp_emerge_1.png": [
-      76.5,
-      111
-    ],
-    "zombies/wisp_emerge_2.png": [
-      76.1,
-      154
+      121.5,
+      191
     ],
     "farmer/guard_idle.png": [
       97,
@@ -5393,6 +4997,78 @@
     "pets/jay_run_4.png": [
       175,
       228
+    ],
+    "zombies/drizzle_idle.png": [
+      56.0,
+      179
+    ],
+    "zombies/drizzle_walk_1.png": [
+      47.5,
+      179
+    ],
+    "zombies/drizzle_walk_2.png": [
+      47.0,
+      178
+    ],
+    "zombies/drizzle_walk_3.png": [
+      50.0,
+      178
+    ],
+    "zombies/drizzle_walk_4.png": [
+      48.5,
+      178
+    ],
+    "zombies/drizzle_attack_1.png": [
+      45.5,
+      177
+    ],
+    "zombies/drizzle_attack_2.png": [
+      45.5,
+      176
+    ],
+    "zombies/drizzle_emerge_1.png": [
+      98.0,
+      105
+    ],
+    "zombies/drizzle_emerge_2.png": [
+      97.5,
+      145
+    ],
+    "zombies/pip_idle.png": [
+      56.0,
+      179
+    ],
+    "zombies/pip_walk_1.png": [
+      47.5,
+      179
+    ],
+    "zombies/pip_walk_2.png": [
+      47.0,
+      178
+    ],
+    "zombies/pip_walk_3.png": [
+      50.0,
+      178
+    ],
+    "zombies/pip_walk_4.png": [
+      48.5,
+      178
+    ],
+    "zombies/pip_attack_1.png": [
+      45.5,
+      177
+    ],
+    "zombies/pip_attack_2.png": [
+      45.5,
+      176
+    ],
+    "zombies/pip_emerge_1.png": [
+      98.0,
+      105
+    ],
+    "zombies/pip_emerge_2.png": [
+      97.5,
+      145
     ]
   }
 }

@@ -20,8 +20,6 @@ const ANGER_SECONDS := 3.0
 const ANGER := 1.6
 ## Seconds of fighting until a zombie can use its special move.
 const CHARGE_SECONDS := 9.0
-const SHIELD := 0.5
-const GHOST_EVERY := 3
 ## The part of thrown things that gets past a shield.
 const PAST_SHIELD := 0.35
 const SHIELD_PICTURE := preload("res://assets/sprites/effects/shield.png")
@@ -66,17 +64,11 @@ var anger := 0.0
 var charge := 0.0
 ## How fast it charges, next to a zombie without a team.
 var charge_rate := 1.0
-## Seconds left of the pumpkin shield, and of sleeping in a spore cloud.
-var shield := 0.0
+## Seconds left of sleeping in a spore cloud.
 var sleep := 0.0
-## Seconds in which it is too scared to hit hard.
-var scare := 0.0
 ## Seconds in which the cat's hiss makes it hit weaker, and by what part.
 var weak := 0.0
 var weaker_by := 0.0
-## Every so many hits go right through it, or 0.
-var misses_every := 0
-var _hits_taken := 0
 
 var _sprite := AnimatedSprite2D.new()
 var _bubble := Sprite2D.new()
@@ -118,12 +110,8 @@ static func from_zombie(of: Zombie, at_night: bool) -> Fighter:
 		stats[id] = of.stat(id)
 	if of.type == &"shroomy" and at_night:
 		stats["damage"] *= 1.5
-	if of.type == &"beamer" and not at_night:
-		stats["damage"] *= 1.5
 	var fighter := Fighter.new(of.type, stats)
 	fighter.zombie = of
-	fighter.misses_every = GHOST_EVERY if of.type == &"wisp" else 0
-	fighter.armor = 0.67 if of.type == &"punkin" else 1.0
 	if not of.meal.is_empty():
 		fighter.armor *= ZombieTypes.MEALS[of.meal].get("armor", 1.0)
 		fighter.is_focused = ZombieTypes.MEALS[of.meal].has("focus")
@@ -248,8 +236,6 @@ func shows_bolt() -> bool:
 func act(delta: float, enemies: Array[Fighter]) -> void:
 	_hits_in -= delta
 	anger = maxf(0.0, anger - delta)
-	shield = maxf(0.0, shield - delta)
-	scare = maxf(0.0, scare - delta)
 	if weak > 0.0:
 		weak -= delta
 		if weak <= 0.0:
@@ -317,15 +303,12 @@ func wake() -> void:
 func take_damage(amount: float, is_thrown := false) -> float:
 	if is_down:
 		return 0.0
-	_hits_taken += 1
-	if misses_every > 0 and _hits_taken % misses_every == 0:
-		return 0.0
 	if has_shield():
 		var force := amount
 		if is_thrown:
 			amount *= PAST_SHIELD
 		_wear_shield(force)
-	amount *= armor * (SHIELD if shield > 0.0 else 1.0)
+	amount *= armor
 	var lost := minf(amount, health)
 	health -= amount
 	queue_redraw()

@@ -13,7 +13,7 @@ func _initialize() -> void:
 	var plots := []
 	for c in 6: for r in 6: if c > 1 or r > 1: plots.append({"col": c, "row": r, "state": "EMPTY", "crop": "", "planted_at": 0.0})
 	await start({"farm_size": 6, "guide_done": true, "level": 30, "gold": 90000, "farmer": "man", "present_day": "2099-01-01", "owned": {"silo": 2}, "barn": {"col": 0, "row": 0, "crops": {}}, "plots": plots})
-	for i in 5: farm.army.add(Zombie.new([&"brutus", &"tommy", &"corny"][i % 3]))
+	for i in 5: farm.army.add(Zombie.new([&"brutus", &"drizzle", &"pip"][i % 3]))
 	farm._bring_dog(); farm._bring_cat(); await wait(0.2)
 	Engine.time_scale = 4.0
 	var lost := 0

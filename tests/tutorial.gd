@@ -32,7 +32,7 @@ func _initialize() -> void:
 	for s in farm.structures.values(): if s is Grave: s.finish_now()
 	await follow(func(): return farm.army.zombies.size() == 1, "raised"); await wait(.5); for d in farm._hud.get_children(): if d is Dialog and d.visible: d.dismiss()
 	await wait(.4); say()
-	for i in 2: farm.army.add(Zombie.new(&"tommy"))
+	for i in 2: farm.army.add(Zombie.new(&"drizzle"))
 	await wait(.4); await follow(func(): return farm._invasion != null, "invaded")
 	var inv = farm._invasion; ok(inv.lessons.size() == 2, "battle lessons"); var lessons = inv.lessons.duplicate(); inv.lessons.clear(); await wait(5)
 	for f in inv.zombies: f.is_focused = true

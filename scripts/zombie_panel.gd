@@ -151,7 +151,7 @@ func refresh(barn: Barn, brains: int) -> void:
 	if not _zombie.errand.is_empty():
 		_show_errand()
 	_job.visible = not is_out
-	_job.text = ("Helping: %s" if _zombie.is_helping else "Off duty. %s") % about["job"]
+	_job.text = ("Helping: %s" if _zombie.is_helping else "Off duty. %s") % ZombieTypes.jobs(_zombie.type, _zombie.mutation)
 	_job.add_theme_font_size_override("font_size", HudStyle.fitting_size(_job.text, 34, TEXT_WIDTH - 60.0))
 	HudStyle.style_button(_job, HudStyle.GO if _zombie.is_helping else HudStyle.PANEL)
 	_hat.text = "Hat: %s\nTap to change" % (Outfit.CLOTHES[_zombie.hat]["title"].to_lower() if not _zombie.hat.is_empty() else "none")

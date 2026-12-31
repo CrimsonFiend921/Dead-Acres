@@ -18,7 +18,7 @@ func _initialize() -> void:
 	farm._records_panel.open(farm.records, 100); await wait(0.4); await shot("fg_records"); farm._records_panel.dismiss(); await wait(0.3)
 	# Collection
 	ok(farm.army.found(&"brutus").size() == 3, "those of today count: %s" % [farm.army.found(&"brutus")])
-	var zombie := Zombie.new(&"brutus"); zombie.mutation = &"chili"; ok(farm.army.collect(zombie) == 3 and farm.army.collect(zombie) == 0, "the fourth one wins 3 brains, once")
+	var zombie := Zombie.new(&"brutus"); zombie.mutation = &"chili"; ok(farm.army.collect(zombie) == 4 and farm.army.collect(zombie) == 0, "the fourth one wins 4 brains, once")
 	farm._toggle_menu(&"zompedia"); farm._zompedia.show_tab("Collection"); await wait(0.4); await shot("fg_collection")
 	farm._zompedia.collection_pressed.emit(&"brutus"); await wait(0.4); await shot("fg_brutus"); ok(farm._collection_panel.visible and "8" in farm._collection_panel._prize.text, farm._collection_panel._prize.text)
 	farm._collection_panel.dismiss(); farm._menu.close(); await wait(0.4)

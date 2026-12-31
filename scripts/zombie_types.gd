@@ -16,21 +16,16 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"ability": "Steady: never gets distracted.",
 		"move": "Battle cry", "move_text": "wakes everyone and makes them angry",
 		"job": "Harvests ripe crops, one at a time."},
-	&"tommy": {"title": "Tommy", "price": 40, "seconds": 5 * 60.0, "xp": 9,
-		"health": 55, "damage": 12, "speed": 1.1, "pause": 1.0, "reach": 1.0,
-		"ability": "Splat: every hit also splashes those behind.",
-		"move": "Tomato burst", "move_text": "splashes everyone around",
+	&"drizzle": {"title": "Drizzle", "price": 40, "seconds": 5 * 60.0, "xp": 9,
+		"health": 60, "damage": 12, "speed": 1.1, "pause": 1.0, "reach": 1.0,
+		"ability": "Soaking wet: every hit also splashes those behind.",
+		"move": "Big splash", "move_text": "splashes everyone around",
 		"job": "Waters each crop once, so it ripens sooner."},
-	&"corny": {"title": "Corny", "price": 60, "seconds": 10 * 60.0, "xp": 14,
-		"health": 45, "damage": 13, "speed": 1.0, "pause": 1.2, "reach": 3.2,
-		"ability": "Popcorn: throws kernels from far away.",
-		"move": "Popcorn storm", "move_text": "hits four guards from afar",
+	&"pip": {"title": "Pip", "price": 60, "seconds": 10 * 60.0, "xp": 14,
+		"health": 50, "damage": 14, "speed": 1.0, "pause": 1.2, "reach": 3.2,
+		"ability": "Good aim: throws seeds from far away.",
+		"move": "Seed storm", "move_text": "hits four guards from afar",
 		"job": "Plants the chosen seed in plowed plots."},
-	&"punkin": {"title": "Punkin", "price": 100, "seconds": 20 * 60.0, "xp": 22,
-		"health": 130, "damage": 12, "speed": 0.85, "pause": 1.1, "reach": 1.0,
-		"ability": "Hard head: takes a third less damage.",
-		"move": "Pumpkin shield", "move_text": "halves the harm to all zombies for 5 seconds",
-		"job": "Guards the field: harvests pay 10% extra gold."},
 	&"shroomy": {"title": "Shroomy", "price": 150, "seconds": 40 * 60.0, "xp": 32,
 		"health": 75, "damage": 20, "speed": 1.15, "pause": 0.9, "reach": 1.0,
 		"ability": "Night owl: hits half again as hard after dark.",
@@ -47,60 +42,55 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"ability": "Long fork: also stabs whoever stands right behind.",
 		"move": "Fork charge", "move_text": "stabs everyone in front",
 		"job": "Does it all: plows, plants and harvests."},
-	# These never leave their soil. They push it along.
 	&"sprig": {"title": "Sprig", "price": 450, "seconds": 60 * 60.0, "xp": 70,
 		"health": 140, "damage": 16, "speed": 1.0, "pause": 1.0, "reach": 1.0,
 		"ability": "Fresh: every hit heals the zombie who needs it most.",
 		"move": "Spring rain", "move_text": "gives every zombie a quarter of its health back",
-		"job": "Crops you plant grow 5% faster."},
-	&"rooty": {"title": "Rooty", "price": 700, "seconds": 2 * 60 * 60.0, "xp": 85,
-		"health": 130, "damage": 24, "speed": 1.6, "pause": 0.8, "reach": 1.0,
-		"ability": "Ambush: hits twice as hard while a guard is unhurt.",
-		"move": "Ankle bite", "move_text": "pops up under the toughest guard and bites hard",
-		"job": "Digs up seeds: every tenth harvest gives one back."},
-	&"cobb": {"title": "Cobb", "price": 1000, "seconds": 3 * 60 * 60.0, "xp": 110,
-		"health": 115, "damage": 20, "speed": 0.9, "pause": 1.4, "reach": 3.6,
-		"ability": "Double pop: throws kernels at two guards at once.",
-		"move": "Big pop", "move_text": "hits every guard on the field",
-		"job": "Harvests ripe crops and plants the chosen seed."},
-	&"beamer": {"title": "Beamer", "price": 1500, "seconds": 4 * 60 * 60.0, "xp": 140,
-		"health": 210, "damage": 30, "speed": 0.9, "pause": 1.0, "reach": 1.3,
-		"ability": "Sunny side: hits half again as hard by day.",
-		"move": "Bright light", "move_text": "dazzles every guard for 2 seconds",
-		"job": "Cheers for you: harvests give 10% more XP."},
-	&"wisp": {"title": "Wisp", "price": 5000, "seconds": 6 * 60 * 60.0, "xp": 220,
-		"health": 200, "damage": 34, "speed": 1.2, "pause": 0.9, "reach": 1.2,
-		"ability": "Half a ghost: every third hit goes right through it.",
-		"move": "Haunt", "move_text": "scares all guards, who hit half as hard for 6 seconds",
-		"job": "Haunts the field: golden crops come up half again as often."},
+		"job": "Feeds each growing crop once, so it ripens sooner."},
 }
 
 ## How many of each kind the smallest farm has room for, and how many times the land has to
 ## grow until it has room for one more. Common zombies need less of it than strong ones.
 const ROOM: Dictionary[StringName, Array] = {
-	&"shambo": [4, 1], &"tommy": [3, 1], &"corny": [3, 1], &"punkin": [2, 1], &"shroomy": [2, 2],
-	&"brutus": [1, 2], &"farmhand": [1, 2], &"sprig": [1, 2], &"rooty": [1, 2], &"cobb": [1, 3],
-	&"beamer": [1, 3], &"wisp": [1, 4],
+	&"shambo": [4, 1], &"drizzle": [3, 1], &"pip": [3, 1], &"shroomy": [2, 1],
+	&"brutus": [1, 2], &"farmhand": [1, 2], &"sprig": [1, 2],
 }
 
-## What growing beside a crop can do to a zombie. The numbers multiply its own.
+## Kinds there were until version 1.0.9, and what they are now: a zombie changed by the crop
+## they looked like. One that another crop had changed keeps that change.
+const FORMER: Dictionary[StringName, Array] = {
+	&"tommy": [&"drizzle", &"tomato"], &"corny": [&"pip", &"corn"], &"punkin": [&"brutus", &"pumpkin"],
+	&"rooty": [&"sprig", &"carrot"], &"cobb": [&"farmhand", &"corn"], &"beamer": [&"sprig", &"sunflower"],
+	&"wisp": [&"farmhand", &"ghost_pepper"],
+}
+
+## What growing beside a crop can do to a zombie. The numbers multiply its own. In the order
+## of their levels: the later a crop, the stronger the zombies it makes. `job` is what such a
+## zombie does as a helper besides the job of its kind.
 const MUTATIONS: Dictionary[StringName, Dictionary] = {
-	&"carrot": {"title": "Crunchy", "text": "25% faster", "speed": 1.25, "tint": Color("ffc79a")},
-	&"sunflower": {"title": "Sunny", "text": "10% faster and stronger", "speed": 1.1, "damage": 1.1, "tint": Color("fff08a")},
+	&"carrot": {"title": "Crunchy", "text": "25% faster", "speed": 1.25,
+		"job": "every tenth harvest gives a seed back", "tint": Color("ffc79a")},
+	&"sunflower": {"title": "Sunny", "text": "10% faster and stronger", "speed": 1.1, "damage": 1.1,
+		"job": "harvests give 10% more XP", "tint": Color("fff08a")},
 	&"corn": {"title": "Buttery", "text": "20% stronger", "damage": 1.2, "tint": Color("ffe9a8")},
 	&"tomato": {"title": "Juicy", "text": "20% more health", "health": 1.2, "tint": Color("ffa8b4")},
-	&"potato": {"title": "Spuddy", "text": "35% more health, a little slower", "health": 1.35, "speed": 0.9, "tint": Color("d9b98c")},
-	&"pumpkin": {"title": "Glowing", "text": "15% more health and stronger", "health": 1.15, "damage": 1.15, "tint": Color("ffb35c")},
-	&"strawberry": {"title": "Sweet", "text": "20% faster, 10% more health", "speed": 1.2, "health": 1.1, "tint": Color("ffb0c0")},
-	&"melon": {"title": "Splashy", "text": "30% more health", "health": 1.3, "tint": Color("b8f0a0")},
+	&"strawberry": {"title": "Sweet", "text": "20% faster, 15% more health", "speed": 1.2, "health": 1.15, "tint": Color("ffb0c0")},
+	&"melon": {"title": "Splashy", "text": "25% more health", "health": 1.25, "tint": Color("b8f0a0")},
 	&"grapes": {"title": "Fizzy", "text": "15% faster and stronger", "speed": 1.15, "damage": 1.15, "tint": Color("d8b0ff")},
-	&"frost_cabbage": {"title": "Frosty", "text": "20% stronger, 10% more health", "damage": 1.2, "health": 1.1, "tint": Color("b0e4ff")},
-	&"chili": {"title": "Fiery", "text": "30% stronger", "damage": 1.3, "tint": Color("ff9a80")},
-	&"eggplant": {"title": "Velvety", "text": "45% more health", "health": 1.45, "tint": Color("c9a0e8")},
-	&"garlic": {"title": "Stinky", "text": "25% more health, 20% stronger", "health": 1.25, "damage": 1.2, "tint": Color("f0ead0")},
-	&"beet": {"title": "Beefy", "text": "50% more health, 15% stronger", "health": 1.5, "damage": 1.15, "tint": Color("f59ab8")},
-	&"ghost_pepper": {"title": "Ghostly", "text": "35% faster, 40% stronger", "speed": 1.35, "damage": 1.4, "tint": Color("cfe6ff")},
+	&"frost_cabbage": {"title": "Frosty", "text": "15% stronger, 10% more health", "damage": 1.15, "health": 1.1, "tint": Color("b0e4ff")},
+	&"potato": {"title": "Spuddy", "text": "45% more health, a little slower", "health": 1.45, "speed": 0.9, "tint": Color("d9b98c")},
+	&"pumpkin": {"title": "Glowing", "text": "20% more health and stronger", "health": 1.2, "damage": 1.2,
+		"job": "harvests pay 10% extra gold", "tint": Color("ffb35c")},
+	&"chili": {"title": "Fiery", "text": "50% stronger", "damage": 1.5, "tint": Color("ff9a80")},
+	&"eggplant": {"title": "Velvety", "text": "60% more health", "health": 1.6, "tint": Color("c9a0e8")},
 	&"brain_berry": {"title": "Brainy", "text": "25% more health, faster and stronger", "health": 1.25, "speed": 1.25, "damage": 1.25, "tint": Color("ffa8dc")},
+	&"garlic": {"title": "Stinky", "text": "40% more health, 30% stronger", "health": 1.4, "damage": 1.3, "tint": Color("f0ead0")},
+	&"artichoke": {"title": "Armored", "text": "60% more health, 25% stronger", "health": 1.6, "damage": 1.25, "tint": Color("c4dcae")},
+	&"beet": {"title": "Beefy", "text": "70% more health, 30% stronger", "health": 1.7, "damage": 1.3, "tint": Color("f59ab8")},
+	&"pineapple": {"title": "Spiky", "text": "50% more health, 60% stronger", "health": 1.5, "damage": 1.6, "tint": Color("ffe07a")},
+	&"ghost_pepper": {"title": "Ghostly", "text": "35% faster, 40% more health, 60% stronger", "speed": 1.35, "health": 1.4, "damage": 1.6,
+		"job": "golden crops come up half again as often", "tint": Color("cfe6ff")},
+	&"dragon_fruit": {"title": "Fierce", "text": "25% faster, 75% more health and stronger", "speed": 1.25, "health": 1.75, "damage": 1.75, "tint": Color("ff9ad0")},
 }
 ## How likely a crop beside the grave changes a zombie.
 const MUTATION_CHANCE := 0.2
@@ -120,10 +110,20 @@ const MEALS: Dictionary[StringName, Dictionary] = {
 	&"chili": {"text": "+55% damage", "damage": 1.55},
 	&"eggplant": {"text": "+55% health", "health": 1.55},
 	&"garlic": {"text": "-45% harm", "armor": 0.55},
+	&"artichoke": {"text": "-55% harm", "armor": 0.45},
 	&"beet": {"text": "+70% health", "health": 1.7},
+	&"pineapple": {"text": "+85% damage", "damage": 1.85},
 	&"ghost_pepper": {"text": "Hits much faster", "pause": 0.55},
+	&"dragon_fruit": {"text": "+100% health", "health": 2.0},
 	&"brain_berry": {"text": "+70% damage", "damage": 1.7},
 }
+
+
+## What the zombie does as a helper: the job of its kind, and that of its crop.
+static func jobs(type: StringName, mutation: StringName) -> String:
+	var job: String = ALL[type]["job"]
+	var extra: String = MUTATIONS.get(mutation, {}).get("job", "")
+	return job if extra.is_empty() else "%s Also: %s." % [job, extra]
 
 
 ## How many zombies of this kind a farm of this size has room for.

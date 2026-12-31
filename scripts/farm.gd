@@ -23,8 +23,11 @@ const CROPS: Dictionary[StringName, String] = {
 	&"chili": "Chili",
 	&"eggplant": "Eggplant",
 	&"garlic": "Garlic",
+	&"artichoke": "Artichoke",
 	&"beet": "Beet",
+	&"pineapple": "Pineapple",
 	&"ghost_pepper": "Ghost pepper",
+	&"dragon_fruit": "Dragon fruit",
 	&"brain_berry": "Brain berry",
 }
 ## Quick crops for playing now, slow ones for coming back later.
@@ -42,8 +45,11 @@ const GROW_SECONDS: Dictionary[StringName, float] = {
 	&"chili": 3 * 60 * 60.0,
 	&"eggplant": 5 * 60 * 60.0,
 	&"garlic": 8 * 60 * 60.0,
+	&"artichoke": 10 * 60 * 60.0,
 	&"beet": 12 * 60 * 60.0,
+	&"pineapple": 16 * 60 * 60.0,
 	&"ghost_pepper": 20 * 60 * 60.0,
+	&"dragon_fruit": 24 * 60 * 60.0,
 	&"brain_berry": 6 * 60 * 60.0,
 }
 ## From this level the game tells about seasons and holidays.
@@ -60,11 +66,10 @@ const TALLEST_CROP := 5
 const SWIPEABLE: Array[Plot.State] = [Plot.State.EMPTY, Plot.State.PLOWED, Plot.State.READY]
 ## How much one notch of a mouse wheel zooms, for playing on a computer.
 const WHEEL_ZOOM := 1.1
-## Bonuses from Punkin and Shroomy as helpers.
+## Bonuses from helpers: glowing, sunny and crunchy zombies.
 const GUARD_BONUS := 0.1
-const SPRIG_TIME := 0.95
-const BEAMER_XP := 1.1
-const ROOTY_EVERY := 10
+const SUNNY_XP := 1.1
+const CRUNCHY_EVERY := 10
 ## A harvest this rarely hides a brain berry seed.
 const RARE_CHANCE := 0.015
 const HINT_BOTTOM := 268.0
@@ -85,8 +90,8 @@ const HARVEST_WAVE := 0.07
 ## The chance for a golden crop, and what it pays on top, compared with a plain one.
 const GOLDEN_CHANCE := 0.02
 const GOLDEN_PRICE := 10
-## With Wisp on the field they come up more often.
-const WISP_LUCK := 1.5
+## With a ghostly helper on the field they come up more often.
+const GHOSTLY_LUCK := 1.5
 ## With a wheelbarrow, one crop in so many brings another.
 const WHEELBARROW_EVERY := 5
 ## Someone this close in front of a crop hides it.
@@ -2315,8 +2320,6 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 		plot.grow_seconds *= FarmRules.effect("growth")
 		plot.grow_seconds *= 1.0 - NewFarm.gift_bonus(NewFarm.GROWTH, records)
 		plot.grow_seconds *= Mastery.time(seed_id, records)
-		if army.has_helper(&"sprig"):
-			plot.grow_seconds *= SPRIG_TIME
 		if boosters.is_on(Boosters.GROWTH):
 			plot.grow_seconds *= Boosters.GROW_TIME
 	var bonus := _harvest_bonus(cell)
@@ -2331,7 +2334,7 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 			_use_seed(plot.crop_id)
 			_win_hat(plot.crop_id, plot.position)
 			crops_planted += 1
-			plot.is_golden = randf() < golden_chance * Soil.GOLDEN_TIMES[plot.soil] * (WISP_LUCK if army.has_helper(&"wisp") else 1.0)
+			plot.is_golden = randf() < golden_chance * Soil.GOLDEN_TIMES[plot.soil] * (GHOSTLY_LUCK if army.has_crop_helper(&"ghost_pepper") else 1.0)
 		Plot.State.PLANTED, Plot.State.GROWING:
 			_hint.text = "%s ripe in %s. Dig it up with Tools." % [
 				crop_name, PlotSign.brief_time(plot.seconds_left())]
@@ -2346,8 +2349,8 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 			var has_extra := randf() < Soil.EXTRA_CHANCE[plot.soil] * extra_luck and barn.store(crop_id)
 			var coins := _pay_bonus(crop_id, bonus, plot.position)
 			var earned := _boosted_xp(Experience.CROPS[crop_id])
-			if army.has_helper(&"beamer"):
-				earned = ceili(earned * BEAMER_XP)
+			if army.has_crop_helper(&"sunflower"):
+				earned = ceili(earned * SUNNY_XP)
 			if event.is_on(WeeklyEvents.FAIR):
 				earned = ceili(earned * WeeklyEvents.MORE_XP)
 			_float("+%d XP" % earned, plot.position)
@@ -2388,9 +2391,9 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 	return true
 
 
-## Rooty digs up a seed now and then, and any harvest can hide a rare one.
+## A crunchy helper digs up a seed now and then, and any harvest can hide a rare one.
 func _find_seeds(crop_id: StringName) -> void:
-	if army.has_helper(&"rooty") and records.count(&"crops_harvested") % ROOTY_EVERY == 0 and Prices.SEED_PACKS.has(crop_id):
+	if army.has_crop_helper(&"carrot") and records.count(&"crops_harvested") % CRUNCHY_EVERY == 0 and Prices.SEED_PACKS.has(crop_id):
 		inventory.add(crop_id)
 	if experience.level < Unlocks.level_of(&"brain_berry") or Prices.RARE.has(crop_id) or randf() >= rare_chance:
 		return
@@ -2476,7 +2479,7 @@ func _harvest_bonus(cell: Vector2i) -> float:
 		bonus += Neighbors.MATCH_BONUS
 	if Neighbors.find_helper(structures, cell, &"scarecrow") != Ground.NO_CELL:
 		bonus += Neighbors.SCARECROW_BONUS
-	if army.has_helper(&"punkin"):
+	if army.has_crop_helper(&"pumpkin"):
 		bonus += GUARD_BONUS
 	return bonus
 

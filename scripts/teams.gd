@@ -1,19 +1,20 @@
 class_name Teams
 extends RefCounted
 ## Zombies that are stronger together. Everyone in the line gains from every team
-## that is complete, so a longer line can hold more than one.
+## that is complete, so a longer line can hold more than one. One of each of the seven kinds
+## completes them all but the triplets, which is why each of them adds only a little.
 
 ## `kinds` are the zombies of a team, one of each. The rest are the changes: more
 ## than 1 is better, except for "pause" between two hits and "armor" against harm.
 const ALL: Dictionary[StringName, Dictionary] = {
 	&"triplets": {"title": "Triplets", "text": "With three of one kind, everyone hits 10% faster", "same": 3, "pause": 0.9},
-	&"salad": {"title": "Salad Bowl", "text": "Everyone has 15% more health", "kinds": [&"tommy", &"corny", &"punkin"], "health": 1.15},
-	&"night": {"title": "Night Shift", "text": "Special moves are ready 30% sooner", "kinds": [&"shambo", &"punkin", &"shroomy"], "charge": 1.43},
-	&"field": {"title": "Field Crew", "text": "Everyone is 15% stronger", "kinds": [&"shambo", &"corny", &"brutus"], "damage": 1.15},
-	&"wreckers": {"title": "Wrecking Crew", "text": "Everyone is 20% stronger", "kinds": [&"tommy", &"brutus", &"farmhand"], "damage": 1.2},
-	&"roots": {"title": "Root Cellar", "text": "Everyone takes 15% less harm", "kinds": [&"shroomy", &"sprig", &"rooty"], "armor": 0.85},
-	&"sunrise": {"title": "Sunrise Club", "text": "Everyone has 25% more health", "kinds": [&"sprig", &"cobb", &"beamer"], "health": 1.25},
-	&"parade": {"title": "Big Parade", "text": "With seven kinds, everyone is 15% stronger", "different": 7, "damage": 1.15},
+	&"salad": {"title": "Early Birds", "text": "Everyone has 10% more health", "kinds": [&"shambo", &"drizzle", &"pip"], "health": 1.1},
+	&"night": {"title": "Night Shift", "text": "Special moves are ready 30% sooner", "kinds": [&"shambo", &"drizzle", &"shroomy"], "charge": 1.43},
+	&"field": {"title": "Field Crew", "text": "Everyone is 10% stronger", "kinds": [&"shambo", &"pip", &"brutus"], "damage": 1.1},
+	&"wreckers": {"title": "Wrecking Crew", "text": "Everyone is 15% stronger", "kinds": [&"drizzle", &"brutus", &"farmhand"], "damage": 1.15},
+	&"roots": {"title": "Green Thumbs", "text": "Everyone takes 10% less harm", "kinds": [&"pip", &"shroomy", &"sprig"], "armor": 0.9},
+	&"sunrise": {"title": "Old Guard", "text": "Everyone has 15% more health", "kinds": [&"brutus", &"farmhand", &"sprig"], "health": 1.15},
+	&"parade": {"title": "Big Parade", "text": "With all seven kinds, everyone is 15% stronger", "different": 7, "damage": 1.15},
 }
 
 

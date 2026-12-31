@@ -14,7 +14,7 @@ func _initialize() -> void:
 	for i in 40:
 		if farm.plots.has(FarmMap.to_cell(farm._random_spot())): ok(false, "strolls onto a plot"); break
 	ok(true, "strolls on free grass")
-	for i in 3: farm.army.add(Zombie.new([&"brutus", &"tommy", &"corny"][i]))
+	for i in 3: farm.army.add(Zombie.new([&"brutus", &"drizzle", &"pip"][i]))
 	farm._show_army(); await wait(0.2)
 	farm._farmer.position = farm.plots[Vector2i(2, 2)].position + Vector2(20, 90); await wait(0.6)
 	ok(farm._farmer.modulate.a < 0.5, "see-through in front of a ripe crop"); await shot("t_ripe")
@@ -27,7 +27,7 @@ func _initialize() -> void:
 	farm._settings_panel.open(); await wait(0.3); ok(not farm._hint.visible, "message waits behind a window"); farm._settings_panel.dismiss(); await wait(0.2)
 	ok(farm._hint.visible, "and comes back"); await wait(Message.SECONDS); ok(not farm._hint.visible, "then goes away")
 	farm._builder.start_editing(); await wait(Message.SECONDS + 1); ok(farm._hint.visible, "instructions stay"); farm._cancel()
-	var a := Zombie.new(&"brutus"); var b := Zombie.new(&"tommy"); var c := Zombie.new(&"shambo")
+	var a := Zombie.new(&"brutus"); var b := Zombie.new(&"drizzle"); var c := Zombie.new(&"shambo")
 	var fa := Fighter.from_zombie(a, false); var fb := Fighter.from_zombie(b, false); fa.dealt = 42; fb.dealt = 0
 	farm._results_panel.open("Victory!", "You brought home 140 gold and a brain!", [a, b, c] as Array[Zombie], [fa, fb] as Array[Fighter], [a] as Array[Zombie])
 	await wait(0.4); ok(farm._results_panel._grid.get_child_count() == 3, "everyone is in the results"); await shot("t_results"); fa.free(); fb.free()

@@ -2,7 +2,7 @@ extends "res://tests/base.gd"
 ## The farm without its buttons, for a picture.
 func _initialize() -> void:
 	await start({"farm_size": 7, "level": 12, "gold": 100, "present_day": "2099-01-01", "barn_level": 1, "tips_seen": ["season_clock", "season_crops", "reminders", "night"],
-		"barn": {"col": 0, "row": 0, "crops": {}}, "army": [Zombie.new(&"brutus").to_save(), Zombie.new(&"tommy").to_save()],
+		"barn": {"col": 0, "row": 0, "crops": {}}, "army": [Zombie.new(&"brutus").to_save(), Zombie.new(&"drizzle").to_save()],
 		"plots": [{"col": 3, "row": 3, "state": "READY", "crop": "corn", "planted_at": 0}, {"col": 4, "row": 3, "state": "READY", "crop": "tomato", "planted_at": 0}]})
 	farm._icons.set_open(true); await wait(0.4); await shot("ph_menu")
 	await tap("Farm photo"); await wait(0.3)

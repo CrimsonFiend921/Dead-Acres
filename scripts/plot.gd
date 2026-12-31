@@ -91,6 +91,9 @@ var is_fed := false:
 		is_fed = value
 		_soil.queue_redraw()
 
+## Sprig fed this crop. The player's own Zomb-Gro still works on it.
+var is_tended := false
+
 ## The farmer is on the way to this plot.
 var is_lined_up := false:
 	set(value):
@@ -236,6 +239,13 @@ func feed(part: float) -> void:
 	wobble()
 
 
+## The same when Sprig feeds it.
+func tend(part: float) -> void:
+	is_tended = true
+	planted_at -= grow_seconds * part
+	wobble()
+
+
 ## Shows the time the crop still needs for a while.
 func peek() -> void:
 	_peek = PEEK_SECONDS
@@ -303,6 +313,7 @@ func set_state(new_state: State, new_crop: StringName = crop_id) -> void:
 		is_matched = false
 		is_watered = false
 		is_fed = false
+		is_tended = false
 		is_golden = false
 	_stages = Sprites.crop_stages(crop_id) if crop_id else ([] as Array[Texture2D])
 	if state == State.READY:

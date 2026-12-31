@@ -3,7 +3,7 @@ extends "res://tests/base.gd"
 func _initialize() -> void:
 	has_raids = true
 	var zombies := []
-	for type in ["punkin", "brutus", "tommy", "brutus", "corny", "shambo"]:
+	for type in ["shroomy", "brutus", "drizzle", "brutus", "pip", "shambo"]:
 		var zombie := Zombie.new(StringName(type)); zombie.wins = 40; zombie.training = 10
 		zombies.append(zombie.to_save())
 	var data := {"farm_size": 7, "level": 20, "gold": 0, "brains": 0, "army": zombies, "barn_level": 2, "present_day": "2099-01-01",
