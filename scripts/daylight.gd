@@ -35,6 +35,31 @@ const LAND: Dictionary[float, Color] = {
 	19.5: Color(0.6, 0.65, 0.9),
 	24.0: Color(0.6, 0.65, 0.9),
 }
+## Winter has no warm light. Morning and evening are blue, like snow in the shade.
+const WINTER_THINGS: Dictionary[float, Color] = {
+	0.0: NIGHT_COLOR,
+	3.5: NIGHT_COLOR,
+	4.5: Color(0.83, 0.88, 1.0),
+	6.5: Color(0.92, 0.96, 1.0),
+	8.0: Color.WHITE,
+	16.0: Color.WHITE,
+	17.5: Color(0.9, 0.95, 1.0),
+	18.5: Color(0.83, 0.88, 1.0),
+	19.5: NIGHT_COLOR,
+	24.0: NIGHT_COLOR,
+}
+const WINTER_LAND: Dictionary[float, Color] = {
+	0.0: Color(0.6, 0.65, 0.9),
+	4.5: Color(0.7, 0.8, 1.0),
+	6.5: Color(0.94, 1.02, 1.12),
+	9.0: Color(1.06, 1.1, 1.1),
+	12.0: Color(1.1, 1.16, 1.15),
+	15.0: Color(1.06, 1.11, 1.12),
+	17.5: Color(0.9, 0.98, 1.1),
+	18.5: Color(0.7, 0.8, 1.0),
+	19.5: Color(0.6, 0.65, 0.9),
+	24.0: Color(0.6, 0.65, 0.9),
+}
 ## Graves get this much more done in the dark.
 const NIGHT_BOOST := 0.25
 
@@ -62,13 +87,13 @@ static func darkness(at := Time.get_unix_time_from_system()) -> float:
 
 ## The light on everything that stands on the farm.
 static func color(at := Time.get_unix_time_from_system()) -> Color:
-	return _blend(THINGS, _hour(at))
+	return _blend(WINTER_THINGS if Seasons.at(at) == &"winter" else THINGS, _hour(at))
 
 
 ## The light on the day backdrop. It goes above 1, because the picture is painted
 ## in a soft light that the noon sun makes a little brighter.
 static func land_color(at := Time.get_unix_time_from_system()) -> Color:
-	return _blend(LAND, _hour(at))
+	return _blend(WINTER_LAND if Seasons.at(at) == &"winter" else LAND, _hour(at))
 
 
 ## The color at this hour, between the one before and the one after it.

@@ -284,7 +284,8 @@ original. Nothing from the original game is reused.
 - **Day/night cycle:** the farm follows the clock of the phone. Jon's day grassland
   shows by day and Jon's night grassland at night. One fades into the other from
   6 to 7:30 pm and from 3:30 to 5 am, and the light goes from a pink dawn over a
-  clear noon to a golden evening and a red dusk (`scripts/daylight.gd`). Invasions
+  clear noon to a golden evening and a red dusk (`scripts/daylight.gd`). In winter dawn, evening and
+  dusk are cool and blue instead. Invasions
   have the same light. Fireflies only come out in the dark. Signs stay bright.
 - **Save system:** local save file (JSON) with one backup, written shortly
   after every change and again on pause/quit.

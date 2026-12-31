@@ -24,16 +24,23 @@ func _initialize() -> void:
 			await wait(3.0)
 			ok(farm._invasion._is_night == Daylight.is_night(), "invasions match the farm")
 			await shot("d_battle_%d" % int(hour))
-	# The light changes a little at a time, without a jump at any hour.
-	var most := 0.0
-	for minute in 24 * 60:
-		for light: Callable in [Daylight.color, Daylight.land_color, Daylight.darkness]:
-			var values := []
-			for hour: float in [minute / 60.0, fposmod(minute + 1, 1440) / 60.0]:
-				Daylight.forced_hour = hour
-				values.append(light.call())
-			most = maxf(most, absf(values[0] - values[1]) if values[0] is float else Vector3(values[0].r - values[1].r, values[0].g - values[1].g, values[0].b - values[1].b).length())
-	ok(most < 0.02, "no jumps: %.3f a minute at most" % most)
+	# The light changes a little at a time, without a jump at any hour. In winter it never gets warm.
+	for season: StringName in [&"summer", &"winter"]:
+		Seasons.forced = season
+		var most := 0.0
+		var warmest := -1.0
+		for minute in 24 * 60:
+			for light: Callable in [Daylight.color, Daylight.land_color, Daylight.darkness]:
+				var values := []
+				for hour: float in [minute / 60.0, fposmod(minute + 1, 1440) / 60.0]:
+					Daylight.forced_hour = hour
+					values.append(light.call())
+				most = maxf(most, absf(values[0] - values[1]) if values[0] is float else Vector3(values[0].r - values[1].r, values[0].g - values[1].g, values[0].b - values[1].b).length())
+			for light: Color in [Daylight.color(), Daylight.land_color()]:
+				warmest = maxf(warmest, light.r - light.b)
+		ok(most < 0.02, "no jumps in %s: %.3f a minute at most" % [season, most])
+		ok((warmest > 0.2) == (season == &"summer") and (season == &"summer" or warmest <= 0.0), "%s: %.2f more red than blue at most" % [season, warmest])
+	Seasons.forced = &"summer"
 	# The evening comes while the player is on the farm.
 	Daylight.forced_hour = 17.9
 	teaches = true
