@@ -790,6 +790,11 @@ func _follow_season() -> void:
 		return
 	season = next
 	_season_dial.queue_redraw()
+	# Snow comes and goes.
+	for structure: Structure in structures.values():
+		structure.queue_redraw()
+	if barn:
+		barn.queue_redraw()
 	_show_inventory()
 	if _barn_panel.visible:
 		_barn_panel.refresh(barn, inventory.gold, _kept_crops(), experience.level)

@@ -200,6 +200,11 @@ original. Nothing from the original game is reused.
 - **Grass of each season:** `grass_day_winter.webp` and `grass_night_winter.webp` in
   `assets/backdrops/` replace the usual grass in winter as soon as both are there, and the
   same goes for the other seasons (`scripts/ground.gd`).
+- **Snow on things:** in winter snow lies on every building and decoration on the farm, not
+  on characters and crops, and not in the menus. Each has a picture of only its snow in
+  `assets/sprites/snow/`, with the same name, laid over the usual one
+  (`scripts/snow_cover.gd`). It is 16 pixels larger to the top and both sides. A new building
+  or decoration needs one too; `tests/snow_cover.gd` lists those without.
 - **Seasons:** each has a crop that the shop sells only then: strawberry (spring),
   melon (summer), grapes (autumn), frost cabbage (winter). All open at level 4, take 20
   minutes, cost 30 gold for 5, sell for 24 and give 9 XP. (`scripts/seasons.gd`)

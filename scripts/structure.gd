@@ -255,9 +255,9 @@ func _draw_gate() -> void:
 	var whole := sprite_rect(id, false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1 if flipped else 1, 1))
 	var part := func(from: float, to: float, shown_from: float, shown_to: float) -> void:
-		draw_texture_rect_region(art,
-			Rect2(whole.position + Vector2(whole.size.x * shown_from, 0), Vector2(whole.size.x * (shown_to - shown_from), whole.size.y)),
-			Rect2(size.x * from, 0, size.x * (to - from), size.y))
+		var shown := Rect2(whole.position + Vector2(whole.size.x * shown_from, 0), Vector2(whole.size.x * (shown_to - shown_from), whole.size.y))
+		draw_texture_rect_region(art, shown, Rect2(size.x * from, 0, size.x * (to - from), size.y))
+		SnowCover.lay_part(self, art, shown, size.x * from, size.x * to)
 	var left: float = GATE_LEAVES[0]
 	var middle: float = GATE_LEAVES[1]
 	var right: float = GATE_LEAVES[2]
@@ -272,4 +272,7 @@ func _draw() -> void:
 	if _opened > 0.0:
 		_draw_gate()
 		return
-	draw_texture_rect(texture(id, level), sprite_rect(id, flipped, level), false)
+	var art := texture(id, level)
+	var rect := sprite_rect(id, flipped, level)
+	draw_texture_rect(art, rect, false)
+	SnowCover.lay(self, art, rect)

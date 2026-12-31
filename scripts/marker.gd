@@ -46,6 +46,7 @@ func _draw() -> void:
 	var outline := FarmMap.diamond(-Vector2(cells.size - Vector2i.ONE) / 2.0, cells.size)
 	if _texture:
 		draw_texture_rect(_texture, _texture_rect, false, PREVIEW_TINT)
+		SnowCover.lay(self, _texture, _texture_rect, PREVIEW_TINT)
 	draw_colored_polygon(outline, _color if not _texture else Color(_color, 0.35))
 	outline.append(outline[0])
 	draw_polyline(outline, Color(_color, 1.0), 6.0, true)

@@ -17,7 +17,7 @@ const EFFECTS: Dictionary[StringName, Array] = {
 	&"autumn": ["The shop sells grape seeds only in autumn.",
 		"Rain falls now and then. Growing crops ripen 10% sooner.", "Colorful leaves drift over your farm when it is clear."],
 	&"winter": ["The shop sells frost cabbage seeds only in winter.",
-		"Snow falls instead of rain. Growing crops ripen 10% sooner.", "Snow lies on your grass all week."],
+		"Snow falls instead of rain. Growing crops ripen 10% sooner.", "Snow lies on your grass, buildings and decorations all week."],
 }
 ## The title when a season has just begun.
 const NEWS: Dictionary[StringName, String] = {

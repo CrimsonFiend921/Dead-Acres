@@ -96,4 +96,6 @@ func take(crop_id: StringName, amount: int) -> int:
 
 
 func _draw() -> void:
-	draw_texture_rect(texture(level), sprite_rect(level, flipped), false)
+	var rect := sprite_rect(level, flipped)
+	draw_texture_rect(texture(level), rect, false)
+	SnowCover.lay(self, texture(level), rect)
