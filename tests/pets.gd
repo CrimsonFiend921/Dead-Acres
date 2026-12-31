@@ -10,7 +10,7 @@ func _initialize() -> void:
 		for x in ghost.get_width(): most = maxf(most, ghost.get_pixel(x, ghost.get_height() / 2).a)
 		ok(most > 0.7 and most < 0.9, "%s is slightly see-through" % look)
 	var zs := []
-	for t in ["brutus", "drizzle", "shroomy", "sprig"]: zs.append(Zombie.new(StringName(t)).to_save())
+	for t in ["brutus", "drizzle", "mort", "sprig"]: zs.append(Zombie.new(StringName(t)).to_save())
 	var about := {"farm_size": 6, "gold": 5000, "brains": 130, "level": 8, "army": zs, "energy": 100, "guide_done": true, "present_day": "2099-01-01", "farmer": "man",
 		"structures": [{"id": "shop", "col": 0, "row": 0, "flipped": false}], "owned": {"dog": 1}}
 	await start(about)

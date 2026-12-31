@@ -8,7 +8,7 @@ const TROPHIES := ["green_thumb", "good_neighbor", "raider", "full_house", "mast
 
 func _initialize() -> void:
 	var now := Time.get_unix_time_from_system()
-	var army := [["shroomy", "ghost_pepper"], ["brutus", ""], ["drizzle", ""], ["shambo", "dragon_fruit"], ["farmhand", ""]].map(func(kind: Array) -> Dictionary:
+	var army := [["mort", "ghost_pepper"], ["brutus", ""], ["drizzle", ""], ["shambo", "dragon_fruit"], ["farmhand", ""]].map(func(kind: Array) -> Dictionary:
 		return Zombie.new(StringName(kind[0]), StringName(kind[1])).to_save())
 	var data := {"farm_size": 10, "level": 80, "gold": 2000000, "barn_level": 3, "farmer": "man", "present_day": "2099-01-01", "army": army, "trophies": TROPHIES, "energy": 100, "owned": {"dragon_fruit": 12, "carrot": 12},
 		"barn": {"col": 0, "row": 0, "crops": {}}, "structures": [{"id": "grave", "col": 5, "row": 1, "flipped": false}],

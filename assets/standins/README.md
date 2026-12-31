@@ -4,10 +4,6 @@ Pictures Claude made because the asset pack has none, or has a damaged one. To
 replace one, save the final picture under the same name with the same shape, or
 larger with the same proportions. Then remove its line here.
 
-| File | Size | Shows |
-| --- | --- | --- |
-| `../sprites/zombies/{sprig,rooty,cobb,beamer}_*.png` | About 260 x 240 | Poses made from one picture each. Good enough to keep |
-
 Clothes drawn as full farmer pictures, one set for each outfit, would look
 better than coloring. Draw them over the farmers in long johns, in the same 7 poses.
 

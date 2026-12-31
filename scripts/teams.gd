@@ -9,10 +9,10 @@ extends RefCounted
 const ALL: Dictionary[StringName, Dictionary] = {
 	&"triplets": {"title": "Triplets", "text": "With three of one kind, everyone hits 10% faster", "same": 3, "pause": 0.9},
 	&"salad": {"title": "Early Birds", "text": "Everyone has 10% more health", "kinds": [&"shambo", &"drizzle", &"pip"], "health": 1.1},
-	&"night": {"title": "Night Shift", "text": "Special moves are ready 30% sooner", "kinds": [&"shambo", &"drizzle", &"shroomy"], "charge": 1.43},
+	&"night": {"title": "Night Shift", "text": "Special moves are ready 30% sooner", "kinds": [&"shambo", &"drizzle", &"mort"], "charge": 1.43},
 	&"field": {"title": "Field Crew", "text": "Everyone is 10% stronger", "kinds": [&"shambo", &"pip", &"brutus"], "damage": 1.1},
 	&"wreckers": {"title": "Wrecking Crew", "text": "Everyone is 15% stronger", "kinds": [&"drizzle", &"brutus", &"farmhand"], "damage": 1.15},
-	&"roots": {"title": "Green Thumbs", "text": "Everyone takes 10% less harm", "kinds": [&"pip", &"shroomy", &"sprig"], "armor": 0.9},
+	&"roots": {"title": "Green Thumbs", "text": "Everyone takes 10% less harm", "kinds": [&"pip", &"mort", &"sprig"], "armor": 0.9},
 	&"sunrise": {"title": "Old Guard", "text": "Everyone has 15% more health", "kinds": [&"brutus", &"farmhand", &"sprig"], "health": 1.15},
 	&"parade": {"title": "Big Parade", "text": "With all seven kinds, everyone is 15% stronger", "different": 7, "damage": 1.15},
 }

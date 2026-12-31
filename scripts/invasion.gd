@@ -58,7 +58,7 @@ const NIGHT_COLOR := Color(0.26, 0.42, 0.62)
 
 ## What a special move sounds like. The moves that hit are not listed.
 const MOVE_SOUNDS: Dictionary[StringName, String] = {
-	&"shroomy": "move_trick",
+	&"mort": "move_trick",
 	&"shambo": "move_help", &"sprig": "move_help",
 }
 
@@ -477,7 +477,7 @@ func use_move(by: Fighter) -> void:
 				return a.position.distance_to(by.position) < b.position.distance_to(by.position))
 			for target: Fighter in targets.slice(0, STORM_TARGETS):
 				_throw(by, target)
-		&"shroomy":
+		&"mort":
 			for hand in close:
 				hand.sleep = SLEEP_SECONDS
 		&"brutus":

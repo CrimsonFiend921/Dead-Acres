@@ -24,10 +24,10 @@ func _initialize() -> void:
 	farm._keeper.invade(farm.army.zombies.duplicate()); await wait(1.0)
 	var battle: Node = farm._invasion
 	var by: Fighter = battle.zombies[0]
-	for type: StringName in {&"shambo": 0, &"drizzle": 0, &"shroomy": 0}:
+	for type: StringName in {&"shambo": 0, &"drizzle": 0, &"mort": 0}:
 		by.zombie.type = type; by.charge = 1.0; heard()
 		battle.use_move(by)
-		var wanted: String = {&"shambo": "move_help", &"drizzle": "move_hit", &"shroomy": "move_trick"}[type]
+		var wanted: String = {&"shambo": "move_help", &"drizzle": "move_hit", &"mort": "move_trick"}[type]
 		ok(wanted in heard(), "%s sounds like %s" % [type, wanted])
 	by.zombie.type = &"shambo"
 	var guard: Fighter = battle.hands[0]

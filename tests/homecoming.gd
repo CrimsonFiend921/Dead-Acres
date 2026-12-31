@@ -4,10 +4,10 @@ func _initialize() -> void:
 	shows_news = true
 	var now := Time.get_unix_time_from_system()
 	var army := []
-	for type in ["shambo", "farmhand", "drizzle", "shroomy"]:
-		var zombie := Zombie.new(StringName(type)); zombie.is_helping = type != "shroomy"
+	for type in ["shambo", "farmhand", "drizzle", "mort"]:
+		var zombie := Zombie.new(StringName(type)); zombie.is_helping = type != "mort"
 		if type == "shambo": zombie.name = "Big Bob"
-		if type == "shroomy": zombie.back_at = now - 100
+		if type == "mort": zombie.back_at = now - 100
 		army.append(zombie.to_save())
 	var plots := []
 	for i in 6: plots.append({"col": i % 3 + 3, "row": 3 + i / 3, "state": "GROWING", "crop": "corn", "planted_at": now - 9000, "grow_seconds": 300})

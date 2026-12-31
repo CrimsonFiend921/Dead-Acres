@@ -3,7 +3,7 @@ extends "res://tests/base.gd"
 func _initialize() -> void:
 	var T = load("res://scripts/teams.gd")
 	var make := func(kinds: Array) -> Array: return kinds.map(func(t): return Zombie.new(StringName(t)).to_save())
-	await start({"farm_size": 7, "guide_done": true, "level": 20, "energy": 100, "army": make.call(["shambo", "shambo", "shambo", "shroomy", "drizzle", "pip", "farmhand", "brutus", "sprig"]), "barn": {"col": 0, "row": 0, "level": 1, "crops": {}}})
+	await start({"farm_size": 7, "guide_done": true, "level": 20, "energy": 100, "army": make.call(["shambo", "shambo", "shambo", "mort", "drizzle", "pip", "farmhand", "brutus", "sprig"]), "barn": {"col": 0, "row": 0, "level": 1, "crops": {}}})
 	farm._guide.is_done = true; GameSettings.set_tutorials(true)
 	farm._toggle_menu(&"invasion"); await wait(0.4); await shot("tm_menu")
 	var all: int = farm.army.zombies.size(); ok(all == 9, "nine zombies: %d" % all)

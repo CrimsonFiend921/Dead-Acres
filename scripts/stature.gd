@@ -39,10 +39,10 @@ const HEIGHTS: Dictionary[String, float] = {
 	"farmhand": 1.0,
 	"shambo": 0.95,
 	"drizzle": 1.06,
-	"pip": 0.76,
-	"shroomy": 0.94,
+	"pip": 0.8,
+	"mort": 0.98,
 	"brutus": 1.2,
-	"sprig": 0.86,
+	"sprig": 1.0,
 }
 ## The owner of a farm stands out from the guards.
 const BOSS := 1.35
@@ -74,12 +74,12 @@ const DRAWN: Dictionary[String, float] = {
 	"zombie_dog": 306.0,
 	"ghost_dog": 315.0,
 	"farmhand": 198.0,
-	"shambo": 178.0,
-	"drizzle": 178.0,
-	"pip": 178.0,
-	"shroomy": 176.0,
-	"brutus": 198.0,
-	"sprig": 178.0,
+	"shambo": 320.0,
+	"drizzle": 320.0,
+	"pip": 320.0,
+	"mort": 320.0,
+	"brutus": 320.0,
+	"sprig": 320.0,
 }
 
 

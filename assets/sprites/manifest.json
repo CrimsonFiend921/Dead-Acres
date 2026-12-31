@@ -43,39 +43,6 @@
       "fps": 6,
       "loop": false
     },
-    "shroomy_emerge": {
-      "frames": [
-        "zombies/shroomy_emerge_1.png",
-        "zombies/shroomy_emerge_2.png"
-      ],
-      "fps": 4,
-      "loop": false
-    },
-    "shroomy_idle": {
-      "frames": [
-        "zombies/shroomy_idle.png"
-      ],
-      "fps": 2,
-      "loop": true
-    },
-    "shroomy_walk": {
-      "frames": [
-        "zombies/shroomy_walk_1.png",
-        "zombies/shroomy_walk_2.png",
-        "zombies/shroomy_walk_3.png",
-        "zombies/shroomy_walk_4.png"
-      ],
-      "fps": 8,
-      "loop": true
-    },
-    "shroomy_attack": {
-      "frames": [
-        "zombies/shroomy_attack_1.png",
-        "zombies/shroomy_attack_2.png"
-      ],
-      "fps": 6,
-      "loop": false
-    },
     "brutus_emerge": {
       "frames": [
         "zombies/brutus_emerge_1.png",
@@ -1761,6 +1728,39 @@
       ],
       "fps": 6,
       "loop": false
+    },
+    "mort_emerge": {
+      "frames": [
+        "zombies/mort_emerge_1.png",
+        "zombies/mort_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "mort_idle": {
+      "frames": [
+        "zombies/mort_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "mort_walk": {
+      "frames": [
+        "zombies/mort_walk_1.png",
+        "zombies/mort_walk_2.png",
+        "zombies/mort_walk_3.png",
+        "zombies/mort_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "mort_attack": {
+      "frames": [
+        "zombies/mort_attack_1.png",
+        "zombies/mort_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
     }
   },
   "crop_stages": {
@@ -2440,23 +2440,23 @@
       "category": "ui"
     },
     "zombies/brutus_attack_1.png": {
-      "width": 180,
-      "height": 213,
+      "width": 351,
+      "height": 385,
       "category": "zombies"
     },
     "zombies/brutus_attack_2.png": {
-      "width": 220,
-      "height": 177,
+      "width": 381,
+      "height": 305,
       "category": "zombies"
     },
     "zombies/brutus_emerge_1.png": {
-      "width": 219,
-      "height": 130,
+      "width": 378,
+      "height": 170,
       "category": "zombies"
     },
     "zombies/brutus_emerge_2.png": {
-      "width": 204,
-      "height": 198,
+      "width": 390,
+      "height": 419,
       "category": "zombies"
     },
     "zombies/brutus_grave.png": {
@@ -2465,78 +2465,28 @@
       "category": "zombies"
     },
     "zombies/brutus_idle.png": {
-      "width": 177,
-      "height": 202,
+      "width": 357,
+      "height": 320,
       "category": "zombies"
     },
     "zombies/brutus_walk_1.png": {
-      "width": 173,
-      "height": 201,
+      "width": 312,
+      "height": 359,
       "category": "zombies"
     },
     "zombies/brutus_walk_2.png": {
-      "width": 182,
-      "height": 204,
+      "width": 319,
+      "height": 358,
       "category": "zombies"
     },
     "zombies/brutus_walk_3.png": {
-      "width": 190,
-      "height": 202,
+      "width": 321,
+      "height": 358,
       "category": "zombies"
     },
     "zombies/brutus_walk_4.png": {
-      "width": 185,
-      "height": 199,
-      "category": "zombies"
-    },
-    "zombies/corny_attack_1.png": {
-      "width": 162,
-      "height": 191,
-      "category": "zombies"
-    },
-    "zombies/corny_attack_2.png": {
-      "width": 174,
-      "height": 188,
-      "category": "zombies"
-    },
-    "zombies/corny_emerge_1.png": {
-      "width": 198,
-      "height": 129,
-      "category": "zombies"
-    },
-    "zombies/corny_emerge_2.png": {
-      "width": 198,
-      "height": 170,
-      "category": "zombies"
-    },
-    "zombies/corny_grave.png": {
-      "width": 203,
-      "height": 145,
-      "category": "zombies"
-    },
-    "zombies/corny_idle.png": {
-      "width": 120,
-      "height": 193,
-      "category": "zombies"
-    },
-    "zombies/corny_walk_1.png": {
-      "width": 123,
-      "height": 191,
-      "category": "zombies"
-    },
-    "zombies/corny_walk_2.png": {
-      "width": 128,
-      "height": 191,
-      "category": "zombies"
-    },
-    "zombies/corny_walk_3.png": {
-      "width": 126,
-      "height": 192,
-      "category": "zombies"
-    },
-    "zombies/corny_walk_4.png": {
-      "width": 142,
-      "height": 191,
+      "width": 318,
+      "height": 356,
       "category": "zombies"
     },
     "zombies/portrait_brutus.png": {
@@ -2544,99 +2494,29 @@
       "height": 179,
       "category": "zombies"
     },
-    "zombies/portrait_corny.png": {
-      "width": 170,
-      "height": 191,
-      "category": "zombies"
-    },
-    "zombies/portrait_punkin.png": {
-      "width": 171,
-      "height": 186,
-      "category": "zombies"
-    },
     "zombies/portrait_shambo.png": {
       "width": 171,
       "height": 183,
       "category": "zombies"
     },
-    "zombies/portrait_shroomy.png": {
-      "width": 171,
-      "height": 181,
-      "category": "zombies"
-    },
-    "zombies/portrait_tommy.png": {
-      "width": 170,
-      "height": 189,
-      "category": "zombies"
-    },
-    "zombies/punkin_attack_1.png": {
-      "width": 205,
-      "height": 169,
-      "category": "zombies"
-    },
-    "zombies/punkin_attack_2.png": {
-      "width": 183,
-      "height": 172,
-      "category": "zombies"
-    },
-    "zombies/punkin_emerge_1.png": {
-      "width": 198,
-      "height": 116,
-      "category": "zombies"
-    },
-    "zombies/punkin_emerge_2.png": {
-      "width": 198,
-      "height": 161,
-      "category": "zombies"
-    },
-    "zombies/punkin_grave.png": {
-      "width": 203,
-      "height": 113,
-      "category": "zombies"
-    },
-    "zombies/punkin_idle.png": {
-      "width": 109,
-      "height": 193,
-      "category": "zombies"
-    },
-    "zombies/punkin_walk_1.png": {
-      "width": 134,
-      "height": 192,
-      "category": "zombies"
-    },
-    "zombies/punkin_walk_2.png": {
-      "width": 135,
-      "height": 192,
-      "category": "zombies"
-    },
-    "zombies/punkin_walk_3.png": {
-      "width": 131,
-      "height": 190,
-      "category": "zombies"
-    },
-    "zombies/punkin_walk_4.png": {
-      "width": 141,
-      "height": 190,
-      "category": "zombies"
-    },
     "zombies/shambo_attack_1.png": {
-      "width": 158,
-      "height": 181,
+      "width": 278,
+      "height": 307,
       "category": "zombies"
     },
     "zombies/shambo_attack_2.png": {
-      "width": 159,
-      "height": 179,
+      "width": 351,
+      "height": 290,
       "category": "zombies"
     },
     "zombies/shambo_emerge_1.png": {
-      "width": 197,
-      "height": 108,
+      "width": 273,
+      "height": 135,
       "category": "zombies"
     },
     "zombies/shambo_emerge_2.png": {
-      "width": 197,
-      "height": 148,
+      "width": 269,
+      "height": 313,
       "category": "zombies"
     },
     "zombies/shambo_grave.png": {
@@ -2645,128 +2525,28 @@
       "category": "zombies"
     },
     "zombies/shambo_idle.png": {
-      "width": 104,
-      "height": 182,
+      "width": 198,
+      "height": 320,
       "category": "zombies"
     },
     "zombies/shambo_walk_1.png": {
-      "width": 103,
-      "height": 183,
+      "width": 204,
+      "height": 309,
       "category": "zombies"
     },
     "zombies/shambo_walk_2.png": {
-      "width": 106,
-      "height": 182,
+      "width": 202,
+      "height": 316,
       "category": "zombies"
     },
     "zombies/shambo_walk_3.png": {
-      "width": 110,
-      "height": 182,
+      "width": 199,
+      "height": 313,
       "category": "zombies"
     },
     "zombies/shambo_walk_4.png": {
-      "width": 108,
-      "height": 182,
-      "category": "zombies"
-    },
-    "zombies/shroomy_attack_1.png": {
-      "width": 177,
-      "height": 178,
-      "category": "zombies"
-    },
-    "zombies/shroomy_attack_2.png": {
-      "width": 173,
-      "height": 167,
-      "category": "zombies"
-    },
-    "zombies/shroomy_emerge_1.png": {
-      "width": 200,
-      "height": 109,
-      "category": "zombies"
-    },
-    "zombies/shroomy_emerge_2.png": {
-      "width": 198,
-      "height": 156,
-      "category": "zombies"
-    },
-    "zombies/shroomy_grave.png": {
-      "width": 203,
-      "height": 96,
-      "category": "zombies"
-    },
-    "zombies/shroomy_idle.png": {
-      "width": 125,
-      "height": 181,
-      "category": "zombies"
-    },
-    "zombies/shroomy_walk_1.png": {
-      "width": 120,
-      "height": 181,
-      "category": "zombies"
-    },
-    "zombies/shroomy_walk_2.png": {
-      "width": 124,
-      "height": 180,
-      "category": "zombies"
-    },
-    "zombies/shroomy_walk_3.png": {
-      "width": 121,
-      "height": 178,
-      "category": "zombies"
-    },
-    "zombies/shroomy_walk_4.png": {
-      "width": 129,
-      "height": 177,
-      "category": "zombies"
-    },
-    "zombies/tommy_attack_1.png": {
-      "width": 176,
-      "height": 185,
-      "category": "zombies"
-    },
-    "zombies/tommy_attack_2.png": {
-      "width": 185,
-      "height": 181,
-      "category": "zombies"
-    },
-    "zombies/tommy_emerge_1.png": {
-      "width": 198,
-      "height": 116,
-      "category": "zombies"
-    },
-    "zombies/tommy_emerge_2.png": {
-      "width": 197,
-      "height": 161,
-      "category": "zombies"
-    },
-    "zombies/tommy_grave.png": {
-      "width": 203,
-      "height": 144,
-      "category": "zombies"
-    },
-    "zombies/tommy_idle.png": {
-      "width": 111,
-      "height": 190,
-      "category": "zombies"
-    },
-    "zombies/tommy_walk_1.png": {
-      "width": 115,
-      "height": 190,
-      "category": "zombies"
-    },
-    "zombies/tommy_walk_2.png": {
-      "width": 124,
-      "height": 189,
-      "category": "zombies"
-    },
-    "zombies/tommy_walk_3.png": {
-      "width": 116,
-      "height": 189,
-      "category": "zombies"
-    },
-    "zombies/tommy_walk_4.png": {
-      "width": 119,
-      "height": 189,
+      "width": 204,
+      "height": 315,
       "category": "zombies"
     },
     "farmer/man_idle.png": {
@@ -3129,159 +2909,49 @@
       "height": 400,
       "category": "zombies"
     },
-    "zombies/rooty_idle.png": {
-      "width": 149,
-      "height": 169,
-      "category": "zombies"
-    },
-    "zombies/rooty_walk_1.png": {
-      "width": 149,
-      "height": 163,
-      "category": "zombies"
-    },
-    "zombies/rooty_walk_2.png": {
-      "width": 145,
-      "height": 181,
-      "category": "zombies"
-    },
-    "zombies/rooty_walk_3.png": {
-      "width": 144,
-      "height": 167,
-      "category": "zombies"
-    },
-    "zombies/rooty_walk_4.png": {
-      "width": 154,
-      "height": 172,
-      "category": "zombies"
-    },
-    "zombies/rooty_attack_1.png": {
-      "width": 187,
-      "height": 149,
-      "category": "zombies"
-    },
-    "zombies/rooty_attack_2.png": {
-      "width": 153,
-      "height": 187,
-      "category": "zombies"
-    },
-    "zombies/rooty_emerge_1.png": {
-      "width": 160,
-      "height": 83,
-      "category": "zombies"
-    },
-    "zombies/rooty_emerge_2.png": {
-      "width": 168,
-      "height": 126,
-      "category": "zombies"
-    },
-    "zombies/rooty_grave.png": {
-      "width": 172,
-      "height": 65,
-      "category": "zombies"
-    },
-    "zombies/portrait_rooty.png": {
-      "width": 165,
-      "height": 190,
-      "category": "zombies"
-    },
-    "zombies/cobb_idle.png": {
-      "width": 160,
-      "height": 175,
-      "category": "zombies"
-    },
-    "zombies/cobb_walk_1.png": {
-      "width": 166,
-      "height": 169,
-      "category": "zombies"
-    },
-    "zombies/cobb_walk_2.png": {
-      "width": 159,
-      "height": 185,
-      "category": "zombies"
-    },
-    "zombies/cobb_walk_3.png": {
-      "width": 162,
-      "height": 172,
-      "category": "zombies"
-    },
-    "zombies/cobb_walk_4.png": {
-      "width": 159,
-      "height": 178,
-      "category": "zombies"
-    },
-    "zombies/cobb_attack_1.png": {
-      "width": 189,
-      "height": 151,
-      "category": "zombies"
-    },
-    "zombies/cobb_attack_2.png": {
-      "width": 185,
-      "height": 188,
-      "category": "zombies"
-    },
-    "zombies/cobb_emerge_1.png": {
-      "width": 166,
-      "height": 89,
-      "category": "zombies"
-    },
-    "zombies/cobb_emerge_2.png": {
-      "width": 172,
-      "height": 129,
-      "category": "zombies"
-    },
-    "zombies/cobb_grave.png": {
-      "width": 172,
-      "height": 57,
-      "category": "zombies"
-    },
-    "zombies/portrait_cobb.png": {
-      "width": 173,
-      "height": 190,
-      "category": "zombies"
-    },
     "zombies/sprig_idle.png": {
-      "width": 138,
-      "height": 153,
+      "width": 186,
+      "height": 320,
       "category": "zombies"
     },
     "zombies/sprig_walk_1.png": {
-      "width": 138,
-      "height": 148,
+      "width": 210,
+      "height": 318,
       "category": "zombies"
     },
     "zombies/sprig_walk_2.png": {
-      "width": 145,
-      "height": 165,
+      "width": 194,
+      "height": 322,
       "category": "zombies"
     },
     "zombies/sprig_walk_3.png": {
-      "width": 138,
-      "height": 152,
+      "width": 205,
+      "height": 319,
       "category": "zombies"
     },
     "zombies/sprig_walk_4.png": {
-      "width": 139,
-      "height": 154,
+      "width": 196,
+      "height": 320,
       "category": "zombies"
     },
     "zombies/sprig_attack_1.png": {
-      "width": 173,
-      "height": 143,
+      "width": 259,
+      "height": 318,
       "category": "zombies"
     },
     "zombies/sprig_attack_2.png": {
-      "width": 169,
-      "height": 174,
+      "width": 290,
+      "height": 303,
       "category": "zombies"
     },
     "zombies/sprig_emerge_1.png": {
-      "width": 157,
-      "height": 67,
+      "width": 232,
+      "height": 160,
       "category": "zombies"
     },
     "zombies/sprig_emerge_2.png": {
-      "width": 151,
-      "height": 110,
+      "width": 252,
+      "height": 275,
       "category": "zombies"
     },
     "zombies/sprig_grave.png": {
@@ -3291,61 +2961,6 @@
     },
     "zombies/portrait_sprig.png": {
       "width": 178,
-      "height": 190,
-      "category": "zombies"
-    },
-    "zombies/beamer_idle.png": {
-      "width": 148,
-      "height": 177,
-      "category": "zombies"
-    },
-    "zombies/beamer_walk_1.png": {
-      "width": 153,
-      "height": 169,
-      "category": "zombies"
-    },
-    "zombies/beamer_walk_2.png": {
-      "width": 154,
-      "height": 181,
-      "category": "zombies"
-    },
-    "zombies/beamer_walk_3.png": {
-      "width": 150,
-      "height": 172,
-      "category": "zombies"
-    },
-    "zombies/beamer_walk_4.png": {
-      "width": 151,
-      "height": 181,
-      "category": "zombies"
-    },
-    "zombies/beamer_attack_1.png": {
-      "width": 182,
-      "height": 157,
-      "category": "zombies"
-    },
-    "zombies/beamer_attack_2.png": {
-      "width": 192,
-      "height": 180,
-      "category": "zombies"
-    },
-    "zombies/beamer_emerge_1.png": {
-      "width": 159,
-      "height": 91,
-      "category": "zombies"
-    },
-    "zombies/beamer_emerge_2.png": {
-      "width": 164,
-      "height": 134,
-      "category": "zombies"
-    },
-    "zombies/beamer_grave.png": {
-      "width": 172,
-      "height": 59,
-      "category": "zombies"
-    },
-    "zombies/portrait_beamer.png": {
-      "width": 168,
       "height": 190,
       "category": "zombies"
     },
@@ -3388,61 +3003,6 @@
       "width": 283,
       "height": 147,
       "category": "terrain"
-    },
-    "zombies/wisp_idle.png": {
-      "width": 151,
-      "height": 176,
-      "category": "zombies"
-    },
-    "zombies/wisp_walk_1.png": {
-      "width": 157,
-      "height": 170,
-      "category": "zombies"
-    },
-    "zombies/wisp_walk_2.png": {
-      "width": 159,
-      "height": 183,
-      "category": "zombies"
-    },
-    "zombies/wisp_walk_3.png": {
-      "width": 151,
-      "height": 165,
-      "category": "zombies"
-    },
-    "zombies/wisp_walk_4.png": {
-      "width": 152,
-      "height": 153,
-      "category": "zombies"
-    },
-    "zombies/wisp_attack_1.png": {
-      "width": 164,
-      "height": 161,
-      "category": "zombies"
-    },
-    "zombies/wisp_attack_2.png": {
-      "width": 170,
-      "height": 175,
-      "category": "zombies"
-    },
-    "zombies/wisp_emerge_1.png": {
-      "width": 152,
-      "height": 114,
-      "category": "zombies"
-    },
-    "zombies/wisp_emerge_2.png": {
-      "width": 152,
-      "height": 157,
-      "category": "zombies"
-    },
-    "zombies/wisp_grave.png": {
-      "width": 175,
-      "height": 80,
-      "category": "zombies"
-    },
-    "zombies/portrait_wisp.png": {
-      "width": 128,
-      "height": 190,
-      "category": "zombies"
     },
     "farmer/guard_idle.png": {
       "width": 238,
@@ -3663,116 +3223,210 @@
       "width": 367,
       "height": 317,
       "category": "farmer"
+    },
+    "zombies/portrait_mort.png": {
+      "width": 171,
+      "height": 181,
+      "category": "zombies"
+    },
+    "zombies/mort_attack_1.png": {
+      "width": 300,
+      "height": 326,
+      "category": "zombies"
+    },
+    "zombies/mort_attack_2.png": {
+      "width": 365,
+      "height": 303,
+      "category": "zombies"
+    },
+    "zombies/mort_emerge_1.png": {
+      "width": 300,
+      "height": 147,
+      "category": "zombies"
+    },
+    "zombies/mort_emerge_2.png": {
+      "width": 302,
+      "height": 271,
+      "category": "zombies"
+    },
+    "zombies/mort_grave.png": {
+      "width": 203,
+      "height": 96,
+      "category": "zombies"
+    },
+    "zombies/mort_idle.png": {
+      "width": 223,
+      "height": 320,
+      "category": "zombies"
+    },
+    "zombies/mort_walk_1.png": {
+      "width": 230,
+      "height": 315,
+      "category": "zombies"
+    },
+    "zombies/mort_walk_2.png": {
+      "width": 225,
+      "height": 314,
+      "category": "zombies"
+    },
+    "zombies/mort_walk_3.png": {
+      "width": 232,
+      "height": 317,
+      "category": "zombies"
+    },
+    "zombies/mort_walk_4.png": {
+      "width": 225,
+      "height": 309,
+      "category": "zombies"
+    },
+    "crops/artichoke_seed_packet.png": {
+      "width": 162,
+      "height": 190,
+      "category": "crops"
+    },
+    "crops/artichoke_sprout.png": {
+      "width": 220,
+      "height": 172,
+      "category": "crops"
+    },
+    "crops/artichoke_mid.png": {
+      "width": 218,
+      "height": 255,
+      "category": "crops"
+    },
+    "crops/artichoke_mature.png": {
+      "width": 258,
+      "height": 296,
+      "category": "crops"
+    },
+    "crops/artichoke_harvested.png": {
+      "width": 216,
+      "height": 201,
+      "category": "crops"
+    },
+    "crops/pineapple_seed_packet.png": {
+      "width": 159,
+      "height": 190,
+      "category": "crops"
+    },
+    "crops/pineapple_sprout.png": {
+      "width": 221,
+      "height": 180,
+      "category": "crops"
+    },
+    "crops/pineapple_mid.png": {
+      "width": 266,
+      "height": 266,
+      "category": "crops"
+    },
+    "crops/pineapple_mature.png": {
+      "width": 278,
+      "height": 296,
+      "category": "crops"
+    },
+    "crops/pineapple_harvested.png": {
+      "width": 114,
+      "height": 216,
+      "category": "crops"
+    },
+    "crops/dragon_fruit_seed_packet.png": {
+      "width": 161,
+      "height": 190,
+      "category": "crops"
+    },
+    "crops/dragon_fruit_sprout.png": {
+      "width": 207,
+      "height": 188,
+      "category": "crops"
+    },
+    "crops/dragon_fruit_mid.png": {
+      "width": 200,
+      "height": 244,
+      "category": "crops"
+    },
+    "crops/dragon_fruit_mature.png": {
+      "width": 229,
+      "height": 296,
+      "category": "crops"
+    },
+    "crops/dragon_fruit_harvested.png": {
+      "width": 198,
+      "height": 216,
+      "category": "crops"
     }
   },
   "feet": {
     "zombies/shambo_emerge_1.png": [
-      98.0,
-      105
+      136.0,
+      134
     ],
     "zombies/shambo_emerge_2.png": [
-      97.5,
-      145
+      134.0,
+      312
     ],
     "zombies/shambo_idle.png": [
-      56.0,
-      179
+      85.5,
+      319
     ],
     "zombies/shambo_walk_1.png": [
-      47.5,
-      179
+      88.0,
+      308
     ],
     "zombies/shambo_walk_2.png": [
-      47.0,
-      178
+      81.5,
+      315
     ],
     "zombies/shambo_walk_3.png": [
-      50.0,
-      178
+      85.5,
+      312
     ],
     "zombies/shambo_walk_4.png": [
-      48.5,
-      178
+      83.5,
+      314
     ],
     "zombies/shambo_attack_1.png": [
-      45.5,
-      177
+      158.5,
+      306
     ],
     "zombies/shambo_attack_2.png": [
-      45.5,
-      176
-    ],
-    "zombies/shroomy_emerge_1.png": [
-      99.0,
-      106
-    ],
-    "zombies/shroomy_emerge_2.png": [
-      98.0,
-      153
-    ],
-    "zombies/shroomy_idle.png": [
-      71.5,
-      177
-    ],
-    "zombies/shroomy_walk_1.png": [
-      57.5,
-      176
-    ],
-    "zombies/shroomy_walk_2.png": [
-      52.0,
-      175
-    ],
-    "zombies/shroomy_walk_3.png": [
-      52.0,
-      173
-    ],
-    "zombies/shroomy_walk_4.png": [
-      51.5,
-      172
-    ],
-    "zombies/shroomy_attack_1.png": [
-      59.5,
-      174
-    ],
-    "zombies/shroomy_attack_2.png": [
-      77.5,
-      163
+      100.0,
+      289
     ],
     "zombies/brutus_emerge_1.png": [
-      110.5,
-      127
+      197.0,
+      169
     ],
     "zombies/brutus_emerge_2.png": [
-      102.0,
-      195
+      173.0,
+      418
     ],
     "zombies/brutus_idle.png": [
-      87.5,
-      198
+      139,
+      319
     ],
     "zombies/brutus_walk_1.png": [
-      75.5,
-      197
+      131.5,
+      358
     ],
     "zombies/brutus_walk_2.png": [
-      63.5,
-      199
+      128.0,
+      357
     ],
     "zombies/brutus_walk_3.png": [
-      86.5,
-      198
+      128.5,
+      357
     ],
     "zombies/brutus_walk_4.png": [
-      77.5,
-      195
+      128.0,
+      355
     ],
     "zombies/brutus_attack_1.png": [
-      95.5,
-      208
+      195.0,
+      384
     ],
     "zombies/brutus_attack_2.png": [
-      120.0,
-      173
+      98,
+      295
     ],
     "farmer/man_idle.png": [
       90.0,
@@ -3919,40 +3573,40 @@
       407
     ],
     "zombies/sprig_idle.png": [
-      80.0,
-      225
+      85.5,
+      319
     ],
     "zombies/sprig_walk_1.png": [
-      71.5,
-      225
+      90.0,
+      317
     ],
     "zombies/sprig_walk_2.png": [
-      71.0,
-      224
+      74.0,
+      321
     ],
     "zombies/sprig_walk_3.png": [
-      74.0,
-      224
+      88.5,
+      318
     ],
     "zombies/sprig_walk_4.png": [
-      72.5,
-      224
+      77.5,
+      319
     ],
     "zombies/sprig_attack_1.png": [
-      69.5,
-      223
+      181.0,
+      317
     ],
     "zombies/sprig_attack_2.png": [
-      69.5,
-      222
+      76.5,
+      302
     ],
     "zombies/sprig_emerge_1.png": [
-      122.0,
-      151
+      115.5,
+      159
     ],
     "zombies/sprig_emerge_2.png": [
-      121.5,
-      191
+      137.0,
+      274
     ],
     "farmer/guard_idle.png": [
       97,
@@ -4999,76 +4653,112 @@
       228
     ],
     "zombies/drizzle_idle.png": [
-      56.0,
-      179
+      78.5,
+      319
     ],
     "zombies/drizzle_walk_1.png": [
-      47.5,
-      179
+      98.0,
+      319
     ],
     "zombies/drizzle_walk_2.png": [
-      47.0,
-      178
+      64.5,
+      319
     ],
     "zombies/drizzle_walk_3.png": [
-      50.0,
-      178
+      82.0,
+      316
     ],
     "zombies/drizzle_walk_4.png": [
-      48.5,
-      178
+      73.0,
+      313
     ],
     "zombies/drizzle_attack_1.png": [
-      45.5,
-      177
+      170.0,
+      312
     ],
     "zombies/drizzle_attack_2.png": [
-      45.5,
-      176
+      81.5,
+      306
     ],
     "zombies/drizzle_emerge_1.png": [
-      98.0,
-      105
+      141.0,
+      170
     ],
     "zombies/drizzle_emerge_2.png": [
-      97.5,
-      145
+      140.0,
+      237
     ],
     "zombies/pip_idle.png": [
-      56.0,
-      179
+      89.5,
+      319
     ],
     "zombies/pip_walk_1.png": [
-      47.5,
-      179
+      104.5,
+      316
     ],
     "zombies/pip_walk_2.png": [
-      47.0,
-      178
+      65.0,
+      317
     ],
     "zombies/pip_walk_3.png": [
-      50.0,
-      178
+      105.0,
+      316
     ],
     "zombies/pip_walk_4.png": [
-      48.5,
-      178
+      86.5,
+      316
     ],
     "zombies/pip_attack_1.png": [
-      45.5,
-      177
+      158.0,
+      314
     ],
     "zombies/pip_attack_2.png": [
-      45.5,
-      176
+      92.5,
+      312
     ],
     "zombies/pip_emerge_1.png": [
-      98.0,
-      105
+      152.5,
+      205
     ],
     "zombies/pip_emerge_2.png": [
-      97.5,
-      145
+      143.5,
+      276
+    ],
+    "zombies/mort_emerge_1.png": [
+      149.0,
+      146
+    ],
+    "zombies/mort_emerge_2.png": [
+      146.5,
+      270
+    ],
+    "zombies/mort_idle.png": [
+      92.0,
+      319
+    ],
+    "zombies/mort_walk_1.png": [
+      103.0,
+      314
+    ],
+    "zombies/mort_walk_2.png": [
+      83.5,
+      313
+    ],
+    "zombies/mort_walk_3.png": [
+      104.0,
+      316
+    ],
+    "zombies/mort_walk_4.png": [
+      77.5,
+      308
+    ],
+    "zombies/mort_attack_1.png": [
+      149.0,
+      325
+    ],
+    "zombies/mort_attack_2.png": [
+      83.5,
+      302
     ]
   }
 }

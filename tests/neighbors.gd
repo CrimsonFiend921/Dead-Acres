@@ -1,7 +1,7 @@
 extends "res://tests/base.gd"
 func army() -> Array:
 	var zs := []
-	for t in ["shroomy","brutus","drizzle","pip","shroomy","shroomy","pip","shambo"]: zs.append(Zombie.new(StringName(t)).to_save())
+	for t in ["mort","brutus","drizzle","pip","mort","mort","pip","shambo"]: zs.append(Zombie.new(StringName(t)).to_save())
 	return zs
 func _initialize() -> void:
 	await start({"farm_size": 6, "level": 8, "army": army(), "energy": 100, "records": {"invasions_won": 2}})

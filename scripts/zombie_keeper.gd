@@ -61,7 +61,7 @@ func bury(type: StringName) -> void:
 	if type == ZombieTypes.FARMHAND:
 		farm.army.seeds += 1
 	var seconds: float = ZombieTypes.ALL[type]["seconds"]
-	if farm.army.has_helper(&"shroomy"):
+	if farm.army.has_helper(&"mort"):
 		seconds *= TENDED_TIME
 	if Weather.now() == Weather.FOG:
 		seconds *= Weather.FOG_TIME

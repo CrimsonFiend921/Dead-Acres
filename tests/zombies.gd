@@ -16,7 +16,7 @@ func _initialize() -> void:
 	await tap("Drizzle"); await tap("Buy"); await frames(3)
 	var g: Grave = farm.structures[Vector2i(2,4)]
 	ok(g.type == &"drizzle" and farm.inventory.gold == 1960, "buried")
-	farm._keeper.bury(&"brutus"); farm._keeper.bury(&"shroomy"); farm._keeper.bury(&"shroomy")
+	farm._keeper.bury(&"brutus"); farm._keeper.bury(&"mort"); farm._keeper.bury(&"mort")
 	(farm.structures[Vector2i(4,1)] as Grave).buried_at -= 9000
 	(farm.structures[Vector2i(5,1)] as Grave).finish_now()
 	await wait(0.4); await shot("s3_farm")

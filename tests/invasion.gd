@@ -1,7 +1,7 @@
 extends "res://tests/base.gd"
 func _initialize() -> void:
 	var zs := []
-	for t in ["brutus","drizzle","pip","shroomy","shroomy","shambo","shambo","pip","drizzle"]:
+	for t in ["brutus","drizzle","pip","mort","mort","shambo","shambo","pip","drizzle"]:
 		var z := Zombie.new(StringName(t)); if t == "pip": z.mutation = &"tomato"
 		zs.append(z.to_save())
 	zs[8]["back_at"] = Time.get_unix_time_from_system() + 70

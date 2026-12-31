@@ -26,10 +26,10 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"ability": "Good aim: throws seeds from far away.",
 		"move": "Seed storm", "move_text": "hits four guards from afar",
 		"job": "Plants the chosen seed in plowed plots."},
-	&"shroomy": {"title": "Shroomy", "price": 150, "seconds": 40 * 60.0, "xp": 32,
+	&"mort": {"title": "Mort", "price": 150, "seconds": 40 * 60.0, "xp": 32,
 		"health": 75, "damage": 20, "speed": 1.15, "pause": 0.9, "reach": 1.0,
 		"ability": "Night owl: hits half again as hard after dark.",
-		"move": "Spore cloud", "move_text": "puts guards close by to sleep for 3 seconds",
+		"move": "Grave fog", "move_text": "puts guards close by to sleep for 3 seconds",
 		"job": "Tends the graves: new corpses rise 10% sooner."},
 	&"brutus": {"title": "Brutus", "price": 300, "seconds": 2 * 60 * 60.0, "xp": 60,
 		"health": 220, "damage": 32, "speed": 0.7, "pause": 1.5, "reach": 1.2,
@@ -52,16 +52,18 @@ const ALL: Dictionary[StringName, Dictionary] = {
 ## How many of each kind the smallest farm has room for, and how many times the land has to
 ## grow until it has room for one more. Common zombies need less of it than strong ones.
 const ROOM: Dictionary[StringName, Array] = {
-	&"shambo": [4, 1], &"drizzle": [3, 1], &"pip": [3, 1], &"shroomy": [2, 1],
+	&"shambo": [4, 1], &"drizzle": [3, 1], &"pip": [3, 1], &"mort": [2, 1],
 	&"brutus": [1, 2], &"farmhand": [1, 2], &"sprig": [1, 2],
 }
 
-## Kinds there were until version 1.0.9, and what they are now: a zombie changed by the crop
+## Kinds there were until version 1.0.9, and what they are now: mostly a zombie changed by the crop
 ## they looked like. One that another crop had changed keeps that change.
 const FORMER: Dictionary[StringName, Array] = {
 	&"tommy": [&"drizzle", &"tomato"], &"corny": [&"pip", &"corn"], &"punkin": [&"brutus", &"pumpkin"],
 	&"rooty": [&"sprig", &"carrot"], &"cobb": [&"farmhand", &"corn"], &"beamer": [&"sprig", &"sunflower"],
 	&"wisp": [&"farmhand", &"ghost_pepper"],
+	# Half a mushroom already, so no other crop fitted it.
+	&"shroomy": [&"mort", &""],
 }
 
 ## What growing beside a crop can do to a zombie. The numbers multiply its own. In the order

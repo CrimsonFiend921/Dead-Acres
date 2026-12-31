@@ -1,7 +1,7 @@
 extends "res://tests/base.gd"
 ## Zombies who run errands: who goes, what they bring, and how they come home.
 
-const KINDS := ["brutus", "shroomy", "shroomy", "pip", "drizzle", "shambo", "farmhand", "sprig", "farmhand", "sprig", "sprig", "brutus", "shambo"]
+const KINDS := ["brutus", "mort", "mort", "pip", "drizzle", "shambo", "farmhand", "sprig", "farmhand", "sprig", "sprig", "brutus", "shambo"]
 
 
 func army(extra := {}) -> Array:

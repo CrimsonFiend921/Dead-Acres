@@ -18,7 +18,7 @@ const LEVELS: Dictionary[StringName, int] = {
 	&"gloves": 12,
 	&"soft_graves": 16,
 	&"rake": 26,
-	&"shroomy": 10,
+	&"mort": 10,
 	&"brutus": 14,
 	&"farmhand": 18,
 	&"sprig": 20,

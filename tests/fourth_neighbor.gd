@@ -3,7 +3,7 @@ extends "res://tests/base.gd"
 
 
 func save_of(level: int, wins: Dictionary) -> Dictionary:
-	var army := ["shroomy", "brutus", "farmhand", "pip", "sprig", "brutus", "sprig", "sprig"].map(func(kind: String) -> Dictionary:
+	var army := ["mort", "brutus", "farmhand", "pip", "sprig", "brutus", "sprig", "sprig"].map(func(kind: String) -> Dictionary:
 		var zombie := Zombie.new(StringName(kind)); zombie.wins = 15; zombie.training = 12
 		return zombie.to_save())
 	return {"farm_size": 8, "level": level, "gold": 0, "energy": 100, "army": army, "wins_at": wins, "records": {"invasions_won": 60}, "present_day": "2099-01-01"}

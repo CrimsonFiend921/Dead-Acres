@@ -9,10 +9,10 @@ func _initialize() -> void:
 	ok(Unlocks.level_of(&"sprig") == 20 and Unlocks.level_of(&"brain_berry") == 28, "they wait for their levels on older farms too")
 	await start({"farm_size": 7, "guide_done": true, "gold": 9000, "level": 40, "barn": barn, "plots": plots, "structures": [{"id": "grave", "col": 5, "row": 5, "flipped": false}]})
 	farm._toggle_menu(&"zombies"); farm._zombies.show_tab("Bury"); await wait(0.4); await shot("p_bury")
-	for t in ZombieTypes.ALL: ok(find_button(ZombieTypes.ALL[t]["title"]) != null, "%s is for sale" % t)
+	for t in ZombieTypes.ALL: if t != &"farmhand": ok(find_button(ZombieTypes.ALL[t]["title"]) != null, "%s is for sale" % t)
 	var card := find_button("Sprig"); var up: Node = card
 	while not up is ScrollContainer: up = up.get_parent()
-	up.ensure_control_visible(card); await wait(0.2); await shot("p_more"); await tap("Sprig"); await wait(0.2); await shot("p_beamer"); await tap("Buy"); await wait(0.4)
+	up.ensure_control_visible(card); await wait(0.2); await shot("p_more"); await tap("Sprig"); await wait(0.2); await shot("p_card"); await tap("Buy"); await wait(0.4)
 	ok(farm.inventory.gold == 8550, "a Sprig costs 450")
 	var grave = farm.structures.values().filter(func(s): return s is Grave)[0]; await shot("p_grave")
 	grave.finish_now(); await wait(0.3); await click(farm.get_canvas_transform() * grave.position); await wait(0.5); await shot("p_rises")

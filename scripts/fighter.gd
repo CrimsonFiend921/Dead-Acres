@@ -108,7 +108,7 @@ static func from_zombie(of: Zombie, at_night: bool) -> Fighter:
 	var stats := {"reach": ZombieTypes.ALL[of.type]["reach"]}
 	for id in ["health", "damage", "speed", "pause"]:
 		stats[id] = of.stat(id)
-	if of.type == &"shroomy" and at_night:
+	if of.type == &"mort" and at_night:
 		stats["damage"] *= 1.5
 	var fighter := Fighter.new(of.type, stats)
 	fighter.zombie = of
