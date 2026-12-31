@@ -2,7 +2,7 @@
 
 To replace a sound, use the same file name (WAV, mono or stereo).
 
-Jon picked these on 2026-12-30. They come from the `game-sound-effects` pack
+Jon picked those in the table on 2026-12-30. They come from the `game-sound-effects` pack
 0.2.6 (npm), which lists the source of each file in `more-sounds.json` on
 https://github.com/ChrisWu132/game-sfx. All are CC0 1.0 (public domain), so a
 commercial game may use them without a credit. They were cut and set to the
@@ -28,7 +28,14 @@ volume of the sounds they replaced.
 | `water` | rubberduck, "splash_01" | https://opengameart.org/content/100-cc0-sfx |
 | `win` | joepayne, Freesound 413204 | https://freesound.org/s/413204/ |
 
-The licenses were checked on 2026-12-30 in that list and, for OpenGameArt, in
+`hiss` is the exception. Jon picked it on 2026-12-31. It is by cmusounddesign,
+https://freesound.org/people/cmusounddesign/sounds/71899/, licensed under
+Creative Commons: By Attribution 3.0. A commercial game may use it only with the
+credit in `scripts/credits_panel.gd`. The file comes from VoxeLibre on GitHub
+(`mods/ENTITIES/mobs_mc/sounds/mobs_mc_cat_hiss.ogg`), whose `LICENSE-media.md`
+states the author and the license. If it is replaced, remove its credit too.
+
+The licenses of the others were checked on 2026-12-30 in that list and, for OpenGameArt, in
 the archive the pack was made from (github.com/zuujis-cc0). OpenGameArt, Kenney
 and Freesound do not let Claude open their pages, so the pages themselves were
 not looked at.

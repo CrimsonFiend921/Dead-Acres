@@ -6,7 +6,7 @@ func touch(p: Vector2, index := 0, hold := 4) -> void:
 		var e := InputEventScreenTouch.new(); e.index = index; e.position = win; e.pressed = down
 		Input.parse_input_event(e); await frames(hold)
 func plant(cell: Vector2i) -> void:
-	await touch(at(cell)); await touch(at(cell)); await wait(0.2)   # preview, place
+	farm._builder.start_placing(&"plot"); await wait(0.6); await touch(at(cell)); farm._cancel(); await wait(0.2)
 	print("  placed: ", farm.plots.has(cell), " | ", farm._hint.text.replace("\n", " "))
 	await touch(at(cell)); await wait(0.3); await touch(at(cell)); await wait(0.3)
 	print("  planted: ", farm.plots[cell].state if farm.plots.has(cell) else -1, " | ", farm._hint.text.replace("\n", " "))

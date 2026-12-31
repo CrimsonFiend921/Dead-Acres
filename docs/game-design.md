@@ -43,8 +43,9 @@ original. Nothing from the original game is reused.
   cards. Decorations never cover a text or a button.
 - **Farm grid:** the farm is open grass on one isometric tile grid, and
   everything standing on it was placed by the player. The grid only shows while
-  something is being placed or edited. Tapping empty grass
-  previews a plot, which the player confirms or cancels. Plots have states
+  something is being placed or edited. A tap on empty grass does nothing. Plots
+  come from the Building menu: after choosing Plot there, every tap on a free spot puts
+  one down, until the player taps Done. They are free. Plots have states
   (empty, plowed, planted, growing, ready) and stay in place after harvest.
   Anything placed can be deleted again.
 - **Art:** Jon's sheets from 2026-12-29 are drawn at almost twice the size the game was
@@ -173,6 +174,12 @@ original. Nothing from the original game is reused.
   the background, it plans up to four notifications: all crops ripe, first zombie,
   first dish, energy full. Nothing within 5 minutes, and nothing between 10 pm and
   8 am. (`scripts/reminders.gd`, Android part in `addons/reminders/`)
+- **Learning the game:** the hand leads a new player from the barn to the first invasion
+  (`scripts/farm_lessons.gd`). While the first crop grows, a tour points at everything on the
+  screen, one short note each (`Guide.TOUR`). A new level that brings a building, a pet or
+  a tool is followed by a tip that points at where it is (`opened_…` in `Guide.TIPS`). A switch in
+  Settings turns all of it off, and turning it on again starts it over. Settings also has a
+  page on how to play (`scripts/how_to_panel.gd`).
 - **Season clock:** each season lasts a week, from Monday to Sunday by the phone's clock, so
   a year on the farm takes four weeks. It follows from the date alone and is the same for
   everyone. The round clock at the top has a quarter for each season and a hand that goes

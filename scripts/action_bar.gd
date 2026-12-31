@@ -49,6 +49,11 @@ func confirm_spot() -> Rect2:
 	return _confirm.get_global_rect()
 
 
+## Where the player ends placing things.
+func done_spot() -> Rect2:
+	return _cancel.get_global_rect() if _cancel.is_visible_in_tree() else Pointer.NOWHERE
+
+
 func _add_button(color: Color, pressed_signal: Signal) -> Button:
 	var button := Button.new()
 	button.custom_minimum_size = BUTTON_SIZE

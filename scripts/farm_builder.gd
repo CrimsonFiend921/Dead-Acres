@@ -92,7 +92,8 @@ func move_preview(cell: Vector2i) -> void:
 	if not free:
 		farm._hint.text = "Something is in the way. Try another spot."
 	elif farm.placing == BuildPicker.PLOT:
-		farm._hint.text = "Tap again to place a plot here." + _describe_help(cells.position)
+		farm._hint.text = ("Tap every spot where you want a plot." if farm._placed_in_a_row == 0
+				else "Plots placed: %d. Tap more spots, or tap Done." % farm._placed_in_a_row) + _describe_help(cells.position)
 	elif farm.placing == BuildPicker.FIELD:
 		farm._hint.text = "Tap Place for %d new plots. What stands here already stays." % free_in(cells).size()
 	elif farm._placed_in_a_row > 0:
@@ -298,15 +299,37 @@ func _lift_structure(structure: Structure) -> void:
 	_count_silos()
 
 
+## Plots are free, so a tap puts one down right away while the player is placing them.
+func tap_plot(cell: Vector2i) -> void:
+	if is_free(Rect2i(cell, Vector2i.ONE)):
+		place_plot(cell)
+	else:
+		farm._hint.text = "Something is in the way. Try another spot."
+
+
+## The next plot is offered right away, until the player taps Done.
 func place_plot(cell: Vector2i) -> void:
 	Sound.play("place")
 	var plot := _add_new_plot(cell)
 	farm._send_farmer(cell, &"idle")
-	farm._stop()
-	farm._hint.text = "New plot! Tap it to plow."
+	farm._saver.save_soon()
+	var next := _next_plot(cell)
+	if next == Ground.NO_CELL:
+		farm._stop()
+		farm._hint.text = "New plots! Your farm is full now."
+		return
+	farm._placed_in_a_row += 1
+	move_preview(next)
 	if plot.soil > Soil.PLAIN:
 		farm._hint.text = "New plot, with the soil you kept: %s." % Soil.TITLES[plot.soil]
-	farm._saver.save_soon()
+
+
+## A free spot beside this one, or else any other.
+func _next_plot(cell: Vector2i) -> Vector2i:
+	for way: Vector2i in [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.UP, Vector2i.LEFT]:
+		if is_free(Rect2i(cell + way, Vector2i.ONE)):
+			return cell + way
+	return _find_near(Vector2i.ONE)
 
 
 ## Fills these cells with plots, and offers the ones beside them next.

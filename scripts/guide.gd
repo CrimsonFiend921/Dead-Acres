@@ -9,6 +9,8 @@ signal tip_seen
 
 const TEXT_WIDTH := 540.0
 const REFRESH_SECONDS := 0.15
+## The tour sits lower on a phone held upright, so the hand fits between it and the bars.
+const TOUR_DROP := 150.0
 
 ## Shown the first time, by menu, dialog or event. The last lessons take place in
 ## the invasion itself, see Invasion.
@@ -76,12 +78,42 @@ const TIPS: Dictionary[StringName, String] = {
 	&"planted": "A new kind of zombie: Sprig never leaves the soil and pushes it along. Zombies like this take longer to grow, and they are worth it.",
 	&"editing": "Tap a plot, building or decoration to pick it up. Then drag it, rotate it or delete it. Tap Done when you like your farm.",
 	&"looking": "Drag with one finger to look around, and spread two fingers to zoom in.",
+	&"plots": "New plots come from the Building menu. Choose Plot there, and then tap every spot where you want one.",
 	&"swiping": "Swipe over several plots to line them up. The farmer plows, plants or harvests them one after the other.",
 	&"chores": "The farmer does one plot at a time. Plots with a white edge are next in line, and you can add more meanwhile.",
+	&"tour_level": "The star shows your level. Harvests, orders and invasions fill it up. Tap it to see what comes next.",
+	&"tour_energy": "This is your zombies' energy. Only invasions use it up, and it comes back over time. Farming is always free.",
+	&"tour_money": "Here are your gold and your brains. Gold comes from selling what you harvest. Brains are rare, so save them up.",
+	&"tour_edit": "With this pencil you move, rotate or delete anything on your farm.",
+	&"tour_clock": "This clock shows the season. A new one begins every Monday. Tap it to see what each season does.",
+	&"tour_store": "The Store has boosters that help you for half an hour.",
+	&"tour_seeds": "This bag shows the seed you plant next. Tap it to pick another one.",
+	&"tour_menu": "Everything else is behind these planks: buildings, tools, zombies, goals and more. In Settings, you find a page on how to play.",
+	&"opened_well": "New in your shop: a well. Crops you plant around it grow 25% faster.",
+	&"opened_order_board": "New in your shop: an order board. Neighbors order crops there and pay more than your barn does.",
+	&"opened_scarecrow": "New in your shop: a scarecrow. Harvests around it pay 20% extra gold.",
+	&"opened_silo": "New in your shop: a silo. It makes room for 50 more crops in your barn.",
+	&"opened_dog": "New in your shop: pets! The dog digs up treasures on your farm, and pets help you in invasions.",
+	&"opened_kitchen": "New in your shop: a kitchen. It cooks your crops into dishes that sell for much more.",
+	&"opened_harvest_all": "New in Tools: harvest every ripe crop at once.",
+	&"opened_greenhouse": "New in your shop: a greenhouse. It grows the crops of every season, all year long.",
+	&"opened_training": "New: you can train your zombies with gold. Open Zombies in the menu and tap one of them.",
+	&"opened_water_all": "New in Tools: water all your growing crops at once.",
+	&"opened_wheelbarrow": "New in your shop: a wheelbarrow. Every fifth crop you harvest brings one more.",
+	&"opened_land_9": "New: more land is for sale! Look under Upgrade in the menu.",
+	&"opened_sentry_fence": "New in your shop: a sentry fence. It scares off nosy neighbors, and they drop gold.",
+	&"opened_plant_all": "New in Tools: plant all your plowed plots at once.",
+	&"opened_windmill": "New in your shop: a windmill. Your kitchens cook 25% faster with it.",
+	&"opened_zombie_hotel": "New in your shop: a zombie hotel. It has beds for 10 more zombies.",
 	&"dream": "",
 	&"bolt": "",
 	&"land": "Your farm is filling up. You can buy more land under Upgrade in the menu.",
 }
+
+## Shows new players around the screen while their first crop grows.
+const TOUR: Array[StringName] = [&"tour_level", &"tour_energy", &"tour_money", &"tour_edit", &"tour_clock", &"tour_store", &"tour_seeds", &"tour_menu"]
+## A tip for something that a new level opened has this before its id.
+const NEW := "opened_"
 
 ## Every first step is taken.
 var is_done := false
@@ -91,6 +123,9 @@ var seen: Array[StringName] = []
 ## "in_menu" when it leads through the open menu. Empty when there is nothing
 ## to say right now.
 var next_step := Callable()
+## Returns where the thing is that a tip is about, for the hand: a Rect2 on the screen, or
+## Pointer.NOWHERE.
+var tip_spot := Callable()
 var pointer := Pointer.new()
 ## How far down it is, and how far from the middle to the left.
 var top := 0.0
@@ -98,6 +133,7 @@ var top := 0.0
 var _text := HudStyle.paragraph("", 34, TEXT_WIDTH)
 var _got_it := HudStyle.button("Got it", Vector2(220, 72), 32)
 var _off := HudStyle.button("Turn off tutorials", Vector2(280, 58), 24, HudStyle.PANEL)
+var _skip := HudStyle.button("Skip the tour", Vector2(280, 58), 24, HudStyle.PANEL)
 var _tip: StringName = &""
 var _queue: Array[StringName] = []
 var _menu: StringName = &""
@@ -114,12 +150,16 @@ func _init() -> void:
 	var parts := VBoxContainer.new()
 	parts.add_theme_constant_override("separation", 10)
 	parts.add_child(_text)
-	for button: Button in [_got_it, _off]:
+	for button: Button in [_got_it, _skip, _off]:
 		button.size_flags_horizontal = SIZE_SHRINK_CENTER
 		parts.add_child(button)
 	add_child(parts)
 	_got_it.pressed.connect(func() -> void:
 		mark_seen(_tip)
+		refresh())
+	_skip.pressed.connect(func() -> void:
+		for id in TOUR:
+			mark_seen(id)
 		refresh())
 	_off.pressed.connect(func() -> void:
 		GameSettings.set_tutorials(false)
@@ -145,6 +185,27 @@ func suggest(id: StringName) -> void:
 		_queue.append(id)
 
 
+## Goes around the screen once, before any other tip.
+func start_tour() -> void:
+	var left: Array[StringName] = []
+	for id in TOUR:
+		if id not in seen and id not in _queue:
+			left.append(id)
+	_queue = left + _queue
+
+
+## The tips that still wait for a good moment, so that they aren't lost with the game closed.
+func waiting() -> Array[StringName]:
+	return _queue
+
+
+## Tells what a new level brings, once each.
+func tell_unlocked(ids: Array[StringName]) -> void:
+	for id in ids:
+		if TIPS.has(NEW + id):
+			suggest(NEW + id)
+
+
 ## The farm tells which menu is open, and whether something covers the farm.
 func watch(menu: StringName, is_busy: bool) -> void:
 	if menu != _menu:
@@ -164,6 +225,8 @@ func _process(delta: float) -> void:
 ## Starts over with every tip, for players who turn the tutorials on again.
 func start_over() -> void:
 	seen.clear()
+	if is_done:
+		start_tour()
 
 
 func refresh() -> void:
@@ -175,14 +238,18 @@ func refresh() -> void:
 	var step: Dictionary = {} if is_done else next_step.call()
 	if not _menu.is_empty() and TIPS.has(_menu) and _menu not in seen and not step.get("in_menu", false):
 		_tip = _menu
-	elif _menu.is_empty() and not _queue.is_empty() and not step.has("at"):
+	elif _menu.is_empty() and not _queue.is_empty() and (_spot_of(_queue[0]).position.is_finite() if _queue[0] in TOUR else not step.has("at")):
 		_tip = _queue[0]
 	if not _tip.is_empty():
-		_say(TIPS[_tip])
+		_say(TIPS[_tip], _spot_of(_tip))
 	elif _menu.is_empty() or step.get("in_menu", false):
 		_say(step.get("text", ""), step.get("at", Vector2.INF))
 	else:
 		_say("")
+
+
+func _spot_of(tip: StringName) -> Rect2:
+	return tip_spot.call(tip) if tip_spot.is_valid() else Pointer.NOWHERE
 
 
 ## Whether it leads the player right now, rather than showing a tip.
@@ -196,13 +263,16 @@ func sit() -> void:
 	grow_horizontal = GROW_DIRECTION_BOTH
 	offset_left = 0.0
 	offset_right = 0.0
-	offset_top = top
-	offset_bottom = top
+	var drop := TOUR_DROP if _tip in TOUR and not Shape.is_wide(self) else 0.0
+	offset_top = top + drop
+	offset_bottom = top + drop
 
 
 func _say(text: String, at: Variant = Vector2.INF) -> void:
 	visible = not text.is_empty()
 	_got_it.visible = not _tip.is_empty()
+	_got_it.text = "Next" if _tip in TOUR and _tip != TOUR.back() else "Got it"
+	_skip.visible = _tip in TOUR and _tip != TOUR.back()
 	_off.visible = _tip.is_empty()
 	if _text.text != text:
 		_text.text = text

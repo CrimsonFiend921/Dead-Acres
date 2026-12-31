@@ -61,7 +61,7 @@ func _initialize() -> void:
 
 	# A new player is led to the watering can
 	teaches = true
-	await start({})
+	await start({}); for id in farm._guide.TOUR: farm._guide.mark_seen(id)
 	farm._builder.add_barn(Rect2i(0, 0, 2, 2)); farm._builder.add_plot(C).set_state(Plot.State.PLOWED)
 	await click(at(C)); await wait(0.5); await click(at(C)); await wait(0.4); await shot("w_lesson")
 	ok("watering can" in farm._guide._text.text, "the tutorial says: " + farm._guide._text.text)

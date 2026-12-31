@@ -7,6 +7,7 @@ func _initialize() -> void:
 		sound.play_music(piece); await wait(1.0)
 		ok(sound._music.playing and sound._music.stream.loop and sound._music.stream.resource_path.ends_with(piece + ".ogg"), piece + " music plays and loops")
 	ok(farm._settings_panel._credits.MUSIC.size() == 2, "a credit for each piece")
+	ok("cmusounddesign" in farm._settings_panel._credits.HISS, "a credit for the hiss")
 	for sideways: bool in [false, true]:
 		await turn(sideways)
 		var settings: Node = farm._settings_panel
