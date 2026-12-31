@@ -108,6 +108,13 @@ if [ -f "${APK}" ]; then
     echo "${AAPT_OUT}"
     exit 1
   fi
+  # The name phones show under the icon.
+  if ! grep -q "^application-label:'Dead Acres'" <<<"${AAPT_OUT}"; then
+    echo "!! APK gate FAILED: the app isn't called Dead Acres:"
+    grep "^application" <<<"${AAPT_OUT}"
+    exit 1
+  fi
+  grep -E "^application(-label)?:" <<<"${AAPT_OUT}"
   echo "    ok"
 else
   echo "==> APK gate: SKIPPED (${APK} not built; run godot --export-debug first)"

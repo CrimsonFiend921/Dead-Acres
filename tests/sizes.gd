@@ -47,6 +47,9 @@ func _initialize() -> void:
 		ok(boss.is_empty() or stature.HEIGHTS.has(boss["drawn"]), "the boss of %s is drawn" % id)
 	guard.free()
 	zombie.free()
+	var export := ConfigFile.new()
+	export.load("res://export_presets.cfg")
+	ok(export.get_value("preset.0.options", "package/name") == "Dead Acres", "phones show the name of the game under its icon")
 	# With "nearest", every enlarged picture shows its pixels as hard squares.
 	ok(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter") == Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "pictures are enlarged smoothly")
 	for season: StringName in Seasons.ORDER:
