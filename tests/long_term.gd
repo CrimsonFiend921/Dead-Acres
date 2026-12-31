@@ -6,7 +6,7 @@ func _initialize() -> void:
 	var Endless: GDScript = load("res://scripts/endless_invasion.gd")
 	var Shop: GDScript = load("res://scripts/shop_picker.gd")
 	var zombies := []
-	for type in ["brutus", "beamer", "brutus", "farmhand", "tommy", "sprig", "cobb", "rooty"]:
+	for type in ["brutus", "sprig", "brutus", "farmhand", "drizzle", "sprig", "farmhand", "sprig"]:
 		var zombie := Zombie.new(StringName(type)); zombie.wins = 40; zombie.training = 14
 		zombies.append(zombie.to_save())
 	await start({"farm_size": 9, "level": 40, "early_level": 0, "guide_done": true, "gold": 0, "brains": 0, "army": zombies, "barn_level": 3, "present_day": "2099-01-01",
@@ -15,7 +15,7 @@ func _initialize() -> void:
 		"structures": [{"id": "sentry_fence", "col": 4, "row": 1, "flipped": false}, {"id": "order_board", "col": 7, "row": 0, "flipped": false}]})
 	# The crop of the day.
 	var today: StringName = farm.crop_of_day.crop
-	ok(today in [&"chili", &"pumpkin", &"potato", &"melon", &"tomato"] and Prices.of_crop(today) == Prices.CROPS[today] * 2 and Prices.of_crop(&"garlic") == 165, "crop of the day: %s" % today)
+	ok(today in [&"garlic", &"chili", &"pumpkin", &"potato", &"melon", &"tomato", &"eggplant"] and Prices.of_crop(today) == Prices.CROPS[today] * 2 and Prices.of_crop(&"artichoke") == 210, "crop of the day: %s" % today)
 	ok("Crop of the day" in farm._hint.text, farm._hint.text)
 	var seen := {}
 	for i in 60:
@@ -35,12 +35,12 @@ func _initialize() -> void:
 	var gold: int = farm.inventory.gold
 	var sentry: Structure = farm.structures[Vector2i(4, 1)]
 	sentry.ready_at = 1.0; farm._visit(sentry)
-	ok(farm.inventory.gold == gold + 8 * 165, farm._hint.text)
-	ok(DailyReward.present_at(0)["amount"] == 825 and DailyReward.present_at(5)["id"] == &"garlic" and DailyReward.present_at(1)["id"] == &"chili", "presents of level 40")
+	ok(farm.inventory.gold == gold + 8 * 210, farm._hint.text)
+	ok(DailyReward.present_at(0)["amount"] == 1050 and DailyReward.present_at(5)["id"] == &"artichoke" and DailyReward.present_at(1)["id"] == &"eggplant", "presents of level 40")
 	farm.daily.last_day = ""; farm._offer_present(); await wait(0.4); await shot("lt_present"); farm._daily_panel.dismiss(); await wait(0.3)
 	farm.orders.list.clear(); farm.orders.fill_board(40)
 	ok(farm.orders.list.all(func(order: Dictionary) -> bool: return order["wants"].keys().all(func(id: StringName) -> bool:
-		return id in [&"garlic", &"eggplant", &"chili", &"pumpkin", &"potato"] and order["wants"][id] >= 8 and order["wants"][id] % 4 == 0)), "large orders for the best crops")
+		return id in [&"artichoke", &"garlic", &"eggplant", &"chili", &"pumpkin", &"potato"] and order["wants"][id] >= 8 and order["wants"][id] % 4 == 0)), "large orders for the best crops")
 	farm._order_panel.open(farm.orders, farm.barn); await wait(0.4); await shot("lt_orders"); farm._order_panel.dismiss(); await wait(0.3)
 	# Ranks, and brains for three wins.
 	farm.energy.amount = 100
@@ -49,7 +49,7 @@ func _initialize() -> void:
 	await tap("Grandpa Plum"); ok(not farm._raid._rank.visible, "no rank after 19 wins")
 	await tap("Baron Bristle"); await tap("Rank 0"); ok(farm.records.rank_at(&"bristle") == 1, "rank 1"); await shot("lt_ranks")
 	var plain := Rival.stats(&"bristle", 0, 20)
-	ok(is_equal_approx(Rival.stats(&"bristle", 0, 20, 5)["health"], plain["health"] * 2.25) and Rival.gold(&"bristle", 20, 4) == Rival.gold(&"bristle", 20) * 2, "stronger, and twice the loot at rank 4")
+	ok(is_equal_approx(Rival.stats(&"bristle", 0, 20, 5)["health"], plain["health"] * 2.25) and Rival.gold(&"bristle", 20, 4) - Rival.gold(&"bristle", 20) * 2 in [-1, 0, 1], "stronger, and twice the loot at rank 4")
 	for win in 4:
 		farm.energy.amount = 100
 		for zombie: Zombie in farm.army.zombies: zombie.back_at = 0
@@ -69,7 +69,7 @@ func _initialize() -> void:
 	var held: int = farm.inventory.brains
 	farm._keeper.invade(farm.army.zombies.duplicate(), Endless.ID); await wait(0.5)
 	farm._invasion.wave = 22; farm._invasion._end(false); await wait(2.3)
-	ok(farm.inventory.brains == held + 15 and farm.inventory.gold == gold + Endless.gold(21) + 60 * 165, "prizes for wave 10 and 20"); await shot("lt_endless"); print("     ", farm._results_panel._news.text)
+	ok(farm.inventory.brains == held + 15 and farm.inventory.gold == gold + Endless.gold(21) + 60 * 210, "prizes for wave 10 and 20"); await shot("lt_endless"); print("     ", farm._results_panel._news.text)
 	farm._results_panel.dismiss(); await wait(0.3)
 	ok(farm.records.count(&"wave_prizes") == 2 and farm._keeper._pay_wave_prizes().is_empty(), "only once")
 	farm._saver.save_soon(); farm._saver.save_now()

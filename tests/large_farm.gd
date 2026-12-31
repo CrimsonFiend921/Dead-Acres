@@ -72,7 +72,7 @@ func _initialize() -> void:
 
 	# The largest farm, with everything planted.
 	var army := []
-	for i in 20: army.append(Zombie.new([&"shambo", &"brutus", &"corny", &"tommy"][i % 4]).to_save())
+	for i in 20: army.append(Zombie.new([&"shambo", &"brutus", &"pip", &"drizzle"][i % 4]).to_save())
 	var now := Time.get_unix_time_from_system()
 	strolls = true
 	await start(save_of(32, {"army": army, "plots": field(32, "PLANTED", "garlic", now - 9000)}))
@@ -132,7 +132,7 @@ func _initialize() -> void:
 	# Helpers do it all while the player is away.
 	strolls = false; shows_news = true
 	army = []
-	for type: StringName in [&"shambo", &"brutus", &"corny", &"tommy"]:
+	for type: StringName in [&"shambo", &"brutus", &"pip", &"drizzle"]:
 		var zombie := Zombie.new(type); zombie.is_helping = true; army.append(zombie.to_save())
 	await start(save_of(32, {"army": army, "saved_at": now - 30000, "plots": field(32, "READY", "garlic")})); await wait(0.5)
 	ok(farm._homecoming_panel.visible and farm.barn.stored() == 1018, "the helpers bring in everything: %d" % farm.barn.stored()); await shot("lf_home")

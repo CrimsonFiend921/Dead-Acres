@@ -8,7 +8,7 @@ sheets into individual transparent PNG frames Claude can animate in Godot.
 | Folder | Contents |
 | --- | --- |
 | `farmer/` | Zombie farmer (idle, walk, planting, celebrating), farmhand defender (idle, jab, walk), farm dog (bark, run), shopkeeper portrait |
-| `zombies/` | 6 zombie types, each with grave, emerge 1-2, idle, walk 1-4, attack 1-2, plus a UI portrait badge: Shambo, Punkin, Tommy, Corny, Shroomy, Brutus |
+| `zombies/` | 7 zombie types, each with grave, emerge 1-2, idle, walk 1-4, attack 1-2, plus a UI portrait badge: Shambo, Drizzle, Pip, Mort, Brutus, Farmhand, Sprig |
 | `crops/` | 6 crops x 5 growth stages (seed packet, sprout, mid, mature, harvested): carrot, pumpkin, corn, tomato, potato, sunflower |
 | `terrain/` | Grass tile, dirt plots (empty, sprouting, harvest ready), grave plots (fresh, spooky), dirt path, pond tile |
 | `buildings/` | Barn, farmhouse, silo, well, scarecrow |
@@ -49,4 +49,4 @@ sheets into individual transparent PNG frames Claude can animate in Godot.
   feature, not decided yet. Do not build a customization screen until Jon
   picks the options.
 - Zombie names in this pack are the Gemini sheet's working names (Shambo,
-  Punkin, Tommy, Corny, Shroomy, Brutus). They are suggestions, not locked.
+  Drizzle, Pip, Mort, Brutus, Farmhand, Sprig). They are suggestions, not locked.

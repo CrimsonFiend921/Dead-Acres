@@ -4,7 +4,7 @@ extends "res://tests/base.gd"
 const SAVE := {"farm_size": 7, "level": 5, "gold": 5000, "brains": 20, "present_day": "2099-01-01",
 	"barn": {"col": 0, "row": 0, "crops": {}}, "plots": [{"col": 3, "row": 4, "state": "PLOWED", "crop": ""}],
 	"army": [{"type": "shambo", "mutation": "", "meal": "", "helping": false, "back_at": 0},
-		{"type": "tommy", "mutation": "corn", "meal": "", "helping": false, "back_at": 0},
+		{"type": "drizzle", "mutation": "corn", "meal": "", "helping": false, "back_at": 0},
 		{"type": "brutus", "mutation": "", "meal": "", "helping": false, "back_at": 0}]}
 
 
@@ -19,7 +19,7 @@ func _initialize() -> void:
 		farm._toggle_menu(&"shop")
 		await wait(0.4)
 		var shown: int = farm._shop._cards.values().filter(func(card: Control) -> bool: return card.visible).size()
-		ok(farm._shop._cards[crop].visible and shown == (42 if season == &"winter" else 41) + 1, "%s sells %s, %d cards" % [season, crop, shown])
+		ok(farm._shop._cards[crop].visible and shown == (45 if season == &"winter" else 44) + 1, "%s sells %s, %d cards" % [season, crop, shown])
 		await shot("s_store_" + season)
 		farm._buy(crop)
 		farm._toggle_menu(&"seeds")

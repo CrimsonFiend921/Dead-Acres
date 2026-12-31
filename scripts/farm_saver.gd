@@ -82,7 +82,7 @@ func save_now() -> void:
 		# Only what is needed, because a large farm has a thousand of them.
 		if plot.state >= Plot.State.PLANTED:
 			about["grow_seconds"] = plot.grow_seconds
-			for what: Array in [["matched", plot.is_matched], ["watered", plot.is_watered], ["fed", plot.is_fed], ["golden", plot.is_golden]]:
+			for what: Array in [["matched", plot.is_matched], ["watered", plot.is_watered], ["fed", plot.is_fed], ["tended", plot.is_tended], ["golden", plot.is_golden]]:
 				if what[1]:
 					about[what[0]] = true
 		if plot.soil > Soil.PLAIN:
@@ -247,6 +247,7 @@ func _restore_plot(plot: Plot, saved: Dictionary) -> void:
 			plot.planted_at = minf(saved["planted_at"], Time.get_unix_time_from_system())
 			plot.is_matched = saved.get("matched", false)
 			plot.is_watered = saved.get("watered", false)
+			plot.is_tended = saved.get("tended", false)
 			plot.is_fed = saved.get("fed", false)
 			plot.is_golden = saved.get("golden", false)
 	plot.soil = clampi(int(saved.get("soil", Soil.PLAIN)), Soil.PLAIN, Soil.TOP)

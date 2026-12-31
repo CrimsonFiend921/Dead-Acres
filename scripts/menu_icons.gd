@@ -15,6 +15,7 @@ const CLOCK_WIDTH := 176.0
 const IN_MENU: Array[StringName] = [&"seeds", &"building", &"tools", &"zombies", &"invasion", &"closet", &"zompedia", &"goals"]
 const COLUMNS := 4
 const SMALL: Dictionary[StringName, Texture2D] = {
+	&"roadmap": preload("res://assets/icons/roadmap.png"),
 	&"trophies": preload("res://assets/icons/trophies.png"),
 	&"high_score": preload("res://assets/sprites/hud/high_score.png"),
 	&"photo": preload("res://assets/icons/camera.png"),
@@ -24,6 +25,9 @@ const SMALL: Dictionary[StringName, Texture2D] = {
 }
 const SMALL_COLUMNS := 2
 const SMALL_SIZE := Vector2(408, 104)
+## A phone on its side has less height for the four rows of them.
+const SIDE_SMALL := 80.0
+const SIDE_GAP := 8
 const SMALL_MARGIN := 26.0
 const PLANKS := preload("res://assets/icons/menu.png")
 const PLANKS_SIZE := Vector2(184, 164)
@@ -65,6 +69,7 @@ const TITLES: Dictionary[StringName, String] = {
 	&"store": "Store",
 	&"shop": "Shop",
 	&"goals": "Goals",
+	&"roadmap": "Roadmap",
 	&"trophies": "Trophies",
 	&"high_score": "High Score",
 	&"photo": "Farm photo",
@@ -94,6 +99,8 @@ var _goals_marks: Array[Label] = []
 var is_open := false
 
 var _panel := PanelContainer.new()
+var _small_rows := VBoxContainer.new()
+var _small_grid := GridContainer.new()
 var store: TextureButton
 ## The pencil under the Store. It stands on its own on the screen, because it also ends
 ## the editing, when the other buttons are gone.
@@ -170,6 +177,10 @@ func fit_screen() -> void:
 	_done.size = DONE_SIZE
 	_done.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT, PRESET_MODE_KEEP_SIZE)
 	_done.position += Vector2(EDGE + insets.x + SEED_SIZE.x + GAP, -bottom - (SEED_SIZE.y - DONE_SIZE.y) / 2.0)
+	for menu in _small:
+		_small[menu].custom_minimum_size.y = SIDE_SMALL if is_wide else SMALL_SIZE.y
+	_small_rows.add_theme_constant_override("separation", SIDE_GAP if is_wide else GAP)
+	_small_grid.add_theme_constant_override("v_separation", SIDE_GAP if is_wide else GAP)
 	_panel.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_MINSIZE)
 	_panel.position -= Vector2(EDGE + insets.y, bottom + PLANKS_SIZE.y + GAP)
 
@@ -266,13 +277,15 @@ func _add_panel() -> void:
 	for menu in IN_MENU:
 		icons.add_child(_make_icon(menu))
 	parts.add_child(icons)
-	var row := GridContainer.new()
-	row.columns = SMALL_COLUMNS
-	row.add_theme_constant_override("h_separation", GAP)
-	row.add_theme_constant_override("v_separation", GAP)
+	# The roadmap has a row of its own, the others stand in pairs.
+	_small_rows.add_child(_make_small(&"roadmap"))
+	_small_grid.columns = SMALL_COLUMNS
+	_small_grid.add_theme_constant_override("h_separation", GAP)
 	for menu in SMALL:
-		row.add_child(_make_small(menu))
-	parts.add_child(row)
+		if menu != &"roadmap":
+			_small_grid.add_child(_make_small(menu))
+	_small_rows.add_child(_small_grid)
+	parts.add_child(_small_rows)
 	add_child(_panel)
 	_panel.hide()
 

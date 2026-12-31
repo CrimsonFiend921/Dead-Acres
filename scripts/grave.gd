@@ -90,10 +90,11 @@ func to_save() -> Dictionary:
 
 
 func restore(saved: Dictionary) -> void:
-	if not ZombieTypes.ALL.has(saved.get("zombie", "")):
+	var now_kind := Zombie.kind_now(saved.get("zombie", ""))
+	if now_kind.is_empty():
 		return
-	type = StringName(saved["zombie"])
-	mutation = Zombie.known(saved["mutation"])
+	type = now_kind
+	mutation = Zombie.crop_now(saved["zombie"], saved["mutation"])
 	had_crop = saved.get("had_crop", false)
 	# A clock that was set back must not keep a zombie down for days.
 	var now := Time.get_unix_time_from_system()

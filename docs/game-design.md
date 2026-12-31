@@ -279,9 +279,8 @@ original. Nothing from the original game is reused.
   gold left over by then, and this is where it goes. The last growth steps
   of Bristle's farm are meant for trained zombies with stars.
 - **Special moves:** after 9 seconds of fighting a bolt floats over a zombie, and
-  a tap uses its move: Shambo makes everyone angry, Tommy splashes everyone close
-  by, Corny throws at four guards, Punkin halves the harm to all zombies for 5
-  seconds, Shroomy puts guards close by to sleep for 3 seconds, Brutus
+  a tap uses its move: Shambo makes everyone angry, Drizzle splashes everyone close
+  by, Pip throws at four guards, Sprig heals everyone, Mort puts guards close by to sleep for 3 seconds, Brutus
   hurts everyone close by and throws them back, and the farmhand stabs everyone in
   front.
 - **Harvesting:** a tap anywhere on a crop counts, also on its face or its ripe
@@ -369,7 +368,7 @@ original. Nothing from the original game is reused.
 - **Watering and Zomb-Gro:** a tap on a growing crop shows its time and two buttons
   over it for as long. The watering can saves 15% of the crop's whole time, for free.
   A bag of Zomb-Gro, from level 6 and 5 for 75 gold in the shop, saves half of it.
-  Each works once for every crop. Rain and Tommy use up the watering. Watered soil
+  Each works once for every crop. Rain and Drizzle use up the watering. Watered soil
   is darker, and Zomb-Gro leaves green grains (`scripts/crop_care.gd`).
 - **Upgrade menu:** everything that makes the farm better for good, in five tabs: land,
   soil, farmer, buildings and zombies. Buildings lists each upgrade that a building on
@@ -405,6 +404,14 @@ original. Nothing from the original game is reused.
   Godot's screen and before the intro screen. It always plays through, and Home on
   the farm leads to the intro screen without it. Its sound follows the volume of the
   sound effects. There is one clip for each way of holding the phone.
+- **Roadmap:** a button in the plank menu opens a page to scroll through, with a large picture and
+  a poster under it for every update that is planned, downwards on an upright phone and to the right on
+  one on its side, without dates (`scripts/roadmap_panel.gd`): Undead Barnyard, Pretty Paths, Haunted Orchard,
+  Ghostly Pond, Midnight Market and Frostbite Peak. When an update is out, its stop turns to "Out now"
+  and the next one to "Coming next". Every poster names the update's new feature and
+  lists, without names, what every update brings besides: at least two new costumes for the player
+  and the pets, and new farm decorations and items. Haunted Orchard, Midnight Market and Frostbite
+  Peak also bring new crops and zombies, and Undead Barnyard and Ghostly Pond new craftable recipes.
 - **High Score:** the player's own records, opened from the intro screen.
 - **Sound:** short effects for every action, and a groan now and then. One piece
   of music for the farm and one for invasions, credited in Settings, Credits. Where
@@ -436,8 +443,11 @@ or a farm saved before there was gold, starts with 50 gold.
 | Chili | 100 | 3 h | 80 | 27 |
 | Eggplant | 140 | 5 h | 112 | 38 |
 | Garlic | 200 | 8 h | 165 | 55 |
+| Artichoke | 250 | 10 h | 210 | 70 |
 | Beet | 300 | 12 h | 260 | 85 |
+| Pineapple | 400 | 16 h | 345 | 112 |
 | Ghost pepper | 500 | 20 h | 440 | 140 |
+| Dragon fruit | 600 | 24 h | 540 | 170 |
 
 ### Weekly events
 
@@ -462,38 +472,49 @@ Set in `scripts/zombie_types.gd`.
 | Zombie | Level | Corpse | Grow time | Health | Damage | In invasions | On the farm |
 | ------ | ----: | -----: | --------: | -----: | -----: | ------------ | ----------- |
 | Shambo | 2 | 20 | 2 min | 60 | 10 | Never distracted | Harvests |
-| Tommy | 3 | 40 | 5 min | 55 | 12 | Splashes those behind | Waters: skips 15% of a crop's time |
-| Corny | 4 | 60 | 10 min | 45 | 13 | Throws from far away | Plants the chosen seed |
-| Punkin | 5 | 100 | 20 min | 130 | 12 | Takes a third less damage | Guards: 10% extra gold |
-| Shroomy | 6 | 150 | 40 min | 75 | 20 | 50% stronger at night | Tends graves: 10% sooner |
-| Brutus | 8 | 300 | 2 h | 220 | 32 | Knocks guards back | Plows |
-| Farmhand | 10 | 500, see below | 3 h | 160 | 26 | Stabs the one behind too | Plows, plants and harvests |
-| Sprig | 20 | 450 | 1 h | 140 | 16 | Every hit heals the most hurt zombie | Crops grow 5% faster |
-| Rooty | 24 | 700 | 2 h | 130 | 24 | Hits an unhurt guard twice as hard | Every tenth harvest gives a seed back |
-| Cobb | 32 | 1000 | 3 h | 115 | 20 | Throws at two guards at once | Harvests and plants |
-| Beamer | 38 | 1500 | 4 h | 210 | 30 | 50% stronger by day | Harvests give 10% more XP |
-| Wisp | 80 | 5000 | 6 h | 200 | 34 | Every third hit goes right through it | Golden crops half again as often |
+| Drizzle | 4 | 40 | 5 min | 60 | 12 | Splashes those behind | Waters: skips 15% of a crop's time |
+| Pip | 6 | 60 | 10 min | 50 | 14 | Throws from far away | Plants the chosen seed |
+| Mort | 10 | 150 | 40 min | 75 | 20 | 50% stronger at night | Tends graves: 10% sooner |
+| Brutus | 14 | 300 | 2 h | 220 | 32 | Knocks guards back | Plows |
+| Farmhand | 18 | 500, see below | 3 h | 160 | 26 | Stabs the one behind too | Plows, plants and harvests |
+| Sprig | 20 | 450 | 1 h | 140 | 16 | Every hit heals the most hurt zombie | Feeds: skips 10% of a crop's time |
 
-Sprig, Rooty, Cobb, Beamer and Wisp never leave their soil. They push it along.
+Each of the seven holds the tool for its job and walks to where the work is. Watering, Sprig's
+feeding and the player's own Zomb-Gro each work once for every crop. Until 1.0.9 there were
+twelve kinds. The ones that looked like a crop turn into one of the seven, changed by that crop
+(`ZombieTypes.FORMER`): Tommy into a Juicy Drizzle, Corny into a Buttery Pip, Punkin into a
+Glowing Brutus, Rooty into a Crunchy Sprig, Cobb into a Buttery Farmhand, Beamer into a Sunny
+Sprig and Wisp into a Ghostly Farmhand. Shroomy, half a mushroom already, became Mort the grave keeper. In simulated battles the seven plain kinds win as often
+as the twelve did, up to Captain Brack after 20 wins. The higher ranks need zombies changed by
+the late crops.
 
 The farmhand grows from a seed. Each seed the player buys costs half as much again
 as the one before: 500, 750, 1130, 1690, 2530 and so on. His special move, the
 fork charge, stabs everyone in front.
 
-| Crop | Mutation beside a grave | Meal before an invasion |
-| ---- | ----------------------- | ----------------------- |
-| Carrot | Crunchy: 25% faster | 30% faster |
-| Sunflower | Sunny: 10% faster and stronger | Never distracted |
-| Corn | Buttery: 20% stronger | 30% stronger |
-| Tomato | Juicy: 20% more health | Hits faster |
-| Potato | Spuddy: 35% more health, 10% slower | 30% more health |
-| Pumpkin | Glowing: 15% more health and stronger | 25% less harm |
-| Chili | Fiery: 30% stronger | 55% stronger |
-| Eggplant | Velvety: 45% more health | 55% more health |
-| Garlic | Stinky: 25% more health, 20% stronger | 45% less harm |
-| Beet | Beefy: 50% more health, 15% stronger | 70% more health |
-| Ghost pepper | Ghostly: 35% faster, 40% stronger | Hits much faster |
-| Brain berry | Brainy: 25% more health, faster and stronger | 70% stronger |
+| Crop | Mutation beside a grave | As a helper too | Meal before an invasion |
+| ---- | ----------------------- | --------------- | ----------------------- |
+| Carrot | Crunchy: 25% faster | Every tenth harvest gives a seed back | +30% speed |
+| Sunflower | Sunny: 10% faster and stronger | Harvests give 10% more XP | Stays focused |
+| Corn | Buttery: 20% stronger |  | +30% damage |
+| Tomato | Juicy: 20% more health |  | Hits faster |
+| Strawberry | Sweet: 20% faster, 15% more health |  | +45% speed |
+| Melon | Splashy: 25% more health |  | +40% health |
+| Grapes | Fizzy: 15% faster and stronger |  | +40% damage |
+| Frost cabbage | Frosty: 15% stronger, 10% more health |  | -35% harm |
+| Potato | Spuddy: 45% more health, a little slower |  | +30% health |
+| Pumpkin | Glowing: 20% more health and stronger | Harvests pay 10% extra gold | -25% harm |
+| Chili | Fiery: 50% stronger |  | +55% damage |
+| Eggplant | Velvety: 60% more health |  | +55% health |
+| Brain berry | Brainy: 25% more health, faster and stronger |  | +70% damage |
+| Garlic | Stinky: 40% more health, 30% stronger |  | -45% harm |
+| Artichoke | Armored: 60% more health, 25% stronger |  | -55% harm |
+| Beet | Beefy: 70% more health, 30% stronger |  | +70% health |
+| Pineapple | Spiky: 50% more health, 60% stronger |  | +85% damage |
+| Ghost pepper | Ghostly: 35% faster, 40% more health, 60% stronger | Golden crops come up half again as often | Hits much faster |
+| Dragon fruit | Fierce: 25% faster, 75% more health and stronger |  | +100% health |
+
+The later a crop, the stronger the zombies it makes.
 
 Brain berry seeds are never sold. From level 28 on, 1 or 2 harvests in 100 hide one.
 A berry takes 6 hours, sells for 220 gold, gives 70 XP and holds a brain. The dog,
@@ -507,13 +528,13 @@ invasions, the endless invasion and raids. The Teams button is in the Invasion m
 | Team | Members | Gives everyone |
 | ---- | ------- | -------------- |
 | Triplets | Three of one kind | Hits 10% faster |
-| Salad Bowl | Tommy, Corny, Punkin | 15% more health |
-| Night Shift | Shambo, Punkin, Shroomy | Special moves 30% sooner |
-| Field Crew | Shambo, Corny, Brutus | 15% more damage |
-| Wrecking Crew | Tommy, Brutus, Farmhand | 20% more damage |
-| Root Cellar | Shroomy, Sprig, Rooty | 15% less harm |
-| Sunrise Club | Sprig, Cobb, Beamer | 25% more health |
-| Big Parade | Seven different kinds | 15% more damage |
+| Early Birds | Shambo, Drizzle, Pip | 10% more health |
+| Night Shift | Shambo, Drizzle, Mort | Special moves 30% sooner |
+| Field Crew | Shambo, Pip, Brutus | 10% more damage |
+| Wrecking Crew | Drizzle, Brutus, Farmhand | 15% more damage |
+| Green Thumbs | Pip, Mort, Sprig | 10% less harm |
+| Old Guard | Brutus, Farmhand, Sprig | 15% more health |
+| Big Parade | All seven kinds | 15% more damage |
 
 ### Shop
 
@@ -568,24 +589,24 @@ owns always work, and farms from before 0.57.0 keep all that they had reached.
 | Level | Unlocks |
 | ----: | ------- |
 | 2 | Grave, Shambo, corn, well, order board, hay bale |
-| 4 | Tommy, tomato, the seasonal crops, scarecrow, oak tree |
-| 6 | Corny, silo, Zomb-Gro, dead tree, farm dog, cat |
-| 8 | Punkin, potato, kitchen |
-| 10 | Shroomy, house, harvest all |
+| 4 | Drizzle, tomato, the seasonal crops, scarecrow, oak tree |
+| 6 | Pip, silo, Zomb-Gro, dead tree, farm dog, cat |
+| 8 | Potato, kitchen |
+| 10 | Mort, house, harvest all |
 | 12 | Pumpkin, greenhouse |
 | 14 | Brutus, zombie training |
 | 16 | Water all, lamp post |
 | 18 | Farmhand seed, fountain |
 | 20 | Chili, Sprig |
 | 22 | Land for 9 x 9, wheelbarrow |
-| 24 | Eggplant, Rooty |
+| 24 | Eggplant |
 | 26 | Monster barn, sentry fence |
 | 28 | Plant all, brain berry seeds in harvests |
 | 30 | Land for 10 x 10 |
-| 32 | Garlic, Cobb |
+| 32 | Garlic |
 | 34 | Windmill |
 | 36 | Fancy bush |
-| 38 | Beamer |
+| 38 | Artichoke |
 | 40 | Gold Shambo |
 | 42, 54 | Better well, best well |
 | 44, 58 | Better kitchen, best kitchen |
@@ -594,8 +615,9 @@ owns always work, and farms from before 0.57.0 keep all that they had reached.
 | 50 | Captain Brack's swamp |
 | 46, 62 | Better greenhouse, best greenhouse |
 | 48, 66 | Better sentry, best sentry |
+| 62 | Pineapple |
 | 70 | Ghost pepper |
-| 80 | Wisp |
+| 80 | Dragon fruit |
 | 90 | Zombie hotel |
 | 40, 46, 52, 58, 64, 70 | Land for 12 x 12, 14, 16, 18, 20 and 22 |
 | 76, 82, 88, 94, 100 | Land for 24 x 24, 26, 28, 30 and 32 |
@@ -679,7 +701,7 @@ Every two wins or so bring one more guard.
 Grandpa Plum comes out last, throws pumpkins and has 5 times a guard's health.
 Baron Bristle hits everyone close by and has 9 times the health. Captain Brack has 8 times
 the health, and everyone there except the throwers has a shield, shown at
-the health bar: only 35% of the harm from Corny, Cobb and their special moves gets past it. Every
+the health bar: only 35% of the harm from Pip and the seed storm gets past it. Every
 hit wears the shield down, and it breaks after taking 40% of the health behind it. In simulated battles at level 50 a mixed
 army beats the farm after 20 wins, and one full of throwers doesn't.
 

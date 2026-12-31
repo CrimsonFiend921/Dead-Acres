@@ -2,7 +2,7 @@ extends "res://tests/base.gd"
 ## From level 14, zombies can be trained with gold.
 func _initialize() -> void:
 	var army := []
-	for id: StringName in [&"brutus", &"farmhand", &"tommy"]:
+	for id: StringName in [&"brutus", &"farmhand", &"drizzle"]:
 		var zombie := Zombie.new(id, &"pumpkin" if id == &"brutus" else &"")
 		zombie.wins = 7
 		army.append(zombie.to_save())

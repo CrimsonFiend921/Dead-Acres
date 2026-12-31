@@ -113,9 +113,10 @@ func to_save() -> Dictionary:
 
 ## Returns null for a zombie this version doesn't know.
 static func from_save(saved: Dictionary) -> Zombie:
-	if not ZombieTypes.ALL.has(saved["type"]):
+	var now := kind_now(saved["type"])
+	if now.is_empty():
 		return null
-	var zombie := Zombie.new(StringName(saved["type"]), known(saved["mutation"]))
+	var zombie := Zombie.new(now, crop_now(saved["type"], saved["mutation"]))
 	zombie.meal = known(saved["meal"])
 	zombie.is_helping = saved["helping"]
 	zombie.name = str(saved.get("name", "")).left(NAME_LENGTH)
@@ -132,6 +133,16 @@ static func from_save(saved: Dictionary) -> Zombie:
 	var longest: float = Errands.SECONDS if not zombie.errand.is_empty() else ZombieTypes.ALL[zombie.type]["seconds"]
 	zombie.back_at = minf(saved["back_at"], Time.get_unix_time_from_system() + longest)
 	return zombie
+
+
+## The kind that a saved one is today, or empty if there never was one like it.
+static func kind_now(id: String) -> StringName:
+	return ZombieTypes.FORMER[id][0] if ZombieTypes.FORMER.has(id) else StringName(id) if ZombieTypes.ALL.has(id) else &""
+
+
+## The crop that changed a saved one. Those that looked like a crop have become zombies changed by it.
+static func crop_now(id: String, crop: String) -> StringName:
+	return ZombieTypes.FORMER[id][1] if known(crop).is_empty() and ZombieTypes.FORMER.has(id) else known(crop)
 
 
 ## The crop, or empty if there is no such crop.

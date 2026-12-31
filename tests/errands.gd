@@ -1,7 +1,7 @@
 extends "res://tests/base.gd"
 ## Zombies who run errands: who goes, what they bring, and how they come home.
 
-const KINDS := ["brutus", "punkin", "shroomy", "corny", "tommy", "shambo", "farmhand", "beamer", "cobb", "rooty", "sprig", "brutus", "shambo"]
+const KINDS := ["brutus", "mort", "mort", "pip", "drizzle", "shambo", "farmhand", "sprig", "farmhand", "sprig", "sprig", "brutus", "shambo"]
 
 
 func army(extra := {}) -> Array:
@@ -55,7 +55,7 @@ func _initialize() -> void:
 	# What the woods hide.
 	var bag := Inventory.new()
 	for find: Array in [[0.1, &"brains"], [0.55, &"garden_gnome"], [0.9, &"brain_berry"]]:
-		var zombie := Zombie.new(&"tommy"); zombie.errand = &"woods"
+		var zombie := Zombie.new(&"drizzle"); zombie.errand = &"woods"
 		var line_of := Errands.unpack(zombie, bag, find[0])
 		ok(bag.brains == 1 if find[1] == &"brains" else bag.amount(find[1]) > 0, "woods: %s" % line_of["text"])
 		# As the window shows it. In Spanish this finds a missing translation, whatever the luck was above.

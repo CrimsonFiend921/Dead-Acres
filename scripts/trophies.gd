@@ -15,9 +15,10 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"raider": {"title": "Raider", "text": "Win 5 invasions", "metal": BRONZE, "counts": &"invasions_won", "needs": 5},
 	&"full_house": {"title": "Full House", "text": "Have 8 zombies at once", "metal": BRONZE, "counts": &"army", "needs": 8},
 	&"master_chef": {"title": "Master Chef", "text": "Cook 50 dishes", "metal": SILVER, "counts": &"dishes_cooked", "needs": 50},
-	&"zombie_expert": {"title": "Zombie Expert", "text": "Grow 7 kinds of zombies", "metal": SILVER, "counts": &"kinds", "needs": 7},
+	&"zombie_expert": {"title": "Zombie Expert", "text": "Grow all 7 kinds of zombies", "metal": SILVER, "counts": &"kinds", "needs": 7},
 	&"money_bags": {"title": "Money Bags", "text": "Earn 10,000 gold", "metal": SILVER, "counts": &"gold_earned", "needs": 10000},
 	&"boss_beater": {"title": "Boss Beater", "text": "Beat 10 bosses", "metal": SILVER, "counts": &"bosses_beaten", "needs": 10},
+	&"crop_collector": {"title": "Crop Collector", "text": "Find half of all crop zombies", "metal": GOLD, "counts": &"variants", "needs": 66},
 	&"harvest_hero": {"title": "Harvest Hero", "text": "Harvest 2500 crops", "metal": GOLD, "counts": &"crops_harvested", "needs": 2500},
 	&"star_trainer": {"title": "Star Trainer", "text": "Get a zombie to five stars", "metal": GOLD, "counts": &"stars", "needs": 5},
 	&"land_owner": {"title": "Land Owner", "text": "Buy all the land", "metal": GOLD, "counts": &"land", "needs": Land.MOST},
@@ -52,6 +53,8 @@ static func count(id: StringName, farm: Farm) -> int:
 			reached = farm.army.zombies.size()
 		&"kinds":
 			reached = farm.army.grown.size()
+		&"variants":
+			reached = farm.army.found_in_all()
 		&"stars":
 			for zombie in farm.army.zombies:
 				reached = maxi(reached, zombie.rank())

@@ -28,7 +28,7 @@ func _initialize() -> void:
 	await start({"farm_size": 9, "guide_done": true, "gold": 900, "level": 20, "seeds": {"carrot": 9}, "barn": {"col": 0, "row": 0, "crops": {}}, "plots": plots})
 	put(&"farmhouse", 3, 0); put(&"greenhouse", 6, 0); put(&"silo", 0, 3); put(&"well", 2, 5); put(&"windmill", 0, 6); put(&"kitchen", 7, 3); put(&"fountain", 4, 3)
 	put(&"oak_tree", 1, 8); put(&"dead_tree", 6, 5); put(&"grave", 7, 5); put(&"grave", 8, 6); put(&"lamp_post", 2, 2); put(&"golden_shambo", 5, 8); put(&"hay_bale", 6, 7); put(&"topiary", 8, 8)
-	for i in 8: farm.army.add(Zombie.new([&"brutus", &"tommy", &"corny", &"shambo"][i % 4]))
+	for i in 8: farm.army.add(Zombie.new([&"brutus", &"drizzle", &"pip", &"shambo"][i % 4]))
 	farm._show_army(); farm._bring_dog(); await wait(0.5)
 	for f in farm.figures(): ok(inside(f.position) == &"", "starts on free ground")
 	Engine.time_scale = 3.0

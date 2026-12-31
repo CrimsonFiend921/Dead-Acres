@@ -1,8 +1,8 @@
 extends "res://tests/base.gd"
 func _initialize() -> void:
 	var zs := []
-	for t in ["brutus","tommy","corny","shroomy","punkin","shambo","shambo","corny","tommy"]:
-		var z := Zombie.new(StringName(t)); if t == "corny": z.mutation = &"tomato"
+	for t in ["brutus","drizzle","pip","mort","mort","shambo","shambo","pip","drizzle"]:
+		var z := Zombie.new(StringName(t)); if t == "pip": z.mutation = &"tomato"
 		zs.append(z.to_save())
 	zs[8]["back_at"] = Time.get_unix_time_from_system() + 70
 	await start({"farm_size": 6, "gold": 100, "level": 8, "army": zs, "barn_level": 1, "energy": 43, "records": {"invasions_won": 6}})

@@ -125,9 +125,9 @@ Fill in the questionnaire again whenever an update changes one of these answers.
 > forest, and watch your farm change with spring, summer, autumn and snow.
 >
 > GROW ZOMBIES
-> Raise twelve kinds, from loyal Shambo to Wisp the ghost. Bury one beside a crop
-> and see how it changes. Name them, train them, give them hats, and let them water, plant
-> and harvest for you.
+> Raise seven kinds, each with a job of its own: they plow, plant, water, feed and harvest
+> for you. Bury one beside a crop and see how it changes. Name them, train them and give
+> them hats.
 >
 > INVADE THE NEIGHBORS
 > Choose who goes first, combine zombies into teams, wake the ones who dream of brains and
@@ -162,9 +162,9 @@ Fill in the questionnaire again whenever an update changes one of these answers.
 > el bosque y mira cómo cambia tu granja en primavera, verano, otoño y con nieve.
 >
 > CRÍA ZOMBIS
-> Hay doce tipos, desde el fiel Shambo hasta Wisp, el fantasma. Entierra uno junto a un
-> cultivo y mira cómo cambia. Ponles nombre, entrénalos, dales sombreros y deja que rieguen,
-> planten y cosechen por ti.
+> Hay siete tipos, cada uno con su propio trabajo: aran, plantan, riegan, abonan y cosechan
+> por ti. Entierra uno junto a un cultivo y mira cómo cambia. Ponles nombre, entrénalos y
+> dales sombreros.
 >
 > INVADE A LOS VECINOS
 > Elige quién va primero, forma equipos, despierta a los que sueñan con cerebros y usa sus

@@ -3,7 +3,7 @@ extends "res://tests/base.gd"
 func _initialize() -> void:
 	var graves := []
 	var now := Time.get_unix_time_from_system()
-	var types := ["", "shambo", "punkin", "tommy", "corny", "shroomy", "brutus", "farmhand", "tommy"]
+	var types := ["", "shambo", "mort", "drizzle", "pip", "mort", "brutus", "farmhand", "drizzle"]
 	for i in 9:
 		graves.append({"id": "grave", "col": 2 + i % 3 * 2, "row": 1 + i / 3 * 2, "flipped": i == 8, "zombie": types[i], "mutation": "",
 			"buried_at": now - (100 if i % 2 else 10), "rises_at": now + (100 if i % 3 else 1)})

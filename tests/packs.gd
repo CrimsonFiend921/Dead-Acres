@@ -12,7 +12,7 @@ func _initialize() -> void:
 	for level in [1, 20, 40, 100]:
 		Rewards.level = level; golds.append([&"gold_small", &"gold_medium", &"gold_large"].map(PaidItems.gold_in))
 	print("    gold at levels 1, 20, 40, 100: ", golds)
-	ok(golds[2] == [24750, 90750, 181500] and golds[0][2] < golds[1][2] and golds[2][2] < golds[3][2], "gold grows with the farm"); Rewards.level = 40
+	ok(golds[2] == [31500, 115500, 231000] and golds[0][2] < golds[1][2] and golds[2][2] < golds[3][2], "gold grows with the farm"); Rewards.level = 40
 	# How it will look.
 	var store: Node = load("res://scripts/store_picker.gd").new(); store.setup(true)
 	farm._menu.get_parent().add_child(store); store.position = Vector2(20, 500); store.refresh(farm.boosters, farm.inventory, farm.energy, farm.shortcuts, farm.paid_items, farm.pets, 40)

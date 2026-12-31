@@ -14,7 +14,8 @@ const FEET := Vector2(400, 476)
 const SHARP := 0.525
 
 ## These crops came later, at exactly twice their size.
-const LATE_CROPS: Array[StringName] = [&"strawberry", &"melon", &"grapes", &"frost_cabbage", &"chili", &"eggplant", &"garlic", &"beet", &"ghost_pepper", &"brain_berry"]
+const LATE_CROPS: Array[StringName] = [&"strawberry", &"melon", &"grapes", &"frost_cabbage", &"chili", &"eggplant", &"garlic", &"beet", &"ghost_pepper", &"brain_berry",
+	&"artichoke", &"pineapple", &"dragon_fruit"]
 
 static var _manifest: Dictionary
 static var _characters: Dictionary[String, SpriteFrames] = {}

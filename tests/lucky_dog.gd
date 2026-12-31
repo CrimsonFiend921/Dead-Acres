@@ -18,7 +18,7 @@ func fight(roll: float, is_won := true, waves := -1, is_raid := false) -> int:
 func found() -> bool: return "Jay was lucky and found a brain!" in farm._results_panel._news.text
 func _initialize() -> void:
 	var zs := []
-	for t in ["brutus", "tommy", "corny", "shambo"]: zs.append(Zombie.new(StringName(t)).to_save())
+	for t in ["brutus", "drizzle", "pip", "shambo"]: zs.append(Zombie.new(StringName(t)).to_save())
 	await start({"farm_size": 6, "gold": 5000, "brains": 0, "level": 8, "army": zs, "energy": 100, "guide_done": true, "present_day": "2099-01-01", "farmer": "man",
 		"structures": [{"id": "shop", "col": 0, "row": 0, "flipped": false}], "owned": {"dog": 1}, "pets": {"going": ["dog"], "owned": ["jay"], "looks": {"dog": "jay"}}})
 	ok(farm.pets.looks[&"dog"] == &"jay", "Jay is here")

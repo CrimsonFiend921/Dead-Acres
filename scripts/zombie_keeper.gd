@@ -2,8 +2,10 @@ class_name ZombieKeeper
 extends RefCounted
 ## Looks after the zombies: graves, feeding, work on the farm, and invasions.
 
-## How much of its time a crop skips when Tommy waters it.
+## How much of its time a crop skips when Drizzle waters it.
 const WATER_BOOST := 0.15
+## The same when Sprig feeds it.
+const TEND_BOOST := 0.1
 const TENDED_TIME := 0.9
 ## Beaten zombies regrow in this part of the time a new one takes.
 const REGROW_TIME := 0.25
@@ -59,7 +61,7 @@ func bury(type: StringName) -> void:
 	if type == ZombieTypes.FARMHAND:
 		farm.army.seeds += 1
 	var seconds: float = ZombieTypes.ALL[type]["seconds"]
-	if farm.army.has_helper(&"shroomy"):
+	if farm.army.has_helper(&"mort"):
 		seconds *= TENDED_TIME
 	if Weather.now() == Weather.FOG:
 		seconds *= Weather.FOG_TIME
@@ -253,8 +255,10 @@ func describe_mutation(crop_id: StringName) -> void:
 		farm._ask_panel.tell("???", picture, "You haven't grown this one yet. Plant a crop right beside a grave, and bury someone while it still stands there. Every crop makes another change.")
 		farm._ask_panel.hide_picture()
 		return
-	farm._ask_panel.tell(mutation["title"], picture, "Zombies buried beside a %s can turn out like this: %s." % [
-		Farm.CROPS[crop_id].to_lower(), mutation["text"]])
+	var words := "Zombies buried beside a %s can turn out like this: %s." % [Farm.CROPS[crop_id].to_lower(), mutation["text"]]
+	if mutation.has("job"):
+		words += "\n\nWhile one helps on the farm: %s." % mutation["job"]
+	farm._ask_panel.tell(mutation["title"], picture, words)
 
 
 func invade(line: Array[Zombie], rival := Rival.FIRST) -> void:
@@ -587,24 +591,28 @@ func find_work(walker: FarmZombie) -> void:
 func _has_work(type: StringName, plot: Plot) -> bool:
 	match type:
 		ZombieTypes.FARMHAND:
-			return _has_work(&"shambo", plot) or _has_work(&"corny", plot) or _has_work(&"brutus", plot)
+			return _has_work(&"shambo", plot) or _has_work(&"pip", plot) or _has_work(&"brutus", plot)
 		&"brutus":
 			return plot.state == Plot.State.EMPTY
-		&"corny":
+		&"pip":
 			return plot.state == Plot.State.PLOWED and farm.inventory.has_seed(farm._seeds.selected)
 		&"shambo":
 			return plot.state == Plot.State.READY and farm.barn != null and farm.barn.stored() < farm.barn.capacity()
-		&"cobb":
-			return _has_work(&"shambo", plot) or _has_work(&"corny", plot)
-		&"tommy":
+		&"drizzle":
 			return plot.is_growing() and not plot.is_watered
+		&"sprig":
+			return plot.is_growing() and not plot.is_tended
 	return false
 
 
 func _help(type: StringName, cell: Vector2i) -> void:
-	if type == &"tommy":
+	if type == &"drizzle":
 		farm.plots[cell].water(WATER_BOOST)
 		Sound.play("water")
+		farm._saver.save_soon()
+	elif type == &"sprig":
+		farm.plots[cell].tend(TEND_BOOST)
+		Sound.play("plant")
 		farm._saver.save_soon()
 	else:
 		farm._work(cell, false)

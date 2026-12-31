@@ -2,7 +2,7 @@ extends "res://tests/base.gd"
 func _initialize() -> void:
 	var zs := []
 	var i := 0
-	for t in ["shambo","tommy","corny","punkin","shroomy","brutus"]:
+	for t in ["shambo","drizzle","pip","farmhand","mort","brutus"]:
 		var z := Zombie.new(StringName(t)); z.wins = [0,2,3,6,14,15][i]; i += 1; zs.append(z.to_save())
 	zs[0].erase("wins")
 	await start({"farm_size": 6, "level": 8, "army": zs, "energy": 100, "wins_at": {"pete": 3}, "records": {"invasions_won": 3}})
@@ -30,7 +30,7 @@ func _initialize() -> void:
 		if n == 5: await shot("s9_pound")
 		await wait(0.6)
 		var after := 0.0; for h in inv.hands: after += h.health
-		var res := {"shambo": f.anger > 0, "tommy": after < before, "corny": after < before, "punkin": inv.zombies[0].shield > 0, "shroomy": inv.hands.any(func(h): return h.sleep > 0), "brutus": after < before}
+		var res := {"shambo": f.anger > 0, "drizzle": after < before, "pip": after < before, "farmhand": after < before, "mort": inv.hands.any(func(h): return h.sleep > 0), "brutus": after < before}
 		ok(res[String(f.zombie.type)] and f.charge == 0.0, "move %s down:%s" % [f.zombie.type, f.is_down]); inv.set_process(true); await wait(0.1)
 	inv._end(true); await wait(2.4); await shot("s9_end")
 	ok(a[0].rank() == 1 and a[1].rank() == 2, "promoted"); ok(Zombie.from_save(JSON.parse_string(JSON.stringify(a[5].to_save()))).wins == 16, "saved")

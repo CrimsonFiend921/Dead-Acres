@@ -12,7 +12,7 @@ func _initialize() -> void:
 	var screen := Rect2(Vector2.ZERO, root.get_visible_rect().size); var inside := true
 	for b in farm._icons._panel.find_children("*", "BaseButton", true, false): inside = inside and screen.encloses(b.get_global_rect())
 	ok(inside and screen.encloses(farm._icons._panel.get_global_rect()), "fits the screen: %s" % farm._icons._panel.get_global_rect())
-	await click(Vector2(200, 700)); await wait(0.3); ok(not farm._icons.is_open and farm.mode == farm.Mode.WORK, "a tap beside it closes it and does nothing else")
+	await click(Vector2(200, 600)); await wait(0.3); ok(not farm._icons.is_open and farm.mode == farm.Mode.WORK, "a tap beside it closes it and does nothing else")
 	for menu in ["Seeds", "Building", "Tools", "Zombies", "Invasion", "Closet", "Zompedia"]:
 		await open(); await tap(menu); await wait(0.4); ok(farm._menu.current == StringName(menu.to_lower()) and not farm._icons.is_open, menu)
 		if menu == "Tools": await shot("n_tools")

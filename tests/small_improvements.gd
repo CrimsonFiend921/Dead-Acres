@@ -1,7 +1,7 @@
 extends "res://tests/base.gd"
 func _initialize() -> void:
 	var zs := []
-	for t in ["brutus","tommy","corny","shambo"]: zs.append(Zombie.new(StringName(t)).to_save())
+	for t in ["brutus","drizzle","pip","shambo"]: zs.append(Zombie.new(StringName(t)).to_save())
 	zs[0].erase("name")
 	await start({"farm_size":5,"level":8,"gold":500,"barn":{"col":0,"row":0,"level":1,"crops":{"carrot":30,"corn":3}},"crops_planted":5,"army":zs,"present_day":"2099-01-01","structures":[{"id":"order_board","col":0,"row":3,"flipped":false}],
 		"plots":[{"col":3,"row":3,"state":"GROWING","crop":"corn","planted_at":Time.get_unix_time_from_system()-900,"matched":true},{"col":2,"row":3,"state":"GROWING","crop":"corn","planted_at":Time.get_unix_time_from_system()-900,"matched":true}],

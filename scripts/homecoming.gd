@@ -6,10 +6,11 @@ extends RefCounted
 ## Shorter visits elsewhere are not worth a word.
 const LEAST_SECONDS := 20 * 60.0
 ## Who does what, in the order the jobs follow from each other.
-const JOBS: Array[StringName] = [&"shambo", &"brutus", &"corny", &"tommy"]
+const JOBS: Array[StringName] = [&"shambo", &"brutus", &"pip", &"drizzle", &"sprig"]
 const NEWS: Dictionary[StringName, String] = {
 	&"shambo": "%s harvested %d crops", &"brutus": "%s plowed %d plots",
-	&"corny": "%s planted %d seeds", &"tommy": "%s watered %d crops",
+	&"pip": "%s planted %d seeds", &"drizzle": "%s watered %d crops",
+	&"sprig": "%s fed %d crops",
 }
 
 var farm: Farm
@@ -64,8 +65,7 @@ func _let_helpers_work() -> Array[Dictionary]:
 		var worker: Zombie = null
 		for zombie in farm.army.zombies:
 			if zombie.is_helping and not zombie.is_out() and (zombie.type == job
-					or zombie.type == ZombieTypes.FARMHAND and job != &"tommy" and worker == null
-					or zombie.type == &"cobb" and job in [&"shambo", &"corny"] and worker == null):
+					or zombie.type == ZombieTypes.FARMHAND and job in [&"shambo", &"brutus", &"pip"] and worker == null):
 				worker = zombie
 		if worker == null:
 			continue

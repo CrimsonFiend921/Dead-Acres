@@ -21,10 +21,10 @@ const CROPS: Dictionary[StringName, StringName] = {
 ## all other seasons it is scarce and sells for more. It never gets slower or cheaper. Brain
 ## berries are made up, so they fill the winter.
 const OF_CROP: Dictionary[StringName, StringName] = {
-	&"carrot": &"spring", &"potato": &"spring",
+	&"carrot": &"spring", &"potato": &"spring", &"artichoke": &"spring",
 	&"sunflower": &"summer", &"corn": &"summer", &"tomato": &"summer", &"chili": &"summer",
-	&"eggplant": &"summer", &"ghost_pepper": &"summer",
-	&"pumpkin": &"autumn", &"beet": &"autumn",
+	&"eggplant": &"summer", &"ghost_pepper": &"summer", &"pineapple": &"summer",
+	&"pumpkin": &"autumn", &"beet": &"autumn", &"dragon_fruit": &"autumn",
 	&"garlic": &"winter", &"brain_berry": &"winter",
 }
 ## The part of its time a crop needs when it is planted in its season.

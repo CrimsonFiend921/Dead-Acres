@@ -4,7 +4,7 @@ extends "res://tests/base.gd"
 
 func _initialize() -> void:
 	var army := []
-	for type: StringName in [&"shambo", &"tommy", &"brutus"]:
+	for type: StringName in [&"shambo", &"drizzle", &"brutus"]:
 		army.append(Zombie.new(type).to_save())
 	var save := {"farm_size": 6, "level": 5, "gold": 100, "army": army, "barn": {"col": 0, "row": 0, "crops": {}}, "present_day": "2099-01-01",
 		"plots": [{"col": 3, "row": 3, "state": "GROWING", "crop": "corn", "planted_at": 0, "grow_seconds": 60}],

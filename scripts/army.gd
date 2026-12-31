@@ -11,7 +11,7 @@ var mutated: Dictionary[StringName, int] = {}
 ## The mutations found on each type.
 var _found: Dictionary[StringName, Array] = {}
 ## Brains for so many different mutations of one type.
-const PRIZES: Dictionary[int, int] = {4: 3, 8: 5, 12: 8, 16: 20}
+const PRIZES: Dictionary[int, int] = {4: 4, 8: 8, 12: 14, 16: 16, 19: 20}
 ## How many farmhand seeds the player has bought. Each makes the next one dearer.
 var seeds := 0
 ## How many zombies the farm has room for. The barn sets it.
@@ -42,6 +42,11 @@ func has_room_for(type: StringName) -> bool:
 
 func found(type: StringName) -> Array:
 	return _found.get(type, [])
+
+
+## The same for all kinds together.
+func found_in_all() -> int:
+	return _found.values().reduce(func(sum: int, crops: Array) -> int: return sum + crops.size(), 0)
 
 
 ## How many mutations the next prize takes, or 0 after the last.
@@ -81,6 +86,12 @@ func has_helper(type: StringName) -> bool:
 		return zombie.type == type and zombie.is_helping and not zombie.is_out() and not zombie.is_away)
 
 
+## Is a zombie that this crop changed awake and helping? Some do more than the job of their kind.
+func has_crop_helper(crop: StringName) -> bool:
+	return zombies.any(func(zombie: Zombie) -> bool:
+		return zombie.mutation == crop and zombie.is_helping and not zombie.is_out() and not zombie.is_away)
+
+
 func to_save() -> Dictionary:
 	return {
 		"army": zombies.map(func(zombie: Zombie) -> Dictionary: return zombie.to_save()),
@@ -90,23 +101,31 @@ func to_save() -> Dictionary:
 
 func restore(data: Dictionary) -> void:
 	zombies.clear()
+	grown.clear()
+	_found.clear()
 	for saved: Dictionary in data.get("army", []):
 		var zombie := Zombie.from_save(saved)
 		if zombie:
 			zombies.append(zombie)
 	for id: String in data.get("grown", {}):
-		if ZombieTypes.ALL.has(id):
-			grown[StringName(id)] = int(data["grown"][id])
+		var type := Zombie.kind_now(id)
+		if not type.is_empty():
+			grown[type] = grown.get(type, 0) + int(data["grown"][id])
 	for id: String in data.get("mutated", {}):
 		if ZombieTypes.MUTATIONS.has(id):
 			mutated[StringName(id)] = int(data["mutated"][id])
 	var saved_finds: Dictionary = data.get("collection", {})
 	for id: String in saved_finds:
-		if ZombieTypes.ALL.has(id):
-			_found[StringName(id)] = saved_finds[id].filter(func(crop: String) -> bool: return ZombieTypes.MUTATIONS.has(crop)) \
-				.map(func(crop: String) -> StringName: return StringName(crop))
+		var type := Zombie.kind_now(id)
+		if type.is_empty():
+			continue
+		for crop: String in saved_finds[id]:
+			if ZombieTypes.MUTATIONS.has(crop) and StringName(crop) not in found(type):
+				_found[type] = found(type) + [StringName(crop)]
 	# Those who rose before there was a collection count too.
 	for zombie in zombies:
 		collect(zombie)
+		if not zombie.mutation.is_empty() and not mutated.has(zombie.mutation):
+			mutated[zombie.mutation] = 1
 	seeds = maxi(0, int(data.get("farmhand_seeds", 0)))
 	changed.emit()
