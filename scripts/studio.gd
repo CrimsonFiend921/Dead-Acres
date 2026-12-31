@@ -1,8 +1,8 @@
 class_name Studio
 extends Control
 ## The clip of Crimson Games, once each time the game opens, between Godot's own
-## screen and the title screen. A tap skips it. If it can't play, the title screen
-## comes right away.
+## screen and the title screen. Nothing the player touches skips it. If it can't play,
+## the title screen comes right away.
 ##
 ## There are two clips in assets/studio/, for a phone held upright and on its side.
 ## Turning the phone goes on with the other one.
@@ -81,12 +81,6 @@ func _process(delta: float) -> void:
 	if _has_ended or _elapsed > LONGEST:
 		leave()
 	_fit_to_screen()
-
-
-func _input(event: InputEvent) -> void:
-	if event.is_pressed() and (event is InputEventScreenTouch or event is InputEventMouseButton or event is InputEventKey):
-		get_viewport().set_input_as_handled()
-		leave()
 
 
 ## The phone was turned: goes on with the other clip from the same moment.
