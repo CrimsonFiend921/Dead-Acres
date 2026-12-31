@@ -49,6 +49,8 @@ func _check() -> void:
 			farm._guide.suggest(&"side_by_side")
 	if farm.records.count(&"zombies_grown") >= 2:
 		farm._guide.suggest(&"kinds")
+	if farm._guide.is_done and farm.barn and farm.barn_level == 0 and farm.inventory.gold >= Barn.LEVELS[1]["price"]:
+		farm._guide.suggest(&"bigger_barn")
 	var next := Land.after(farm.farm_size)
 	if next > 0 and Land.level_of(next) <= farm.experience.level and not farm._builder.has_room():
 		farm._guide.suggest(&"land")
@@ -214,13 +216,22 @@ func load_save() -> void:
 	for id: String in data.get("tips_seen", []):
 		farm._guide.mark_seen(StringName(id))
 	for id: String in data.get("tips_waiting", []):
-		if Guide.TIPS.has(StringName(id)):
+		if Guide.knows(StringName(id)):
 			farm._guide.suggest(StringName(id))
 	if farm.inventory.amount(Prices.DOG) > 0:
 		farm._bring_dog()
 		farm.dog.restore(data)
 	if farm.inventory.amount(Pets.CAT) > 0:
 		farm._bring_cat()
+	# Whoever had a pet before there were houses gets its house as a gift.
+	for house in Pets.HOUSES:
+		if farm.inventory.amount(Pets.HOUSES[house]) > 0 and farm.inventory.amount(house) == 0 and not farm._has(house):
+			farm.inventory.add(house)
+			farm._guide.suggest(&"pet_houses")
+	farm.dress_houses()
+	_give_crop_hats()
+	if Pets.KINDS.any(func(kind: StringName) -> bool: return farm.inventory.amount(kind) > 0):
+		farm._guide.suggest(&"pet_training")
 	farm._hint.text = "Welcome back to your farm!" if farm.barn or NewFarm.moons(farm.records) == 0 else "A new farm under a harvest moon! Place your barn first."
 
 
@@ -240,3 +251,13 @@ func _restore_plot(plot: Plot, saved: Dictionary) -> void:
 			plot.is_golden = saved.get("golden", false)
 	plot.soil = clampi(int(saved.get("soil", Soil.PLAIN)), Soil.PLAIN, Soil.TOP)
 	plot.set_state(state, crop_id)
+
+
+## Whoever planted crops before their hats could be won gets them now.
+func _give_crop_hats() -> void:
+	for crop: StringName in Farm.CROPS:
+		var hat := Outfit.crop_hat(crop)
+		if not farm.outfit.owns(hat) and (farm.records.crop_count(crop) > 0
+				or farm.plots.values().any(func(plot: Plot) -> bool: return plot.crop_id == crop)):
+			farm.outfit.add(hat)
+			farm._guide.suggest(&"crop_hats")

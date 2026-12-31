@@ -142,6 +142,8 @@ var crop_of_day := CropOfDay.new()
 var dog: Dog
 var cat: FarmPet
 var pets := Pets.new()
+## The building that the last level opened, until the player looks into the shop.
+var _new_in_shop: StringName = &""
 var plots: Dictionary[Vector2i, Plot] = {}
 var barn: Barn
 var barn_cells := Rect2i()
@@ -388,7 +390,7 @@ func _ready() -> void:
 	_pets_panel.train_pressed.connect(_train_pet)
 	_pets_panel.shop_pressed.connect(func(kind: StringName) -> void:
 		if _has(BuildPicker.SHOP):
-			_open_shop(kind)
+			_open_shop(Pets.house_of(kind))
 		else:
 			_hint.text = "Place your shop first. It waits under Building.")
 	_pets_panel.collar_pressed.connect(_show_collar)
@@ -397,6 +399,7 @@ func _ready() -> void:
 	_store.collar_bought.connect(_buy_collar)
 	pets.changed.connect(func() -> void:
 		_show_pets()
+		dress_houses()
 		_saver.save_soon())
 	_closet.pressed.connect(_dress)
 	outfit.changed.connect(_show_outfit)
@@ -650,6 +653,7 @@ func _toggle_menu(menu: StringName) -> void:
 		_menu.close()
 		return
 	_open_grave = null
+	_zombies.beside = ""
 	_wants_seed = Ground.NO_CELL
 	_show_inventory()
 	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty(), plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()), _ripe_cells().size(), _bare_cells().size(),
@@ -909,7 +913,7 @@ func _follow_daylight() -> void:
 		_guide.suggest(Errands.ID)
 	if Rival.is_open(&"brack", records):
 		_guide.suggest(&"shields")
-	if dog and Rival.is_open(Rival.FIRST, records) and army.zombies.size() >= InvasionPicker.FEWEST:
+	if (dog or cat) and Rival.is_open(Rival.FIRST, records) and army.zombies.size() >= InvasionPicker.FEWEST:
 		_guide.suggest(&"pet_fights")
 	if not Costumes.drawn().is_empty() and experience.level >= 5:
 		_guide.suggest(&"costumes")
@@ -1071,15 +1075,7 @@ func _buy(id: StringName) -> void:
 	if not inventory.buy(id, _shop.packs_of(id)):
 		return
 	Sound.play("coin")
-	if id == Prices.DOG:
-		_bring_dog()
-		pets.join(Pets.DOG)
-		_menu.say("Good boy! Watch where it barks.")
-	elif id == Pets.CAT:
-		_bring_cat()
-		pets.join(Pets.CAT)
-		_menu.say("Meow! It comes along to your next invasion.")
-	elif id == CropCare.ZOMB_GRO:
+	if id == CropCare.ZOMB_GRO:
 		_menu.say("%d bags of Zomb-Gro! Tap a growing crop." % inventory.amount(id))
 	elif CROPS.has(id):
 		_menu.say("You have %d %s seeds!" % [inventory.amount(id), CROPS[id].to_lower()])
@@ -1272,7 +1268,7 @@ func _use_code(code: String) -> void:
 		if inventory.amount(about["kind"]) > 0:
 			_settings_panel.answer_code("%s is yours! Look in the Closet, under Pets." % about["title"])
 		else:
-			_settings_panel.answer_code("%s is yours! Get a pet in the shop first, then look in the Closet." % about["title"])
+			_settings_panel.answer_code("%s is yours! Get a house for a pet in the shop first, then look in the Closet." % about["title"])
 	if reward.has("max_level") and experience.level < Experience.MAX_LEVEL:
 		# Everything from so many levels wouldn't fit on the screen.
 		_celebrated_level = Experience.MAX_LEVEL - 1
@@ -1292,12 +1288,19 @@ func _celebrate_level() -> void:
 	Sound.play("level_up", 0.0)
 	_order_panel.hide()
 	_level_panel.open(experience.level, unlocked)
-	_guide.tell_unlocked(unlocked)
+	# An upgrade is only news to those who have the building.
+	_guide.tell_unlocked(unlocked.filter(func(id: StringName) -> bool: return not Upgrades.is_one(id) or _has(News.leads_to(id))))
+	for id in unlocked:
+		if News.is_building(id):
+			_new_in_shop = id
+			break
 	_throw_confetti()
 
 
 func _dress(id: StringName) -> void:
 	if not outfit.owns(id):
+		if Outfit.CLOTHES.get(id, {}).has("crop"):
+			return
 		var about: Dictionary = Costumes.ALL[id] if Costumes.ALL.has(id) else Outfit.CLOTHES[id]
 		# The Buy button stays grey without enough of it.
 		if about.has("gold") and not inventory.spend(about["gold"]) or about.has("brains") and not inventory.spend_brains(about["brains"]):
@@ -1307,6 +1310,18 @@ func _dress(id: StringName) -> void:
 	_menu.say("Looking good!")
 	outfit.wear(id)
 	_saver.save_soon()
+
+
+## The first time a crop is planted, the farmer wins its hat.
+func _win_hat(crop_id: StringName, at: Vector2) -> void:
+	var hat := Outfit.crop_hat(crop_id)
+	if outfit.owns(hat):
+		return
+	outfit.add(hat)
+	_show_outfit()
+	_hint.text += "\nYou won the %s! It's in your Closet." % Outfit.CLOTHES[hat]["title"].to_lower()
+	_float("New hat!", at)
+	_guide.suggest(&"crop_hats")
 
 
 ## Puts the next hat from the Closet on a zombie, and after the last one none.
@@ -1616,9 +1631,46 @@ func _hides_crop(figure: Node2D) -> bool:
 	return false
 
 
+## The house is on the farm. If the animal was there before, it only gets its house.
+func _move_in(kind: StringName) -> void:
+	if inventory.amount(kind) > 0:
+		return
+	inventory.add(kind)
+	var house := pets_home(kind)
+	if kind == Pets.DOG:
+		_bring_dog()
+		_hint.text = "A dog moved in! Look where it barks, and tap there to dig."
+	else:
+		_bring_cat()
+		_hint.text = "A cat moved in! It comes along to your next invasion."
+	pets.join(kind)
+	_guide.suggest(&"pet_training")
+	var pet: FarmPet = dog if kind == Pets.DOG else cat
+	if pet and house.is_finite():
+		pet.position = house
+	_saver.save_soon()
+
+
+## The houses of the pets look as their training says.
+func dress_houses() -> void:
+	for structure: Structure in structures.values():
+		if Pets.HOUSES.has(structure.id):
+			structure.level = pets.house_look(Pets.HOUSES[structure.id])
+
+
+## In front of the door of the animal's house, or Vector2.INF without one.
+func pets_home(kind: StringName) -> Vector2:
+	var id := Pets.house_of(kind)
+	for structure: Structure in structures.values():
+		if structure.id == id:
+			return _paths.free_near(structure.position + FarmMap.TILE * Vector2(0.5 if structure.flipped else -0.5, 0.5))
+	return Vector2.INF
+
+
 func _bring_dog() -> void:
 	dog = Dog.new(_paths, _find_buried_cell)
 	dog.position = _random_spot()
+	dog.find_home = pets_home.bind(Pets.DOG)
 	_plots.add_child(dog)
 	dog.wear(pets.looks[Pets.DOG])
 	Sound.play("bark")
@@ -1629,6 +1681,7 @@ func _bring_cat() -> void:
 		return
 	cat = FarmPet.new(Pets.CAT, _paths)
 	cat.position = _random_spot()
+	cat.find_home = pets_home.bind(Pets.CAT)
 	_plots.add_child(cat)
 	cat.wear(pets.looks[Pets.CAT])
 	Sound.play("meow")
@@ -1659,8 +1712,16 @@ func _train_pet(kind: StringName) -> void:
 	var price := pets.training_price(kind)
 	if price == 0 or inventory.amount(kind) == 0 or not inventory.spend(price):
 		return
+	var look := pets.house_look(kind)
 	pets.train(kind)
+	_guide.mark_seen(&"pet_training")
 	Sound.play("level_up")
+	if pets.house_look(kind) > look:
+		for structure: Structure in structures.values():
+			if structure.id == Pets.house_of(kind):
+				structure.wobble()
+				_hint.text = "Well trained! Its house looks better now."
+				_throw_confetti()
 
 
 ## Puts on a look the player owns, or buys it first.
@@ -1951,6 +2012,14 @@ func _visit(structure: Structure) -> void:
 	if structure.id == BuildPicker.SHOP:
 		structure.wobble()
 		_toggle_menu(&"shop")
+		# The first look into the shop after a new level starts at what is new.
+		if not _new_in_shop.is_empty() and _menu.current == &"shop":
+			_shop.show_item(_new_in_shop)
+			_new_in_shop = &""
+		return
+	if Pets.HOUSES.has(structure.id):
+		structure.wobble()
+		_open_pets()
 		return
 	if structure is Grave:
 		_keeper.visit_grave(structure)
@@ -2067,6 +2136,7 @@ func _grow_inside(crop_id: StringName) -> void:
 	Sound.play("plant")
 	_send_farmer(_open_greenhouse.cells.position + Vector2i(0, 1), &"plant")
 	_hint.text = "%s planted! Ready in %s." % [CROPS[crop_id], PlotSign.brief_time(_open_greenhouse.seconds_left())]
+	_win_hat(crop_id, _open_greenhouse.position)
 	_saver.save_soon()
 
 
@@ -2262,6 +2332,7 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 			_hint.text = "%s planted!" % CROPS[plot.crop_id]
 			_match_neighbors(cell)
 			_use_seed(plot.crop_id)
+			_win_hat(plot.crop_id, plot.position)
 			crops_planted += 1
 			plot.is_golden = randf() < golden_chance * Soil.GOLDEN_TIMES[plot.soil] * (WISP_LUCK if army.has_helper(&"wisp") else 1.0)
 		Plot.State.PLANTED, Plot.State.GROWING:

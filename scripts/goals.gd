@@ -22,7 +22,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"zombies": {"text": "Grow %d zombies", "record": &"zombies_grown", "from": &"grave",
 		"steps": [[3, 50, 0], [10, 150, 1], [30, 400, 2], [100, 1200, 5], [250, 15000, 10]]},
 	&"mutants": {"text": "Grow %d mutated zombies", "record": &"mutants_grown", "from": &"grave",
-		"steps": [[1, 50, 1], [5, 200, 1], [20, 600, 3]]},
+		"steps": [[1, 50, 1], [3, 200, 1], [10, 600, 3]]},
 	&"invasions": {"text": "Win %d invasions", "record": &"invasions_won", "from": &"grave",
 		"steps": [[1, 50, 0], [10, 250, 2], [30, 700, 3], [100, 2000, 8], [300, 15000, 12], [800, 50000, 20]]},
 	&"bosses": {"text": "Beat %d bosses", "record": &"bosses_beaten", "from": &"grave",

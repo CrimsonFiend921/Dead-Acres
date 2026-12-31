@@ -16,7 +16,7 @@ const SHOP := &"shop"
 ## These cost nothing, and a farm has only one barn and one shop.
 const FREE: Array[StringName] = [PLOT, FIELD, BARN, SHOP]
 const TABS: Dictionary[String, Array] = {
-	"Farm": [PLOT, FIELD, BARN, SHOP, &"grave", &"silo", &"well", &"order_board", &"kitchen", &"greenhouse", &"wheelbarrow", &"windmill", &"zombie_hotel"],
+	"Farm": [PLOT, FIELD, BARN, SHOP, &"grave", &"silo", &"well", &"order_board", &"dog_house", &"cat_house", &"kitchen", &"greenhouse", &"wheelbarrow", &"windmill", &"zombie_hotel"],
 	"Fences": [&"fence", &"gate", &"corner", &"corner_back", &"corner_side", SentryFence.ID],
 	"Plants": [&"flowers", &"bush", &"oak_tree", &"dead_tree", &"topiary"],
 	"Decor": [&"farmhouse", &"scarecrow", &"hay_bale", &"sign", &"rock",
@@ -65,6 +65,9 @@ func refresh(inventory: Inventory, level: int, has_room: bool, has_barn: bool, h
 		elif inventory.amount(id) > 0:
 			card.set_note("You have %d" % inventory.amount(id))
 			card.set_enabled(has_room)
+		elif Pets.HOUSES.has(id) and inventory.amount(Pets.HOUSES[id]) > 0:
+			card.set_note("Built")
+			card.set_enabled(false)
 		elif Unlocks.level_of(id) > level:
 			card.set_locked(Unlocks.level_of(id))
 		else:

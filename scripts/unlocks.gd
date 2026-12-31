@@ -41,8 +41,8 @@ const LEVELS: Dictionary[StringName, int] = {
 	&"silo": 6,
 	&"zomb_gro": 6,
 	&"dead_tree": 6,
-	&"dog": 6,
-	&"cat": 6,
+	&"dog_house": 6,
+	&"cat_house": 6,
 	&"potato": 8,
 	&"kitchen": 8,
 	&"farmhouse": 10,
@@ -96,7 +96,7 @@ const LEVELS: Dictionary[StringName, int] = {
 
 
 ## New since then, so nobody had them.
-const SINCE: Array[StringName] = [&"cat", &"sprig", &"rooty", &"cobb", &"beamer", &"wisp", &"zombie_hotel", &"brain_berry", &"beet", &"ghost_pepper",
+const SINCE: Array[StringName] = [&"cat_house", &"sprig", &"rooty", &"cobb", &"beamer", &"wisp", &"zombie_hotel", &"brain_berry", &"beet", &"ghost_pepper",
 	&"errands", &"brack", &"rich_soil", &"golden_soil", &"boots", &"gloves", &"rake", &"tank", &"soft_graves",
 	&"land_12", &"land_14", &"land_16", &"land_18", &"land_20", &"land_22",
 	&"land_24", &"land_26", &"land_28", &"land_30", &"land_32",
@@ -138,4 +138,4 @@ static func listed_at(level: int) -> Array[StringName]:
 
 
 static func _is_there(id: StringName) -> bool:
-	return Seasons.sells(id) and (id not in Pets.KINDS or Pets.is_ready(id))
+	return Seasons.sells(id) and (not Pets.HOUSES.has(id) or Pets.is_ready(Pets.HOUSES[id]))

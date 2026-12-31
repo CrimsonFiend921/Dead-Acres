@@ -69,7 +69,7 @@ func wear(outfit: Outfit) -> void:
 
 
 ## Sets a hat on a head: `front` over the head, and `back` behind it. `about` is an
-## entry of Outfit.CLOTHES or ZombieTypes.CROP_HATS. `at` is the
+## entry of Outfit.CLOTHES. `at` is the
 ## top of the head, `size` its width next to a person's and `tilt` how far it is turned, in degrees.
 static func set_hat(front: Sprite2D, back: Sprite2D, about: Dictionary, at: Vector2, size: float, tilt := 0.0) -> void:
 	front.visible = about.has("art")

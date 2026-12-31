@@ -17,6 +17,7 @@ var _brains := HBoxContainer.new()
 var _brain_text := HudStyle.label("", 38)
 var _coin := HudStyle.picture(HudStyle.COIN, Vector2(56, 56))
 var _gold_text := HudStyle.label("", 38)
+var _where := HudStyle.paragraph("Your shop has the new seeds, buildings and decorations.", 32, 700.0)
 var _next := HudStyle.paragraph("", 32, 700.0)
 
 
@@ -44,6 +45,7 @@ func _init() -> void:
 	_grid.add_theme_constant_override("h_separation", 30)
 	_grid.add_theme_constant_override("v_separation", 20)
 	rows.add_child(_grid)
+	rows.add_child(_where)
 	rows.add_child(_next)
 
 
@@ -59,10 +61,6 @@ static func name_of(id: StringName) -> String:
 	if Knacks.ALL.has(id):
 		return Knacks.ALL[id]["title"]
 	match id:
-		Prices.DOG:
-			return "Farm dog"
-		Pets.CAT:
-			return "Cat"
 		ToolPicker.HARVEST_ALL:
 			return ToolPicker.HARVEST_TITLE
 		ToolPicker.PLANT_ALL:
@@ -94,10 +92,6 @@ static func picture_of(id: StringName) -> Texture2D:
 	if Knacks.ALL.has(id):
 		return Knacks.PICTURES[id]
 	match id:
-		Prices.DOG:
-			return Pets.portrait(&"dog")
-		Pets.CAT:
-			return Pets.portrait(&"tabby")
 		ToolPicker.HARVEST_ALL:
 			return ToolPicker.HARVEST_PICTURE
 		ToolPicker.PLANT_ALL:
@@ -149,6 +143,8 @@ func open(level: int, unlocked: Array[StringName]) -> void:
 	var next_level := Experience.next_reward(level)
 	var next := Unlocks.at_level(next_level)
 	var next_perk := Perks.at_level(next_level)
+	# The hand can't point into this window, so it says where everything new is.
+	_where.visible = unlocked.any(func(id: StringName) -> bool: return Prices.STRUCTURES.has(id) or Farm.CROPS.has(id) and id != &"brain_berry")
 	_next.visible = not next.is_empty() or not next_perk.is_empty()
 	if not next_perk.is_empty():
 		_next.text = "Next, at level %d: %s" % [next_level, Perks.TEXTS[next_perk]]

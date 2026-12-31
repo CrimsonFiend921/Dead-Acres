@@ -15,6 +15,10 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"kitchen": {"title": "Kitchen", "art": "buildings/kitchen.png", "scale": Vector2(0.5, 0.5), "base": 62.0},
 	&"greenhouse": {"title": "Greenhouse", "art": "buildings/greenhouse.png", "span": Vector2i(2, 2), "scale": Vector2(0.6141, 0.6141), "base": 131.0},
 	&"grave": {"title": "Grave", "art": "terrain/grave_plot_fresh.png", "scale": Vector2(0.4596, 0.4596), "base": 78.0},
+	&"dog_house": {"title": "Dog house", "art": "buildings/dog_house.png", "scale": Vector2(0.472, 0.472), "base": 53.0,
+		"looks": [[0.44, 62.0], [0.543, 72.0]]},
+	&"cat_house": {"title": "Cat house", "art": "buildings/cat_house.png", "scale": Vector2(0.48, 0.48), "base": 53.0,
+		"looks": [[0.404, 57.0], [0.526, 73.0]]},
 	&"order_board": {"title": "Order board", "art": "buildings/order_board.png", "scale": Vector2(0.5263, 0.5263), "base": 65.0},
 	&"sentry_fence": {"title": "Sentry fence", "art": "buildings/sentry_fence.png", "span": Vector2i(2, 2), "scale": Vector2(0.7076, 0.7076), "base": 140.0},
 	&"zombie_hotel": {"title": "Zombie hotel", "art": "buildings/zombie_hotel.png", "span": Vector2i(3, 3), "scale": Vector2(0.8829, 0.8829), "base": 149.0},
@@ -102,6 +106,8 @@ const USES: Dictionary[StringName, String] = {
 	&"shop": "It sells seeds, buildings, decorations and land.",
 	&"grave": "Bury a corpse in it, and a zombie for your army rises from it.",
 	&"order_board": "Neighbors order crops here and pay half as much again as the barn does.",
+	&"dog_house": "A dog moves in. It finds 3 treasures a day, and bites guards in invasions.",
+	&"cat_house": "A cat moves in. It hisses at guards in invasions, so that they hit weaker.",
 	&"kitchen": "It cooks crops into dishes that sell for about twice as much.",
 	&"greenhouse": "It grows 5 crops of any season at once, all year long, in 30 minutes.",
 	&"fence": "Nobody walks through it, so it keeps your zombies in or out.",
@@ -115,13 +121,13 @@ const ONLY_PRETTY := "Only a decoration. It makes your farm look nice."
 const ONLY_LIGHT := "Only a decoration. It shines at night."
 
 ## Buildings that do something when they are tapped.
-const TAPPABLE: Array[StringName] = [&"shop", &"grave", &"order_board", &"kitchen", &"greenhouse", &"sentry_fence"]
+const TAPPABLE: Array[StringName] = [&"shop", &"grave", &"order_board", &"kitchen", &"greenhouse", &"sentry_fence", &"dog_house", &"cat_house"]
 
 var id: StringName
-## How often it was upgraded, see Upgrades.
+## How often it was upgraded, see Upgrades. For the house of a pet, see Pets.house_look().
 var level := 0:
 	set(value):
-		level = clampi(value, 0, Upgrades.TOP if Upgrades.ALL.has(id) else 0)
+		level = clampi(value, 0, Upgrades.TOP if Upgrades.ALL.has(id) or Pets.HOUSES.has(id) else 0)
 		queue_redraw()
 ## Only for gates.
 var is_open := false:
@@ -179,7 +185,7 @@ static func span(structure_id: StringName) -> Vector2i:
 
 ## What it does at its level, for a tap on it.
 func job() -> String:
-	return Upgrades.text(id, level) if level > 0 else JOBS.get(id, "Tap the pencil under the Store to edit it.")
+	return Upgrades.text(id, level) if level > 0 and Upgrades.ALL.has(id) else JOBS.get(id, "Tap the pencil under the Store to edit it.")
 
 
 static func grown(structure_id: StringName) -> float:
@@ -187,11 +193,17 @@ static func grown(structure_id: StringName) -> float:
 
 
 ## A negative width mirrors the sprite in place. An upgraded building is as wide as
-## the first one, however large its picture is.
+## the first one, however large its picture is, unless it has "looks" with a scale and a
+## base of their own.
 static func sprite_rect(structure_id: StringName, is_flipped: bool, at_level := 0) -> Rect2:
 	var art := texture(structure_id, at_level).get_size()
 	var size: Vector2 = art * (texture(structure_id).get_width() / art.x) * CATALOG[structure_id]["scale"] * grown(structure_id)
-	var corner := Vector2(-size.x / 2.0, CATALOG[structure_id]["base"] - size.y)
+	var base: float = CATALOG[structure_id]["base"]
+	if at_level > 0 and CATALOG[structure_id].has("looks"):
+		var look: Array = CATALOG[structure_id]["looks"][at_level - 1]
+		size = art * look[0]
+		base = look[1]
+	var corner := Vector2(-size.x / 2.0, base - size.y)
 	return Rect2(corner, size * Vector2(-1 if is_flipped else 1, 1))
 
 

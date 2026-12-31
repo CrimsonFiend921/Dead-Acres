@@ -11,6 +11,8 @@ const ZOMBIE_LEFT := -34.0
 ## What lies in the grave, or empty.
 var type: StringName = &""
 var mutation: StringName = &""
+## Whether a crop grew beside it when the corpse was buried.
+var had_crop := false
 var buried_at := 0.0
 var rises_at := 0.0
 
@@ -74,6 +76,7 @@ func raise() -> Zombie:
 	zombie.nature = Natures.pick()
 	type = &""
 	mutation = &""
+	had_crop = false
 	_pose = ""
 	_sign.hide()
 	_pop(preload("res://assets/sprites/effects/rise_poof.png"))
@@ -83,7 +86,7 @@ func raise() -> Zombie:
 
 
 func to_save() -> Dictionary:
-	return {"zombie": type, "mutation": mutation, "buried_at": buried_at, "rises_at": rises_at}
+	return {"zombie": type, "mutation": mutation, "had_crop": had_crop, "buried_at": buried_at, "rises_at": rises_at}
 
 
 func restore(saved: Dictionary) -> void:
@@ -91,6 +94,7 @@ func restore(saved: Dictionary) -> void:
 		return
 	type = StringName(saved["zombie"])
 	mutation = Zombie.known(saved["mutation"])
+	had_crop = saved.get("had_crop", false)
 	# A clock that was set back must not keep a zombie down for days.
 	var now := Time.get_unix_time_from_system()
 	buried_at = minf(saved["buried_at"], now)

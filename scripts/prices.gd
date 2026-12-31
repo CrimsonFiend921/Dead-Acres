@@ -82,6 +82,8 @@ const STRUCTURES: Dictionary[StringName, int] = {
 	&"wheelbarrow": 4000,
 	&"sentry_fence": 5000,
 	&"windmill": 12000,
+	&"dog_house": 300,
+	&"cat_house": 300,
 	&"zombie_hotel": 1500000,
 	&"topiary": 3000,
 	&"golden_shambo": 50000,
@@ -95,8 +97,8 @@ static var special: StringName = &""
 ## Used up on the farm, and sold in packs like seeds.
 const SUPPLIES: Dictionary[StringName, int] = {&"zomb_gro": 75}
 const DOG := &"dog"
-## Animals live on the farm as soon as they are bought, one of each kind.
-const PETS: Dictionary[StringName, int] = {DOG: 300, Pets.CAT: 300}
+## Animals move in with their house, one of each kind. See Pets.HOUSES.
+const PETS: Array[StringName] = [DOG, Pets.CAT]
 
 
 ## What one stored crop sells for right now.
@@ -111,8 +113,6 @@ static func in_season(id: StringName) -> int:
 
 ## What one purchase in the shop costs.
 static func in_store(id: StringName) -> int:
-	if PETS.has(id):
-		return PETS[id]
 	if SUPPLIES.has(id):
 		return SUPPLIES[id]
 	return roundi(SEED_PACKS[id] * FarmRules.effect("seeds")) if SEED_PACKS.has(id) else STRUCTURES[id]

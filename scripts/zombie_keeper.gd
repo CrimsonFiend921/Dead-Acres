@@ -22,6 +22,8 @@ func visit_grave(grave: Grave) -> void:
 		farm._toggle_menu(&"zombies")
 		farm._zombies.show_tab(ZombiePicker.GRAVES)
 		farm._open_grave = grave
+		farm._zombies.has_crop_beside = not _crops_beside(grave.cells.position).is_empty()
+		farm._zombies.beside = _explain_change(grave)
 		farm._menu.say("Who goes in this grave?")
 	elif grave.is_ready():
 		_raise(grave)
@@ -64,23 +66,48 @@ func bury(type: StringName) -> void:
 	if farm.event.is_on(WeeklyEvents.MOON):
 		seconds *= WeeklyEvents.GRAVE_TIME
 	Sound.play("plow")
-	grave.bury(type, _find_mutation(grave.cells.position), seconds)
+	var crops := _crops_beside(grave.cells.position)
+	grave.bury(type, _find_mutation(crops, not crops.is_empty() and farm._lessons.walks.learns_with(grave)), seconds)
+	grave.had_crop = not crops.is_empty()
 	farm._open_grave = null
 	farm._menu.close()
 	farm._send_farmer(grave.cells.position, &"dig")
 	farm._hint.text = "%s rises in %s." % [ZombieTypes.title(type), PlotSign.brief_time(grave.seconds_left())]
 	if Daylight.is_night():
 		farm._hint.text += " Graves work faster at night!"
+	if grave.had_crop:
+		farm._hint.text += "\nWith some luck, the crop beside it changes the zombie."
 	farm._saver.save_soon()
 
 
-## A crop growing beside a grave may change the zombie in it.
-func _find_mutation(cell: Vector2i) -> StringName:
+func _crops_beside(cell: Vector2i) -> Array[StringName]:
 	var crops: Array[StringName] = []
 	for near in Neighbors.beside(cell):
 		if farm.plots.has(near) and not farm.plots[near].crop_id.is_empty():
 			crops.append(farm.plots[near].crop_id)
-	if crops.is_empty() or randf() >= ZombieTypes.MUTATION_CHANCE:
+	return crops
+
+
+## What the crops beside this grave can do to the next zombie, for the menu. What a change
+## does stays a surprise until the player has grown one.
+func _explain_change(grave: Grave) -> String:
+	var crops := _crops_beside(grave.cells.position)
+	if crops.is_empty():
+		return "Plant a crop right beside this grave first, and it can change your zombie."
+	if farm._lessons.walks.current == WalkThroughs.CHANGING:
+		return "This time, the crop beside this grave changes your zombie for sure."
+	if crops.any(func(crop: StringName) -> bool: return crop != crops[0]):
+		return "One of the crops beside this grave can change your zombie: a 1 in 5 chance."
+	var title: String = Farm.CROPS[crops[0]].to_lower()
+	if farm.army.mutated.get(crops[0], 0) == 0:
+		return "The %s beside this grave can change your zombie: a 1 in 5 chance." % title
+	return "The %s beside this grave has a 1 in 5 chance to change your zombie: %s." % [title, ZombieTypes.MUTATIONS[crops[0]]["text"]]
+
+
+## A crop growing beside a grave may change the zombie in it.
+## The first one, which the tutorial leads to, always works.
+func _find_mutation(crops: Array[StringName], is_lesson := false) -> StringName:
+	if crops.is_empty() or not is_lesson and randf() >= ZombieTypes.MUTATION_CHANCE:
 		return &""
 	return crops.pick_random()
 
@@ -91,6 +118,7 @@ func _raise(grave: Grave) -> void:
 		farm._guide.suggest(&"full_farm")
 		grave.wobble()
 		return
+	var had_crop := grave.had_crop
 	var zombie := grave.raise()
 	Sound.play("rise")
 	var is_first := farm.army.add(zombie)
@@ -105,6 +133,8 @@ func _raise(grave: Grave) -> void:
 	farm.inventory.add_brains(prize)
 	var xp := farm._boosted_xp(ZombieTypes.ALL[zombie.type]["xp"])
 	farm._hint.text = "%s joined your army! +%d XP\n%s" % [zombie.title(), xp, Natures.text(zombie.nature)]
+	if had_crop and zombie.mutation.is_empty():
+		farm._hint.text += "\nThe crop beside the grave didn't change it this time. Try again!"
 	if is_find:
 		farm._hint.text += "\nNew in your collection: %d of %d" % [size + 1, ZombieTypes.MUTATIONS.size()]
 		farm._guide.suggest(&"collection")
@@ -220,7 +250,7 @@ func describe_mutation(crop_id: StringName) -> void:
 	var mutation := ZombieTypes.MUTATIONS[crop_id]
 	var picture := Sprites.crop(crop_id)
 	if farm.army.mutated.get(crop_id, 0) == 0:
-		farm._ask_panel.tell("???", picture, "What if something grew right beside a grave?")
+		farm._ask_panel.tell("???", picture, "You haven't grown this one yet. Plant a crop right beside a grave, and bury someone while it still stands there. Every crop makes another change.")
 		farm._ask_panel.hide_picture()
 		return
 	farm._ask_panel.tell(mutation["title"], picture, "Zombies buried beside a %s can turn out like this: %s." % [

@@ -2,14 +2,19 @@ class_name Pets
 extends RefCounted
 ## The dog and the cat: what they do in a battle, how well they are trained, and how
 ## they look. One of them goes along, or both with the double collar. The shop on the
-## farm sells them, see Prices.PETS. How they look changes nothing else, except for
-## Jay, who sometimes finds a brain.
+## farm sells a house for each of them, and they move in when it is placed. Training makes the
+## house prettier too. How they look changes nothing else, except for Jay, who sometimes
+## finds a brain.
 
 signal changed
 
 const DOG := &"dog"
 const CAT := &"cat"
 const KINDS: Array[StringName] = [DOG, CAT]
+## Who moves into which house.
+const HOUSES: Dictionary[StringName, StringName] = {&"dog_house": DOG, &"cat_house": CAT}
+## Training levels at which the house of the animal gets a better look by itself.
+const HOUSE_LEVELS: Array[int] = [5, 10]
 const COLLAR := &"double_collar"
 const COLLAR_TITLE := "Double collar"
 const COLLAR_TEXT := "Take your dog and your cat along to the same invasion."
@@ -82,6 +87,30 @@ static func is_ready(kind: StringName) -> bool:
 
 static func ready_kinds() -> Array[StringName]:
 	return KINDS.filter(is_ready)
+
+
+static func house_of(kind: StringName) -> StringName:
+	return HOUSES.find_key(kind)
+
+
+## Which look the house of this animal has now: 0 for the first. A look counts once it is drawn.
+func house_look(kind: StringName) -> int:
+	var look := HOUSE_LEVELS.filter(func(from: int) -> bool: return from <= levels[kind]).size()
+	while look > 0 and not _has_house_look(kind, look):
+		look -= 1
+	return look
+
+
+## The training level that brings the next look of its house, or 0.
+func next_house_level(kind: StringName) -> int:
+	for index in HOUSE_LEVELS.size():
+		if HOUSE_LEVELS[index] > levels[kind] and _has_house_look(kind, index + 1):
+			return HOUSE_LEVELS[index]
+	return 0
+
+
+static func _has_house_look(kind: StringName, look: int) -> bool:
+	return ResourceLoader.exists("res://assets/sprites/buildings/%s_%d.png" % [house_of(kind), look + 1])
 
 
 static func first_look(kind: StringName) -> StringName:

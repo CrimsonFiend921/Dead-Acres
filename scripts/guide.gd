@@ -15,7 +15,7 @@ const REFRESH_SECONDS := 0.15
 const TOUR_DROP := 150.0
 
 ## Tips that nothing in particular leads to, so everything else goes first.
-const CAN_WAIT: Array[StringName] = [&"forest", &"side_by_side", &"kinds"]
+const CAN_WAIT: Array[StringName] = [&"forest", &"side_by_side", &"kinds", &"pet_training", &"crop_hats"]
 ## Shown the first time, by menu, dialog or event. The last lessons take place in
 ## the invasion itself, see Invasion.
 const TIPS: Dictionary[StringName, String] = {
@@ -32,10 +32,10 @@ const TIPS: Dictionary[StringName, String] = {
 	&"mixed_harvest": "Harvest many different crops in one day! Each one adds 3% gold to all harvests until midnight, up to 30%.",
 	&"shortcuts": "New in the Store: buttons for your farm that harvest, plant or water everything with one tap. They cost many brains, but only once.",
 	&"upgrade": "Spend gold here to make your farm better for good: more land, richer soil, a quicker farmer, better buildings and more energy.",
-	&"knacks": "New: your farmer and your zombies can get better for good. Look under Upgrade in the menu!",
+	&"knacks": "New: your farmer and your zombies can get better for good. Good boots let your farmer walk 20% faster, for 500 gold. Tap Upgrade in the menu, then Farmer.",
 	&"shop_building": "New: your shop is a building now! It's free, and waits for you under Building. It sells seeds and buildings.",
 	&"zombies": "This is your army. Tap a zombie to feed it, name it, or give it a job on the farm.",
-	&"zompedia": "Every zombie and mutation there is. The dark ones are still waiting to be grown.",
+	&"zompedia": "Every zombie and every change there is. The dark ones are still waiting to be grown. A crop right beside a grave can change the zombie in it.",
 	&"invasion": "Pick a neighbor and send at least 3 zombies. Each one uses 5 energy, which comes back over time.",
 	&"closet": "Dress up your farmer. Tap something to try it on. It is only yours once you press Buy.",
 	&"barn": "Your harvest is kept here. Sell it for gold, or save some to feed your zombies and fill orders.",
@@ -47,6 +47,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"upgrades": "New: you can upgrade your well, kitchen, greenhouse and sentry fence with gold. Tap one of them when it isn't busy.",
 	&"wheelbarrow": "With a wheelbarrow on your farm, every fifth crop you harvest brings one more, as long as your barn has room.",
 	&"zombie_hotel": "The zombie hotel is open. It has beds for 10 more zombies, and those who were knocked out get up in half the time.",
+	&"bigger_barn": "You have enough gold for a bigger barn! It holds more crops, and more zombies can live on your farm. Tap your barn, and then the button to upgrade it.",
 	&"natures": "Every zombie has a personality of its own, such as Lazy, Brave or Hungry. Read here what it does.",
 	&"training": "New: train your zombies with gold. Every training makes a zombie tougher and stronger, for good.",
 	&"goals": "Reach these goals as you play, and collect gold and brains for them here.",
@@ -56,7 +57,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"shields": "Captain Brack's swamp is open! Guards with a shield at their health bar stop most of what is thrown from afar, until the shield breaks. Every hit wears it down.",
 	&"ranks": "You beat this neighbor so often that you can raise the rank now. Tap Rank in the Invasion menu for stronger guards and more loot.",
 	&"teams": "Some zombies are stronger together. Send a whole team, and everyone in the line gets its bonus. Tap a team to put it first.",
-	&"errands": "New: zombies who have nothing to do can run errands. They leave for 8 hours and bring back gold, seeds or something rare. Zombies with more stars bring more.",
+	&"errands": "New: zombies who have nothing to do can run errands. They leave for 8 hours and bring back gold, seeds or something rare. Zombies with more stars bring more. Tap Zombies in the menu, and then Errands.",
 	&"event": "Every week has an event, from Monday to Sunday. It makes one thing better, and its last reward is a decoration that nobody sells.",
 	&"mastery": "The more you harvest a crop, the more stars it gets. Every star makes it pay more and grow faster. See them all in Goals.",
 	&"golden": "Look, a golden crop! They are rare, and you get ten times the gold for one. Harvest it!",
@@ -74,14 +75,15 @@ const TIPS: Dictionary[StringName, String] = {
 	&"battery": "Is your phone old or low on battery? Turn on Save battery in Settings. Your farm grows just as fast.",
 	&"reminders": "Want to know when your crops are ripe? Turn on reminders in Settings, and your phone tells you.",
 	&"watering": "Tap a growing crop, then the watering can over it. Each crop can be watered once, and ripens sooner.",
-	&"soil": "New: rich soil! Your plots can get better with gold. Tap a growing crop and then the soil over it, or open Upgrade in the menu for many plots at once.",
-	&"zomb_gro": "The shop now sells bags of Zomb-Gro, in the Farm tab. One bag saves a growing crop half of its time.",
-	&"pets": "Pets help in every invasion. The dog gives your zombies more health, and the cat makes guards hit weaker. Choose who comes along, and train them with gold.",
-	&"pet_fights": "New: your dog fights along in invasions! Tap it on your farm, or look in the Invasion menu, to train it.",
+	&"soil": "New: rich soil! One harvest in ten brings an extra crop, for 1,500 gold a plot. Tap a growing crop and then the soil over it, or open Upgrade in the menu for many plots at once.",
+	&"zomb_gro": "The shop now sells Zomb-Gro in the Farm tab, five bags for 75 gold. One bag saves a growing crop half of its time. Tap the crop, and then the bag over it.",
+	&"pets": "Pets help in every invasion. The dog gives your zombies more health, and the cat makes guards hit weaker. Choose who comes along. Training costs gold and makes a pet stronger for good, up to level 10.",
+	&"pet_fights": "New: your pet fights along in invasions! The button with its picture in the Invasion menu says who comes along.",
 	&"costumes": "New in the Closet: whole costumes for your farmer! They are only a look. Save up your brains for the one you like best.",
-	&"farmhand": "The Zombies menu now sells a rare seed. It grows a farmhand who plows, plants and harvests for you. Each seed costs more than the last.",
+	&"crop_hats": "New hats for your farmer! Plant a crop for the first time, and you win its hat. There is one for each of the 16 crops. Find them in the Closet, under Hats.",
+	&"farmhand": "The Zombies menu now sells a rare seed. It grows a farmhand who plows, plants and harvests for you. The first seed costs 500 gold, and each one more than the last.",
 	&"brain_berry": "Brain berry seeds are rare. Harvests hide one now and then, and nobody sells them. Every ripe berry has a brain in it!",
-	&"planted": "A new kind of zombie: Sprig never leaves the soil and pushes it along. Zombies like this take longer to grow, and they are worth it.",
+	&"planted": "A new kind of zombie: Sprig never leaves the soil and pushes it along. Zombies like this take longer to grow, and they are worth it. Tap an empty grave to bury one, for 450 gold.",
 	&"editing": "Tap a plot, building or decoration to pick it up. Then drag it, rotate it or delete it. Tap Done when you like your farm.",
 	&"looking": "Drag with one finger to look around, and spread two fingers to zoom in.",
 	&"plots": "New plots come from the Building menu. Choose Plot there, and then tap every spot where you want one.",
@@ -95,28 +97,15 @@ const TIPS: Dictionary[StringName, String] = {
 	&"tour_store": "The Store has boosters that help you for half an hour.",
 	&"tour_seeds": "Your seeds are in this bag. Tap it to pick what you want to plant.",
 	&"tour_menu": "Everything else is behind these planks: buildings, tools, zombies, goals and more. In Settings, you find a page on how to play.",
-	&"opened_well": "New in your shop: a well. Crops you plant around it grow 25% faster.",
-	&"opened_order_board": "New in your shop: an order board. Neighbors order crops there and pay more than your barn does.",
-	&"opened_scarecrow": "New in your shop: a scarecrow. Harvests around it pay 20% extra gold.",
-	&"opened_silo": "New in your shop: a silo. It makes room for 50 more crops in your barn.",
-	&"opened_dog": "New in your shop: pets! The dog digs up treasures on your farm, and pets help you in invasions.",
-	&"opened_kitchen": "New in your shop: a kitchen. It cooks your crops into dishes that sell for much more.",
-	&"opened_harvest_all": "New in Tools: harvest every ripe crop at once.",
-	&"opened_greenhouse": "New in your shop: a greenhouse. It grows the crops of every season, all year long.",
-	&"opened_training": "New: you can train your zombies with gold. Open Zombies in the menu and tap one of them.",
-	&"opened_water_all": "New in Tools: water all your growing crops at once.",
-	&"opened_wheelbarrow": "New in your shop: a wheelbarrow. Every fifth crop you harvest brings one more.",
-	&"opened_land_9": "New: more land is for sale! Look under Upgrade in the menu.",
-	&"opened_sentry_fence": "New in your shop: a sentry fence. It scares off nosy neighbors, and they drop gold.",
-	&"opened_plant_all": "New in Tools: plant all your plowed plots at once.",
-	&"opened_windmill": "New in your shop: a windmill. Your kitchens cook 25% faster with it.",
-	&"opened_zombie_hotel": "New in your shop: a zombie hotel. It has beds for 10 more zombies.",
 	&"walk_seeds": "Well done! Every seed packet has seeds for a few plots. The better the crop, the longer it grows and the more it pays.",
+	&"walk_pets": "Well done! It roams your farm now, and it helps you in invasions. The dog also barks where a treasure is buried: tap that spot to dig.",
+	&"pet_training": "Train your pet! Tap it or its house, and then tap Train. The first time costs 400 gold, and every time after that twice as much. Each training makes it stronger in invasions, for good. At level 5 and at level 10, its house gets a better look too.",
+	&"pet_houses": "New: pets have a house of their own now! Yours is a gift, and waits for you under Building.",
 	&"walk_build": "Well done! The shop has more buildings for you. Tap one on your farm at any time to see what it does.",
 	&"walk_order": "Well done! New orders come in all the time. Swap one if you don't like it.",
 	&"walk_job": "Well done! Every kind of zombie has a job of its own. It keeps working while you are away, and it can still join invasions.",
 	&"walk_feeding": "Well done! Every crop helps in its own way, for one invasion. Carrots make zombies faster, potatoes tougher and corn stronger.",
-	&"walk_changing": "Well done! With some luck, a changed zombie rises. What counts is the crop beside the grave when you bury it, so now you can harvest. Every crop makes a change of its own. The Zompedia collects them.",
+	&"walk_changing": "Well done! A changed zombie will rise from this grave. After this first one, it takes some luck: a 1 in 5 chance. What counts is the crop beside the grave when you bury someone, so now you can harvest it. Every crop makes a change of its own. The Zompedia collects them.",
 	&"walk_goal": "Well done! Every goal has a next step with a larger reward. Three new challenges wait there every day.",
 	&"walk_land": "Your farm has grown! More land has room for more plots and buildings, and also for more zombies of each kind.",
 	&"walk_kitchen": "Well done! Tap the kitchen again when the dish is ready, and the gold is yours.",
@@ -196,13 +185,23 @@ func _init() -> void:
 		turned_off.emit())
 
 
+## What a tip says. News has those for new levels. It is loaded when needed, because it knows
+## most of the game, which the tests can't load yet when they ask for a tip.
+static func words(id: StringName) -> String:
+	return TIPS[id] if TIPS.has(id) else load("res://scripts/news.gd").text(StringName(String(id).trim_prefix(NEW)))
+
+
+static func knows(id: StringName) -> bool:
+	return TIPS.has(id) or id.begins_with(NEW) and not words(id).is_empty()
+
+
 ## The tip for something that is opened now, or nothing if the player knows it.
 func first_time(id: StringName) -> String:
 	return "" if id in seen or not GameSettings.tutorials() else TIPS[id]
 
 
 func mark_seen(id: StringName) -> void:
-	if id not in seen and TIPS.has(id):
+	if id not in seen and knows(id):
 		seen.append(id)
 		tip_seen.emit()
 	_queue.erase(id)
@@ -237,8 +236,8 @@ func waiting() -> Array[StringName]:
 ## Tells what a new level brings, once each.
 func tell_unlocked(ids: Array[StringName]) -> void:
 	for id in ids:
-		if TIPS.has(NEW + id):
-			suggest(NEW + id)
+		if knows(StringName(NEW + id)):
+			suggest(StringName(NEW + id))
 
 
 ## The farm tells which menu is open, and whether something covers the farm.
@@ -276,7 +275,7 @@ func refresh() -> void:
 	elif _menu.is_empty() and not _queue.is_empty() and (_spot_of(_queue[0]).position.is_finite() if _queue[0] in TOUR else not step.has("at")):
 		_tip = _queue[0]
 	if not _tip.is_empty():
-		_say(TIPS[_tip], _spot_of(_tip))
+		_say(words(_tip), _spot_of(_tip))
 	elif _menu.is_empty() or step.get("in_menu", false):
 		_say(step.get("text", ""), step.get("at", Vector2.INF), step.get("skips", false))
 	else:

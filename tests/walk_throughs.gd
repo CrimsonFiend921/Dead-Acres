@@ -19,6 +19,10 @@ func follow(id: StringName, until: Callable, limit := 40) -> void:
 		if not until.call(): farm._guide._queue.clear()
 	ok(until.call(), "%s: done by following the hand" % id)
 	if id == &"walk_job": ok("job" in farm._zombie_panel._tip.text, "the window says how"); await shot("walk_job_panel"); farm._zombie_panel._job.pressed.emit()
+	for step: String in {&"walk_kitchen": ["Cook"], &"walk_greenhouse": ["Buy", "Grow"]}.get(id, []):
+		if find_button(step): find_button(step).pressed.emit(); await wait(0.3)
+	if id == &"walk_order": farm._order_panel.fill_pressed.emit(0)
+	if id == &"walk_feeding": farm._zombie_panel.feed_pressed.emit(farm.army.zombies[0], &"carrot")
 	if id == &"walk_goal": farm.goals.collect(farm.goals.reached()[0])
 	for d in farm._hud.get_children(): if d is Dialog and d.visible: d.dismiss()
 	farm._menu.close(); await wait(0.8); say()
@@ -40,7 +44,14 @@ func _initialize() -> void:
 	for with_crop: bool in [false, true]:
 		await open({"structures": [{"id": "shop", "col": 3, "row": 0, "flipped": false}, {"id": "grave", "col": 3, "row": 4, "flipped": false}], "plots": [plot(2, 4, "GROWING", "carrot")] if with_crop else [plot(0, 5)]})
 		await follow(&"walk_changing", func() -> bool: return not farm.structures[Vector2i(3, 4)].is_empty())
+		ok(farm.structures[Vector2i(3, 4)].mutation != &"", "the first change always works")
 		ok(Neighbors.beside(Vector2i(3, 4)).any(func(c: Vector2i) -> bool: return farm.plots.has(c) and farm.plots[c].crop_id != &""), "with a crop beside the grave")
 	await open({"farm_size": 5}); await follow(&"walk_land", func() -> bool: return farm.farm_size == 6)
 	await open(); await follow(&"walk_goal", func() -> bool: return farm._goals_panel.visible)
+	await open({"gold": 700}); await follow(&"walk_pets", func() -> bool: return farm._has(&"dog_house"))
+	var with := func(id: String) -> Dictionary: return {"level": 12, "barn": {"col": 0, "row": 0, "crops": {"carrot": 40, "tomato": 20, "corn": 20, "potato": 20, "pumpkin": 20}}, "structures": [{"id": "shop", "col": 3, "row": 0, "flipped": false}, {"id": id, "col": 3, "row": 4, "flipped": false}]}
+	await open(with.call("order_board")); var few: Dictionary[StringName, int] = {&"carrot": 2}; farm.orders.list[0]["wants"] = few; await follow(&"walk_order", func() -> bool: return farm._hud.get_children().any(func(d: Node) -> bool: return d is Dialog and d.visible))
+	await open(with.call("kitchen")); await follow(&"walk_kitchen", func() -> bool: return farm._hud.get_children().any(func(d: Node) -> bool: return d is Dialog and d.visible))
+	await open(with.call("greenhouse")); await follow(&"walk_greenhouse", func() -> bool: return farm._hud.get_children().any(func(d: Node) -> bool: return d is Dialog and d.visible))
+	await open(); farm.army.add(Zombie.new(&"shambo")); await follow(&"walk_feeding", func() -> bool: return farm._zombie_panel.visible)
 	finish()

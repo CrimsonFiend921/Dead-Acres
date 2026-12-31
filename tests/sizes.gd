@@ -41,7 +41,7 @@ func _initialize() -> void:
 		for side in ["", "_wide"]:
 			ok(ResourceLoader.exists("res://assets/backdrops/yard_%s%s.webp" % [id, side]), "the farm of %s%s is painted" % [id, side])
 	for crop: StringName in load("res://scripts/zombie_types.gd").MUTATIONS:
-		ok(load("res://scripts/zombie_types.gd").CROP_HATS.has(crop), "%s makes a hat" % crop)
+		ok(load("res://scripts/outfit.gd").CLOTHES.has(StringName("crop_" + crop)), "%s makes a hat" % crop)
 	for id: StringName in load("res://scripts/rival.gd").ALL:
 		var boss: Dictionary = load("res://scripts/rival.gd").ALL[id].get("boss", {})
 		ok(boss.is_empty() or stature.HEIGHTS.has(boss["drawn"]), "the boss of %s is drawn" % id)
