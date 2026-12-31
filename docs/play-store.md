@@ -66,7 +66,7 @@ For the game as it is now. Google may word its questions differently.
 | Privacy policy | https://crimsonfiend921.github.io/Dead-Acres/privacy/ |
 | Ads | No |
 | Sign-in details | Everything is open without signing in |
-| Target audience | Suggested: 13 to 15, 16 to 17, 18 and over, see below |
+| Target audience | 13 to 15, 16 to 17, 18 and over, see below |
 | Data safety | Collects nothing and shares nothing |
 | Advertising ID | Not used |
 | Government, financial, health, news | No to all |
@@ -91,7 +91,7 @@ deciding on some. The game doesn't ask for it today. Decide before the public re
 | Violence | Yes, cartoon | Zombies and guards hit each other with fists, forks and vegetables |
 | Against people | Yes, human-looking guards | They turn red for a moment, fall over and fade away |
 | Blood, gore, dying in pain | No | Nobody bleeds, and everyone comes back |
-| Scary content | No | Only friendly cartoon zombies, graves and pink brains. The clip at the start shows the studio's name in flames |
+| Scary content | Mild | Friendly cartoon zombies, graves, pink brains, and demon and grim reaper costumes. If Google only offers yes or no: yes |
 | Sex, nudity | No | The farmer can wear long johns |
 | Bad language | No | |
 | Alcohol, tobacco, drugs | No | |
