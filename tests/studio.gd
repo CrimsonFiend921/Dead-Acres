@@ -6,6 +6,11 @@ func open() -> Control:
 	return current_scene as Control
 func whole(studio: Control) -> bool:
 	return studio.get_rect().grow(0.5).encloses(studio._clip.get_rect())
+## Where the name and the horns are in each version, in its own pixels.
+const KEEP := {false: Rect2(14, 120, 516, 485), true: Rect2(380, 32, 516, 485)}
+func keeps(studio: Control, sideways: bool) -> bool:
+	var fit: float = studio._clip.size.x / studio._clip.get_video_texture().get_width(); var part: Rect2 = KEEP[sideways]
+	return studio.get_rect().encloses(Rect2(studio._clip.position + part.position * fit, part.size * fit))
 func fills(studio: Control) -> bool:
 	return studio._clip.get_rect().grow(0.5).encloses(studio.get_rect())
 func reach(studio: Control, second: float) -> void:
@@ -21,15 +26,21 @@ func _initialize() -> void:
 		await turn(sideways)
 		var studio: Control = await open()
 		await reach(studio, 0.7)
-		ok(studio._clip.is_playing() and fills(studio), "%s: the warrior fills the screen %s in %s" % [name, studio._clip.get_rect(), studio.size]); await shot("studio_1_" + name)
-		await reach(studio, 1.6); await frames(2)
-		ok(whole(studio), "%s: the whole name shows" % name)
+		ok(studio._clip.is_playing() and fills(studio), "%s: the demon fills the screen %s in %s" % [name, studio._clip.get_rect(), studio.size]); await shot("studio_1_" + name)
+		ok(studio._clip.bus == &"Effects" and studio._clip.stream != null and AudioServer.get_bus_index("Effects") > 0, "%s: its sound follows the sound setting" % name)
+		await reach(studio, 4.0)
+		ok(keeps(studio, sideways), "%s: the horns and the name show whole" % name); await shot("studio_2_" + name)
+		# Other phones and tablets.
+		for shape: float in [0.42, 0.45, 0.5, 0.5625, 0.75]:
+			studio.set_anchors_preset(Control.PRESET_TOP_LEFT)
+			studio.size = Vector2(2000, 2000 * shape) if sideways else Vector2(2000 * shape, 2000); studio._fit_to_screen()
+			ok(keeps(studio, sideways), "%s: whole on a screen of %s" % [name, studio.size])
+		studio.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		for i in 400:
-			if studio._has_ended: break
+			if studio.is_leaving: break
 			await frames()
-		await frames(6)
-		ok(studio._has_ended and whole(studio) and not studio.is_leaving, "%s: the name stays a moment" % name); await shot("studio_2_" + name)
-		await wait(0.85); await shot("studio_3_" + name); await wait(0.5)
+		ok(studio._has_ended and studio.is_leaving, "%s: the title screen comes when the clip ends" % name)
+		await wait(0.4); await shot("studio_3_" + name); await wait(0.5)
 		ok(current_scene.name == "Intro", "%s: the title screen follows" % name); await shot("studio_4_" + name)
 		ok(root.find_children("*", "CanvasLayer", false, false).is_empty(), "%s: nothing is left lying over it" % name)
 	# Turning the phone in the middle.

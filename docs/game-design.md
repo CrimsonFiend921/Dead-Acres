@@ -385,7 +385,8 @@ original. Nothing from the original game is reused.
 - **Luck in battle:** every hit does up to 30% more or less harm.
 - **Studio clip:** the Crimson Games clip plays once each time the game opens, after
   Godot's screen and before the intro screen. A tap skips it, and Home on the farm
-  leads to the intro screen without it. It has no sound.
+  leads to the intro screen without it. Its sound follows the volume of
+  the sound effects.
 - **High Score:** the player's own records, opened from the intro screen.
 - **Sound:** short effects for every action, and a groan now and then. One piece
   of music for the farm and one for invasions, credited in Settings, Credits. Where

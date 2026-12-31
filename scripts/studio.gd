@@ -9,20 +9,19 @@ extends Control
 const INTRO_SCENE := "res://scenes/intro.tscn"
 const UPRIGHT := "res://assets/studio/clip_upright.ogv"
 const SIDEWAYS := "res://assets/studio/clip_sideways.ogv"
-## Until then the warrior fills the screen. The name after that must show whole.
-const NAME_AT := 1.5
-## How long the finished name stays.
-const HOLD_SECONDS := 0.7
+## The part of each that must always show, as a part of its width or height: the demon's
+## horns and the name of the studio. The rest may be cut off on some screens.
+const SAFE_WIDTH := 0.96
+const SAFE_HEIGHT := 0.9
 const FADE_SECONDS := 0.25
 ## How long to wait for a clip that doesn't start, or doesn't end.
 const LONGEST_START := 1.5
-const LONGEST := 6.0
+const LONGEST := 9.0
 
 var is_leaving := false
 ## For tests of a phone that can't play it.
 var has_clip := true
 var _elapsed := 0.0
-var _held := 0.0
 var _has_ended := false
 var _intro: PackedScene
 
@@ -64,9 +63,10 @@ func _process(delta: float) -> void:
 		_back.color = Color.BLACK
 	elif _elapsed > LONGEST_START:
 		leave()
-	if _has_ended:
-		_held += delta
-	if _held >= HOLD_SECONDS or _elapsed > LONGEST:
+	# A phone that can't play the sound never says that the clip has ended.
+	if _clip.stream_position > 0.0 and _clip.stream_position >= _clip.get_stream_length():
+		_has_ended = true
+	if _has_ended or _elapsed > LONGEST:
 		leave()
 	_fit_to_screen()
 
@@ -77,20 +77,27 @@ func _input(event: InputEvent) -> void:
 		leave()
 
 
-## The warrior may lose some of his sides or his legs, the name nothing.
+## Fills the screen, unless that would cut into the horns or the name.
 func _fit_to_screen() -> void:
 	var picture := _clip.get_video_texture()
 	if picture == null or picture.get_width() == 0:
 		return
 	var art := picture.get_size()
 	var scales := size / art
-	var is_turned := (art.x > art.y) != (size.x > size.y)
-	var shows_name := _has_ended or _clip.stream_position >= NAME_AT
-	var whole := shows_name or is_turned
-	_clip.size = art * (minf(scales.x, scales.y) if whole else maxf(scales.x, scales.y))
+	var is_wide := art.x > art.y
+	var fill := maxf(scales.x, scales.y)
+	if is_wide != (size.x > size.y):
+		# The phone was turned while the clip played.
+		fill = minf(scales.x, scales.y)
+	elif is_wide:
+		fill = minf(fill, scales.y / SAFE_HEIGHT)
+	else:
+		fill = minf(fill, scales.x / SAFE_WIDTH)
+	_clip.size = art * fill
 	_clip.position = (size - _clip.size) / 2.0
-	if not whole:
-		_clip.position.y = 0.0
+	# The horns are near the top, and the bottom fades out.
+	if not is_wide:
+		_clip.position.y = maxf(0.0, _clip.position.y)
 
 
 ## Fades to black, and the title screen out of it.
@@ -111,6 +118,7 @@ func leave() -> void:
 	var tween := layer.create_tween()
 	var intro := _intro
 	tween.tween_property(cover, "color:a", 1.0, FADE_SECONDS)
+	tween.parallel().tween_property(_clip, "volume", 0.0, FADE_SECONDS)
 	tween.tween_callback(func() -> void:
 		layer.get_tree().change_scene_to_packed(intro))
 	# The title screen's first frames take longer, which would eat the fade.
