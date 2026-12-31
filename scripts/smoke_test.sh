@@ -46,9 +46,9 @@ godot --headless --path . --import --quit \
   > "${OUT_LOG}" 2> "${IMPORT_ERR}" \
   || true
 
-# The intro screen starts first and the farm only loads after Play, so each
-# scene is booted on its own.
-for scene in res://scenes/intro.tscn res://scenes/farm.tscn; do
+# The studio's clip starts first, then the title screen, and the farm only loads
+# after Play, so each scene is booted on its own.
+for scene in res://scenes/studio.tscn res://scenes/intro.tscn res://scenes/farm.tscn; do
   echo "==> Startup gate: godot --headless --quit-after ${QUIT_AFTER_FRAMES} ${scene}"
   godot --headless --path . --quit-after "${QUIT_AFTER_FRAMES}" "${scene}" \
     >> "${OUT_LOG}" 2>> "${ERR_LOG}" \

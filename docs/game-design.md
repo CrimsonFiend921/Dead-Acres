@@ -383,6 +383,9 @@ original. Nothing from the original game is reused.
 - **Lights:** lamp posts, campfires, jack-o'-lanterns and kitchens glow in the dark.
 - **Wind and dust:** crops sway together, and plowing raises dust.
 - **Luck in battle:** every hit does up to 30% more or less harm.
+- **Studio clip:** the Crimson Games clip plays once each time the game opens, after
+  Godot's screen and before the intro screen. A tap skips it, and Home on the farm
+  leads to the intro screen without it. It has no sound.
 - **High Score:** the player's own records, opened from the intro screen.
 - **Sound:** short effects for every action, and a groan now and then. One piece
   of music for the farm and one for invasions, credited in Settings, Credits. Where
