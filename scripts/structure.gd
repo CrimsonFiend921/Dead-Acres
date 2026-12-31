@@ -4,19 +4,20 @@ extends Node2D
 ## is the center of its footprint.
 
 ## `scale` enlarges the sprite and `base` is where its bottom sits, below the
-## center of the footprint. The fences are stretched to follow the grid, so
+## center of the footprint. The middle of the picture is the middle of the footprint, and the
+## walls run along the grid, two across for one down. The fences are stretched to follow the grid, so
 ## that pieces on neighboring cells line up.
 const CATALOG: Dictionary[StringName, Dictionary] = {
-	&"farmhouse": {"title": "House", "art": "buildings/farmhouse.png", "span": Vector2i(2, 2), "scale": Vector2(1.575, 1.575), "base": 135.0},
+	&"farmhouse": {"title": "House", "art": "buildings/farmhouse.png", "span": Vector2i(2, 2), "scale": Vector2(1.5789, 1.5789), "base": 107.0},
 	&"silo": {"title": "Silo", "art": "buildings/silo.png", "scale": Vector2(1.208, 1.208), "base": 58.0},
 	&"well": {"title": "Well", "art": "buildings/well.png", "scale": Vector2(1.05, 1.05), "base": 55.0},
 	&"shop": {"title": "Shop", "art": "buildings/shop.png", "scale": Vector2(0.5, 0.5), "base": 60.0},
 	&"kitchen": {"title": "Kitchen", "art": "buildings/kitchen.png", "scale": Vector2(0.5, 0.5), "base": 62.0},
-	&"greenhouse": {"title": "Greenhouse", "art": "buildings/greenhouse.png", "span": Vector2i(2, 2), "scale": Vector2(1.1, 1.1), "base": 126.0},
+	&"greenhouse": {"title": "Greenhouse", "art": "buildings/greenhouse.png", "span": Vector2i(2, 2), "scale": Vector2(1.0875, 1.0875), "base": 131.0},
 	&"grave": {"title": "Grave", "art": "terrain/grave_plot_fresh.png", "scale": Vector2(0.4596, 0.4596), "base": 78.0},
-	&"order_board": {"title": "Order board", "art": "buildings/order_board.png", "scale": Vector2(0.6, 0.6), "base": 33.0},
-	&"sentry_fence": {"title": "Sentry fence", "art": "buildings/sentry_fence.png", "span": Vector2i(2, 2), "scale": Vector2(1.1, 1.1), "base": 128.0},
-	&"zombie_hotel": {"title": "Zombie hotel", "art": "buildings/zombie_hotel.png", "span": Vector2i(3, 3), "scale": Vector2(0.874, 0.874), "base": 200.0},
+	&"order_board": {"title": "Order board", "art": "buildings/order_board.png", "scale": Vector2(0.5263, 0.5263), "base": 65.0},
+	&"sentry_fence": {"title": "Sentry fence", "art": "buildings/sentry_fence.png", "span": Vector2i(2, 2), "scale": Vector2(1.2383, 1.2383), "base": 140.0},
+	&"zombie_hotel": {"title": "Zombie hotel", "art": "buildings/zombie_hotel.png", "span": Vector2i(3, 3), "scale": Vector2(0.8829, 0.8829), "base": 149.0},
 	&"wheelbarrow": {"title": "Wheelbarrow", "art": "buildings/wheelbarrow.png", "scale": Vector2(0.62, 0.62), "base": 46.0},
 	&"fence": {"title": "Fence", "art": "decorations/fence_straight.png", "scale": Vector2(0.966, 1.155), "base": 47.0},
 	&"corner": {"title": "Front corner", "art": "decorations/fence_corner.png", "scale": Vector2(0.788, 0.856), "base": 7.0},
@@ -67,8 +68,8 @@ const LIGHTS: Dictionary[StringName, Array] = {
 	&"sentry_fence": [Vector2(0, -60), 560.0],
 	&"kitchen": [Vector2(-44, -22), 180.0],
 	&"shop": [Vector2(-108, -28), 300.0, Color(0.55, 1.0, 0.35, 0.6)],
-	&"greenhouse": [Vector2(0, -40), 460.0],
-	&"zombie_hotel": [Vector2(-60, -190), 760.0],
+	&"greenhouse": [Vector2(0, -60), 460.0],
+	&"zombie_hotel": [Vector2(-60, -250), 760.0],
 }
 ## The two halves of a gate between its posts, as parts of the picture's width.
 const GATE_LEAVES := [0.17, 0.5, 0.83]

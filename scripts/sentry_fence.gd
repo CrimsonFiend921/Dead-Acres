@@ -17,7 +17,7 @@ const GOLD := &"gold"
 func _init(covered: Rect2i, is_flipped: bool) -> void:
 	super(ID, covered, is_flipped)
 	_shows_time = false
-	_bubble_center = Vector2(0, -190)
+	_bubble_center = Vector2(0, -290)
 	making = GOLD
 	started_at = Time.get_unix_time_from_system()
 	ready_at = started_at + WATCH_SECONDS[level]
