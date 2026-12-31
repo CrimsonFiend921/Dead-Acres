@@ -1,32 +1,44 @@
 class_name RoadmapPanel
 extends Dialog
 ## What is planned for the game, to scroll through: a large picture for every update, with a
-## poster under it that describes it. Upright the next one is below, and on a phone on its
+## poster under it that names its new feature. Upright the next one is below, and on a phone on its
 ## side to the right. There are no dates, because plans change.
 ##
 ## When an update is out, its stop becomes DONE and the one after it NEXT. Every stop has a
-## picture of 1280 x 960 with its id as the name in assets/roadmap/.
+## picture of 1280 x 960 with its id as the name in assets/roadmap/, and may say with "top" how
+## much of it is cut off above on a phone on its side.
 
 enum When { DONE, NEXT, LATER }
 
 const STOPS: Array[Dictionary] = [
-	{"id": &"the_farm_opens", "when": When.DONE, "title": "The farm opens!", "text": "Grow crops, raise zombies and invade the neighbors. This is the farm you are playing now."},
-	{"id": &"undead_barnyard", "when": When.NEXT, "title": "Undead Barnyard", "text": "Chickens, cows, pigs and sheep move in, and all of them are a little undead. They eat your crops and give you eggs, milk and more to sell or cook."},
-	{"id": &"pretty_paths", "when": When.LATER, "title": "Pretty Paths", "text": "Lay paths of dirt, stone or old bones across your grass. New bridges, benches and garden arches make yours the proudest farm around."},
-	{"id": &"haunted_orchard", "when": When.LATER, "title": "Haunted Orchard", "text": "Plant trees with grumpy faces that bear fruit again and again. Beehives beside your flowers fill up with honey, and your kitchen gets new dishes."},
-	{"id": &"ghostly_pond", "when": When.LATER, "title": "Ghostly Pond", "text": "Dig a pond, bring a bone rod and wait for a bite. Which ghost fish come up depends on the season, the weather and the time of day."},
-	{"id": &"midnight_market", "when": When.LATER, "title": "Midnight Market", "text": "One night a week, a ghost parks a wagon on your farm. It wants no gold, only eggs, honey and fish, and it trades them for rare things."},
-	{"id": &"frostbite_peak", "when": When.LATER, "title": "Frostbite Peak", "text": "A new neighbor lives high up in the snow, and wants no visitors. Visit anyway, beat a new boss and bring home a new kind of zombie."},
+	{"id": &"the_farm_opens", "top": 0.24, "when": When.DONE, "title": "The farm opens!",
+		"feature": "Growing crops, raising zombies and invading the neighbors", "text": "This is the farm you are playing now."},
+	{"id": &"undead_barnyard", "when": When.NEXT, "title": "Undead Barnyard",
+		"feature": "Farm animals: chickens, cows, pigs and sheep", "text": "They eat your crops and give you eggs, milk and more to sell or cook."},
+	{"id": &"pretty_paths", "when": When.LATER, "title": "Pretty Paths",
+		"feature": "Paths of dirt, stone and old bones", "text": "Lay them across your grass and make yours the proudest farm around."},
+	{"id": &"haunted_orchard", "when": When.LATER, "title": "Haunted Orchard",
+		"feature": "Fruit trees and beehives", "text": "The trees bear fruit again and again, and hives beside flowers make more honey."},
+	{"id": &"ghostly_pond", "top": 0.15, "when": When.LATER, "title": "Ghostly Pond",
+		"feature": "Fishing in your own pond", "text": "Which ghost fish bite depends on the season, the weather and the time of day."},
+	{"id": &"midnight_market", "when": When.LATER, "title": "Midnight Market",
+		"feature": "A ghost trader who visits one night a week", "text": "The ghost wants no gold, only eggs, honey and fish, and trades them for rare things."},
+	{"id": &"frostbite_peak", "top": 0.25, "when": When.LATER, "title": "Frostbite Peak",
+		"feature": "A fifth neighbor to invade, high up in the snow", "text": "Climb up, beat a new boss and bring home a new kind of zombie."},
 ]
 const BADGES: Dictionary[When, String] = {When.DONE: "Out now", When.NEXT: "Coming next", When.LATER: "Later"}
 const COLORS: Dictionary[When, Color] = {When.DONE: Color("6f9a35"), When.NEXT: Color("d9731c"), When.LATER: Color("966e46")}
+const FEATURE := Color("6f9a35")
+const EXTRAS := Color("8a5a9c")
 const WIDTH := 860.0
 const FRAME := 14.0
 ## On a phone on its side a picture and its poster fit the height together, so the picture is
 ## smaller and cut a little at the top and bottom.
-const SIDE_WIDTH := 680.0
+const SIDE_WIDTH := 720.0
 const TALL := 0.75
-const SIDE_TALL := 0.64
+const SIDE_TALL := 0.53
+## The width of the label before the feature there.
+const SIDE_LABEL := 180.0
 ## The badge sticks out of the picture at the top.
 const BADGE_OUT := 30.0
 ## The poster hangs this far under its picture, on two ropes.
@@ -86,6 +98,18 @@ static func picture(id: StringName) -> Texture2D:
 	return load("res://assets/roadmap/%s.webp" % id)
 
 
+## The part of a picture that fits the frame, starting so low that its main things are whole.
+static func _cut(stop: Dictionary, tall: float) -> Texture2D:
+	var whole := picture(stop["id"])
+	if tall >= TALL:
+		return whole
+	var part := AtlasTexture.new()
+	part.atlas = whole
+	var size := whole.get_size()
+	part.region = Rect2(0.0, size.y * float(stop.get("top", 0.18)), size.x, size.x * tall)
+	return part
+
+
 func _fit_screen() -> void:
 	if Shape.is_wide(self) != _is_wide:
 		_is_wide = not _is_wide
@@ -130,7 +154,8 @@ func _make_scene(stop: Dictionary) -> Control:
 	wood.set_content_margin_all(FRAME)
 	frame.add_theme_stylebox_override("panel", wood)
 	frame.mouse_filter = MOUSE_FILTER_PASS
-	var scene := HudStyle.picture(picture.bind(stop["id"]), Vector2(1.0, SIDE_TALL if _is_wide else TALL) * (_width - 2.0 * FRAME))
+	var tall := SIDE_TALL if _is_wide else TALL
+	var scene := HudStyle.picture(_cut.bind(stop, tall), Vector2(1.0, tall) * (_width - 2.0 * FRAME))
 	scene.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	frame.add_child(scene)
 	room.add_child(frame)
@@ -158,11 +183,49 @@ func _make_scene(stop: Dictionary) -> Control:
 func _make_poster(stop: Dictionary) -> Control:
 	var poster := PanelContainer.new()
 	poster.mouse_filter = MOUSE_FILTER_PASS
-	poster.add_theme_stylebox_override("panel", Stall.box(&"note", 50.0 if _is_wide else 60.0, 28.0 if _is_wide else 40.0))
-	var room := _width - (100.0 if _is_wide else 120.0)
+	poster.add_theme_stylebox_override("panel", Stall.box(&"note", 44.0 if _is_wide else 60.0, 22.0 if _is_wide else 40.0))
+	var room := _width - (88.0 if _is_wide else 120.0)
 	var lines := VBoxContainer.new()
-	lines.add_theme_constant_override("separation", 8)
+	lines.add_theme_constant_override("separation", 6 if _is_wide else 12)
 	poster.add_child(lines)
-	lines.add_child(HudStyle.paragraph(stop["title"], 42 if _is_wide else 54, room))
-	lines.add_child(HudStyle.paragraph(stop["text"], 27 if _is_wide else 34, room))
+	lines.add_child(HudStyle.paragraph(stop["title"], 38 if _is_wide else 54, room))
+	lines.add_child(_make_feature(stop["feature"], room))
+	lines.add_child(HudStyle.paragraph(stop["text"], 26 if _is_wide else 34, room))
+	# Every update brings these. The first stop is the game as it came out.
+	if stop["id"] != &"the_farm_opens":
+		var extras := _make_label("New costumes and decorations included", EXTRAS)
+		extras.size_flags_horizontal = SIZE_SHRINK_CENTER
+		lines.add_child(extras)
 	return poster
+
+
+## What the update adds to the game: a colored label and the feature's name under it, or beside
+## it on a phone on its side.
+func _make_feature(feature: String, room: float) -> Control:
+	var both := BoxContainer.new()
+	both.vertical = not _is_wide
+	both.mouse_filter = MOUSE_FILTER_PASS
+	both.add_theme_constant_override("separation", 14 if _is_wide else 4)
+	var tag := _make_label("New feature", FEATURE)
+	tag.size_flags_horizontal = SIZE_SHRINK_CENTER
+	tag.size_flags_vertical = SIZE_SHRINK_CENTER
+	both.add_child(tag)
+	var text := HudStyle.paragraph(feature, 29 if _is_wide else 42, room - SIDE_LABEL - 14.0 if _is_wide else room)
+	if _is_wide:
+		tag.custom_minimum_size.x = SIDE_LABEL
+		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	both.add_child(text)
+	return both
+
+
+func _make_label(title: String, color: Color) -> Label:
+	var tag := HudStyle.label(title, 24 if _is_wide else 32)
+	HudStyle.outline(tag, 7)
+	var back := HudStyle.flat(color, OUTLINE, 3)
+	back.set_corner_radius_all(10)
+	back.content_margin_left = 14
+	back.content_margin_right = 14
+	back.content_margin_top = 2
+	back.content_margin_bottom = 2
+	tag.add_theme_stylebox_override("normal", back)
+	return tag

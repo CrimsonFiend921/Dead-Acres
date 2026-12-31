@@ -7,6 +7,7 @@ func _initialize() -> void:
 	ok(next.size() == 1, "one stop comes next")
 	for stop in RoadmapPanel.STOPS:
 		var art := RoadmapPanel.picture(stop["id"])
+		ok(stop["feature"] != "" and stop["text"] != "", "it names what is new in %s" % stop["id"])
 		ok(art != null and absf(art.get_width() / float(art.get_height()) - 4.0 / 3.0) < 0.02, "a large picture for %s" % stop["id"])
 	for sideways: bool in [false, true]:
 		await turn(sideways); await wait(0.3)
@@ -21,7 +22,7 @@ func _initialize() -> void:
 		var list := panel._list
 		ok(panel._stops.find_children("*", "Control", true, false).all(func(part: Control) -> bool: return part.mouse_filter != Control.MOUSE_FILTER_STOP), "nothing stops a drag")
 		ok(not sideways or panel._scroll.get_v_scroll_bar().max_value <= panel._scroll.size.y + 1.0, "sideways it only goes to the right")
-		for part in 2: list.ensure_control_visible(panel._stops.get_child(part + 1)); await wait(0.2); await shot("roadmap_stop%d_%s" % [part + 1, sideways])
+		for part in 6: list.ensure_control_visible(panel._stops.get_child(part + 1)); await wait(0.2); await shot("roadmap_stop%d_%s" % [part + 1, sideways])
 		list.set("scroll_horizontal" if sideways else "scroll_vertical", 100000); await wait(0.2); await shot("roadmap_end_%s" % sideways)
 		ok(list.get_global_rect().grow(4).encloses((panel._stops.get_child(-1) as Control).get_global_rect()), "down to the end")
 		panel.dismiss(); await wait(0.4)
