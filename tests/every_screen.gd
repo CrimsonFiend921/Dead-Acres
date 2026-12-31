@@ -41,7 +41,7 @@ func _initialize() -> void:
 	farm._order_panel.open(farm.orders, farm.barn); await fits(farm._order_panel, "orders")
 	farm._levels_panel.open(farm.experience); await fits(farm._levels_panel, "levels")
 	farm._settings_panel.open(); await fits(farm._settings_panel, "settings")
-	farm._level_panel.open(4, [&"silo", &"dog"] as Array[StringName]); await fits(farm._level_panel, "level")
+	farm._level_panel.open(4, [&"silo", &"dog_house"] as Array[StringName]); await fits(farm._level_panel, "level")
 	farm._daily_panel.open(farm.daily); await fits(farm._daily_panel, "daily")
 	farm._keeper.invade(farm.army.zombies.duplicate()); await wait(4); await shot("u_fight"); farm._invasion._end(true); await wait(2.5); await shot("u_results"); farm._results_panel.dismiss()
 	SaveFile.path = "user://x.json"

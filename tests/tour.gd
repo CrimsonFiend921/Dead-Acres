@@ -24,12 +24,10 @@ func _initialize() -> void:
 		"structures": [{"id": "shop", "col": 4, "row": 1, "flipped": false}]})
 	guide = farm._guide; guide.is_done = true; guide._queue.clear()
 	farm._gain_xp(farm.experience.needed() if farm.experience.has_method("needed") else 2000); farm._celebrate_level(); await wait(0.6)
-	ok(farm.experience.level >= 6 and &"opened_silo" in guide.waiting() and &"opened_dog" in guide.waiting(), "level %d: %s" % [farm.experience.level, guide.waiting()])
+	ok(farm.experience.level >= 6 and &"opened_silo" in guide.waiting() and &"opened_dog_house" in guide.waiting(), "level %d: %s" % [farm.experience.level, guide.waiting()])
 	farm._level_panel.dismiss(); await wait(0.6); guide._queue.erase(&"opened_silo"); guide._queue.push_front(&"opened_silo"); guide.refresh(); await wait(0.2)
 	ok(guide._tip == &"opened_silo" and guide.pointer.visible, "points at the shop: " + guide._text.text); await shot("tour_new")
-	farm._saver._is_save_due = true; farm._saver.save_now(); ok("opened_dog" in SaveFile.read()["tips_waiting"], "the others are kept for the next time")
-	for id: StringName in guide.TIPS:
-		if id.begins_with(guide.NEW): ok(Unlocks.LEVELS.has(StringName(id.trim_prefix(guide.NEW))), "%s belongs to a level" % id)
+	farm._saver._is_save_due = true; farm._saver.save_now(); ok("opened_dog_house" in SaveFile.read()["tips_waiting"], "the others are kept for the next time")
 	# The switch, which also starts all of it over.
 	farm._settings_panel.open(); await wait(0.4); await shot("tour_settings"); await tap("Tutorials"); farm._settings_panel.dismiss(); await wait(0.5)
 	ok(not GameSettings.tutorials() and not guide.visible, "turned off, nothing shows")

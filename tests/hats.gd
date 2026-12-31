@@ -35,7 +35,7 @@ func _initialize() -> void:
 			if not is_drawn(picture, inside.x, inside.y): off.append(pose)
 	ok(off.is_empty(), "hats sit on the head in every pose %s" % [off])
 	var hats := {}
-	hats.merge(load("res://scripts/outfit.gd").CLOTHES); hats.merge(load("res://scripts/zombie_types.gd").CROP_HATS)
+	hats.merge(load("res://scripts/outfit.gd").CLOTHES)
 	var misfits := []
 	for id: StringName in hats:
 		var about: Dictionary = hats[id]

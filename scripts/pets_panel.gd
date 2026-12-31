@@ -61,11 +61,13 @@ func refresh(pets: Pets, inventory: Inventory, level: int) -> void:
 		var luck := Pets.luck_text(pets.looks[kind])
 		if not luck.is_empty():
 			_effects[kind].text += "\n" + luck
-		_go[kind].text = ("Comes along" if kind in pets.going else "Stays home") if is_here else "Get one in the shop"
+		if is_here and pets.next_house_level(kind) > 0:
+			_effects[kind].text += "\nAt level %d its house gets a better look." % pets.next_house_level(kind)
+		_go[kind].text = ("Comes along" if kind in pets.going else "Stays home") if is_here else ("Get a dog house" if kind == Pets.DOG else "Get a cat house")
 		_go[kind].add_theme_font_size_override("font_size", HudStyle.fitting_size(_go[kind].text, 34, HALF.x - 50.0))
-		_go[kind].disabled = not is_here and Unlocks.level_of(kind) > level
+		_go[kind].disabled = not is_here and Unlocks.level_of(Pets.house_of(kind)) > level
 		if _go[kind].disabled:
-			_go[kind].text = "Level %d" % Unlocks.level_of(kind)
+			_go[kind].text = "Level %d" % Unlocks.level_of(Pets.house_of(kind))
 		HudStyle.style_button(_go[kind], HudStyle.GO if is_here and kind in pets.going else HudStyle.PANEL)
 		var price := pets.training_price(kind)
 		_train[kind].visible = is_here

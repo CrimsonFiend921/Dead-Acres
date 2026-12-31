@@ -102,43 +102,8 @@ const MUTATIONS: Dictionary[StringName, Dictionary] = {
 	&"ghost_pepper": {"title": "Ghostly", "text": "35% faster, 40% stronger", "speed": 1.35, "damage": 1.4, "tint": Color("cfe6ff")},
 	&"brain_berry": {"title": "Brainy", "text": "25% more health, faster and stronger", "health": 1.25, "speed": 1.25, "damage": 1.25, "tint": Color("ffa8dc")},
 }
-## What a changed zombie wears, set on its head like the hats in Outfit.CLOTHES.
-const CROP_HATS: Dictionary[StringName, Dictionary] = {
-	&"carrot": {"art": preload("res://assets/sprites/hats/crop_carrot.png"),
-		"front": preload("res://assets/sprites/hats/crop_carrot_front.png"), "seat": Vector2(198, 235), "size": 0.84},
-	&"sunflower": {"art": preload("res://assets/sprites/hats/crop_sunflower.png"),
-		"front": preload("res://assets/sprites/hats/crop_sunflower_front.png"), "seat": Vector2(203, 154), "size": 0.79},
-	&"corn": {"art": preload("res://assets/sprites/hats/crop_corn.png"),
-		"front": preload("res://assets/sprites/hats/crop_corn_front.png"), "seat": Vector2(185, 207), "size": 0.95},
-	&"tomato": {"art": preload("res://assets/sprites/hats/crop_tomato.png"),
-		"front": preload("res://assets/sprites/hats/crop_tomato_front.png"), "seat": Vector2(151, 147), "size": 0.64},
-	&"potato": {"art": preload("res://assets/sprites/hats/crop_potato.png"),
-		"front": preload("res://assets/sprites/hats/crop_potato_front.png"), "seat": Vector2(155, 151), "size": 0.65},
-	&"pumpkin": {"art": preload("res://assets/sprites/hats/crop_pumpkin.png"),
-		"front": preload("res://assets/sprites/hats/crop_pumpkin_front.png"), "seat": Vector2(155, 136), "size": 0.62},
-	&"strawberry": {"art": preload("res://assets/sprites/hats/crop_strawberry.png"),
-		"front": preload("res://assets/sprites/hats/crop_strawberry_front.png"), "seat": Vector2(178, 205), "size": 0.67},
-	&"melon": {"art": preload("res://assets/sprites/hats/crop_melon.png"),
-		"front": preload("res://assets/sprites/hats/crop_melon_front.png"), "seat": Vector2(157, 130), "size": 0.61},
-	&"grapes": {"art": preload("res://assets/sprites/hats/crop_grapes.png"),
-		"front": preload("res://assets/sprites/hats/crop_grapes_front.png"), "seat": Vector2(150, 154), "size": 0.72},
-	&"frost_cabbage": {"art": preload("res://assets/sprites/hats/crop_frost_cabbage.png"),
-		"front": preload("res://assets/sprites/hats/crop_frost_cabbage_front.png"), "seat": Vector2(173, 151), "size": 0.69},
-	&"chili": {"art": preload("res://assets/sprites/hats/crop_chili.png"),
-		"front": preload("res://assets/sprites/hats/crop_chili_front.png"), "seat": Vector2(172, 175), "size": 0.65},
-	&"eggplant": {"art": preload("res://assets/sprites/hats/crop_eggplant.png"),
-		"front": preload("res://assets/sprites/hats/crop_eggplant_front.png"), "seat": Vector2(166, 228), "size": 0.69},
-	&"garlic": {"art": preload("res://assets/sprites/hats/crop_garlic.png"),
-		"front": preload("res://assets/sprites/hats/crop_garlic_front.png"), "seat": Vector2(169, 215), "size": 0.67},
-	&"beet": {"art": preload("res://assets/sprites/hats/crop_beet.png"),
-		"front": preload("res://assets/sprites/hats/crop_beet_front.png"), "seat": Vector2(188, 277), "size": 0.76},
-	&"ghost_pepper": {"art": preload("res://assets/sprites/hats/crop_ghost_pepper.png"),
-		"front": preload("res://assets/sprites/hats/crop_ghost_pepper_front.png"), "seat": Vector2(219, 214), "size": 0.73},
-	&"brain_berry": {"art": preload("res://assets/sprites/hats/crop_brain_berry.png"),
-		"front": preload("res://assets/sprites/hats/crop_brain_berry_front.png"), "seat": Vector2(183, 199), "size": 0.73},
-}
 ## How likely a crop beside the grave changes a zombie.
-const MUTATION_CHANCE := 0.5
+const MUTATION_CHANCE := 0.2
 
 ## What a crop does for the zombie that eats it, in its next invasion.
 const MEALS: Dictionary[StringName, Dictionary] = {

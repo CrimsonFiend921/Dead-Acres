@@ -45,14 +45,24 @@ func tip_spot(tip: StringName) -> Rect2:
 			return farm._icons.done_spot()
 		&"tour_seeds":
 			return farm._icons.seed_spot()
-		&"tour_menu", &"plots", &"land", &"knacks", &"endless", &"opened_harvest_all", &"opened_water_all", &"opened_plant_all", &"opened_training", &"opened_land_9":
+		&"tour_menu", &"plots", &"land", &"knacks", &"endless", &"pet_houses":
 			return farm._icons.planks_spot()
 		&"weather":
 			return farm._weather_button.get_global_rect() if farm._weather_button.is_visible_in_tree() else Pointer.NOWHERE
+	if tip == &"pet_training":
+		for house in Pets.HOUSES:
+			var home := _point_of(house)
+			if home.is_finite() and farm.get_viewport_rect().has_point(farm._view.screen_spot(home)):
+				return Rect2(farm._view.screen_spot(home), Vector2.ZERO)
+	if tip == &"bigger_barn" and farm.barn and farm.get_viewport_rect().has_point(farm._view.screen_spot(_point_of(BuildPicker.BARN))):
+		return Rect2(farm._view.screen_spot(_point_of(BuildPicker.BARN)), Vector2.ZERO)
 	if tip.begins_with(Guide.NEW):
-		var shop := _shop_point()
-		if shop.is_finite() and farm.get_viewport_rect().has_point(farm._view.screen_spot(shop)):
-			return Rect2(farm._view.screen_spot(shop), Vector2.ZERO)
+		var to := News.leads_to(StringName(String(tip).trim_prefix(Guide.NEW)))
+		if to.is_empty():
+			return farm._icons.planks_spot()
+		var there := _point_of(to)
+		if there.is_finite() and farm.get_viewport_rect().has_point(farm._view.screen_spot(there)):
+			return Rect2(farm._view.screen_spot(there), Vector2.ZERO)
 	return Pointer.NOWHERE
 
 
@@ -158,8 +168,15 @@ func _teach_harvest() -> Dictionary:
 
 ## The shop on the farm, or Vector2.INF.
 func _shop_point() -> Vector2:
+	return _point_of(BuildPicker.SHOP)
+
+
+## A building of this kind on the farm, and for graves an empty one, or Vector2.INF.
+func _point_of(id: StringName) -> Vector2:
+	if id == BuildPicker.BARN:
+		return farm.barn.position + Vector2(0, -90) if farm.barn else Vector2.INF
 	for structure: Structure in farm.structures.values():
-		if structure.id == BuildPicker.SHOP:
+		if structure.id == id and not (structure is Grave and not structure.is_empty()):
 			return structure.position + Vector2(0, -60)
 	return Vector2.INF
 
@@ -193,7 +210,7 @@ func _teach_graves() -> Dictionary:
 func _teach_invasion() -> Dictionary:
 	var ready := farm.army.zombies.filter(func(zombie: Zombie) -> bool: return not zombie.is_out()).size()
 	if farm.army.zombies.size() < InvasionPicker.FEWEST:
-		return {"text": "You have %d of the %d zombies you need to invade a neighbor. Grow some more!" % [
+		return {"text": "You have %d of the %d zombies you need to invade a neighbor. Tap an empty grave to grow the next one." % [
 			farm.army.zombies.size(), InvasionPicker.FEWEST]}
 	if ready < InvasionPicker.FEWEST:
 		return {}

@@ -11,6 +11,14 @@ const ARMY := "Army"
 const GRAVES := "Bury"
 const SLOT_SIZE := Vector2(140, 158)
 
+## Whether a crop grows beside the grave that was tapped. Set before `beside`.
+var has_crop_beside := false
+## What the player hears about it, or empty without a grave.
+var beside := "":
+	set(value):
+		beside = value
+		show_choice()
+
 var _count := HudStyle.label("", 34)
 var _slots := GridContainer.new()
 var _errands := HudStyle.button("Errands", Vector2(420, 84), 36, HudStyle.SELECTED)
@@ -82,7 +90,7 @@ func show_choice() -> void:
 	bar.visible = _pages.has(GRAVES) and _pages[GRAVES].visible
 	if _army == null or not _cards.has(chosen) or _cards[chosen].disabled:
 		bar.say("")
-		bar.explain("Tap one to see who it is and what it costs.")
+		bar.explain("Tap one to see who it is and what it costs." + ("" if beside.is_empty() else "\n" + beside))
 		return
 	var count := "You have %d of %d." % [_army.count(chosen), _army.most(chosen)]
 	var can_grow := Land.after(_army.farm_size) > 0
@@ -91,7 +99,10 @@ func show_choice() -> void:
 		bar.explain("More land makes room for another %s. It's under Upgrade in the menu." % ZombieTypes.title(chosen) if can_grow
 				else "Your farm has no room for another %s." % ZombieTypes.title(chosen))
 		return
-	bar.say(count + " " + "More land makes room for more." if can_grow else count)
+	if has_crop_beside and not beside.is_empty():
+		bar.say(beside)
+	else:
+		bar.say(count + " " + "More land makes room for more." if can_grow else count)
 	bar.offer(ZombieTypes.ALL[chosen]["ability"], ZombieTypes.price(chosen, _army.seeds), _gold)
 
 

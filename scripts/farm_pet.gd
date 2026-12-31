@@ -6,10 +6,14 @@ const RUN_SPEED := 340.0  # World units per second.
 const REST := Vector2(3.0, 9.0)
 ## How often it lies down, rather than sitting.
 const NAPS := 0.3
+## How often it goes home for a nap, rather than for a stroll.
+const GOES_HOME := 0.25
 
 var kind := Pets.DOG
 var look := &"dog"
 var paths: Paths
+## Gives the spot in front of its house, or Vector2.INF without one.
+var find_home := Callable()
 
 var _errand: Tween
 ## Where it is running to, as the arguments of _run(), or empty.
@@ -66,7 +70,20 @@ func _rest() -> void:
 		_errand.kill()
 	_errand = create_tween()
 	_errand.tween_interval(randf_range(REST.x, REST.y))
-	_errand.tween_callback(func() -> void: _run(paths.stroll_spot(position, _luck), _rest))
+	_errand.tween_callback(_stroll)
+
+
+func _stroll() -> void:
+	var home: Vector2 = find_home.call() if find_home.is_valid() and _luck.randf() < GOES_HOME else Vector2.INF
+	if home.is_finite():
+		_run(home, _nap)
+	else:
+		_run(paths.stroll_spot(position, _luck), _rest)
+
+
+func _nap() -> void:
+	_rest()
+	_play(&"nap")
 
 
 func _run(target: Vector2, then: Callable) -> void:

@@ -221,6 +221,8 @@ original. Nothing from the original game is reused.
   the Midsummer Moon (Jun 15 to Jul 10), Fright Night (Oct 15 to Nov 3) and the
   Frosty Feast (Dec 10 to Jan 6). Each sells one hat and one decoration, which the
   player keeps. (`scripts/holidays.gd`)
+- **Tips for new levels:** `scripts/news.gd` writes them from the numbers in the game: what it does,
+  where it is and what it costs. Crops and pure decorations have none; the level window shows them.
 - **Hats for zombies:** any hat bought in the Closet, chosen on the zombie's own panel
   (`scripts/zombie_hat.gd`). It is only for looks.
 - **Greenhouse:** from level 12, for 800 gold. It covers 2 x 2 tiles and grows the crops
@@ -238,8 +240,10 @@ original. Nothing from the original game is reused.
 - **Night shift:** graves get 25% more done between 6pm and 5am, also while the
   app is closed.
 - **Mutations:** a crop growing right beside a grave when the corpse is buried
-  has a 1 in 2 chance to change the zombie. Each crop has its own mutation. The
-  zombie wears that crop as a hat, unless it has one from the Closet.
+  has a 1 in 5 chance to change the zombie. The first one, which the walk-through
+  leads to, always works. The Bury tab says which crop is there. Each crop has its own mutation. The
+  zombie wears that crop as a hat, unless it has one from the Closet. Later every pair of
+  zombie and crop gets a picture of its own.
 - **Room for zombies:** the barn and the hotel set how many zombies there can be, and the land
   how many of each kind (`ZombieTypes.ROOM`): 4 Shambos but 1 Brutus at the start, more with each
   step of land. The cards show "3 of 4". Zombies over the limit from older saves stay.
@@ -308,6 +312,11 @@ original. Nothing from the original game is reused.
   gold, tomato seeds, a brain, pumpkin seeds, 3 brains, and then over again. The gold is
   worth 5 of the player's best crop, 30 at first, and the seeds get better with the levels.
   Missing a day loses nothing.
+- **Crop hats:** planting a crop for the first time wins its hat for the farmer, 16 in all. Nobody
+  sells them, and zombies can't borrow them. Farms from before get the hats of what they have grown.
+- **Pet houses:** a pet moves in when its house is bought (300 gold, level 6) and placed. It roams
+  the farm and naps at home. The house changes at training level 5 and 10 (`Pets.HOUSE_LEVELS`).
+  Tapping the pet or its house opens the training. Farms that had a pet get its house as a gift.
 - **Pets in invasions:** one pet comes along, or the dog and the cat together with the double
   collar (100 brains once, later also $0.99 with Google Play). Nobody hits a pet: it fights for
   16 seconds and then naps for 6. The dog gives all zombies 5% more health and bites for 18%
@@ -614,7 +623,7 @@ the brains of the last step and its gold, or 15 of the best crop if that is more
 | Earn gold | 500: 1 brain. 2500: 2 brains. 10000: 4 brains. 50000: 10 brains. 500000: 15 brains. 2000000: 20 brains. 5000000: 30 brains |
 | Fill orders | 3: 60 gold. 15: 200 gold, 1 brain. 50: 600 gold, 3 brains. 200: 10000 gold, 8 brains. 600: 40000 gold, 15 brains |
 | Grow zombies | 3: 50 gold. 10: 150 gold, 1 brain. 30: 400 gold, 2 brains. 100: 1200 gold, 5 brains. 250: 15000 gold, 10 brains |
-| Grow mutated zombies | 1: 50 gold, 1 brain. 5: 200 gold, 1 brain. 20: 600 gold, 3 brains |
+| Grow mutated zombies | 1: 50 gold, 1 brain. 3: 200 gold, 1 brain. 10: 600 gold, 3 brains |
 | Win invasions | 1: 50 gold. 10: 250 gold, 2 brains. 30: 700 gold, 3 brains. 100: 2000 gold, 8 brains. 300: 15000 gold, 12 brains. 800: 50000 gold, 20 brains |
 | Beat bosses | 1: 150 gold, 1 brain. 5: 400 gold, 2 brains. 25: 1500 gold, 5 brains. 150: 20000 gold, 12 brains |
 | Win with nobody knocked out | 1: 80 gold. 10: 300 gold, 2 brains. 30: 800 gold, 4 brains |

@@ -5,7 +5,7 @@ extends RefCounted
 ## the same id sums it up. The player can skip every one of them.
 
 const CHANGING := &"walk_changing"
-const ALL: Array[StringName] = [&"walk_seeds", &"walk_build", &"walk_order", &"walk_job", &"walk_feeding", CHANGING,
+const ALL: Array[StringName] = [&"walk_seeds", &"walk_build", &"walk_pets", &"walk_order", &"walk_job", &"walk_feeding", CHANGING,
 	&"walk_goal", &"walk_land", &"walk_kitchen", &"walk_greenhouse"]
 ## A moment to play in peace before each of them, in seconds.
 const PAUSE := 45.0
@@ -88,6 +88,8 @@ func _is_known(id: StringName) -> bool:
 				or Farm.CROPS.keys().any(func(crop: StringName) -> bool: return crop != Prices.FREE_SEED and farm.records.crop_count(crop) > 0)
 		&"walk_build":
 			return BUILDINGS.any(farm._has)
+		&"walk_pets":
+			return Pets.KINDS.any(func(kind: StringName) -> bool: return farm.inventory.amount(kind) > 0)
 		&"walk_order":
 			return farm.records.count(&"orders_filled") > 0
 		&"walk_job":
@@ -114,6 +116,10 @@ func _is_possible(id: StringName) -> bool:
 			return farm._has(BuildPicker.SHOP) and (not _seed_in_bag().is_empty() or farm.inventory.gold >= Prices.in_store(_first_seed()))
 		&"walk_build":
 			return not _bought_building().is_empty() and farm._builder.has_room()
+		&"walk_pets":
+			var house := _house()
+			return farm._builder.has_room() and Unlocks.level_of(house) <= farm.experience.level \
+				and (farm.inventory.amount(house) > 0 or farm._has(BuildPicker.SHOP) and farm.inventory.gold >= Prices.in_store(house))
 		&"walk_order":
 			return farm.barn != null and _find(&"order_board") != null and range(farm.orders.list.size()).any(
 				func(index: int) -> bool: return farm.orders.is_open(index) and Orders.can_fill(farm.orders.list[index], farm.barn))
@@ -203,15 +209,37 @@ func _seeds() -> Dictionary:
 	return {"text": "Your new seeds are in this bag. Tap it.", "at": farm._icons.seed_spot()} if farm._menu.current.is_empty() and not farm._icons.is_open else {}
 
 
+## The house that waits to be placed, or else the first one to buy.
+func _house() -> StringName:
+	for id in Pets.HOUSES:
+		if farm.inventory.amount(id) > 0:
+			return id
+	return Pets.house_of(Pets.DOG)
+
+
+func _pets() -> Dictionary:
+	var id := _house()
+	if farm.inventory.amount(id) > 0:
+		if farm._menu.current == &"shop":
+			return {"text": "It's yours! Close the shop to place it.", "at": farm._menu.close_spot(), "in_menu": true}
+		return _place(id, "Place the house, and your new pet moves in. Tap Building.")
+	if farm._menu.current == &"shop":
+		return {"text": "A dog house for 300 gold, or a cat house beside it. Choose one, and then tap Buy.", "at": farm._shop.spot_to_buy(id), "in_menu": true}
+	return _at_building(_find(BuildPicker.SHOP), "You can get a pet now! A dog or a cat moves in when you place its house. Tap your shop to buy one.")
+
+
 func _build() -> Dictionary:
-	var id := _bought_building()
+	return _place(_bought_building(), "You bought something for your farm! Tap Building to place it.")
+
+
+func _place(id: StringName, news: String) -> Dictionary:
 	var title := Structure.title(id)
 	if farm.mode == Farm.Mode.PLACE and farm.placing == id:
 		var text := "Drag it where you want it, then tap Place."
 		if id in Neighbors.HELPERS:
 			text = "It helps the plots around it, on the cells that light up. Drag it between your plots, then tap Place."
 		return {"text": text, "at": farm._actions.confirm_spot()}
-	return _in_menu(&"building", "You bought something for your farm! Tap Building to place it.",
+	return _in_menu(&"building", news,
 		func() -> Dictionary: return {"text": "Tap %s." % title, "at": farm._building.spot(id)})
 
 
@@ -268,6 +296,15 @@ func _find_bed() -> bool:
 	return best > 0
 
 
+## Whether the player is learning about changes right now. Then this is the grave to learn with,
+## even if the hand points at another one.
+func learns_with(grave: Grave) -> bool:
+	if current != CHANGING:
+		return false
+	_grave = grave
+	return true
+
+
 ## The first kind of zombie that the player can bury right now.
 func _someone() -> StringName:
 	for type in ZombieTypes.ALL:
@@ -294,7 +331,7 @@ func _changing() -> Dictionary:
 	var plot := farm.plots[_bed]
 	if not plot.crop_id.is_empty():
 		if farm._menu.current == &"zombies":
-			return {"text": "Choose who to bury, and tap Buy. The crop has a 1 in 2 chance to change it.", "at": farm._zombies.spot_to_buy(_someone()), "in_menu": true}
+			return {"text": "Choose who to bury, and tap Buy. This first time, the crop changes it for sure.", "at": farm._zombies.spot_to_buy(_someone()), "in_menu": true}
 		if farm.holds_seed and farm._menu.current.is_empty():
 			return {"text": "Tap Done to put the seeds away.", "at": farm._icons.done_spot()}
 		return _at_building(_grave, "There is a crop beside this grave. Bury someone now, before you harvest it. Tap the grave.")
