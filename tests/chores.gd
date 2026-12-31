@@ -10,7 +10,8 @@ func _initialize() -> void:
 	farm._builder.start_placing(&"plot"); await wait(0.6); await click(at(c)); farm._cancel(); await wait(1.5)
 	await click(at(c)); ok(farm.plots[c].state == 0 and farm.plots[c].is_lined_up, "a tap sends the farmer")
 	await click(at(c)); await wait(4.0)
-	ok(farm.plots[c].is_growing() and not farm.plots[c].is_lined_up, "two taps plow and plant, one after the other")
+	ok(farm.plots[c].state == 1 and not farm.plots[c].is_lined_up, "a second tap adds nothing: it is plowed, not planted")
+	farm.hold_seed(true); await click(at(c)); await wait(3.0); ok(farm.plots[c].is_growing(), "planted with a seed in the hand")
 	farm.plots[c].planted_at -= 40; await wait(0.3); await click(at(c)); ok(farm.barn.stored() == 0, "the harvest takes a moment"); await wait(3.0)
 	ok(farm.barn.stored() == 1 and farm.experience.points == 1, "then the carrot is in the barn, with XP")
 	# A field, swiped over.
@@ -30,8 +31,8 @@ func _initialize() -> void:
 	ok(most == 1 and before == 3, "planted one at a time: %d" % before); await shot("c_planted")
 	ok(farm._seeds.selected == &"corn" and farm.inventory.amount(&"corn") == 0 and farm._icons._seed_count.text == "0", "corn stays chosen, with none left")
 	await click(at(Vector2i(4, 3))); await wait(1.5)
-	ok(farm.plots[Vector2i(4, 3)].state == 1 and "No corn seeds left" in farm._hint.text, "nothing can be planted"); await shot("c_out")
-	farm._seeds._choose(&"carrot"); await click(at(Vector2i(4, 3))); await wait(3.0)
+	ok(farm.plots[Vector2i(4, 3)].state == 1 and farm._menu.current == &"seeds", "nothing can be planted, so the seeds open"); await shot("c_out")
+	farm._seeds._choose(&"carrot"); await wait(3.0)
 	ok(farm.plots[Vector2i(4, 3)].crop_id == &"carrot", "carrots always work")
 	# Harvest all, with a break for editing in the middle.
 	for plot in farm.plots.values(): plot.planted_at -= 9999

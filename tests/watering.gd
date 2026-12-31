@@ -63,7 +63,7 @@ func _initialize() -> void:
 	teaches = true
 	await start({}); for id in farm._guide.TOUR: farm._guide.mark_seen(id)
 	farm._builder.add_barn(Rect2i(0, 0, 2, 2)); farm._builder.add_plot(C).set_state(Plot.State.PLOWED)
-	await click(at(C)); await wait(0.5); await click(at(C)); await wait(0.4); await shot("w_lesson")
+	await click(at(C)); await wait(0.5); await tap("Carrot"); await wait(0.6); await tap("Done"); await wait(0.6); await click(at(C)); await wait(0.4); await shot("w_lesson")
 	ok("watering can" in farm._guide._text.text, "the tutorial says: " + farm._guide._text.text)
 	await click(farm._care.water_spot()); await wait(0.4)
 	ok(farm.plots[C].is_watered and "watering can" not in farm._guide._text.text and &"watering" in farm._guide.seen, "and moves on")

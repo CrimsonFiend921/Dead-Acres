@@ -8,14 +8,14 @@ const PICTURE_SIZE := Vector2(96, 96)
 ## A picture under assets/, a title and what to do. The season clock is drawn, so it has none.
 const PARTS: Array[Array] = [
 	["icons/building.png", "Plots", "Tap the planks at the bottom right, then Building and Plot. Tap every spot where you want one."],
-	["icons/seeds.png", "Crops", "Tap a plot to plow it, again to plant, and again when it is ripe. The bag at the bottom left changes the seed."],
+	["icons/seeds.png", "Crops", "Tap a plot to plow it, and again to pick a seed. Tap or swipe more plots to plant them too, then tap Done. Tap ripe crops to harvest."],
 	["sprites/hud/coin.png", "Gold", "Your harvest goes to the barn. Tap the barn to sell it."],
 	["icons/store.png", "Shop and Store", "The shop on your farm sells seeds and buildings. The Store at the top right has boosters."],
 	["sprites/hud/star.png", "Levels", "Harvests, orders and invasions give XP. Every second level brings something new. Tap the star to see what."],
 	["icons/zombies.png", "Zombies", "Buy a grave, tap it and bury someone. Tap a zombie to feed it or give it a job."],
 	["icons/invasion.png", "Invasions", "Send at least 3 zombies to a neighbor. Each one uses 5 energy, which comes back over time."],
 	["sprites/hud/brain.png", "Brains", "They are rare. Win invasions, reach goals and gain levels to get them."],
-	["sprites/hud/edit.png", "Move things", "Tap the pencil at the top left, then what you want to move, rotate or delete."],
+	["sprites/hud/edit.png", "Move things", "Tap the pencil under the Store, then what you want to move, rotate or delete."],
 	["", "Seasons", "The round clock at the top left shows the season. Crops grow faster in their own season and sell for more in the others. Tap the clock to see which."],
 ]
 

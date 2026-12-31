@@ -15,9 +15,11 @@ const LOOK_SECONDS := 20.0
 const BOARDS := 0.79
 const EMBLEM := 0.47
 const HAND := 0.44
+## On the farm the hand is this much larger, to be seen from afar.
+const FARM_HAND := 1.45
 ## The brass button of the hand, from the top of its picture. It turns around it.
 const PIVOT := 0.875
-## A clock smaller than this uses the small picture, and a hand that is easier to see.
+## A clock smaller than this uses the small picture.
 const SMALL := 200.0
 
 ## The season in the window. Its quarter stands out. Empty on the farm.
@@ -80,7 +82,7 @@ func _draw() -> void:
 	if not chosen.is_empty():
 		var from := (Seasons.ORDER.find(chosen) - 1) * PI / 2.0
 		draw_arc(middle, radius * BOARDS, from, from + PI / 2.0, 32, BRASS, radius * 0.035, true)
-	_draw_hand(middle, radius * (HAND * 1.2 if is_small else HAND), Seasons.turn(time))
+	_draw_hand(middle, radius * (HAND * FARM_HAND if chosen.is_empty() else HAND), Seasons.turn(time))
 
 
 func _shade(season: StringName, middle: Vector2, radius: float, depth: float) -> void:

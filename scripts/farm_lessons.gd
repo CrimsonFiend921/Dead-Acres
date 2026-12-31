@@ -39,6 +39,8 @@ func tip_spot(tip: StringName) -> Rect2:
 			return farm._season_dial.get_global_rect()
 		&"tour_store", &"shortcuts":
 			return farm._icons.spot(&"store")
+		&"holding":
+			return farm._icons.done_spot()
 		&"tour_seeds":
 			return farm._icons.seed_spot()
 		&"tour_menu", &"plots", &"land", &"knacks", &"endless", &"opened_harvest_all", &"opened_water_all", &"opened_plant_all", &"opened_training", &"opened_land_9":
@@ -124,10 +126,16 @@ func _teach_harvest() -> Dictionary:
 		Plot.State.EMPTY:
 			return {"text": "Tap the plot to plow it.", "at": at}
 		Plot.State.PLOWED:
-			return {"text": "The soil is ready. Tap it again to plant a %s." % Farm.CROPS[farm._seeds.selected].to_lower(), "at": at}
+			if farm.holds_seed:
+				return {"text": "Tap the plowed plot to plant a %s." % Farm.CROPS[farm._seeds.selected].to_lower(), "at": at}
+			if farm._menu.current == &"seeds":
+				return {"text": "Pick what you want to plant. Carrots are free and never run out. Tap Carrot.", "at": farm._seeds.spot(Prices.FREE_SEED), "in_menu": true}
+			return {"text": "The soil is ready. Tap it again to pick a seed.", "at": at}
 		Plot.State.READY:
 			return {"text": "Your %s is ripe! Tap it to harvest it." % Farm.CROPS[plot.crop_id].to_lower(),
 				"at": _spot(plot.position + plot.crop_middle())}
+	if farm.holds_seed:
+		return {"text": "Planted! You still have seeds in your hand for more plots. Tap Done to put them away.", "at": farm._icons.done_spot()}
 	# A good moment to look around: nothing to do for half a minute.
 	farm._guide.start_tour()
 	if farm._care.offers_water(plot):

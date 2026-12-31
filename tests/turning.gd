@@ -19,7 +19,7 @@ func _initialize() -> void:
 	farm._celebrated_level = 20; await wait(0.5); await turn(false); var zoom: float = farm._camera.zoom.x
 	await turn(true); await wait(0.5)
 	ok(root.get_visible_rect().size.x > root.get_visible_rect().size.y, "sideways %s" % root.get_visible_rect().size); await shot("l_farm")
-	for part: Control in [farm._level, farm._energy, farm._gold, farm._brains, farm._icons._store, farm._icons._planks, farm._icons._seed_button]: await fits(part, "part")
+	for part: Control in [farm._level, farm._energy, farm._gold, farm._brains, farm._icons.store, farm._icons._planks, farm._icons._seed_button]: await fits(part, "part")
 	for corner in [Vector2(-0.5, -0.5), Vector2(6.5, -0.5), Vector2(-0.5, 6.5), Vector2(6.5, 6.5)]:
 		ok(root.get_visible_rect().has_point(farm._view.screen_spot(FarmMap.to_world(corner))), "the corner %s of the farm shows" % corner)
 	farm._icons.set_open(true); await wait(0.3); await fits(farm._icons._panel, "planks"); farm._icons.set_open(false); await wait(0.3)

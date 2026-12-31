@@ -23,6 +23,8 @@ var has_raids := false
 var shows_news := false
 ## Lets the farmer walk to each plot. Otherwise every job is done at once.
 var takes_time := false
+## Puts the chosen seed in the player's hand from the start, so that taps plant right away.
+var holds_seed := true
 ## Lets the farmer wander off with nothing to do.
 var strolls := false
 ## Keeps the view the game opens with.
@@ -57,6 +59,7 @@ func start(d := {}) -> void:
 	farm.golden_chance = 0.0
 	farm._chores.has_pace = takes_time
 	farm.strolls = strolls
+	if holds_seed and not teaches: farm.hold_seed(true)
 	# The whole farm in sight, so that every plot can be tapped.
 	if not teaches and not opens_close: farm._view.fit_view()
 	if not has_raids:

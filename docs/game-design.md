@@ -26,8 +26,8 @@ original. Nothing from the original game is reused.
 - **Top of the farm screen:** level and XP progress, energy, and gold. Energy is
   the zombies' stamina: invasions use it up, and one point of 100 comes back
   every 90 seconds, also while the app is closed. Farming never costs energy.
-- **Farm screen:** besides the bars at the top, only the Store, the pencil that edits the
-  farm, the season clock, the weather while there is some, the seed in use (bottom left, opens the
+- **Farm screen:** besides the bars at the top, only the Store, the pencil under it that
+  edits the farm, in the same size, the season clock (as large, so it can be read), the weather while there is some, the seed in use (bottom left, opens the
   seeds) and the three planks (bottom right). The planks open a menu with everything
   else: Seeds, Building, Tools, Zombies, Invasion, Closet (the farmer's outfits),
   Zompedia, Goals, High Score, Settings and Home. Most of them open a menu that slides
@@ -59,6 +59,12 @@ original. Nothing from the original game is reused.
 - **One plot at a time:** taps and swipes line up plots, which get a white edge. The
   farmer walks to one after the other and plows, plants or harvests it, about a second
   each. The line waits while the player edits or fights (`scripts/chores.gd`).
+- **A seed in the hand:** crops are planted only while the player holds a seed. A tap on a
+  plowed plot opens the seeds, and picking one plants that plot and keeps the seed in the
+  hand: its bag is green and Done stands beside it. Then taps and swipes plant, until Done,
+  the back button, the last seed or another mode. Without a seed, a drag over plowed plots
+  moves the view. A tap on a plot that waits for the farmer never adds another job. Plant
+  all and the helpers don't need a seed in the hand.
 - **Strolling:** with nothing to do the farmer rests 4 to 9 seconds, then walks
   slowly to another spot on the farm. Any job, edit or fight ends the walk.
 - **Buying:** one tap never spends gold or brains. In the shop, the Store, the Closet
@@ -74,7 +80,7 @@ original. Nothing from the original game is reused.
   drag that starts anywhere else, or with two fingers, moves the view.
 - **Plot signs:** growing crops show the time left and a progress bar, and ripe
   crops carry a bobbing badge. Signs are drawn above everything on the farm.
-- **Editing:** the pencil at the top starts it. A tap or drag picks up a plot
+- **Editing:** the pencil under the Store starts it. A tap or drag picks up a plot
   (with its crop), the barn (with what it stores) or anything else placed. It can
   then be put down elsewhere, rotated (mirrored, because everything is drawn from
   one side; not for plots) or deleted, all for free. Deleting asks first only if

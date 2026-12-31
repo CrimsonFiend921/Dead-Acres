@@ -7,6 +7,7 @@ func count(state: int) -> int: return farm.plots.values().filter(func(p: Node) -
 
 
 func _initialize() -> void:
+	holds_seed = false
 	var army := ["shambo", "brutus", "tommy"].map(func(kind: String) -> Dictionary: return Zombie.new(StringName(kind)).to_save())
 	var plots := range(20).map(func(i: int) -> Dictionary: return {"col": 1 + i % 5, "row": 4 + i / 5, "state": "PLOWED", "crop": "", "planted_at": 0})
 	var data := {"farm_size": 10, "level": 30, "gold": 5000, "brains": 5000, "barn_level": 2, "farmer": "man", "army": army, "energy": 100, "trophies": TROPHIES, "guide_done": true, "owned": {"corn": 60, "tomato": 60},

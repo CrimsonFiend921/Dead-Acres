@@ -200,4 +200,4 @@ func _sum_up() -> void:
 	elif _done.get(Plot.State.PLOWED, 0) > 1:
 		farm._hint.text = "%s planted in %d plots!" % [Farm.CROPS[_planted], _done[Plot.State.PLOWED]]
 	elif _done.get(Plot.State.EMPTY, 0) > 1 and not _done.has(Plot.State.PLOWED):
-		farm._hint.text = "%d plots plowed! Swipe again to plant." % _done[Plot.State.EMPTY]
+		farm._hint.text = ("%d plots plowed! Swipe again to plant." if farm.holds_seed else "%d plots plowed! Tap one to pick a seed.") % _done[Plot.State.EMPTY]

@@ -38,6 +38,11 @@ func setup(crops: Dictionary[StringName, String], grow_seconds: Dictionary[Strin
 	select(selected)
 
 
+## Where the card of a seed is, for the tutorial.
+func spot(crop_id: StringName) -> Rect2:
+	return _cards[crop_id].get_global_rect()
+
+
 ## Selects a seed without announcing it.
 func select(crop_id: StringName) -> void:
 	selected = crop_id

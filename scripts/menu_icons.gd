@@ -4,6 +4,8 @@ extends Control
 ## else, and the seed in use, which is a short way to the seeds.
 
 signal icon_pressed(menu: StringName)
+## The player has planted enough.
+signal done_pressed
 
 const BUTTON_SIZE := Vector2(196, 212)
 const EDGE := 18.0
@@ -26,12 +28,17 @@ const SMALL_MARGIN := 26.0
 const PLANKS := preload("res://assets/icons/menu.png")
 const PLANKS_SIZE := Vector2(184, 164)
 const SEED_SIZE := Vector2(148, 164)
+const DONE_SIZE := Vector2(320, 128)
+## The one-tap buttons come back a moment after Done, so that a second tap doesn't hit them.
+const BACK_SECONDS := 0.5
 const POP_SECONDS := 0.15
 const TOP := 268.0
 const SIDE_TOP := 226.0
 const BOTTOM := 40.0
 const SIDE_BOTTOM := 24.0
 const GAP := 16
+## Between the buttons at the right edge.
+const UNDER := 10.0
 const BADGE := preload("res://assets/sprites/stall/badge.png")
 const PANEL_PADDING := 58.0
 const SHUTTERS: Array[Texture2D] = [preload("res://assets/sprites/stall/shutter_left.png"), preload("res://assets/sprites/stall/shutter_right.png")]
@@ -64,6 +71,7 @@ const TITLES: Dictionary[StringName, String] = {
 	&"upgrade": "Upgrade",
 	&"settings": "Settings",
 	&"home": "Home",
+	&"edit": "Edit",
 }
 const PICTURES: Dictionary[StringName, Texture2D] = {
 	&"seeds": preload("res://assets/icons/seeds.png"),
@@ -75,6 +83,7 @@ const PICTURES: Dictionary[StringName, Texture2D] = {
 	&"zompedia": preload("res://assets/icons/zompedia.png"),
 	&"store": preload("res://assets/icons/store.png"),
 	&"goals": preload("res://assets/icons/goals.png"),
+	&"edit": preload("res://assets/sprites/hud/edit.png"),
 }
 
 var _buttons: Dictionary[StringName, TextureButton] = {}
@@ -84,8 +93,12 @@ var _goals_marks: Array[Label] = []
 var is_open := false
 
 var _panel := PanelContainer.new()
-var _store: TextureButton
-## The boosters that help right now, under the Store.
+var store: TextureButton
+## The pencil under the Store. It stands on its own on the screen, because it also ends
+## the editing, when the other buttons are gone.
+var pencil := _make_icon(&"edit")
+## The boosters that help right now, under the pencil, or beside the Store when the phone
+## is on its side.
 var clock := BoosterClock.new()
 ## The one-tap buttons between the seeds and the planks.
 var field := FieldButtons.new()
@@ -94,11 +107,13 @@ var _seed_button := HudStyle.button("", SEED_SIZE, 34, HudStyle.CARD)
 var _seed_bag := HudStyle.picture(null, SEED_SIZE - Vector2(32, 32))
 var _seed_count := HudStyle.label("", 36)
 var _pop: Tween
+## Puts the seed in the player's hand away.
+var _done := HudStyle.button("Done", DONE_SIZE, 42, HudStyle.GO)
+var _come_back: Tween
 
 
 func _ready() -> void:
-	var store := _make_icon(&"store")
-	_store = store
+	store = _make_icon(&"store")
 	add_child(store)
 	clock.name = "Boosters"
 	add_child(clock)
@@ -116,6 +131,9 @@ func _ready() -> void:
 	add_child(_seed_button)
 	field.name = "Field"
 	add_child(field)
+	_done.pressed.connect(done_pressed.emit)
+	_done.hide()
+	add_child(_done)
 	_add_panel()
 	fit_screen()
 
@@ -125,12 +143,17 @@ func fit_screen() -> void:
 	var is_wide := Shape.is_wide(self)
 	var insets := Shape.insets(self)
 	var bottom := SIDE_BOTTOM if is_wide else BOTTOM
-	_store.size = BUTTON_SIZE
-	_store.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_KEEP_SIZE)
-	_store.position += Vector2(-EDGE - insets.y, SIDE_TOP if is_wide else TOP)
+	store.size = BUTTON_SIZE
+	store.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_KEEP_SIZE)
+	store.position += Vector2(-EDGE - insets.y, SIDE_TOP if is_wide else TOP)
 	clock.size = Vector2(CLOCK_WIDTH, 0)
 	clock.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_KEEP_SIZE)
-	clock.position += Vector2(-EDGE - insets.y, _store.position.y + BUTTON_SIZE.y + 10)
+	if is_wide:
+		clock.position += Vector2(-EDGE - insets.y - BUTTON_SIZE.x - UNDER, SIDE_TOP)
+	else:
+		clock.position += Vector2(-EDGE - insets.y, TOP + 2.0 * (BUTTON_SIZE.y + UNDER))
+	pencil.size = BUTTON_SIZE
+	pencil.position = store.position + Vector2(0, BUTTON_SIZE.y + UNDER)
 	_planks.size = PLANKS_SIZE
 	_planks.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_KEEP_SIZE)
 	_planks.position -= Vector2(EDGE + insets.y, bottom)
@@ -143,6 +166,9 @@ func fit_screen() -> void:
 	field.offset_right = field.offset_left
 	field.offset_bottom = -bottom
 	field.offset_top = -bottom - FieldButtons.SIZE.y
+	_done.size = DONE_SIZE
+	_done.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT, PRESET_MODE_KEEP_SIZE)
+	_done.position += Vector2(EDGE + insets.x + SEED_SIZE.x + GAP, -bottom - (SEED_SIZE.y - DONE_SIZE.y) / 2.0)
 	_panel.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_MINSIZE)
 	_panel.position -= Vector2(EDGE + insets.y, bottom + PLANKS_SIZE.y + GAP)
 
@@ -184,6 +210,24 @@ func show_seed(crop_id: StringName) -> void:
 ## How many of the chosen seeds are left, or nothing for the free ones.
 func show_seed_count(text: String) -> void:
 	_seed_count.text = text
+
+
+## While the player holds a seed, its bag is green and Done stands beside it.
+func show_holding(is_held: bool) -> void:
+	HudStyle.style_button(_seed_button, HudStyle.GO if is_held else HudStyle.CARD)
+	_done.visible = is_held
+	if _come_back:
+		_come_back.kill()
+	if is_held:
+		field.hide()
+	elif not field.visible:
+		_come_back = create_tween()
+		_come_back.tween_interval(BACK_SECONDS)
+		_come_back.tween_callback(field.show)
+
+
+func done_spot() -> Rect2:
+	return _done.get_global_rect() if _done.is_visible_in_tree() else Pointer.NOWHERE
 
 
 ## Where the arrow of the tutorial points for this icon.

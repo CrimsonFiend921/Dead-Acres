@@ -178,7 +178,7 @@ static func span(structure_id: StringName) -> Vector2i:
 
 ## What it does at its level, for a tap on it.
 func job() -> String:
-	return Upgrades.text(id, level) if level > 0 else JOBS.get(id, "Tap the pencil at the top to edit it.")
+	return Upgrades.text(id, level) if level > 0 else JOBS.get(id, "Tap the pencil under the Store to edit it.")
 
 
 static func grown(structure_id: StringName) -> float:

@@ -68,6 +68,7 @@ const ROOTY_EVERY := 10
 ## A harvest this rarely hides a brain berry seed.
 const RARE_CHANCE := 0.015
 const HINT_BOTTOM := 268.0
+const DEAF_SECONDS := 0.35
 const GUIDE_TOP := 268.0
 ## The same on a phone on its side.
 const SIDE_HINT_BOTTOM := 190.0
@@ -102,7 +103,8 @@ const LEGEND_BRAINS := 5
 ## How often the farm counts what waits for the player.
 const WAITING_SECONDS := 1.0
 const INTRO_SCENE := "res://scenes/intro.tscn"
-const CORNER_BUTTON_SIZE := 88.0
+const CORNER_BUTTON_SIZE := 100.0
+const SEASON_DIAL_SIZE := 200.0
 ## Where "+2 XP" starts, above the middle of a plot.
 const FLOAT_HEIGHT := 130.0
 ## Where the farmer stands to work a cell, from its center.
@@ -155,6 +157,12 @@ var mode := Mode.WORK:
 	set(value):
 		mode = value
 		_ground.shows_grid = mode in [Mode.PLACE, Mode.EDIT]
+## Whether the player holds the chosen seed. Only then do taps and swipes plant.
+var holds_seed := false
+## The plot that gets the seed the player is picking right now.
+var _wants_seed := Ground.NO_CELL
+## A second tap on Done must not reach what was under the button, for this many seconds.
+var _deaf_for := 0.0
 ## What is being placed: BuildPicker.PLOT, BuildPicker.BARN or a structure's id.
 var placing: StringName = &""
 
@@ -243,7 +251,7 @@ var _farmer_panel := FarmerPanel.new()
 var _order_panel := OrderPanel.new()
 var _sky := FarmSky.new()
 ## The clock at the top, and the window it opens.
-var _season_dial := SeasonDial.new(CORNER_BUTTON_SIZE)
+var _season_dial := SeasonDial.new(SEASON_DIAL_SIZE)
 var _season_panel := SeasonPanel.new()
 var _pencil: BaseButton
 ## The season the player last saw, or empty on a new farm.
@@ -312,10 +320,10 @@ func _ready() -> void:
 	_hud.add_child(_care)
 	_hud.move_child(_care, _icons.get_index() + 1)
 	_seeds.setup(CROPS, GROW_SECONDS)
-	_seeds.seed_selected.connect(func(id: StringName) -> void:
-		_menu.close()
-		_show_seed()
-		_hint.text = "%s seeds ready. Tap a plowed plot!" % CROPS[id])
+	_seeds.seed_selected.connect(_take_seed)
+	_icons.done_pressed.connect(func() -> void:
+		_deaf_for = DEAF_SECONDS
+		_put_seed_away())
 	_show_seed()
 	_seeds.shop_wanted.connect(_open_shop)
 	_shop.setup(CROPS)
@@ -432,7 +440,9 @@ func _ready() -> void:
 	_actions.cancelled.connect(_cancel)
 	_actions.rotated.connect(_builder.rotate)
 	_actions.deleted.connect(_builder.delete)
-	_pencil = _add_corner_button(preload("res://assets/sprites/hud/edit.png"), _toggle_edit)
+	_pencil = _icons.pencil
+	_hud.add_child(_pencil)
+	_hud.move_child(_pencil, _icons.get_index())
 	_season_dial.name = "Season"
 	_season_dial.season_tapped.connect(func(_season: StringName) -> void:
 		_guide.mark_seen(&"season_clock")
@@ -576,15 +586,10 @@ func _go_back() -> void:
 		_menu.close()
 	elif mode != Mode.WORK:
 		_cancel()
+	elif holds_seed:
+		_put_seed_away()
 	else:
 		get_tree().quit()
-
-
-func _add_corner_button(picture: Texture2D, action: Callable) -> BaseButton:
-	var button := HudStyle.icon_button(picture, CORNER_BUTTON_SIZE)
-	button.pressed.connect(action)
-	_corner.add_child(button)
-	return button
 
 
 ## The pencil starts editing the farm, and ends it.
@@ -612,6 +617,9 @@ func _go_home() -> void:
 
 ## Opens what is behind an icon, or closes a bottom menu that is already open.
 func _toggle_menu(menu: StringName) -> void:
+	if menu == &"edit":
+		_toggle_edit()
+		return
 	_icons.set_open(false)
 	if menu in [&"goals", &"trophies", &"high_score", &"photo", &"settings", &"home"]:
 		_menu.close()
@@ -633,6 +641,7 @@ func _toggle_menu(menu: StringName) -> void:
 		_menu.close()
 		return
 	_open_grave = null
+	_wants_seed = Ground.NO_CELL
 	_show_inventory()
 	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty(), plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()), _ripe_cells().size(), _bare_cells().size(),
 		_care.dry_cells().size(), experience.level)
@@ -672,6 +681,43 @@ func _open_shop(id: StringName) -> void:
 	_show_inventory()
 	_menu.open(&"shop")
 	_shop.show_item(id)
+
+
+## The player picked a seed, and holds it until Done. It goes right into the plot that was
+## tapped before.
+func _take_seed(id: StringName) -> void:
+	_menu.close()
+	_show_seed()
+	hold_seed(true)
+	_hint.text = "%s seeds in your hand. Tap or swipe plowed plots, then tap Done." % CROPS[id]
+	var cell := _wants_seed
+	_wants_seed = Ground.NO_CELL
+	if plots.has(cell) and _next_job(plots[cell]) == Plot.State.PLOWED:
+		_line_up(cell)
+	if _guide.is_done:
+		_guide.suggest(&"holding")
+
+
+func hold_seed(is_held: bool) -> void:
+	holds_seed = is_held
+	_icons.show_holding(is_held)
+
+
+func _put_seed_away() -> void:
+	hold_seed(false)
+	_hint.text = "Seeds put away. Pick one again to plant more."
+
+
+## Opens the seeds for a plowed plot, unless the player holds one already.
+func _ask_for_seed(cell: Vector2i) -> void:
+	_toggle_menu(&"seeds")
+	_wants_seed = cell
+
+
+## What a tap or a swipe can do on this plot, or Chores.BUSY. A plot in the line has to wait
+## its turn, so an impatient tap never adds a second job.
+func _next_job(plot: Plot) -> int:
+	return Chores.BUSY if plot.is_lined_up else _chores.state_ahead(plot)
 
 
 ## Shows the seed in use on its button on the farm.
@@ -1474,7 +1520,7 @@ func _add_guide() -> void:
 ## What the hand of the tutorial stays off.
 func _busy_places() -> Array[Rect2]:
 	var places: Array[Rect2] = [_guide.get_global_rect()]
-	for part: Control in [_level, _energy, _gold, _brains, _season_dial]:
+	for part: Control in [_level, _energy, _gold, _brains, _season_dial, _pencil, _icons.store]:
 		places.append(part.get_global_rect())
 	if not _menu.current.is_empty():
 		places.append_array(_menu.head_rects())
@@ -1497,6 +1543,9 @@ func _process(delta: float) -> void:
 			_keeper.greet_errands()
 		_celebrate_trophies()
 	_follow_boosters()
+	_deaf_for -= delta
+	if holds_seed and (mode != Mode.WORK or _invasion):
+		hold_seed(false)
 	_chores.follow(delta)
 	_rounds.follow(delta)
 	_count_waiting(delta)
@@ -1683,6 +1732,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_view.zoom_at(click.position, 1.0 / WHEEL_ZOOM)
 	if click.button_index != MOUSE_BUTTON_LEFT:
 		return
+	if click.pressed and _deaf_for > 0.0:
+		return
 	if click.pressed:
 		_is_pressing = true
 		_is_dragging = false
@@ -1698,9 +1749,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if is_working and plots.has(cell):
 			_pressed_plot = plots[cell]
 			_pressed_plot.pressed = true
-			if _chores.state_ahead(plots[cell]) != Chores.BUSY:
+			# Without a seed in the hand, a finger on plowed soil moves the view.
+			var job := _next_job(plots[cell])
+			if job != Chores.BUSY and (job != Plot.State.PLOWED or holds_seed):
 				_is_swiping = true
-				_swipe_state = _chores.state_ahead(plots[cell]) as Plot.State
+				_swipe_state = job as Plot.State
 	elif _is_pressing:
 		_is_pressing = false
 		_release_highlight()
@@ -1769,7 +1822,7 @@ func _swipe(from: Vector2, to: Vector2) -> void:
 	for step in steps + 1:
 		var point := from.lerp(to, float(step) / steps)
 		var cell := _target_at(point) if _swipe_state == Plot.State.READY else _cell_at(point)
-		if not plots.has(cell) or _chores.state_ahead(plots[cell]) != _swipe_state:
+		if not plots.has(cell) or _next_job(plots[cell]) != _swipe_state:
 			continue
 		if not _line_up(cell):
 			_is_swiping = false
@@ -1838,7 +1891,12 @@ func _tap(cell: Vector2i) -> void:
 		Mode.DIG:
 			_builder.choose_digging(cell)
 		Mode.WORK when plots.has(cell):
-			_line_up(cell)
+			if plots[cell].is_lined_up:
+				_hint.text = "The farmer is on the way to this plot."
+			elif plots[cell].state == Plot.State.PLOWED and not holds_seed:
+				_ask_for_seed(cell)
+			else:
+				_line_up(cell)
 		Mode.WORK when barn_cells.has_point(cell):
 			_barn_panel.open(barn, inventory.gold, _kept_crops(), experience.level)
 		Mode.WORK when structures.has(cell):
@@ -2168,7 +2226,7 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 	Sound.play({Plot.State.EMPTY: "plow", Plot.State.PLOWED: "plant", Plot.State.READY: "harvest"}.get(before, "no"))
 	match before:
 		Plot.State.EMPTY:
-			_hint.text = "Plowed! Tap to plant, or swipe over several."
+			_hint.text = "Plowed! Tap it again to plant." if holds_seed else "Plowed! Tap it to pick a seed."
 		Plot.State.PLOWED:
 			_hint.text = "%s planted!" % CROPS[plot.crop_id]
 			_match_neighbors(cell)
@@ -2343,6 +2401,8 @@ func _use_seed(crop_id: StringName) -> void:
 
 
 func _say_seeds_are_out(crop_id: StringName) -> void:
+	if holds_seed and crop_id == _seeds.selected:
+		hold_seed(false)
 	if Prices.RARE.has(crop_id):
 		_hint.text = "No brain berry seeds left. Switch to another seed. Harvests hide a new one now and then."
 		return
