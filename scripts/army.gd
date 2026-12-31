@@ -12,7 +12,7 @@ var mutated: Dictionary[StringName, int] = {}
 var _found: Dictionary[StringName, Array] = {}
 ## Brains for so many different mutations of one type.
 const PRIZES: Dictionary[int, int] = {4: 4, 8: 8, 12: 14, 16: 16, 19: 20}
-## How many farmhand seeds the player has bought. Each makes the next one dearer.
+## How many farmhands the player has bought. Each makes the next one dearer.
 var seeds := 0
 ## How many zombies the farm has room for. The barn sets it.
 var capacity := 8

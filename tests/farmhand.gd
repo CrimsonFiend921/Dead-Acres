@@ -1,13 +1,13 @@
 extends "res://tests/base.gd"
-# The zombie farmhand: a seed that costs more each time, three jobs, a long fork, and hats on everyone.
+# The zombie farmhand: costs more each time, three jobs, a long fork, and hats on everyone.
 func _initialize() -> void:
 	var graves := []
 	for i in 3: graves.append({"id": "grave", "col": 1 + i * 2, "row": 6, "flipped": false})
 	var plots := [{"col": 3, "row": 3, "state": "EMPTY", "crop": "", "planted_at": 0.0}, {"col": 4, "row": 3, "state": "READY", "crop": "carrot", "planted_at": 0.0}]
 	await start({"farm_size": 10, "guide_done": true, "gold": 9000, "level": 10, "barn": {"col": 0, "row": 0, "crops": {}}, "plots": plots, "structures": graves})
 	farm._toggle_menu(&"zombies"); farm._zombies.show_tab("Bury"); await wait(0.4)
-	await shot("h_menu"); await tap("Farmhand seed"); await tap("Buy"); await wait(0.4)
-	ok(farm.inventory.gold == 8500, "the first seed costs 500"); farm._keeper.bury(&"farmhand"); farm._keeper.bury(&"farmhand")
+	await shot("h_menu"); ok(farm._zombies._cards[&"farmhand"]._picture.texture == load("res://scripts/zombie_types.gd").portrait(&"farmhand"), "its portrait is on the card"); await tap("Farmhand"); await tap("Buy"); await wait(0.4)
+	ok(farm.inventory.gold == 8500, "the first one costs 500"); farm._keeper.bury(&"farmhand"); farm._keeper.bury(&"farmhand")
 	ok(farm.inventory.gold == 8500 - 750 - 1130 and farm.army.seeds == 3, "the next ones 750 and 1130")
 	var there: Array = farm.structures.values().filter(func(s): return s is Grave)
 	there[0].buried_at -= 1000; there[1].buried_at -= 9000; there[2].finish_now(); await wait(0.3); await shot("h_graves")

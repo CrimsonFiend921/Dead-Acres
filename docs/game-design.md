@@ -495,7 +495,7 @@ Sprig and Wisp into a Ghostly Farmhand. Shroomy, half a mushroom already, became
 as the twelve did, up to Captain Brack after 20 wins. The higher ranks need zombies changed by
 the late crops.
 
-The farmhand grows from a seed. Each seed the player buys costs half as much again
+Each farmhand the player buys costs half as much again
 as the one before: 500, 750, 1130, 1690, 2530 and so on. His special move, the
 fork charge, stabs everyone in front.
 
@@ -603,7 +603,7 @@ owns always work, and farms from before 0.57.0 keep all that they had reached.
 | 12 | Pumpkin, greenhouse |
 | 14 | Brutus, zombie training |
 | 16 | Water all, lamp post |
-| 18 | Farmhand seed, fountain |
+| 18 | Farmhand, fountain |
 | 20 | Chili, Sprig |
 | 22 | Land for 9 x 9, wheelbarrow |
 | 24 | Eggplant |

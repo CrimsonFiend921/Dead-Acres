@@ -81,7 +81,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"pet_fights": "New: your pet fights along in invasions! To switch it on or off, tap the pet button in the Invasion menu.",
 	&"costumes": "New in the Closet: whole costumes for your farmer! They are only a look. Save up your brains for the one you like best.",
 	&"crop_hats": "New hats for your farmer! Plant a crop for the first time, and you win its hat. There is one for each of the 19 crops. Find them in the Closet, under Hats.",
-	&"farmhand": "The Zombies menu now sells a rare seed. It grows a farmhand who plows, plants and harvests for you. The first seed costs 500 gold, and each one more than the last.",
+	&"farmhand": "The Farmhand is here! It plows, plants and harvests for you. Tap an empty grave to bury one. The first costs 500 gold, and each one more than the last.",
 	&"brain_berry": "Brain berry seeds are rare. Harvests hide one now and then, and nobody sells them. Every ripe berry has a brain in it!",
 	&"planted": "A new kind of zombie: Sprig, who has a seedling on its head. With a job on the farm, it feeds your growing crops, so they ripen sooner. Tap an empty grave to bury one, for 450 gold.",
 	&"editing": "Tap a plot, building or decoration to pick it up. Then drag it, rotate it or delete it. Tap Done when you like your farm.",

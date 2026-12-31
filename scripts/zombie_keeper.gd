@@ -252,8 +252,7 @@ func describe_zombie(type: StringName) -> void:
 	var about := ZombieTypes.ALL[type]
 	if farm.army.grown.get(type, 0) == 0:
 		farm._ask_panel.tell("???", ZombieTypes.picture(type),
-			("Nobody has seen this one yet. Its seed is sold from level %d." if type == ZombieTypes.FARMHAND
-				else "Nobody has seen this one yet. Its corpse is sold from level %d.") % Unlocks.level_of(type))
+			"Nobody has seen this one yet. Its corpse is sold from level %d." % Unlocks.level_of(type))
 		farm._ask_panel.hide_picture()
 		return
 	farm._ask_panel.tell(about["title"], ZombieTypes.picture(type),
