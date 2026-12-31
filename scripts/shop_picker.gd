@@ -9,12 +9,9 @@ signal packs_changed
 
 const SEEDS := "Seeds"
 const FARM_TAB := "Farm"
-const PETS_TAB := "Decor"
 ## What the things that aren't buildings do.
 const USES: Dictionary[StringName, String] = {
 	CropCare.ZOMB_GRO: "One bag saves a growing crop half of the time it has left.",
-	Prices.DOG: "Up to 3 times a day, it barks where gold, seeds or a brain are buried.",
-	Pets.CAT: "It hisses at the guards in an invasion, so that they hit weaker.",
 }
 ## How many seed packs the Buy button can buy. A large farm has hundreds of plots, so
 ## it can buy even more at a time.
@@ -55,9 +52,6 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 		for id: StringName in BuildPicker.TABS[tab]:
 			if Prices.STRUCTURES.has(id) and Holidays.sells(id):
 				cards.append(_make_card(id, Structure.title(id), Structure.texture.bind(id)))
-		if tab == PETS_TAB:
-			for kind in Pets.ready_kinds():
-				cards.append(_make_card(kind, LevelPanel.name_of(kind), Pets.portrait(Pets.first_look(kind))))
 		add_tab(tab, cards)
 
 
@@ -69,8 +63,6 @@ func packs_of(id: StringName) -> int:
 ## Opens the tab that sells `id`, and chooses it.
 func show_item(id: StringName) -> void:
 	show_tab(FARM_TAB if Prices.SUPPLIES.has(id) else SEEDS)
-	if Prices.PETS.has(id):
-		show_tab(PETS_TAB)
 	for tab in BuildPicker.TABS:
 		if id in BuildPicker.TABS[tab]:
 			show_tab(tab)
@@ -87,7 +79,8 @@ func refresh(inventory: Inventory, level: int, farm_size: int) -> void:
 		var card := _cards[id]
 		# The season can change while the game is open.
 		card.visible = Seasons.sells(id)
-		if Prices.PETS.has(id) and inventory.amount(id) > 0:
+		# One house for each animal is enough.
+		if Pets.HOUSES.has(id) and inventory.amount(id) + inventory.amount(Pets.HOUSES[id]) > 0:
 			card.set_note("Yours")
 			card.set_enabled(false)
 			continue

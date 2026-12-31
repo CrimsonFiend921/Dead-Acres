@@ -87,6 +87,8 @@ func refresh(outfit: Outfit, inventory: Inventory, pets: Pets) -> void:
 			card.set_note("Wearing")
 		elif outfit.owns(id):
 			card.set_note("Wear it")
+		elif about.has("crop"):
+			card.set_note("Plant it first")
 		elif about.has("gold"):
 			card.set_price(about["gold"])
 		else:
@@ -147,6 +149,9 @@ func show_choice() -> void:
 		bar.explain("Tap something to try it on.")
 		return
 	var about: Dictionary = Costumes.ALL[chosen] if Costumes.ALL.has(chosen) else Outfit.CLOTHES[chosen]
+	if about.has("crop"):
+		bar.explain("Nobody sells this hat. Plant %s for the first time to win it." % Farm.CROPS[about["crop"]].to_lower())
+		return
 	var in_brains: bool = about.has("brains")
 	bar.offer("Trying on: %s" % about["title"], about["brains"] if in_brains else about["gold"],
 		_inventory.brains if in_brains else _inventory.gold, in_brains)

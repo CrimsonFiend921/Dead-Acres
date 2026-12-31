@@ -5,7 +5,7 @@ extends RefCounted
 ## A second one of these on the farm does nothing more.
 ## Several plots at once, for large farms.
 const FIELD_SPAN := Vector2i(4, 4)
-const ONE_IS_ENOUGH: Array[StringName] = [&"windmill", &"wheelbarrow", SentryFence.ID, Structure.HOTEL]
+const ONE_IS_ENOUGH: Array[StringName] = [&"windmill", &"wheelbarrow", SentryFence.ID, Structure.HOTEL, &"dog_house", &"cat_house"]
 
 var farm: Farm
 
@@ -137,6 +137,8 @@ func _helpful_cells(id: StringName, cell: Vector2i) -> Array[Vector2i]:
 func _level_in_hand() -> int:
 	if farm.mode == Farm.Mode.EDIT:
 		return farm._moving.level if farm._moving is Structure else 0
+	if Pets.HOUSES.has(farm.placing):
+		return farm.pets.house_look(Pets.HOUSES[farm.placing])
 	return farm.inventory.next_level(farm.placing)
 
 
@@ -255,6 +257,7 @@ func _count_silos() -> void:
 func place_structure(cells: Rect2i) -> void:
 	add_structure(farm.placing, cells, _is_flipped)
 	farm.structures[cells.position].level = farm.inventory.take_level(farm.placing)
+	farm.dress_houses()
 	farm.inventory.use(farm.placing)
 	if farm.placing in [SentryFence.ID, &"wheelbarrow", Structure.HOTEL]:
 		farm._guide.suggest(farm.placing)
@@ -270,6 +273,8 @@ func place_structure(cells: Rect2i) -> void:
 		farm._hint.text = "%s placed!" % Structure.title(farm.placing)
 		if farm.placing == BuildPicker.SHOP:
 			farm._hint.text = "Your shop is open! Tap it to buy seeds and buildings."
+		if Pets.HOUSES.has(farm.placing):
+			farm._move_in(Pets.HOUSES[farm.placing])
 		if left == 0 and farm.placing not in Structure.WON and farm.placing not in ONE_IS_ENOUGH and farm.placing != BuildPicker.SHOP:
 			farm._hint.text += " Buy more in the shop."
 		return

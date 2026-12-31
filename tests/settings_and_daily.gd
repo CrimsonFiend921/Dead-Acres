@@ -26,7 +26,7 @@ func _initialize() -> void:
 	farm._hud.show(); for c in farm.get_children(): if c is Farmer: c.queue_free()
 	farm._farmer.show()
 	# dog
-	farm._toggle_menu(&"shop"); farm._shop.show_tab("Decor"); await wait(0.3); await tap("Farm dog"); await tap("Buy"); ok(farm.dog != null, "dog"); await shot("s5_store"); farm._menu.close(); await wait(0.3)
+	farm._toggle_menu(&"shop"); farm._shop.show_tab("Farm"); await wait(0.3); await tap("Dog house"); await tap("Buy"); farm._move_in(&"dog"); ok(farm.dog != null, "dog"); await shot("s5_store"); farm._menu.close(); await wait(0.3)
 	farm.dog.point_at(Vector2i(4,1)); await wait(5); await shot("s5_dog")
 	var before := [farm.inventory.gold, farm.inventory.brains, farm.inventory._amounts.duplicate()]
 	await click(at(Vector2i(4,1))); ok(farm.dog.finds == 1 and [farm.inventory.gold, farm.inventory.brains, farm.inventory._amounts] != before, farm._hint.text)

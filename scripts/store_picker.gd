@@ -77,8 +77,8 @@ func refresh(boosters: Boosters, inventory: Inventory, energy: Energy, shortcuts
 		if pets.has_collar:
 			card.set_note("Yours")
 			card.set_pale(false)
-		elif Unlocks.level_of(Pets.CAT) > level:
-			card.set_locked(Unlocks.level_of(Pets.CAT))
+		elif Unlocks.level_of(Pets.house_of(Pets.CAT)) > level:
+			card.set_locked(Unlocks.level_of(Pets.house_of(Pets.CAT)))
 		else:
 			card.set_enabled(true)
 			card.set_note("%d brains" % Pets.COLLAR_BRAINS)

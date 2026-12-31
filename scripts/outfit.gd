@@ -16,7 +16,8 @@ const KINDS: Dictionary[StringName, String] = {
 ## `gold` or `brains` is the price. Hats have a picture, the rest a color.
 ## `front` is the part of a hat in front of the head, `seat` the point in it that
 ## sits on top of the head, and `size` how large it is drawn,
-## so that its opening is as wide as a person's head.
+## so that its opening is as wide as a person's head. A hat with a `crop` isn't for sale: the
+## player wins it by planting that crop for the first time, and zombies changed by it wear it.
 const CLOTHES: Dictionary[StringName, Dictionary] = {
 	&"hat_farm": {"kind": &"hat", "title": "Farm cap", "picture": preload("res://assets/sprites/hats/farm_cap.png")},
 	&"hat_none": {"kind": &"hat", "title": "No hat", "picture": preload("res://assets/sprites/hats/none.png")},
@@ -48,6 +49,38 @@ const CLOTHES: Dictionary[StringName, Dictionary] = {
 		"front": preload("res://assets/sprites/hats/witch_front.png"), "seat": Vector2(213, 136), "size": 0.83},
 	&"hat_cozy": {"kind": &"hat", "title": "Cozy hat", "gold": 150, "art": preload("res://assets/sprites/hats/cozy.png"),
 		"front": preload("res://assets/sprites/hats/cozy_front.png"), "seat": Vector2(135, 144), "size": 0.64},
+	&"crop_carrot": {"kind": &"hat", "title": "Carrot hat", "crop": &"carrot", "art": preload("res://assets/sprites/hats/crop_carrot.png"),
+		"front": preload("res://assets/sprites/hats/crop_carrot_front.png"), "seat": Vector2(198, 235), "size": 0.84},
+	&"crop_sunflower": {"kind": &"hat", "title": "Sunflower hat", "crop": &"sunflower", "art": preload("res://assets/sprites/hats/crop_sunflower.png"),
+		"front": preload("res://assets/sprites/hats/crop_sunflower_front.png"), "seat": Vector2(203, 154), "size": 0.79},
+	&"crop_corn": {"kind": &"hat", "title": "Corn hat", "crop": &"corn", "art": preload("res://assets/sprites/hats/crop_corn.png"),
+		"front": preload("res://assets/sprites/hats/crop_corn_front.png"), "seat": Vector2(185, 207), "size": 0.95},
+	&"crop_tomato": {"kind": &"hat", "title": "Tomato hat", "crop": &"tomato", "art": preload("res://assets/sprites/hats/crop_tomato.png"),
+		"front": preload("res://assets/sprites/hats/crop_tomato_front.png"), "seat": Vector2(151, 147), "size": 0.64},
+	&"crop_potato": {"kind": &"hat", "title": "Potato hat", "crop": &"potato", "art": preload("res://assets/sprites/hats/crop_potato.png"),
+		"front": preload("res://assets/sprites/hats/crop_potato_front.png"), "seat": Vector2(155, 151), "size": 0.65},
+	&"crop_pumpkin": {"kind": &"hat", "title": "Pumpkin hat", "crop": &"pumpkin", "art": preload("res://assets/sprites/hats/crop_pumpkin.png"),
+		"front": preload("res://assets/sprites/hats/crop_pumpkin_front.png"), "seat": Vector2(155, 136), "size": 0.62},
+	&"crop_strawberry": {"kind": &"hat", "title": "Strawberry hat", "crop": &"strawberry", "art": preload("res://assets/sprites/hats/crop_strawberry.png"),
+		"front": preload("res://assets/sprites/hats/crop_strawberry_front.png"), "seat": Vector2(178, 205), "size": 0.67},
+	&"crop_melon": {"kind": &"hat", "title": "Melon hat", "crop": &"melon", "art": preload("res://assets/sprites/hats/crop_melon.png"),
+		"front": preload("res://assets/sprites/hats/crop_melon_front.png"), "seat": Vector2(157, 130), "size": 0.61},
+	&"crop_grapes": {"kind": &"hat", "title": "Grape hat", "crop": &"grapes", "art": preload("res://assets/sprites/hats/crop_grapes.png"),
+		"front": preload("res://assets/sprites/hats/crop_grapes_front.png"), "seat": Vector2(150, 154), "size": 0.72},
+	&"crop_frost_cabbage": {"kind": &"hat", "title": "Cabbage hat", "crop": &"frost_cabbage", "art": preload("res://assets/sprites/hats/crop_frost_cabbage.png"),
+		"front": preload("res://assets/sprites/hats/crop_frost_cabbage_front.png"), "seat": Vector2(173, 151), "size": 0.69},
+	&"crop_chili": {"kind": &"hat", "title": "Chili hat", "crop": &"chili", "art": preload("res://assets/sprites/hats/crop_chili.png"),
+		"front": preload("res://assets/sprites/hats/crop_chili_front.png"), "seat": Vector2(172, 175), "size": 0.65},
+	&"crop_eggplant": {"kind": &"hat", "title": "Eggplant hat", "crop": &"eggplant", "art": preload("res://assets/sprites/hats/crop_eggplant.png"),
+		"front": preload("res://assets/sprites/hats/crop_eggplant_front.png"), "seat": Vector2(166, 228), "size": 0.69},
+	&"crop_garlic": {"kind": &"hat", "title": "Garlic hat", "crop": &"garlic", "art": preload("res://assets/sprites/hats/crop_garlic.png"),
+		"front": preload("res://assets/sprites/hats/crop_garlic_front.png"), "seat": Vector2(169, 215), "size": 0.67},
+	&"crop_beet": {"kind": &"hat", "title": "Beet hat", "crop": &"beet", "art": preload("res://assets/sprites/hats/crop_beet.png"),
+		"front": preload("res://assets/sprites/hats/crop_beet_front.png"), "seat": Vector2(188, 277), "size": 0.76},
+	&"crop_ghost_pepper": {"kind": &"hat", "title": "Ghost pepper hat", "crop": &"ghost_pepper", "art": preload("res://assets/sprites/hats/crop_ghost_pepper.png"),
+		"front": preload("res://assets/sprites/hats/crop_ghost_pepper_front.png"), "seat": Vector2(219, 214), "size": 0.73},
+	&"crop_brain_berry": {"kind": &"hat", "title": "Brain berry hat", "crop": &"brain_berry", "art": preload("res://assets/sprites/hats/crop_brain_berry.png"),
+		"front": preload("res://assets/sprites/hats/crop_brain_berry_front.png"), "seat": Vector2(183, 199), "size": 0.73},
 	&"shirt_farm": {"kind": &"shirt", "title": "Farm plaid", "color": Color("d8403a"), "pattern": "plaid", "second": Color("7c1f22")},
 	&"shirt_none": {"kind": &"shirt", "title": "Undershirt", "color": Color("efe4cc")},
 	&"shirt_cream": {"kind": &"shirt", "title": "Cream", "gold": 60, "color": Color("d8c39a")},
@@ -113,7 +146,12 @@ static func of_kind(kind: StringName) -> Array[StringName]:
 
 
 static func is_free(id: StringName) -> bool:
-	return not CLOTHES[id].has("gold") and not CLOTHES[id].has("brains")
+	return ["gold", "brains", "crop"].all(func(way: String) -> bool: return not CLOTHES[id].has(way))
+
+
+## The hat that planting this crop wins.
+static func crop_hat(crop: StringName) -> StringName:
+	return StringName("crop_" + crop)
 
 
 ## Paints a pattern on grey clothes, or null for plain ones. `cell` is the size
@@ -130,9 +168,9 @@ static func fabric(id: StringName, cell: float) -> ShaderMaterial:
 	return painted
 
 
-## Hats the player owns that a zombie can wear too.
+## Hats the player owns that a zombie can wear too. Those of the crops are for farmers.
 func hats() -> Array[StringName]:
-	return _owned.filter(func(id: StringName) -> bool: return CLOTHES[id]["kind"] == &"hat")
+	return _owned.filter(func(id: StringName) -> bool: return CLOTHES[id]["kind"] == &"hat" and not CLOTHES[id].has("crop"))
 
 
 func owns(id: StringName) -> bool:

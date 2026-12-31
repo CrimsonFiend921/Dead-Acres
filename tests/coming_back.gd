@@ -12,7 +12,7 @@ func _initialize() -> void:
 	ok(farm._ask_panel.visible, "then the trophies"); farm._ask_panel.dismiss(); await wait(0.5)
 	farm._follow_daylight()
 	var tips := []
-	for i in 4:
+	for i in 5:
 		await wait(0.4); await shot("t_tip%d" % i)
 		if farm._guide.visible:
 			tips.append(farm._guide._tip); await click(farm._guide._got_it.get_global_rect().get_center())

@@ -117,7 +117,7 @@ func _init(of: Zombie, wearer: AnimatedSprite2D) -> void:
 func follow() -> void:
 	var shown := _wearer.sprite_frames.get_frame_texture(_wearer.animation, _wearer.frame) as AtlasTexture
 	var pose := shown.atlas.resource_path.get_file().get_basename() if shown else ""
-	var about: Dictionary = Outfit.CLOTHES.get(_zombie.hat, ZombieTypes.CROP_HATS.get(_zombie.mutation, {}))
+	var about: Dictionary = Outfit.CLOTHES.get(_zombie.hat, Outfit.CLOTHES.get(Outfit.crop_hat(_zombie.mutation), {}))
 	visible = not about.is_empty() and HEADS.has(pose)
 	_back.hide()
 	if visible:

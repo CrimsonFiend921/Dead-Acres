@@ -27,7 +27,7 @@ func _initialize() -> void:
 	farm._order_panel.open(farm.orders, farm.barn); await dialog(farm._order_panel, "orders")
 	farm._levels_panel.open(farm.experience); await dialog(farm._levels_panel, "levels")
 	farm._settings_panel.open(); await dialog(farm._settings_panel, "settings")
-	farm._level_panel.open(4, [&"silo", &"dog"] as Array[StringName]); await dialog(farm._level_panel, "level")
+	farm._level_panel.open(4, [&"silo", &"dog_house"] as Array[StringName]); await dialog(farm._level_panel, "level")
 	farm._daily_panel.open(farm.daily); await dialog(farm._daily_panel, "daily")
 	farm._trophies_panel.open(farm); await dialog(farm._trophies_panel, "trophies")
 	farm._farmer_panel.popup(); await dialog(farm._farmer_panel, "farmer")
