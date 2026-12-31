@@ -85,6 +85,7 @@ const ALL: Dictionary[String, Array] = {
 		"Plant a crop there. The later a crop opens up, the stronger the zombies it makes.",
 		"Bury someone in the grave while the crop still stands there.",
 		"Now you can harvest the crop. The zombie has a 1 in 5 chance to rise changed.",
+		"If it worked, a hand of that crop reaches out of the ripe grave. Tap it to see who climbs out.",
 		"Open the Zompedia. Plants tells you what every crop does, and Collection what you have found.",
 	],
 	"Room for zombies": [

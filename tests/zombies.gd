@@ -23,7 +23,7 @@ func _initialize() -> void:
 	await click(at(Vector2i(2,4))); await wait(0.4); await shot("s3_brain"); await tap("Use 1 brain")
 	ok(g.is_ready() and farm.inventory.brains == 1, "brain used")
 	g.mutation = &"tomato"
-	await click(at(Vector2i(2,4))); await wait(0.4)
+	await click(at(Vector2i(2,4))); await wait(1.4)
 	ok(farm.army.zombies.size() == 1 and farm._ask_panel.visible, "raised"); await shot("s3_new"); farm._ask_panel.dismiss()
 	var rng := 0
 	for t in ZombieTypes.ALL.keys().slice(0, 7):
