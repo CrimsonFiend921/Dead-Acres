@@ -67,7 +67,7 @@ For the game as it is now. Google may word its questions differently.
 | Ads | No |
 | Sign-in details | Everything is open without signing in |
 | Target audience | 13 to 15, 16 to 17, 18 and over, see below |
-| Data safety | Collects nothing and shares nothing |
+| Data safety | Collects nothing and shares nothing. [Google's rule](https://support.google.com/googleplay/android-developer/answer/10787469): what Google Play's billing takes from the player itself needs no mention, and the purchase number never leaves the phone |
 | Advertising ID | Not used |
 | Government, financial, health, news | No to all |
 | Category | Simulation |
@@ -98,7 +98,7 @@ deciding on some. The game doesn't ask for it today. Decide before the public re
 | Gambling, or pretend gambling | No | |
 | Players talk to each other or share content | No | Farm photos only leave through the phone's own share menu |
 | Shares the player's location | No | |
-| Digital purchases | No | Change this before the Store sells anything |
+| Digital purchases | Yes | Packs of brains and gold, always with a known content, never by chance |
 
 Fill in the questionnaire again whenever an update changes one of these answers.
 
@@ -139,7 +139,8 @@ Fill in the questionnaire again whenever an update changes one of these answers.
 >
 > MADE FOR SHORT VISITS
 > Crops never wither, zombies are never lost, and your farm waits for you. Play upright or
-> on the side, in English or Spanish. No ads, no purchases, no internet needed.
+> on the side, in English or Spanish. No ads, and no internet needed to play. A few packs of gold and brains can be bought, but
+> nothing in the game needs them.
 
 **What's new:** The first version of Dead Acres. Tell us what you like and what gets in your way!
 
@@ -176,8 +177,9 @@ Fill in the questionnaire again whenever an update changes one of these answers.
 >
 > PARA PARTIDAS CORTAS
 > Los cultivos nunca se marchitan, los zombis nunca se pierden y tu granja te espera. Juega
-> en vertical o en horizontal, en español o en inglés. Sin anuncios, sin compras y sin
-> internet.
+> en vertical o en horizontal, en español o en inglés. Sin anuncios y sin necesidad de
+> internet para jugar. Se pueden comprar algunos paquetes de oro y cerebros, pero nada en el
+> juego los necesita.
 
 ## Pictures in `store/`
 
@@ -190,18 +192,45 @@ Fill in the questionnaire again whenever an update changes one of these answers.
 
 Take new screenshots when the game looks different.
 
-## Payments (later)
+## Payments
 
-The Store shows the packs of brains and gold as coming soon, but no special looks (`scripts/paid_items.gd`).
-Selling them needs, in this order: a payments profile and the products below in the
-owner's Play Console, the Google Play Billing plugin in the game, prices that come from
-Google, and a new answer for **Purchases** in the forms and the store text. Until then
-`PaidItems.can_be_bought()` stays false, and nobody can pay for anything.
+The Store sells packs of brains and gold through Google Play (`scripts/payments.gd`, with the
+add-on in `addons/GodotGooglePlayBilling`). Rules checked on December 31, 2026.
 
-| Product | Price in the US | Holds |
-|---|---|---|
-| Jar, bucket, cart of brains | $0.99, $4.99, $9.99 | 30, 180, 400 brains |
-| Pouch, pot, chest of gold | $0.99, $2.99, $4.99 | 150, 550, 1,100 of the player's best crop in gold, each once a day |
-| Harvest all, Plant all, Water all | $1.99 each | One-tap button, bought once |
-| Harvest, plant & water bundle | $4.79 | "Do the round", bought once |
-| Four special looks | Not decided | |
+**Before anything goes on sale:** Google shows the
+[full address](https://support.google.com/googleplay/android-developer/answer/13628312) of
+everyone who sells, and from March 1, 2027 a trader's
+[phone number](https://support.google.com/googleplay/android-developer/answer/17594752) too. The
+owner chose on December 31, 2026 to launch without sales because of this. Ask again first.
+
+In this order:
+
+1. **Privacy policy and forms:** merging this changes the policy's page. In Play Console, bring the
+   content rating (digital purchases), the store texts and the trader declaration in line.
+2. **Payments profile:** Play Console > Settings > Payments profile, with the bank account.
+3. **Upload a bundle** with the billing permission to internal testing. Google only lets products
+   be made after that.
+4. **Make the products:** Monetize with Play > Products > One-time products > Create. Type the id
+   exactly as below, because it can never change. One purchase option of the type Buy, multiple
+   quantities off, then Activate. Don't name an amount for gold, since it depends on the farm.
+5. **License testing:** in Play Console's settings for the whole account, add the email of every
+   tester. **Testers who aren't on this list pay real money**, on test tracks too.
+6. **Try it** on a phone with the game from Google Play: buy a pack, buy with the slow test card,
+   close the game right after paying, and pay in flight mode.
+7. Roll it out.
+
+| Product id | Name | Price in the US | Holds |
+|---|---|---|---|
+| `brains_small` | Jar of brains | $0.99 | 30 brains |
+| `brains_medium` | Bucket of brains | $4.99 | 180 brains |
+| `brains_large` | Cart of brains | $9.99 | 400 brains |
+| `gold_small` | Pouch of gold | $0.99 | 150 of the player's best crop in gold, once a day |
+| `gold_medium` | Pot of gold | $2.99 | 550 of it, once a day |
+| `gold_large` | Chest of gold | $4.99 | 1,100 of it, once a day |
+
+The game shows Google's price in the player's own money, never the ones above. There is no
+server, so no key or secret is needed. That also means that someone with a changed copy of the
+game can cheat, but only on their own farm.
+
+The debug build from GitHub never sells anything and says so. Not sold yet: the one-tap buttons
+($1.99 each, $4.79 for all), the golden collar and the special looks.

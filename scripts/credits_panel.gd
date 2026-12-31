@@ -27,7 +27,7 @@ func _init() -> void:
 	_add_names(HISS)
 	rows.add_child(HudStyle.paragraph("The volume of this sound was changed.", 28, WIDTH))
 	rows.add_child(HudStyle.label("Made with", 42))
-	_add_names("Godot Engine (godotengine.org/license)\nFredoka (SIL Open Font License 1.1)")
+	_add_names("Godot Engine (godotengine.org/license)\nFredoka (SIL Open Font License 1.1)\nGoogle Play Billing add-on for Godot (MIT License)")
 
 
 ## Names and licenses stay as they are in every language.

@@ -137,6 +137,7 @@ var trophies := Trophies.new()
 var boosters := Boosters.new()
 var shortcuts := Shortcuts.new()
 var paid_items := PaidItems.new()
+var payments := Payments.new()
 var mixed_harvest := MixedHarvest.new()
 var endless_week := EndlessWeek.new()
 var army := Army.new()
@@ -342,6 +343,11 @@ func _ready() -> void:
 	_upgrades.bought.connect(_improve)
 	_shop.packs_changed.connect(_show_inventory)
 	_store.setup()
+	_store.payments = payments
+	_store.pack_wanted.connect(_pay_for)
+	payments.hand_over = _receive_pack
+	payments.said.connect(_say)
+	payments.changed.connect(_show_store)
 	_store.booster_bought.connect(_boost)
 	_store.shortcut_bought.connect(_buy_shortcut)
 	_icons.field.pressed.connect(_rounds.start)
@@ -536,6 +542,8 @@ func _ready() -> void:
 			_hint.text = "It's %s!\nThe shop has a %s, and the Closet has a new hat." % [
 				about["title"], Structure.title(about["decoration"]).to_lower()]
 	_follow_season()
+	add_child(payments)
+	payments.start()
 	if outfit.person.is_empty():
 		_farmer_panel.popup()
 	else:
@@ -588,6 +596,8 @@ func _notification(what: int) -> void:
 				Reminders.schedule(_plan_reminders())
 		NOTIFICATION_APPLICATION_RESUMED:
 			Reminders.cancel()
+			if is_node_ready():
+				payments.check()
 			if is_node_ready() and _invasion == null and mode == Mode.WORK and not _hud.get_children().any(func(child: Node) -> bool: return child is Dialog and child.visible):
 				_welcome_back()
 
@@ -774,7 +784,7 @@ func _show_inventory() -> void:
 	_building.refresh(inventory, experience.level, _builder.has_room(), barn != null, _has(BuildPicker.SHOP), farm_size)
 	_shop.refresh(inventory, experience.level, farm_size)
 	_show_upgrades()
-	_store.refresh(boosters, inventory, energy, shortcuts, paid_items, pets, experience.level)
+	_show_store()
 	_closet.refresh(outfit, inventory, pets)
 	_raid.show_pets(pets, inventory)
 
@@ -1034,7 +1044,7 @@ func _apply_perks() -> void:
 func _show_energy() -> void:
 	_energy.show_value("Energy %d" % energy.amount, float(energy.amount) / energy.full)
 	_raid.refresh(army, energy, records)
-	_store.refresh(boosters, inventory, energy, shortcuts, paid_items, pets, experience.level)
+	_show_store()
 
 
 ## Pays for a booster and starts it.
@@ -1773,6 +1783,50 @@ func _open_store(tab: String, id: StringName = &"") -> void:
 	if _menu.current != &"store":
 		_toggle_menu(&"store")
 	_store.show_on(tab, id)
+	if tab in StorePicker.PAID_TABS:
+		payments.check()
+
+
+func _show_store() -> void:
+	_store.refresh(boosters, inventory, energy, shortcuts, paid_items, pets, experience.level)
+
+
+## In the menu if one is open, because it covers the hint.
+func _say(message: String) -> void:
+	if _menu.current.is_empty():
+		_hint.text = message
+	else:
+		_menu.say(message)
+
+
+func _pay_for(id: StringName) -> void:
+	paid_items.promise(id)
+	# Without a save, the pack couldn't be handed over either.
+	if not _saver.save_for_sure():
+		_menu.say("Your farm can't be saved right now. Is your phone full?")
+		return
+	payments.buy(id)
+
+
+## Puts a pack that was paid for into the farm, once for each purchase. Returns whether it
+## is in the save, see Payments.
+func _receive_pack(token: String, id: StringName, count: int) -> bool:
+	if _is_erased:
+		return false
+	if not paid_items.has_received(token):
+		var brains: int = PaidItems.ALL[id].get("brains", 0) * count
+		var gold := paid_items.gold_for(id) * count
+		paid_items.receive(token, id)
+		if brains > 0:
+			inventory.add_brains(brains)
+			_say("Thank you! You got %s brains." % HudStyle.number(brains))
+		else:
+			inventory.earn(gold)
+			_say("Thank you! You got %s gold." % HudStyle.number(gold))
+		Sound.play("level_up")
+		_throw_confetti()
+		_show_inventory()
+	return _saver.save_for_sure()
 
 
 func _buy_collar() -> void:

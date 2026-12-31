@@ -92,6 +92,14 @@ func offer(words: String, price: int, has: int, in_brains := false) -> void:
 	_buy.disabled = has < price
 
 
+## Offers something for real money. `price` is written the way Google Play writes it.
+func offer_for_money(words: String, price: String) -> void:
+	offer(words, 0, 0)
+	_buy.text = "Buy for %s" % price
+	_buy.add_theme_font_size_override("font_size", HudStyle.fitting_size(_buy.text, 40, BUTTON_WIDTH - 50.0))
+	_buy.icon = null
+
+
 ## Whoever calls this says again what is on the board.
 func fit(width: float) -> void:
 	_width = width
