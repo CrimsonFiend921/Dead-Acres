@@ -63,6 +63,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"homecoming": "Zombies with a job on the farm keep busy while you are away. Tap a zombie to give it one.",
 	&"endless": "The endless invasion is open! Choose Endless in the Invasion menu, and see how many waves your zombies can beat.",
 	&"new_farm": "You reached the last level! In Settings you can begin again with a bonus, whenever you like.",
+	&"roadmap": "Here is what comes to Dead Acres next. Scroll down to see all of it.",
 	&"trophies": "Big milestones win you a trophy. Tap one that you have won to put it on your farm.",
 	&"levels": "Here is what every level opens up, and what comes next. Harvests, orders, dishes and invasions give XP.",
 	&"brains": "You have a brain! Brains are rare. One wakes a knocked out zombie, or finishes a grave right away.",

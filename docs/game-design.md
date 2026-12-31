@@ -396,6 +396,11 @@ original. Nothing from the original game is reused.
   Godot's screen and before the intro screen. A tap skips it, and Home on the farm
   leads to the intro screen without it. Its sound follows the volume of
   the sound effects. There is one clip for each way of holding the phone.
+- **Roadmap:** a button in the plank menu opens a page to scroll through, with a large picture and
+  a poster under it for every update that is planned, downwards on an upright phone and to the right on
+  one on its side, without dates (`scripts/roadmap_panel.gd`): Undead Barnyard, Pretty Paths, Haunted Orchard,
+  Ghostly Pond, Midnight Market and Frostbite Peak. When an update is out, its stop turns to "Out now"
+  and the next one to "Coming next".
 - **High Score:** the player's own records, opened from the intro screen.
 - **Sound:** short effects for every action, and a groan now and then. One piece
   of music for the farm and one for invasions, credited in Settings, Credits. Where

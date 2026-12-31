@@ -25,6 +25,7 @@ const PARTS: Array[Array] = [
 	["icons/goals.png", "Goals", "Goals, daily challenges and the event of the week pay gold and brains. Collect them under Goals."],
 	["sprites/hud/reward_land.png", "Better for good", "Under Upgrade you buy more land, richer soil, a quicker farmer and better buildings. The forest makes room for new land."],
 	["sprites/hud/edit.png", "Move things", "Tap the pencil under the Store, then what you want to move, rotate or delete."],
+	["icons/roadmap.png", "Roadmap", "Tap the planks and then Roadmap to see what comes to the game next."],
 	["", "Seasons", "The round clock at the top left shows the season. Crops grow faster in their own season and sell for more in the others. Tap the clock to see which."],
 ]
 

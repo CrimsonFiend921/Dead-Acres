@@ -220,6 +220,7 @@ var _records_panel := RecordsPanel.new()
 var _goals_panel := GoalsPanel.new()
 var _levels_panel := LevelsPanel.new()
 var _trophies_panel := TrophiesPanel.new()
+var _roadmap_panel := RoadmapPanel.new()
 ## Trophies the player hasn't been told about yet.
 var _new_trophies: Array[StringName] = []
 ## Reached goals the player has already been told about.
@@ -414,13 +415,13 @@ func _ready() -> void:
 	_goals_panel.step_pressed.connect(_event_keeper.collect)
 	_goals_panel.all_pressed.connect(_collect_all)
 	_trophies_panel.place_pressed.connect(_place_trophy)
-	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _kitchen_panel: &"kitchen", _greenhouse_panel: &"greenhouse", _zombie_panel: &"zombie", _goals_panel: &"goals", _levels_panel: &"levels", _trophies_panel: &"trophies", _homecoming_panel: &"homecoming", _pets_panel: &"pets"}
+	_dialog_tips = {_barn_panel: &"barn", _order_panel: &"orders", _kitchen_panel: &"kitchen", _greenhouse_panel: &"greenhouse", _zombie_panel: &"zombie", _goals_panel: &"goals", _levels_panel: &"levels", _trophies_panel: &"trophies", _roadmap_panel: &"roadmap", _homecoming_panel: &"homecoming", _pets_panel: &"pets"}
 	for dialog: Dialog in _dialog_tips:
 		dialog.visibility_changed.connect(func() -> void:
 			if dialog.visible:
 				dialog.set_tip(_guide.first_time(_dialog_tips[dialog])))
 	_settings_panel.closed.connect(_apply_tutorials)
-	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _errands_panel, _pets_panel, _waiting_panel, _moon_panel, _rule_panel, _collection_panel, _soil_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel, _season_panel]:
+	for dialog: Dialog in [_zombie_panel, _order_panel, _kitchen_panel, _greenhouse_panel, _level_panel, _ask_panel, _results_panel, _teams_panel, _errands_panel, _pets_panel, _waiting_panel, _moon_panel, _rule_panel, _collection_panel, _soil_panel, _homecoming_panel, _daily_panel, _settings_panel, _goals_panel, _records_panel, _levels_panel, _trophies_panel, _farmer_panel, _season_panel, _roadmap_panel]:
 		_hud.add_child(dialog)
 	_add_guide()
 	inventory.changed.connect(_show_inventory)
@@ -627,11 +628,13 @@ func _toggle_menu(menu: StringName) -> void:
 		_toggle_edit()
 		return
 	_icons.set_open(false)
-	if menu in [&"goals", &"trophies", &"high_score", &"photo", &"settings", &"home"]:
+	if menu in [&"goals", &"roadmap", &"trophies", &"high_score", &"photo", &"settings", &"home"]:
 		_menu.close()
 		match menu:
 			&"goals":
 				_open_goals()
+			&"roadmap":
+				_roadmap_panel.open()
 			&"trophies":
 				_trophies_panel.open(self)
 			&"high_score":
