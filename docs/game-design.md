@@ -312,8 +312,8 @@ original. Nothing from the original game is reused.
   wins a day with brains. New energy costs 2 brains and lasts for at most six battles, which
   find 0.6 brains on average, so buying energy to look for brains never pays.
 - **Costumes:** whole outfits for the man and the woman (`scripts/costumes.gd`), only a look, in
-  the Closet. One purchase covers both. Zombie 150 brains, ghost 200, demon 250, grim reaper 300:
-  these have to be saved up for. Gold and vampire will come with Google Play. A costume hides all
+  the Closet. One purchase covers both. Zombie 150 brains, ghost 200, demon 250, grim reaper 300,
+  vampire 350, gold 500: these have to be saved up for, and none costs real money. A costume hides all
   other clothes, and putting on clothes takes it off. One without pictures isn't shown.
 - **Farm dog:** sold in the shop. Up to 3 times a day it barks at a spot, and a
   tap there digs up gold, seeds or, rarely, a brain.

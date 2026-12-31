@@ -5,15 +5,15 @@ extends RefCounted
 
 ## Takes a costume off again.
 const NONE := &"no_costume"
-## `brains` is the price: these have to be saved up for. `paid` is the item in PaidItems
-## for the ones that will cost real money. One without pictures isn't shown.
+## `brains` is the price: these have to be saved up for, and are never sold for real money.
+## One without pictures isn't shown.
 const ALL: Dictionary[StringName, Dictionary] = {
 	&"zombie": {"title": "Zombie", "brains": 150},
 	&"ghost": {"title": "Ghost", "brains": 200},
 	&"demon": {"title": "Demon", "brains": 250},
 	&"reaper": {"title": "Grim reaper", "brains": 300},
-	&"gold": {"title": "Gold", "paid": &"golden_farmer"},
-	&"vampire": {"title": "Vampire", "paid": &"vampire_farmer"},
+	&"vampire": {"title": "Vampire", "brains": 350},
+	&"gold": {"title": "Gold", "brains": 500},
 }
 
 ## For the tests: as if everything were drawn. The plain farmer stands in.

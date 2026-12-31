@@ -1232,8 +1232,6 @@ func _celebrate_level() -> void:
 func _dress(id: StringName) -> void:
 	if not outfit.owns(id):
 		var about: Dictionary = Costumes.ALL[id] if Costumes.ALL.has(id) else Outfit.CLOTHES[id]
-		if about.has("paid"):
-			return
 		# The Buy button stays grey without enough of it.
 		if about.has("gold") and not inventory.spend(about["gold"]) or about.has("brains") and not inventory.spend_brains(about["brains"]):
 			return

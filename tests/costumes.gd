@@ -11,7 +11,7 @@ func _initialize() -> void:
 	await start(about)
 	farm._toggle_menu(&"closet"); farm._closet.show_tab("Costumes"); await wait(0.4); await shot("costumes_tab")
 	ok(farm._closet._costumes[&"zombie"].visible, "the zombie costume is for sale")
-	ok(not farm._closet._costumes[&"gold"].visible, "nothing that needs Google Play yet")
+	ok(costumes.ALL.keys().all(func(id: StringName) -> bool: return farm._closet._costumes[id].visible and costumes.ALL[id]["brains"] >= 150), "so are all others, for brains")
 	farm._closet.choose(&"zombie"); await wait(0.2); await shot("costumes_try")
 	ok(farm._menu._mirror._farmer._clothes._outfit.costume == &"zombie", "the mirror shows it")
 	ok(farm.outfit.costume.is_empty() and farm.inventory.brains == 310, "trying it on is free")
@@ -20,7 +20,15 @@ func _initialize() -> void:
 	ok(not farm._farmer._clothes._hat.visible, "and hides the other clothes")
 	farm._dress(&"zombie"); ok(farm.inventory.brains == 160, "only once")
 	farm._dress(&"demon"); ok(farm.outfit.costume == &"zombie" and farm.inventory.brains == 160, "too few brains for the demon")
-	farm._dress(&"gold"); ok(not farm.outfit.owns(&"gold"), "no way to get what Google Play will sell")
+	farm._dress(&"gold"); ok(not farm.outfit.owns(&"gold"), "and for the gold one")
+	farm.inventory.add_brains(850)
+	for id: StringName in [&"vampire", &"gold"]:
+		var before: int = farm.inventory.brains
+		farm._closet.choose(id); await wait(0.2); await shot("costumes_%s" % id)
+		ok(farm.outfit.costume != id and farm.inventory.brains == before, "%s: one tap only tries it on" % id)
+		farm._closet.bar.pressed.emit(); await wait(0.2)
+		ok(farm.outfit.costume == id and before - farm.inventory.brains == {&"vampire": 350, &"gold": 500}[id], "%s: Buy pays its price" % id)
+	farm._dress(&"zombie")
 	farm.outfit.be(&"woman"); ok(farm.outfit.costume == &"zombie", "it is for the man and the woman")
 	ok(costumes.portrait(&"zombie", &"woman") != null, "with a picture")
 	for pose: StringName in [&"idle", &"walk", &"dig", &"plant", &"pick", &"celebrate", &"jab"]:

@@ -12,8 +12,6 @@ const GOLD := "Gold"
 ## The owner decided on these numbers. Brains must never make a one-tap button cheaper than
 ## its own price in Shortcuts.
 const ALL: Dictionary[StringName, Dictionary] = {
-	&"golden_farmer": {"tab": LOOKS, "title": "Gold outfit", "text": "Golden overalls and a golden hat for your farmer."},
-	&"vampire_farmer": {"tab": LOOKS, "title": "Vampire outfit", "text": "A cape with a high collar, for farming at midnight."},
 	&"ghost_carousel": {"tab": LOOKS, "title": "Ghost ride", "text": "A carousel for your farm, with ghosts to ride on."},
 	&"flying_saucer": {"tab": LOOKS, "title": "Lost saucer", "text": "It crashed on your farm, and its lights still blink."},
 	&"brains_small": {"tab": BRAINS, "title": "Jar of brains", "brains": 30, "dollars": "$0.99"},

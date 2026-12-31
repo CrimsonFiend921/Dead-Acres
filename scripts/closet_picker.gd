@@ -94,16 +94,13 @@ func refresh(outfit: Outfit, inventory: Inventory, pets: Pets) -> void:
 	for id in _costumes:
 		var card := _costumes[id]
 		var about: Dictionary = Costumes.ALL.get(id, {})
-		card.visible = outfit.owns(id) or about.has("brains") or PaidItems.can_be_bought()
 		card.show_picture(Costumes.portrait.bind(id, outfit.person_shown()))
 		if outfit.is_worn(id):
 			card.set_note("Wearing")
 		elif outfit.owns(id):
 			card.set_note("Wear it")
-		elif about.has("brains"):
-			card.set_note("%d brains" % about["brains"])
 		else:
-			card.set_note("Soon")
+			card.set_note("%d brains" % about["brains"])
 	for look in _looks:
 		var card := _looks[look]
 		var about := Pets.LOOKS[look]
@@ -150,9 +147,6 @@ func show_choice() -> void:
 		bar.explain("Tap something to try it on.")
 		return
 	var about: Dictionary = Costumes.ALL[chosen] if Costumes.ALL.has(chosen) else Outfit.CLOTHES[chosen]
-	if about.has("paid"):
-		bar.explain("This one comes with Google Play, soon.")
-		return
 	var in_brains: bool = about.has("brains")
 	bar.offer("Trying on: %s" % about["title"], about["brains"] if in_brains else about["gold"],
 		_inventory.brains if in_brains else _inventory.gold, in_brains)
