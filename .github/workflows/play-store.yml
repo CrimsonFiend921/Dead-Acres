@@ -169,7 +169,29 @@ jobs:
           unzip -l "${BUNDLE}" | grep "dead_acres_reminder"
           unzip -q -o "${BUNDLE}" 'base/dex/*' -d "${RUNNER_TEMP}/bundle"
           grep -l "com/crimsonfiend/deadacres/reminders/Reminder" "${RUNNER_TEMP}"/bundle/base/dex/*.dex
-          ! grep -q 'debuggable="true"' manifest.xml
+          if grep -q 'debuggable="true"' manifest.xml; then exit 1; fi
+          if unzip -l "${BUNDLE}" | grep test_codes; then
+            echo "::error::The test codes must not be in this bundle."
+            exit 1
+          fi
+
+      - name: Name the bundle after its version
+        # Google refuses a version code that it already had, so the name shows it.
+        shell: bash
+        run: |
+          name="$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)"
+          code="$(sed -n 's/^version\/code=//p' export_presets.cfg)"
+          file="build/dead-acres-${name}-${code}.aab"
+          mv "${BUNDLE}" "${file}"
+          echo "BUNDLE=${file}" >> "${GITHUB_ENV}"
+          {
+            echo "### Dead Acres ${name}, version code ${code}"
+            if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+              echo "A test bundle. Google Play refuses it."
+            else
+              echo "Download play-store-bundle below, unzip it, and upload the .aab in Play Console."
+            fi
+          } >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Keep the bundle
         uses: actions/upload-artifact@v4

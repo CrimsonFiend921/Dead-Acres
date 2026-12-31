@@ -1,4 +1,11 @@
 {
+	"Privacy": "Privacidad",
+	"Dead Acres doesn't collect, share or sell anything about you.": "Dead Acres no recopila, comparte ni vende nada sobre ti.",
+	"There are no accounts, no ads and no purchases, and the game doesn't use the internet.": "No hay cuentas, anuncios ni compras, y el juego no usa internet.",
+	"Your farm is saved on your device. If you use Android's backups, Google keeps a copy in your own account.": "Tu granja se guarda en tu dispositivo. Si usas las copias de seguridad de Android, Google guarda una copia en tu propia cuenta.",
+	"Photos of your farm stay in your gallery until you share them yourself.": "Las fotos de tu granja se quedan en tu galería hasta que tú las compartas.",
+	"To delete everything, clear the game's data in Android's settings or uninstall the game.": "Para borrarlo todo, borra los datos del juego en los ajustes de Android o desinstálalo.",
+	"The full privacy policy is on the game's page on Google Play.": "La política de privacidad completa está en la página del juego en Google Play.",
 	"Packs: %d": "Paquetes: %d",
 	"Credits": "Créditos",
 	"Made with": "Hecho con",

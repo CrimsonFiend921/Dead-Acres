@@ -1,78 +1,89 @@
 # Putting Dead Acres on the Play Store
 
-Everything on the game's side is ready. The steps below need the owner's own
-account and key. Rules checked on December 29, 2026:
-[Android version](https://support.google.com/googleplay/android-developer/answer/11926878),
+Rules checked on December 31, 2026:
+[Android version](https://support.google.com/googleplay/android-developer/answer/11926878) (36, which the bundle has),
+[size](https://support.google.com/googleplay/android-developer/answer/9859372) (500 MB, the bundle has about 212),
 [testing](https://support.google.com/googleplay/android-developer/answer/14151465),
-[pictures](https://support.google.com/googleplay/android-developer/answer/9866151).
+[pictures](https://support.google.com/googleplay/android-developer/answer/9866151),
+[signing](https://support.google.com/googleplay/android-developer/answer/9842756),
+[privacy policy](https://support.google.com/googleplay/android-developer/answer/10144311).
 
-## 1. Decide before the first upload
+The package name `com.crimsonfiend.deadacres` can never change after the first upload.
 
-- The package name `com.crimsonfiend.deadacres` can never change afterwards.
-- Replace the stand-in art first, see `assets/standins/README.md`.
-- The promo codes for testing are never in this bundle, see `docs/game-design.md`.
+## First release
 
-## 2. Make the upload key (once)
+1. **Merge** the open pull request into `main` with "Create a merge commit".
+2. **Make the upload key, once.** On the repository's page: Code > Codespaces > Create
+   codespace on main. In its terminal: `bash scripts/make_upload_key.sh`. It makes the key,
+   asks for a sign-in with a short code, and stores the three secrets that the build needs.
+   Save the key and its password in a safe place of your own, then delete the Codespace.
+3. **Build the bundle:** Actions > play-store > Run workflow, on `main`. About 8 minutes
+   later `play-store-bundle` is at the bottom of the run's page. It downloads as a zip, and
+   the `.aab` inside is what Google takes.
+4. **Publish the privacy policy:** Settings > Pages > Deploy from a branch, `main`, `/docs`.
+   The page is then https://crimsonfiend921.github.io/Dead-Acres/privacy/
+5. **Create the app** in [Play Console](https://play.google.com/console): Dead Acres, English
+   (United States), game, free. Leave Play App Signing on.
+6. **Internal testing** first: upload the bundle and try it on your own phone. The test APK
+   from GitHub is signed with another key, so uninstall it first. Its farm doesn't carry over.
+7. **Fill in the store page and the forms** with the texts, pictures and answers below.
+8. **Closed testing:** a personal account made after November 13, 2023 needs at least 12
+   testers who stay signed up for 14 days in a row. Then "Apply for production" appears,
+   which Google usually answers within 7 days.
 
-The key proves that updates come from you. Anyone who has it and its password
-could pretend to be you, so it must never go into this repository.
+## Every update after that
 
-On a computer with Java, or in a GitHub Codespace, run this and answer the
-questions:
+Players keep their farms: Google Play installs an update over the old version, and the game
+reads saves from every earlier version (`tests/old_save.gd` checks that).
 
-```
-keytool -genkeypair -v -keystore upload.keystore -alias upload -keyalg RSA -keysize 2048 -validity 10000
-```
+1. The change is merged into `main`, with a higher `version/code` in `export_presets.cfg`
+   and a new `config/version` in `project.godot`. Google refuses a number it already had.
+2. Actions > play-store > Run workflow, and download the bundle.
+3. Play Console > the track (closed testing, or production) > Create new release > upload the
+   bundle, write what is new (500 characters at most for each language), and roll it out.
+   In production, start with 20% of players and raise it when nothing goes wrong. A rollout
+   can be halted, but a version can't be taken back: a fix is a new version.
+4. If an answer in the forms changed, for example because the game now sells something,
+   change the form, `docs/privacy/index.html` and `scripts/privacy_panel.gd` first.
 
-Keep `upload.keystore` and its password in two safe places, such as a password
-manager and a backup drive. Then print it as text:
+To keep saves working: never rename the save `user://farm.json` or an id that is in it (crops,
+buildings, zombies, clothes), give everything new in the save a default, and raise
+`SaveFile.VERSION` only together with code that reads the older one.
 
-```
-base64 -w0 upload.keystore
-```
+## If the upload key is lost or leaked
 
-In the repository, open Settings > Secrets and variables > Actions, and add:
+The game is safe: Google holds the key that players' phones check, and this one only proves
+who uploads. Run `bash scripts/make_upload_key.sh --reset`, then in Play Console, on the page
+of Play app signing, choose "Request upload key reset" and upload the new
+`upload_certificate.pem`.
 
-| Secret | Value |
-| --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | The text from the last command |
-| `ANDROID_KEYSTORE_USER` | `upload` |
-| `ANDROID_KEYSTORE_PASSWORD` | The password you chose. The key and the file must share it |
-
-## 3. Build the bundle
-
-After this work is on `main`: Actions > play-store > Run workflow. The finished
-`dead-acres.aab` is in `play-store-bundle` at the bottom of the run's page.
-
-Every upload needs a higher `version/code` in `export_presets.cfg` than the last.
-
-## 4. Set up the store page
-
-1. Create a [Play Console](https://play.google.com/console) account. Google
-   charges a fee and checks your identity.
-2. Create the app: Dead Acres, game, free. Leave Play App Signing on.
-3. Copy the texts below and upload the pictures from `store/`.
-4. Put `docs/privacy-policy.md` on a public web page and enter its link.
-5. Answer the forms with the next section.
-
-### Answers for the forms
+## Answers for the forms
 
 For the game as it is now. Google may word its questions differently.
 
 | Form | Answer |
 | --- | --- |
-| Privacy policy | The link to your page |
-| Data safety | Collects nothing and shares nothing |
+| Privacy policy | https://crimsonfiend921.github.io/Dead-Acres/privacy/ |
 | Ads | No |
-| App access | Everything is open without signing in |
+| Sign-in details | Everything is open without signing in |
+| Target audience | Suggested: 13 to 15, 16 to 17, 18 and over, see below |
+| Data safety | Collects nothing and shares nothing |
+| Advertising ID | Not used |
 | Government, financial, health, news | No to all |
-| Target audience | Suggested: 9 to 12 and every older group, see below |
+| Category | Simulation |
 
-**Target audience:** Google may refuse an app for older players only when its pictures
-appeal to children, and cartoon zombies do. Including children brings in the
-[Families rules](https://support.google.com/googleplay/android-developer/answer/9893335).
-The game has no ads and collects nothing, which keeps those short. Read them again before
-selling anything for real money.
+**Target audience:** the studio's clip shows a realistic demon with teeth and glowing eyes, and
+Google wants content for children to suit children. So 13 and over fits better than 9 to 12.
+The cartoon pictures may still make Google say that the game
+[appeals to children](https://support.google.com/googleplay/android-developer/answer/9867159).
+Then either the pictures change, or children are included, which brings in the
+[Families rules](https://support.google.com/googleplay/android-developer/answer/9893335)
+and needs a friendlier clip.
+
+**Age laws in some US states:** Texas, California, Alabama, Utah and Louisiana have passed laws
+under which apps ask the store for a player's age range. The start dates differ, and courts are still
+deciding on some. The game doesn't ask for it today. Decide before the public release, see
+[Play Age Signals](https://developer.android.com/google/play/age-signals/v3/overview).
 
 **Content rating:** choose the category for games. Then:
 
@@ -81,7 +92,7 @@ selling anything for real money.
 | Violence | Yes, cartoon | Zombies and guards hit each other with fists, forks and vegetables |
 | Against people | Yes, human-looking guards | They turn red for a moment, fall over and fade away |
 | Blood, gore, dying in pain | No | Nobody bleeds, and everyone comes back |
-| Scary content | Mild | Friendly zombies, graves, and pink cartoon brains as treats |
+| Scary content | Yes | The realistic demon in the clip at the start. In the game only friendly zombies, graves and pink cartoon brains |
 | Sex, nudity | No | The farmer can wear long johns |
 | Bad language | No | |
 | Alcohol, tobacco, drugs | No | |
@@ -91,28 +102,6 @@ selling anything for real money.
 | Digital purchases | No | Change this before the Store sells anything |
 
 Fill in the questionnaire again whenever an update changes one of these answers.
-
-## Payments (later)
-
-The Store shows special looks, brains and gold as coming soon (`scripts/paid_items.gd`).
-Selling them needs, in this order: a payments profile and the products below in the
-owner's Play Console, the Google Play Billing plugin in the game, prices that come from
-Google, and a new answer for **Purchases** in the forms and the store text. Until then
-`PaidItems.can_be_bought()` stays false, and nobody can pay for anything.
-
-| Product | Price in the US | Holds |
-|---|---|---|
-| Jar, bucket, cart of brains | $0.99, $4.99, $9.99 | 30, 180, 400 brains |
-| Pouch, pot, chest of gold | $0.99, $2.99, $4.99 | 150, 550, 1,100 of the player's best crop in gold, each once a day |
-| Harvest, plant, water button | $1.99 each | One-tap button, bought once |
-| All three buttons | $4.79 | "Do the round", bought once |
-| Four special looks | Not decided | |
-
-## 5. Test, then publish
-
-A personal account made after November 13, 2023 first needs a closed test with at
-least 12 people who stay signed up for 14 days in a row. After that, Play Console
-offers "Apply for production", which Google usually answers within a week.
 
 ## Store texts
 
@@ -133,10 +122,11 @@ offers "Apply for production", which Google usually answers within a week.
 >
 > BUILD YOUR OWN FARM
 > Every plot, fence, tree and building stands where you put it. Add a kitchen, a
-> greenhouse, a windmill or a fountain with a skull in it.
+> greenhouse, a windmill or a fountain with a skull in it. Buy land to push back the wild
+> forest, and watch your farm change with spring, summer, autumn and snow.
 >
 > GROW ZOMBIES
-> Raise eleven kinds, from loyal Shambo to Beamer the sunflower. Bury one beside a crop
+> Raise twelve kinds, from loyal Shambo to Wisp the ghost. Bury one beside a crop
 > and see how it changes. Name them, train them, give them hats, and let them water, plant
 > and harvest for you.
 >
@@ -152,7 +142,7 @@ offers "Apply for production", which Google usually answers within a week.
 > Crops never wither, zombies are never lost, and your farm waits for you. Play upright or
 > on the side, in English or Spanish. No ads, no purchases, no internet needed.
 
-**What's new:** First release!
+**What's new:** The first version of Dead Acres. Tell us what you like and what gets in your way!
 
 **Spanish short description:**
 
@@ -169,10 +159,11 @@ offers "Apply for production", which Google usually answers within a week.
 >
 > CONSTRUYE TU GRANJA
 > Cada parcela, valla, árbol y edificio está donde tú lo pones. Añade una cocina, un
-> invernadero, un molino o una fuente con una calavera.
+> invernadero, un molino o una fuente con una calavera. Compra terreno para hacer retroceder
+> el bosque y mira cómo cambia tu granja en primavera, verano, otoño y con nieve.
 >
 > CRÍA ZOMBIS
-> Hay once tipos, desde el fiel Shambo hasta Beamer, el girasol. Entierra uno junto a un
+> Hay doce tipos, desde el fiel Shambo hasta Wisp, el fantasma. Entierra uno junto a un
 > cultivo y mira cómo cambia. Ponles nombre, entrénalos, dales sombreros y deja que rieguen,
 > planten y cosechen por ti.
 >
@@ -195,6 +186,23 @@ offers "Apply for production", which Google usually answers within a week.
 | --- | --- | --- |
 | `icon.png` | 512 x 512 | The app icon |
 | `feature_graphic.png` | 1024 x 500 | Jon's banner: the logo over the farm at sunset |
-| `screenshot-1` to `6` | 1080 x 1920 | The farm, ripe crops, an invasion, teams, the menu, the farm at night |
+| `screenshot-1` to `8` | 1080 x 1920 | For phones: the farm, an invasion, autumn, teams, night, the Closet, winter, seeds |
+| `tablet/tablet-1` to `6` | 1920 x 1080 | For 7 and 10 inch tablets |
 
-Take new screenshots when the stand-in art is replaced.
+Take new screenshots when the game looks different.
+
+## Payments (later)
+
+The Store shows special looks, brains and gold as coming soon (`scripts/paid_items.gd`).
+Selling them needs, in this order: a payments profile and the products below in the
+owner's Play Console, the Google Play Billing plugin in the game, prices that come from
+Google, and a new answer for **Purchases** in the forms and the store text. Until then
+`PaidItems.can_be_bought()` stays false, and nobody can pay for anything.
+
+| Product | Price in the US | Holds |
+|---|---|---|
+| Jar, bucket, cart of brains | $0.99, $4.99, $9.99 | 30, 180, 400 brains |
+| Pouch, pot, chest of gold | $0.99, $2.99, $4.99 | 150, 550, 1,100 of the player's best crop in gold, each once a day |
+| Harvest, plant, water button | $1.99 each | One-tap button, bought once |
+| All three buttons | $4.79 | "Do the round", bought once |
+| Four special looks | Not decided | |

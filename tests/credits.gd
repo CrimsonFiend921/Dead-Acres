@@ -17,5 +17,8 @@ func _initialize() -> void:
 		ok(settings._credits.is_visible_in_tree() and settings._credits._panel.size.y <= settings._credits.size.y, "the credits fit")
 		settings._credits.dismiss(); await wait(0.3)
 		ok(settings.visible and not settings._credits.visible, "back to the settings")
+		await tap("Privacy"); await wait(0.4); await shot("privacy_%s" % sideways)
+		ok(settings._privacy.is_visible_in_tree() and settings._privacy._panel.size.y <= settings._privacy.size.y, "the privacy page fits")
+		settings._privacy.dismiss(); await wait(0.3)
 		settings.dismiss(); await wait(0.3)
 	finish()
