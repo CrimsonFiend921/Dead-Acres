@@ -3,7 +3,7 @@ extends "res://tests/base.gd"
 ## is about as tall as the barn door, a little taller so that the farmer is easy to see.
 
 ## The beam over the first barn's door, from the ground, as a part of the picture's width.
-const DOOR := 0.262
+const DOOR := 0.248
 
 
 func _initialize() -> void:

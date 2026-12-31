@@ -17,7 +17,7 @@ func _init(covered: Rect2i, is_flipped: bool) -> void:
 	super(ID, covered, is_flipped)
 	# Like on the plots, the time of a crop only comes up on a tap.
 	_shows_time = false
-	_bubble_center = Vector2(0, -302)
+	_bubble_center = Vector2(0, -376)
 
 
 func product_title() -> String:
