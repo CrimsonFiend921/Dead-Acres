@@ -185,7 +185,7 @@ Fill in the questionnaire again whenever an update changes one of these answers.
 | --- | --- | --- |
 | `icon.png` | 512 x 512 | The app icon |
 | `feature_graphic.png` | 1024 x 500 | Jon's banner: the logo over the farm at sunset |
-| `screenshot-1` to `8` | 1080 x 1920 | For phones: the farm, an invasion, autumn, teams, night, the Closet, winter, seeds |
+| `screenshot-1` to `8` | 1080 x 1920 | For phones: the farm, an invasion, the seven zombies, autumn, night, the Closet, winter, teams |
 | `tablet/tablet-1` to `6` | 1920 x 1080 | For 7 and 10 inch tablets |
 
 Take new screenshots when the game looks different.
