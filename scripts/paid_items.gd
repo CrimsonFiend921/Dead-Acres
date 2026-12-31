@@ -28,7 +28,8 @@ var _bought: Array[StringName] = []
 
 
 ## Whether Google Play can take payments. Until the owner's Play Console account
-## is connected nothing is for sale, and the cards only say that it comes soon.
+## is connected nothing is for sale. The Store shows the packs of brains and gold, and says
+## on every card that they come soon.
 static func can_be_bought() -> bool:
 	return false
 
@@ -40,6 +41,11 @@ static func picture(id: StringName) -> Texture2D:
 ## The gold in a pack for the player's level right now, or 0.
 static func gold_in(id: StringName) -> int:
 	return Rewards.crops_worth(ALL[id].get("crops", 0))
+
+
+## The amount in a pack, for its card.
+static func holds(id: StringName) -> String:
+	return "%d brains" % ALL[id]["brains"] if ALL[id].has("brains") else "%s gold" % HudStyle.number(gold_in(id))
 
 
 static func text(id: StringName) -> String:

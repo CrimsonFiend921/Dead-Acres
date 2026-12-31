@@ -122,7 +122,7 @@ func _initialize() -> void:
 	ok(seconds < 260.0 and farm.inventory.amount(&"garlic") == 0, "planted in %d seconds, %d seeds left" % [seconds, farm.inventory.amount(&"garlic")])
 
 	# The rest of what looks at every plot.
-	print("save ms ", time(func() -> void: farm._saver.save_soon(); farm._saver.save_now()), " check ms ", time(farm._saver._check), " menus ms ", time(farm._show_inventory))
+	print("save ms ", time(func() -> void: farm._saver.save_soon(); farm._saver.save_now()), " check ms ", time(farm._saver.look_for_news), " menus ms ", time(farm._show_inventory))
 	print("new ways ms ", time(farm._paths._build)); farm._builder._moving_from = Rect2i(0, 0, 1, 1); farm._moving = farm.plots[Vector2i(0, 0)]; farm._moving.queue_free(); farm._builder.remove(); farm._stop()
 	print("changed ways ms ", time(farm._paths.refresh), " a stroll ", time(func() -> void: for i in 20: farm._paths.stroll_spot(farm._farmer.position, farm._luck)) / 20.0,
 		" a route ", time(func() -> void: for i in 20: farm._paths.route(Vector2.ZERO, FarmMap.to_world(Vector2(31, 31)), true)) / 20.0)

@@ -1,11 +1,12 @@
 class_name Zompedia
 extends CardTabs
 ## The Zompedia menu: every zombie and mutation. The ones the player hasn't
-## grown yet are dark shapes.
+## grown yet are dark shapes. The plants are no secret: a tap tells all about one.
 
 signal zombie_pressed(type: StringName)
 signal mutation_pressed(crop_id: StringName)
 signal collection_pressed(type: StringName)
+signal plant_pressed(crop_id: StringName)
 
 const UNKNOWN := Color(0, 0, 0, 0.75)
 
@@ -13,6 +14,7 @@ var _zombies: Dictionary[StringName, PictureCard] = {}
 ## How many mutations of each type were found.
 var _collections: Dictionary[StringName, PictureCard] = {}
 var _mutations: Dictionary[StringName, PictureCard] = {}
+var _plants: Dictionary[StringName, PictureCard] = {}
 
 
 func _init() -> void:
@@ -30,6 +32,19 @@ func _init() -> void:
 		_collections[type] = PictureCard.new(ZombieTypes.title(type), ZombieTypes.portrait.bind(type))
 		_collections[type].pressed.connect(collection_pressed.emit.bind(type))
 	add_tab("Collection", _collections.values())
+	for crop in SeedPicker.in_order():
+		_plants[crop] = PictureCard.new(Farm.CROPS[crop], Sprites.crop.bind(crop))
+		_plants[crop].pressed.connect(plant_pressed.emit.bind(crop))
+	add_tab("Plants", _plants.values())
+
+
+## How often each crop was harvested, or the level it needs.
+func show_plants(records: Records, level: int) -> void:
+	for crop in _plants:
+		var harvested := records.crop_count(crop)
+		var from := Unlocks.level_of(crop)
+		_plants[crop].set_note("Level %d" % from if from > level and harvested == 0 else "%s harvested" % HudStyle.number(harvested))
+		_plants[crop].set_season(Seasons.of(crop), false, false)
 
 
 func refresh(army: Army) -> void:

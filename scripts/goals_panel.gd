@@ -91,8 +91,8 @@ func open(goals: Goals, challenges: Challenges, event: WeeklyEvents, has_prize: 
 	_records = records
 	_level = level
 	_order = goals.sorted(level)
-	_crops.assign(Farm.CROPS.keys().filter(func(id: StringName) -> bool:
-		return records.crop_count(id) > 0 or Unlocks.level_of(id) <= level and Seasons.sells(id)))
+	# All of them, also those of later levels, so that the player sees what is still to come.
+	_crops = SeedPicker.in_order()
 	var has_today := not challenges.tasks.is_empty()
 	_tab_buttons[TODAY].visible = has_today
 	_tab_buttons[EVENT].visible = event.is_running()
@@ -231,6 +231,11 @@ func _make_crop_row(id: StringName) -> Control:
 	earned.most = Mastery.NEEDS.size()
 	earned.stars = stars
 	side.add_child(earned)
+	var from := Unlocks.level_of(id)
+	if from > _level and _records.crop_count(id) == 0:
+		card.modulate.a = 0.6
+		side.add_child(HudStyle.label("From level %d" % from, 30))
+		return card
 	var gives := Mastery.text(stars)
 	side.add_child(HudStyle.label(gives if stars > 0 else "No star yet", HudStyle.fitting_size(gives, 28, SIDE_WIDTH)))
 	return card

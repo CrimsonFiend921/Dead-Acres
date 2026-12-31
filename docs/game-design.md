@@ -126,8 +126,10 @@ original. Nothing from the original game is reused.
   that harvests, plants and waters. The cards in Tools do the same for free.
 - **What's waiting:** a green number at the top left counts what waits for the player, and
   opens a list where every line leads to its place (`scripts/waiting.gd`).
-- **Real money:** special looks, brains and gold are planned (`scripts/paid_items.gd`). Their
-  tabs only show once something in them can be bought. Nothing can be bought, and there is no payment code yet.
+- **Real money:** packs of brains and gold have their tabs in the Store (`scripts/paid_items.gd`). While
+  `PaidItems.can_be_bought()` is false, every card and the board say that they come soon, and nothing can be
+  bought. Special looks are planned and don't show yet. A tap on the gold or the brains at the top opens their
+  packs, and a tap on the energy opens the boosters.
   Brains: 30 for $0.99, 180 for $4.99, 400 for $9.99. Gold: as much as 150 of the player's best
   crop for $0.99, 550 for $2.99 and 1,100 for $4.99, each once a day, so it is worth about the
   same at every level. A pack saves days, not months: levels are never for sale, and 500 brains
@@ -187,8 +189,9 @@ original. Nothing from the original game is reused.
   (`scripts/farm_lessons.gd`). While the first crop grows, a tour points at everything on the
   screen, one short note each (`Guide.TOUR`). A new level that brings a building, a pet or
   a tool is followed by a tip that points at where it is (`opened_…` in `Guide.TIPS`). A switch in
-  Settings turns all of it off, and turning it on again starts it over. Settings also has a
-  page on how to play (`scripts/how_to_panel.gd`).
+  Settings turns all of it off, and turning it on again skips everything that was missed, so only new things
+  bring a tip. Settings also has a page on how to play (`scripts/how_to_panel.gd`), where a button on every
+  topic opens its numbered steps (`scripts/how_to_steps.gd`). A new feature needs its steps there.
 - **Season clock:** each season lasts a week, from Monday to Sunday by the phone's clock, so
   a year on the farm takes four weeks. It follows from the date alone and is the same for
   everyone. The round clock at the top has a quarter for each season and a hand that goes
@@ -252,7 +255,8 @@ original. Nothing from the original game is reused.
 - **Farm jobs:** a helper works by itself while the app is open, one plot every
   12 seconds or so. Off duty is the default.
 - **Feeding:** one stored crop per zombie boosts it in its next invasion.
-- **Zompedia:** every zombie and mutation, as dark shapes until grown.
+- **Zompedia:** every zombie and mutation, as dark shapes until grown. The Plants tab has all crops,
+  and a tap on one shows what it needs and what it gives (`scripts/plant_panel.gd`).
 - **Invasion mode:** an auto-battler. Three to eight zombies walk in one by one,
   in the marching order the player sets by dragging portraits, and cost 5 energy
   each. Guards fight back with pitchforks, and every third one throws
@@ -348,8 +352,8 @@ original. Nothing from the original game is reused.
   with a crop, goals, land, kitchen and greenhouse. "Not now" skips one, and How to play sums them all up.
 - **Settings:** volume for sounds and music, vibration, tutorials, keeping the
   screen on, larger text, a place for the Google Play ID (there is no sign-in yet), and starting
-  a new farm, which takes three taps. Turning tutorials off and on explains
-  everything again. It is in the plank menu and on the intro screen.
+  a new farm, which takes three taps. Turning tutorials on again never
+  brings back what was missed. It is in the plank menu and on the intro screen.
 - **Promo codes:** a field in Settings. Each code works once per farm and can give gold
   and brains. The list in `scripts/promo_codes.gd` is still empty, and anyone can read
   it, because this repository is public. Two codes for testing, for unlimited gold and
@@ -643,6 +647,9 @@ the brains of the last step and its gold, or 15 of the best crop if that is more
 | ---- | ----- |
 | Harvest crops | 25: 40 gold. 100: 100 gold, 1 brain. 500: 300 gold, 2 brains. 2000: 1000 gold, 5 brains. 10000: 10000 gold, 10 brains. 30000: 50000 gold, 20 brains |
 | Harvest pumpkins | 10: 100 gold. 100: 400 gold, 2 brains. 500: 1200 gold, 5 brains |
+| Harvest artichokes, from level 38 | 25: 1500 gold, 1 brain. 150: 6000 gold, 4 brains. 750: 20000 gold, 8 brains |
+| Harvest pineapples, from level 62 | 25: 3000 gold, 2 brains. 150: 12000 gold, 5 brains. 750: 35000 gold, 10 brains |
+| Harvest dragon fruits, from level 80 | 25: 5000 gold, 3 brains. 150: 20000 gold, 8 brains. 750: 60000 gold, 15 brains |
 | Earn gold | 500: 1 brain. 2500: 2 brains. 10000: 4 brains. 50000: 10 brains. 500000: 15 brains. 2000000: 20 brains. 5000000: 30 brains |
 | Fill orders | 3: 60 gold. 15: 200 gold, 1 brain. 50: 600 gold, 3 brains. 200: 10000 gold, 8 brains. 600: 40000 gold, 15 brains |
 | Grow zombies | 3: 50 gold. 10: 150 gold, 1 brain. 30: 400 gold, 2 brains. 100: 1200 gold, 5 brains. 250: 15000 gold, 10 brains |
@@ -674,7 +681,7 @@ A crop earns up to five stars for its harvests: 25, 100, 300, 800 and 2000. Crop
 that take 5 minutes or less need twice as many, and those that take longer than 45
 minutes need 0.4 times as many. Each star pays 4% more gold and takes 3% off the
 growing time, and pays 100 gold for each star the crop has then. The Mastery page
-is in Goals. Set in `scripts/mastery.gd`.
+is in Goals. It lists every crop, those of later levels with the level they need. Set in `scripts/mastery.gd`.
 
 One crop in 50 turns out golden. It shows only once it is ripe, and pays ten times
 its price on top of the crop itself (`GOLDEN_CHANCE` and `GOLDEN_PRICE` in

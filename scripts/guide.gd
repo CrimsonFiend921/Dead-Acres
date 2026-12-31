@@ -35,7 +35,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"knacks": "New: your farmer and your zombies can get better for good. Good boots let your farmer walk 20% faster, for 500 gold. Tap Upgrade in the menu, then Farmer.",
 	&"shop_building": "New: your shop is a building now! It's free, and waits for you under Building. It sells seeds and buildings.",
 	&"zombies": "This is your army. Tap a zombie to feed it, name it, or give it a job on the farm. Shambo harvests ripe crops.",
-	&"zompedia": "Every zombie and every change there is. The dark ones are still waiting to be grown. A crop right beside a grave can change the zombie in it, and later crops make stronger ones.",
+	&"zompedia": "Every zombie and every change there is. The dark ones are still waiting to be grown. A crop right beside a grave can change the zombie in it, and later crops make stronger ones. Tap Plants to see what every crop needs and gives.",
 	&"invasion": "Pick a neighbor and send at least 3 zombies. Each one uses 5 energy, which comes back over time.",
 	&"closet": "Dress up your farmer. Tap something to try it on. It is only yours once you press Buy.",
 	&"barn": "Your harvest is kept here. Sell it for gold, or save some to feed your zombies and fill orders.",
@@ -126,6 +126,13 @@ const TIPS: Dictionary[StringName, String] = {
 
 ## Shows new players around the screen while their first crop grows.
 const TOUR: Array[StringName] = [&"tour_level", &"tour_energy", &"tour_money", &"tour_edit", &"tour_clock", &"tour_store", &"tour_seeds", &"tour_menu"]
+## The tips that show when something is opened, with what has to be unlocked before.
+const ON_OPENING: Dictionary[StringName, StringName] = {
+	&"menu": &"", &"seeds": &"", &"building": &"", &"tools": &"", &"shop": &"", &"store": &"", &"closet": &"", &"zompedia": &"", &"upgrade": &"",
+	&"barn": &"", &"goals": &"", &"challenges": &"", &"event": &"", &"mastery": &"", &"levels": &"", &"trophies": &"", &"roadmap": &"",
+	&"zombies": &"grave", &"zombie": &"grave", &"invasion": &"grave", &"homecoming": &"grave", &"teams": &"grave", &"natures": &"grave",
+	&"orders": &"order_board", &"kitchen": &"kitchen", &"greenhouse": &"greenhouse", &"pets": &"dog_house", &"errands": &"errands",
+}
 ## A tip for something that a new level opened has this before its id.
 const NEW := "opened_"
 
@@ -256,11 +263,16 @@ func _process(delta: float) -> void:
 		refresh()
 
 
-## Starts over with every tip, for players who turn the tutorials on again.
-func start_over() -> void:
-	seen.clear()
-	if is_done:
-		start_tour()
+## For players who turn the tutorials on again: whatever came up or could be opened meanwhile
+## counts as seen, so nobody has to tap through it. Only what is still ahead gets a tip. How to
+## play has all of it, to look up at any time. `level_of` gives the level that brings a tip.
+func catch_up(level: int, level_of: Callable) -> void:
+	var missed: Array[StringName] = _queue + TOUR
+	for id in ON_OPENING:
+		if level_of.call(ON_OPENING[id]) <= level:
+			missed.append(id)
+	for id in missed:
+		mark_seen(id)
 
 
 func refresh() -> void:

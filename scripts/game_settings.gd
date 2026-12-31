@@ -33,19 +33,19 @@ static func tutorials() -> bool:
 	return _load().get_value("play", "tutorials", true)
 
 
-## Turning them on again also brings back what was already explained.
+## Turning them on again skips what was missed meanwhile, see Guide.catch_up().
 static func set_tutorials(enabled: bool) -> void:
 	if enabled and not tutorials():
-		_file.set_value("play", "explain_again", true)
+		_file.set_value("play", "catch_up", true)
 	_load().set_value("play", "tutorials", enabled)
 	_file.save(PATH)
 
 
 ## Returns true once after the tutorials were turned on again.
-static func take_explain_again() -> bool:
-	if not _load().get_value("play", "explain_again", false):
+static func take_catch_up() -> bool:
+	if not _load().get_value("play", "catch_up", false):
 		return false
-	_file.set_value("play", "explain_again", false)
+	_file.set_value("play", "catch_up", false)
 	_file.save(PATH)
 	return true
 
