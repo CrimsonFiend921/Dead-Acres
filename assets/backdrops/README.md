@@ -6,8 +6,8 @@ the closest zoom. The clock of the phone decides which one shows, one fades into
 dawn and dusk, and `scripts/daylight.gd` colors the light in between.
 
 A season can have its own pair, such as `grass_day_winter.webp` and `grass_night_winter.webp`,
-in the same size. It shows once both are there. Spring and autumn have one. Until then the season has the usual grass.
-The game draws snow patches in winter only as long as winter has no pair.
+in the same size. It shows once both are there. Spring, autumn and winter have one, and summer has the usual grass.
+Without its pair, winter would get snow patches on the usual grass.
 
 `yard_pete.webp`, `yard_plum.webp`, `yard_bristle.webp` and `yard_brack.webp` (1350 x 2400)
 are Jon's pictures of the neighbors' farms, behind an invasion, and each has a `_wide` one
