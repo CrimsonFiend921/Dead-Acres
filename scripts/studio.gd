@@ -4,15 +4,16 @@ extends Control
 ## screen and the title screen. A tap skips it. If it can't play, the title screen
 ## comes right away.
 ##
-## The clip is in assets/studio/ twice, for a phone held upright and on its side.
+## There are two clips in assets/studio/, for a phone held upright and on its side.
+## Turning the phone goes on with the other one.
 
 const INTRO_SCENE := "res://scenes/intro.tscn"
 const UPRIGHT := "res://assets/studio/clip_upright.ogv"
 const SIDEWAYS := "res://assets/studio/clip_sideways.ogv"
-## The part of each that must always show, as a part of its width or height: the demon's
-## horns and the name of the studio. The rest may be cut off on some screens.
-const SAFE_WIDTH := 0.96
-const SAFE_HEIGHT := 0.9
+## The part of each that must always show, as a part of its width or height: the name
+## of the studio. The rest may be cut off on some screens.
+const SAFE_WIDTH := 0.95
+const SAFE_HEIGHT := 0.6
 const FADE_SECONDS := 0.25
 ## How long to wait for a clip that doesn't start, or doesn't end.
 const LONGEST_START := 1.5
@@ -24,6 +25,9 @@ var has_clip := true
 var _elapsed := 0.0
 var _has_ended := false
 var _intro: PackedScene
+var _is_sideways := false
+## A long phone is longer than the upright clip. Its mirror image goes on above and below.
+var _mirrors: Array[TextureRect] = []
 
 @onready var _back: ColorRect = $Back
 @onready var _clip: VideoStreamPlayer = $Clip
@@ -38,6 +42,13 @@ func _ready() -> void:
 	# Loaded while Godot's screen still shows, so that nothing disturbs the clip. In the
 	# background it would give errors when the game is closed before it is done.
 	_intro = load(INTRO_SCENE)
+	for index in 2:
+		var mirror := TextureRect.new()
+		mirror.flip_v = true
+		mirror.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		mirror.mouse_filter = MOUSE_FILTER_IGNORE
+		add_child(mirror)
+		_mirrors.append(mirror)
 	# The first frame after opening counts as a long one, and would skip the start.
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -51,7 +62,8 @@ func _ready() -> void:
 
 
 func _find_clip() -> VideoStream:
-	var path := SIDEWAYS if Shape.is_wide(self) else UPRIGHT
+	_is_sideways = Shape.is_wide(self)
+	var path := SIDEWAYS if _is_sideways else UPRIGHT
 	return load(path) if has_clip and ResourceLoader.exists(path) else null
 
 
@@ -77,27 +89,31 @@ func _input(event: InputEvent) -> void:
 		leave()
 
 
-## Fills the screen, unless that would cut into the horns or the name.
+## The phone was turned: goes on with the other clip from the same moment.
+func _swap_clip() -> void:
+	var moment := _clip.stream_position
+	_clip.stream = _find_clip()
+	_clip.play()
+	_clip.stream_position = moment
+
+
+## Fills the screen, unless that would cut into the name.
 func _fit_to_screen() -> void:
+	if _clip.is_playing() and not is_leaving and Shape.is_wide(self) != _is_sideways:
+		_swap_clip()
 	var picture := _clip.get_video_texture()
 	if picture == null or picture.get_width() == 0:
 		return
 	var art := picture.get_size()
 	var scales := size / art
-	var is_wide := art.x > art.y
-	var fill := maxf(scales.x, scales.y)
-	if is_wide != (size.x > size.y):
-		# The phone was turned while the clip played.
-		fill = minf(scales.x, scales.y)
-	elif is_wide:
-		fill = minf(fill, scales.y / SAFE_HEIGHT)
-	else:
-		fill = minf(fill, scales.x / SAFE_WIDTH)
-	_clip.size = art * fill
+	var most := scales.y / SAFE_HEIGHT if _is_sideways else scales.x / SAFE_WIDTH
+	_clip.size = art * minf(maxf(scales.x, scales.y), most)
 	_clip.position = (size - _clip.size) / 2.0
-	# The horns are near the top, and the bottom fades out.
-	if not is_wide:
-		_clip.position.y = maxf(0.0, _clip.position.y)
+	for index in 2:
+		var mirror := _mirrors[index]
+		mirror.texture = picture
+		mirror.size = _clip.size
+		mirror.position = _clip.position + Vector2(0, _clip.size.y * (index * 2 - 1))
 
 
 ## Fades to black, and the title screen out of it.
