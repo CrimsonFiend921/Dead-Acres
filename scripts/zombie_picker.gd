@@ -48,8 +48,7 @@ func _init() -> void:
 	add_page(ARMY, page)
 	var corpses: Array[PictureCard] = []
 	for type in ZombieTypes.ALL:
-		var card := PictureCard.new("Farmhand seed", preload("res://assets/sprites/zombies/farmhand_seed.png")) if type == ZombieTypes.FARMHAND \
-				else PictureCard.new(ZombieTypes.title(type), ZombieTypes.portrait.bind(type))
+		var card := PictureCard.new(ZombieTypes.title(type), ZombieTypes.portrait.bind(type))
 		make_choice(type, card)
 		_cards[type] = card
 		corpses.append(card)

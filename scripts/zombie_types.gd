@@ -36,7 +36,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"ability": "Big fists: knocks guards back.",
 		"move": "Ground pound", "move_text": "hurts everyone close by and throws them back",
 		"job": "Plows empty plots."},
-	# Grown from a seed, see price().
+	# Each one costs more than the last, see price().
 	&"farmhand": {"title": "Farmhand", "price": 500, "seconds": 3 * 60 * 60.0, "xp": 90,
 		"health": 160, "damage": 26, "speed": 1.05, "pause": 1.0, "reach": 1.8,
 		"ability": "Long fork: also stabs whoever stands right behind.",
@@ -134,7 +134,7 @@ static func most(type: StringName, farm_size: int) -> int:
 	return ROOM[type][0] + Land.steps(farm_size) / ROOM[type][1]
 
 
-## What the next one costs, when the player has bought `bought` farmhand seeds.
+## What the next one costs, when the player has bought `bought` farmhands.
 ## Each seed costs half as much again as the one before.
 static func price(type: StringName, bought: int) -> int:
 	var first: int = ALL[type]["price"]
