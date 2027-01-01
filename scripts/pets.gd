@@ -35,6 +35,7 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 	&"dalmatian": {"kind": DOG, "title": "Dalmatian", "gold": 1200},
 	&"zombie_dog": {"kind": DOG, "title": "Zombie dog", "brains": 15},
 	&"ghost_dog": {"kind": DOG, "title": "Ghost dog", "brains": 20},
+	&"golden_dog": {"kind": DOG, "title": "Golden Dog", "brains": 50},
 	&"jay": {"kind": DOG, "title": "Jay", "brains": 500, "luck": 0.1},  # Or with a promo code.
 	&"tabby": {"kind": CAT, "title": "Orange tabby"},
 	&"black_cat": {"kind": CAT, "title": "Black cat", "gold": 600},
@@ -43,6 +44,7 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 	&"siamese": {"kind": CAT, "title": "Siamese", "gold": 1200},
 	&"zombie_cat": {"kind": CAT, "title": "Zombie cat", "brains": 15},
 	&"ghost_cat": {"kind": CAT, "title": "Ghost cat", "brains": 20},
+	&"golden_cat": {"kind": CAT, "title": "Golden Cat", "brains": 50},
 }
 const TOP_LEVEL := 10
 ## Gold for the second level. Every one after it costs this many times more.

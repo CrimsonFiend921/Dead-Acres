@@ -1761,6 +1761,81 @@
       ],
       "fps": 6,
       "loop": false
+    },
+    "golden_dog_sit": {
+      "frames": [
+        "pets/golden_dog_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "golden_dog_bark": {
+      "frames": [
+        "pets/golden_dog_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "golden_dog_bite": {
+      "frames": [
+        "pets/golden_dog_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "golden_dog_nap": {
+      "frames": [
+        "pets/golden_dog_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "golden_dog_run": {
+      "frames": [
+        "pets/golden_dog_run_3.png",
+        "pets/golden_dog_run_4.png",
+        "pets/golden_dog_run_5.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "golden_cat_sit": {
+      "frames": [
+        "pets/golden_cat_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "golden_cat_bark": {
+      "frames": [
+        "pets/golden_cat_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "golden_cat_bite": {
+      "frames": [
+        "pets/golden_cat_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "golden_cat_nap": {
+      "frames": [
+        "pets/golden_cat_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "golden_cat_run": {
+      "frames": [
+        "pets/golden_cat_run_2.png",
+        "pets/golden_cat_run_3.png",
+        "pets/golden_cat_run_4.png",
+        "pets/golden_cat_run_3.png"
+      ],
+      "fps": 10,
+      "loop": true
     }
   },
   "crop_stages": {
@@ -4854,6 +4929,62 @@
     "zombies/mort_attack_2.png": [
       83.5,
       302
+    ],
+    "pets/golden_dog_sit.png": [
+      115,
+      240
+    ],
+    "pets/golden_dog_bark.png": [
+      122,
+      219
+    ],
+    "pets/golden_dog_bite.png": [
+      145,
+      232
+    ],
+    "pets/golden_dog_nap.png": [
+      131,
+      135
+    ],
+    "pets/golden_dog_run_3.png": [
+      154,
+      205
+    ],
+    "pets/golden_dog_run_4.png": [
+      152,
+      216
+    ],
+    "pets/golden_dog_run_5.png": [
+      154,
+      215
+    ],
+    "pets/golden_cat_sit.png": [
+      99,
+      276
+    ],
+    "pets/golden_cat_bark.png": [
+      136,
+      270
+    ],
+    "pets/golden_cat_bite.png": [
+      171,
+      231
+    ],
+    "pets/golden_cat_nap.png": [
+      126,
+      134
+    ],
+    "pets/golden_cat_run_2.png": [
+      139,
+      251
+    ],
+    "pets/golden_cat_run_3.png": [
+      135,
+      257
+    ],
+    "pets/golden_cat_run_4.png": [
+      137,
+      254
     ]
   }
 }
