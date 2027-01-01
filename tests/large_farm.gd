@@ -67,7 +67,7 @@ func _initialize() -> void:
 	for i in 40:
 		if farm.mode != farm.Mode.PLACE: break
 		farm._confirm(); await wait(0.05)
-	ok(farm.plots.size() == 256 - 6 and farm.mode == farm.Mode.WORK, "the whole farm: %d. %s" % [farm.plots.size(), farm._hint.text])
+	ok(farm.plots.size() == 256 - 9 and farm.mode == farm.Mode.WORK, "the whole farm: %d. %s" % [farm.plots.size(), farm._hint.text])
 	ok(farm._builder.find_spot(Vector2i.ONE) == Ground.NO_CELL and not farm._builder.has_room(), "full")
 
 	# The largest farm, with everything planted.

@@ -138,7 +138,8 @@ original. Nothing from the original game is reused.
 - **Building:** the Building menu holds everything the player can place. Plots,
   the barn and the shop are free, and the rest has to be bought first: a card the player
   owns none of leads to the shop. Something removed from the farm goes back to
-  Building, so nothing bought is lost. Houses take 2 x 2 tiles and the rest one.
+  Building, so nothing bought is lost. Houses, the shop, the kitchen, the windmill and the silo
+  take 2 x 2 tiles. A well, an order board and a grave take one.
   Everything but plots and the barn can be flipped.
 - **What it does, before buying:** the line above the Buy button in the shop says
   what the chosen thing does, with the game's own numbers, or that it is only a
@@ -604,12 +605,14 @@ pictures of all its pieces are in the game.
 ### Sizes of decorations
 
 Most cover one tile. These cover more, as `span` in `Structure.CATALOG` (columns x rows). Turned around, a long one
-runs the other way. Decorations of older farms that don't fit any more wait under Building (`FarmSaver`).
+runs the other way. Decorations of older farms that don't fit any more wait under Building. A shop, kitchen, windmill
+or silo from when they took one tile moves to the nearest free spot instead, and stays as it is on a full farm
+(`FarmSaver`).
 
 | Tiles | Decorations |
 | ----- | ----------- |
 | 2 x 3 | Ferris wheel, King's tomb |
-| 2 x 2 | fountain, frog pond, Brutus statue, tiny crypt, picnic table, slime pool, crooked hut, duck game, ticket booth |
+| 2 x 2 | fountain, frog pond, tiny crypt, picnic table, slime pool, crooked hut, duck game, ticket booth |
 | 1 x 2 | old tractor, pie stand, bone bench, coffin flowers |
 
 ### Levels

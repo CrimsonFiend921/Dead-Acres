@@ -28,7 +28,7 @@ func _initialize() -> void:
 	await drag(outside, outside + Vector2(60, 60)); ok(farm._hint.text == "-", "nor does looking around")
 	farm.plots[Vector2i(5, 5)].queue_free(); farm.plots.erase(Vector2i(5, 5)); farm.layout += 1
 	farm._builder.start_placing(&"silo"); await wait(0.8); await click(at(Vector2i(7, 5))); ok("isn't yours" in farm._hint.text, "but it does while placing: " + farm._hint.text); await shot("land_says")
-	await drag(at(farm._marker.cells.position), at(Vector2i(8, 5))); ok("isn't yours" in farm._hint.text and farm._marker.cells.position.x == 5, "and while dragging past the edge")
+	await drag(at(farm._marker.cells.position), at(Vector2i(8, 5))); ok("isn't yours" in farm._hint.text and farm._marker.cells.end.x == 6, "and while dragging past the edge")
 	await drag(at(Vector2i(5, 5)), at(Vector2i(4, 5))); ok("in the way" in farm._hint.text, "and stops back on the farm"); farm._stop()
 	farm._builder.start_placing(&"plot"); await wait(0.8); await click(at(Vector2i(7, 5))); ok("isn't yours" in farm._hint.text and farm.placing == &"plot", "plots too"); farm._stop()
 	farm._builder.start_editing(); await click(at(Vector2i(3, 5))); farm._hint.text = "-"; await click(at(Vector2i(3, 7))); ok("isn't yours" in farm._hint.text, "and while moving something"); farm._cancel(); farm._stop()

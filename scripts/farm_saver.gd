@@ -10,7 +10,7 @@ const SAVE_DELAY := 0.5
 const LONG_DELAY := 4.0
 const CHECK_DELAY := 0.5
 ## These covered more than one cell before saves said how many.
-const ALWAYS_LARGE: Array[StringName] = [&"farmhouse", &"greenhouse", &"sentry_fence", &"zombie_hotel", &"statue_brutus"]
+const ALWAYS_LARGE: Array[StringName] = [&"farmhouse", &"greenhouse", &"sentry_fence", &"zombie_hotel"]
 
 var farm: Farm
 
@@ -288,19 +288,32 @@ func _restore_structure(saved: Dictionary, cells: Rect2i) -> void:
 		structure.restore(saved)
 
 
-## Decorations that cover more cells in this version stay where they stood if the cells around
-## them are free, whichever way they have to grow. The others wait under Building.
+## What covers more cells in this version stays where it stood if the cells around it are free.
+## Otherwise a building moves to the nearest place with enough room, with all that is going on in
+## it, and a decoration waits under Building.
 func _restore_grown(grown: Array[Dictionary]) -> void:
-	for saved in grown:
+	# The player needs the buildings more.
+	var buildings := grown.filter(func(saved: Dictionary) -> bool: return StringName(saved["id"]) in Structure.BUILDINGS)
+	var others := grown.filter(func(saved: Dictionary) -> bool: return StringName(saved["id"]) not in Structure.BUILDINGS)
+	for saved: Dictionary in buildings + others:
 		var before := _saved_cells(saved)
 		var span := Structure.span(StringName(saved["id"]), saved["flipped"])
-		var fits := false
-		for back in span.x + span.y - 1:
-			for col in mini(back, span.x - 1) + 1:
-				var cells := Rect2i(before.position - Vector2i(col, back - col), span)
-				if not fits and back - col < span.y and farm._builder.is_free(cells):
-					fits = true
-					_restore_structure(saved, cells)
-		if not fits:
+		var cells := _room_around(before.position, span)
+		if cells.has_area():
+			_restore_structure(saved, cells)
+		elif saved in others:
 			farm.inventory.add(StringName(saved["id"]))
 			farm._guide.suggest(&"larger_things")
+		else:
+			cells = farm._builder.room_near(before.position, span)
+			# On a farm without any room it keeps its old place, until it is moved.
+			_restore_structure(saved, cells if cells.has_area() else before)
+
+
+func _room_around(cell: Vector2i, span: Vector2i) -> Rect2i:
+	for back in span.x + span.y - 1:
+		for col in mini(back, span.x - 1) + 1:
+			var cells := Rect2i(cell - Vector2i(col, back - col), span)
+			if back - col < span.y and farm._builder.is_free(cells):
+				return cells
+	return Rect2i()

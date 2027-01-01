@@ -74,7 +74,7 @@ func _initialize() -> void:
 		if f.z_index == 1 and not jumped: jumped = true; await frames(8); await shot("k_jump")
 	ok(jumped and f.position.distance_to(farm.plots[Vector2i(6, 5)].position) < 150, "the farmer jumps the fence")
 	# Walled in completely.
-	for x in range(5, 8): for y in range(4, 7): if Vector2i(x, y) != Vector2i(6, 5): put(&"silo", x, y)
+	for x in range(5, 8): for y in range(4, 7): if Vector2i(x, y) != Vector2i(6, 5): put(&"well", x, y)
 	f.position = FarmMap.to_world(Vector2(2, 6)); await wait(0.3); f.work_by(Rect2i(6, 5, 1, 1), &"dig"); await wait(1.2)
 	ok(f.position.distance_to(farm.plots[Vector2i(6, 5)].position) < 150 and is_equal_approx(f.scale.y, absf(f.scale.x)), "even behind walls"); await shot("k_walls")
 	await click(at(Vector2i(6, 5))); await wait(2.5); ok(farm.plots[Vector2i(6, 5)].state == Plot.State.PLOWED, "and the job gets done")

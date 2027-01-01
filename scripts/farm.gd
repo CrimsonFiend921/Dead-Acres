@@ -709,7 +709,7 @@ func _start_photo() -> void:
 
 ## Whether there is still a spot for the shop.
 func _can_build_shop() -> bool:
-	return _builder.has_room()
+	return _builder.room_near(Vector2i.ZERO, Structure.span(BuildPicker.SHOP)).has_area()
 
 
 ## Opens the shop where it sells `id`. Without one, the player puts it up first,

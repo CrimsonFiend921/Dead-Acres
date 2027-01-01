@@ -56,6 +56,18 @@ func has_room() -> bool:
 	return farm.plots.size() + farm.structures.size() + farm.barn_cells.get_area() < farm.farm_size * farm.farm_size
 
 
+## The free cells nearest to `cell` for something of this size, or an empty area without any.
+func room_near(cell: Vector2i, span: Vector2i) -> Rect2i:
+	var nearest := Rect2i()
+	for col in farm.farm_size:
+		for row in farm.farm_size:
+			var cells := Rect2i(Vector2i(col, row), span)
+			if (not nearest.has_area() or (cells.position - cell).length_squared() < (nearest.position - cell).length_squared()) \
+					and is_free(cells):
+				nearest = cells
+	return nearest
+
+
 ## The cells of whatever stands on `cell`, or an empty area.
 func cells_at(cell: Vector2i) -> Rect2i:
 	if farm.plots.has(cell):
@@ -251,8 +263,9 @@ func add_barn(cells: Rect2i, is_flipped := false) -> void:
 
 func _count_silos() -> void:
 	if farm.barn:
-		farm.barn.silos = farm.structures.values().filter(
-			func(structure: Structure) -> bool: return structure.id == &"silo").size()
+		# Each one stands on several cells.
+		farm.barn.silos = farm.structures.keys().filter(func(cell: Vector2i) -> bool:
+			return farm.structures[cell].id == &"silo" and farm.structures[cell].cells.position == cell).size()
 
 
 ## Small things often come in rows, so the next one is offered right away,
