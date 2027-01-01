@@ -1,6 +1,6 @@
 extends "res://tests/base.gd"
 ## Every zombie has pictures of its own for every crop, the collection shows them, and all 19 win a statue.
-const POSES := ["idle", "walk_1", "walk_2", "walk_3", "walk_4", "attack_1", "attack_2", "emerge_1", "emerge_2"]
+const POSES := ["idle", "walk_1", "walk_2", "walk_3", "walk_4", "attack_1", "attack_2", "emerge_1", "emerge_2", "plaque"]
 
 
 func _initialize() -> void:
@@ -31,6 +31,15 @@ func _initialize() -> void:
 	# Every changed zombie looks like its crop and wears nothing of the crop on top.
 	var walkers: Array = farm.army.zombies.map(func(zombie: Zombie) -> FarmZombie: return farm._walkers[zombie])
 	ok(farm.army.zombies.all(func(zombie: Zombie) -> bool: return zombie.picture() == Sprites.mixed(zombie.type, zombie.mutation)) and walkers.size() == 14, "their own pictures")
+	# Menus show all of them on a shield with their name, and the stars stay below it.
+	farm.army.zombies[1].wins = 40; farm._toggle_menu(&"zombies"); await wait(0.4); await shot("mx_plaques")
+	var slot: ZombieSlot = farm.find_children("*", "ZombieSlot", true, false).filter(func(found: ZombieSlot) -> bool: return found.zombie == farm.army.zombies[1] and found.is_visible_in_tree())[0]
+	ok(slot._portrait.texture == Sprites.mixed(slot.zombie.type, slot.zombie.mutation, "plaque"), "a plaque for one that a crop changed")
+	ok(slot.zombie.rank() > 0 and slot._portrait.position.y > -4.0 and slot._portrait.get_rect().end.y <= slot._stars.position.y + 1.0, "its stars are below the name")
+	ok(ZombieTypes.ALL.keys().all(func(type: StringName) -> bool: return ZombieTypes.MUTATIONS.keys().all(func(crop: StringName) -> bool:
+		var size := Sprites.mixed(type, crop, "plaque").get_size()
+		return size.y <= size.x * ZombieTypes.PLAQUE_HEIGHT)), "none is too high")
+	farm._menu.close(); await wait(0.3)
 	# The gallery
 	farm._toggle_menu(&"zompedia"); farm._zompedia.show_tab("Collection"); await wait(0.4); await shot("mx_zompedia")
 	farm._zompedia.collection_pressed.emit(&"brutus"); await wait(0.5); await shot("mx_gallery")

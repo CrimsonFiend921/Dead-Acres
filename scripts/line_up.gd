@@ -78,10 +78,7 @@ func _draw_zombie(zombie: Zombie, corner: Vector2) -> void:
 	if not _arts.has(zombie):
 		_arts[zombie] = zombie.portrait()
 	var art := _arts[zombie]
-	var size := Vector2(96, 102)
-	if not zombie.mutation.is_empty():
-		size = art.get_size() * minf(size.x / art.get_width(), size.y / art.get_height())
-	draw_texture_rect(art, Rect2(corner + Vector2(54, 63) - size / 2.0, size), false)
+	draw_texture_rect(art, ZombieTypes.plaque_place(art, Rect2(corner + Vector2(6, 2), SLOT - Vector2(12, 8))), false)
 	if not zombie.meal.is_empty():
 		var meal := Sprites.crop(zombie.meal)
 		draw_texture_rect(meal, Rect2(corner + Vector2(64, 4), Vector2(42, 42)), false)

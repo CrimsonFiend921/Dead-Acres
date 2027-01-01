@@ -1,7 +1,7 @@
 class_name ZombieSlot
 extends Button
 ## A small square with a zombie's portrait, or an empty place for one. Marks
-## show its mutation, its meal, and whether it is a favorite, helping or knocked out.
+## show its meal, and whether it is a favorite, helping or knocked out.
 
 const MARK_SIZE := Vector2(42, 42)
 const OUT_TINT := Color(0.45, 0.45, 0.55)
@@ -9,7 +9,6 @@ const OUT_TINT := Color(0.45, 0.45, 0.55)
 var zombie: Zombie
 
 var _portrait := TextureRect.new()
-var _mutation := HudStyle.picture(null, MARK_SIZE)
 var _meal := HudStyle.picture(null, MARK_SIZE)
 var _job := HudStyle.picture(preload("res://assets/sprites/hud/job.png"), MARK_SIZE)
 var _favorite := HudStyle.picture(preload("res://assets/sprites/ui/heart.png"), MARK_SIZE)
@@ -22,16 +21,12 @@ func _init(slot_size: Vector2) -> void:
 	focus_mode = FOCUS_NONE
 	_show_place(&"slot_empty")
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_portrait.mouse_filter = MOUSE_FILTER_IGNORE
-	_portrait.position = Vector2(12, 12)
-	_portrait.size = slot_size - Vector2(24, 24)
 	add_child(_portrait)
-	_mutation.position = Vector2(2, 2)
 	_meal.position = Vector2(slot_size.x - MARK_SIZE.x - 2, 2)
-	_job.position = slot_size - MARK_SIZE - Vector2(2, 2)
-	_favorite.position = Vector2(2, slot_size.y - MARK_SIZE.y - 28)
-	for mark: TextureRect in [_mutation, _meal, _job, _favorite]:
+	_job.position = Vector2(2, 2)
+	_favorite.position = Vector2(2, slot_size.y - MARK_SIZE.y - 42)
+	for mark: TextureRect in [_meal, _job, _favorite]:
 		mark.size = MARK_SIZE
 		add_child(mark)
 	_stars.position = Vector2(4, slot_size.y - 27)
@@ -46,14 +41,17 @@ func _init(slot_size: Vector2) -> void:
 func show_zombie(shown: Zombie) -> void:
 	zombie = shown
 	disabled = zombie == null
-	for mark: Control in [_portrait, _mutation, _meal, _job, _favorite, _stars, _time]:
+	for mark: Control in [_portrait, _meal, _job, _favorite, _stars, _time]:
 		mark.visible = zombie != null
 	_show_place(&"slot_empty" if zombie == null else &"slot_out" if zombie.is_out() else &"slot")
 	if zombie == null:
 		return
 	_portrait.texture = zombie.portrait()
+	# The stars have the lowest part for themselves.
+	var place := ZombieTypes.plaque_place(_portrait.texture, Rect2(Vector2(10, 0), custom_minimum_size - Vector2(20, 26)))
+	_portrait.position = place.position
+	_portrait.size = place.size
 	_portrait.modulate = OUT_TINT if zombie.is_out() else Color.WHITE
-	_mutation.texture = _crop(zombie.mutation)
 	_meal.texture = _crop(zombie.meal)
 	_stars.stars = zombie.rank()
 	_job.visible = zombie.is_helping and not zombie.is_out()

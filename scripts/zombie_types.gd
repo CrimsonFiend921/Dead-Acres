@@ -163,6 +163,17 @@ static func title(type: StringName) -> String:
 	return ALL[type]["title"]
 
 
+## A plaque is at most this high for its width, with the leaves that stand out at its top.
+const PLAQUE_HEIGHT := 1.32
+
+
+## Where a plaque goes in a box of this size: all equally wide, with their name plates on one line.
+static func plaque_place(plaque: Texture2D, box: Rect2) -> Rect2:
+	var width := minf(box.size.x, box.size.y / PLAQUE_HEIGHT)
+	var size := Vector2(width, width * plaque.get_height() / plaque.get_width())
+	return Rect2(box.position + Vector2((box.size.x - width) / 2.0, box.size.y - size.y), size)
+
+
 static func portrait(type: StringName) -> Texture2D:
 	return Sprites.texture("zombies/portrait_%s.png" % type)
 

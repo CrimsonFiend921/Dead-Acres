@@ -83,9 +83,9 @@ func picture() -> Texture2D:
 	return ZombieTypes.picture(type) if mutation.is_empty() else Sprites.mixed(type, mutation)
 
 
-## For menus: with its name on a sign, or how a crop changed it.
+## For menus: its head on a shield, with its name on a sign.
 func portrait() -> Texture2D:
-	return ZombieTypes.portrait(type) if mutation.is_empty() else picture()
+	return ZombieTypes.portrait(type) if mutation.is_empty() else Sprites.mixed(type, mutation, "plaque")
 
 
 func is_out() -> bool:

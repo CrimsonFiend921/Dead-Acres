@@ -255,6 +255,8 @@ original. Nothing from the original game is reused.
   after the tap the zombie climbs out in its two rising poses. Every pair of
   zombie and crop has nine pictures of its own (`sprites/zombies/mixed/`, `Sprites.mixed()`), on the
   farm, in battle and in every menu. Only hats from the Closet go on top.
+  Lists of zombies show a plaque instead (`<crop>_plaque.webp`, `Zombie.portrait()`): its head on a
+  shield with the name of its kind, like the plain ones have.
 - **Room for zombies:** the barn and the hotel set how many zombies there can be, and the land
   how many of each kind (`ZombieTypes.ROOM`): 4 Shambos but 1 Brutus at the start, more with each
   step of land. The cards show "3 of 4". Zombies over the limit from older saves stay.
