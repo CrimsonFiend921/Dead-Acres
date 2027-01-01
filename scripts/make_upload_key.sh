@@ -5,7 +5,8 @@
 # The owner runs this once, in a GitHub Codespace. See docs/play-store.md.
 #
 # The key stays out of the repository: it is written to the home folder, and
-# *.keystore is ignored by git as well.
+# *.keystore is ignored by git as well. A copy to download goes into KEY-TO-DOWNLOAD,
+# which git is told to leave out.
 #
 #   bash scripts/make_upload_key.sh             makes the key and stores it
 #   bash scripts/make_upload_key.sh --store     only stores the key made before
@@ -66,13 +67,21 @@ gh secret set ANDROID_KEYSTORE_PASSWORD --repo "${REPO}" < "${PASSWORD_FILE}"
 # The sign-in could change the repository, so it doesn't stay behind.
 gh auth logout --hostname github.com > /dev/null 2>&1 || true
 
+# The list of files in a Codespace only shows the project, so a copy waits there for the
+# download. Git is told to leave it out.
+COPY="$(git rev-parse --show-toplevel)/KEY-TO-DOWNLOAD"
+mkdir -p "${COPY}"
+grep -qx "/KEY-TO-DOWNLOAD/" "$(git rev-parse --git-path info/exclude)" 2> /dev/null \
+  || echo "/KEY-TO-DOWNLOAD/" >> "$(git rev-parse --git-path info/exclude)"
+cp "${KEY}" "${PASSWORD_FILE}" "${COPY}/"
+
 cat <<EOF
 
 Done. GitHub can now sign Dead Acres for Google Play.
 
-Save these two in a safe place of your own, such as a password manager:
-  ${KEY}
-  ${PASSWORD_FILE}
+Save a copy in a safe place of your own, such as a password manager. In the list
+of files on the left, open KEY-TO-DOWNLOAD, then right-click (on a phone: press and
+hold) each of the two files and choose Download. Delete the Codespace afterward.
 Never paste them into a chat, and never add them to the repository.
 EOF
 if [ "${MODE}" = "--reset" ]; then
