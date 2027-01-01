@@ -77,6 +77,8 @@ static func name_of(id: StringName) -> String:
 			return Zombie.TRAINING_TITLE
 		Errands.ID:
 			return Errands.TITLE
+		Prestige.ID:
+			return "Prestige"
 		&"brack":
 			return Rival.ALL[id]["short"]
 		&"barn_3":
@@ -112,6 +114,8 @@ static func picture_of(id: StringName) -> Texture2D:
 			return preload("res://assets/sprites/hud/reward_training.png")
 		Errands.ID:
 			return Errands.PICTURE
+		Prestige.ID:
+			return Prestige.PICTURE
 		&"brack":
 			return Fighter.SHIELD_PICTURE
 		&"barn_3":

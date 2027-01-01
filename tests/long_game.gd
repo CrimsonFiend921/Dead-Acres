@@ -61,5 +61,5 @@ func _initialize() -> void:
 	for tip in [&"waiting", &"mixed_harvest", &"shortcuts"]: farm._hint.text = Guide.TIPS[tip]; await wait(0.1)
 	farm._saver.save_soon(); farm._saver.save_now(); await start(SaveFile.read())
 	ok(farm.shortcuts.has(&"all_shortcuts") and farm._icons.field._buttons[&"all_shortcuts"].visible and farm.mixed_harvest.count() == 3 and farm.goals.current(&"shambos")[0] == 320, "saved")
-	var again: Dictionary = load("res://scripts/new_farm.gd").save_of(farm, [] as Array[StringName]); ok(again["shortcuts"].size() == 3, "kept on a new farm")
+	var again: Dictionary = load("res://scripts/prestige.gd").save_of(farm, [] as Array[StringName]); ok(again["shortcuts"].size() == 3, "kept on a new farm")
 	finish()

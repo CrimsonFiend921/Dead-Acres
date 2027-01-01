@@ -139,6 +139,8 @@ func _level_in_hand() -> int:
 		return farm._moving.level if farm._moving is Structure else 0
 	if Pets.HOUSES.has(farm.placing):
 		return farm.pets.house_look(Pets.HOUSES[farm.placing])
+	if farm.placing == Structure.MONUMENT:
+		return Prestige.monument_look
 	return farm.inventory.next_level(farm.placing)
 
 

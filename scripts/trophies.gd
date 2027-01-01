@@ -29,7 +29,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"courier": {"title": "Star Courier", "text": "Fill 250 orders", "metal": SILVER, "counts": &"orders_filled", "needs": 250, "from": &"order_board"},
 	&"millionaire": {"title": "Millionaire", "text": "Earn 1,000,000 gold", "metal": GOLD, "counts": &"gold_earned", "needs": 1000000},
 	&"top_rank": {"title": "Top Rank", "text": "Win an invasion at rank 5", "metal": GOLD, "counts": &"best_rank", "needs": 5, "from": &"grave"},
-	&"moonstruck": {"title": "Moonstruck", "text": "Begin again under a harvest moon", "metal": GOLD, "counts": &"harvest_moons", "needs": 1, "from": 100},
+	&"moonstruck": {"title": "Moonstruck", "text": "Prestige for the first time", "metal": GOLD, "counts": &"prestiges", "needs": 1, "from": &"prestige"},
 	&"immortal": {"title": "True Legend", "text": "Reach level 100", "metal": GOLD, "counts": &"level", "needs": 100},
 }
 

@@ -6,8 +6,8 @@ extends Dialog
 signal started_over
 signal farmer_chosen(person: StringName)
 signal code_entered(code: String)
-## The player wants to begin again with a bonus, see NewFarm.
-signal new_farm_wanted
+## The player wants to begin again with a bonus, see Prestige.
+signal prestige_wanted
 
 ## The text size changed, and this panel should open again after a reload.
 static var _is_reopening := false
@@ -22,9 +22,9 @@ const NAMES: Dictionary[String, String] = {"Effects": "Sounds", "Music": "Music"
 
 var _sliders: Dictionary[String, VolumeSlider] = {}
 var _restart := HudStyle.button("", Vector2(370, 104), 32, HudStyle.STOP)
-## The way to a new farm with a bonus is a secret until the last level opens it. The farm sets this.
-var is_last_level := false
-var _new_farm := make_switch("New farm with a bonus")
+## Prestige is a secret until its level opens it. The farm sets this.
+var has_prestige := false
+var _prestige := make_switch("Prestige")
 var _vibration := make_switch()
 var _tutorials := make_switch()
 var _reminders := make_switch()
@@ -102,16 +102,16 @@ func _init() -> void:
 		pages.add_child(button)
 	rows.add_child(pages)
 	rows.add_child(_make_google_play())
-	_new_farm.pressed.connect(func() -> void:
+	_prestige.pressed.connect(func() -> void:
 		dismiss()
-		new_farm_wanted.emit())
-	_new_farm.custom_minimum_size.y = 104.0
-	_new_farm.hide()
+		prestige_wanted.emit())
+	_prestige.custom_minimum_size.y = 104.0
+	_prestige.hide()
 	_restart.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_restart.size_flags_horizontal = SIZE_EXPAND_FILL
 	var farms := HBoxContainer.new()
 	farms.add_theme_constant_override("separation", 20)
-	farms.add_child(_new_farm)
+	farms.add_child(_prestige)
 	farms.add_child(_restart)
 	rows.add_child(farms)
 	rows.add_child(HudStyle.label("Version %s" % ProjectSettings.get_setting("application/config/version"), 28))
@@ -137,7 +137,7 @@ func open() -> void:
 	_restart.text = "Delete this farm"
 	_code.text = ""
 	answer_code("Got a promo code? Type it here.")
-	_new_farm.visible = _farmer.visible and is_last_level
+	_prestige.visible = _farmer.visible and has_prestige
 	_show()
 	popup()
 

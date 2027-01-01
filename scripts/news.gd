@@ -7,7 +7,7 @@ extends RefCounted
 ## These are explained by a tip in Guide.TIPS already, once they can be used.
 const ELSEWHERE: Dictionary[StringName, StringName] = {
 	Grave.ID: &"zombies", &"shambo": &"zombies", Knacks.BOOTS: &"knacks", &"zomb_gro": &"zomb_gro",
-	ZombieTypes.FARMHAND: ZombieTypes.FARMHAND, &"sprig": &"planted", &"rich_soil": &"soil", Errands.ID: Errands.ID, &"brack": &"shields",
+	ZombieTypes.FARMHAND: ZombieTypes.FARMHAND, &"sprig": &"planted", &"rich_soil": &"soil", Errands.ID: Errands.ID, &"brack": &"shields", &"prestige": &"prestige",
 }
 ## The crops of the late levels, which are worth it for the zombies they make.
 const STRONG_CROPS: Array[StringName] = [&"garlic", &"artichoke", &"beet", &"pineapple", &"ghost_pepper", &"dragon_fruit"]

@@ -13,7 +13,7 @@ func _initialize() -> void:
 		arts.append(Barn.texture(level))
 	for id: StringName in Structure.CATALOG:
 		if not DecorSets.is_ready(id): continue
-		for level in (Upgrades.TOP + 1 if Upgrades.ALL.has(id) else 1):
+		for level in (Structure.MONUMENT_PIECES if id == Structure.MONUMENT else Upgrades.TOP + 1 if Upgrades.ALL.has(id) else 1):
 			arts.append(Structure.texture(id, level))
 	for art in arts:
 		var snow := SnowCover.of(art)

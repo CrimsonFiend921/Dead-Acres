@@ -10,6 +10,7 @@ const FLASH_SECONDS := 0.35
 const FRAME := 26
 
 var _sign := HudStyle.label("", 44)
+var _badge := PrestigeBadge.new(130.0)
 var _hint := Message.new()
 var _buttons := HBoxContainer.new()
 var _take := HudStyle.button("Take a picture", BUTTON, 40)
@@ -20,9 +21,12 @@ var _photo := TextureRect.new()
 var _is_showing := false
 
 
-func _init(level: int) -> void:
+func _init(level: int, prestiges := 0) -> void:
 	layer = 5
 	_sign.text = "Dead Acres, level %d" % level
+	if prestiges > 0:
+		_sign.text += "\n" + Prestige.title(prestiges)
+		_badge.show_count(prestiges)
 
 
 func _ready() -> void:
@@ -31,6 +35,9 @@ func _ready() -> void:
 	_sign.offset_top = 90
 	_sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_sign)
+	_sign.add_child(_badge)
+	_badge.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_badge.position = Vector2(_badge.position.x, _sign.get_combined_minimum_size().y + 6.0)
 	var border := HudStyle.flat(HudStyle.CARD, HudStyle.BORDER, 8)
 	border.set_content_margin_all(FRAME)
 	_frame.add_theme_stylebox_override("panel", border)

@@ -102,7 +102,7 @@ func _initialize() -> void:
 	await start(saved)
 	ok(farm.cat != null and farm.pets.has_collar and farm.pets.levels[&"dog"] == 2 and farm.pets.owns(&"corgi") and farm.pets.going.size() == 2, "saved")
 	var gifts: Array[StringName] = []
-	var fresh: Dictionary = load("res://scripts/new_farm.gd").save_of(farm, gifts)
+	var fresh: Dictionary = load("res://scripts/prestige.gd").save_of(farm, gifts)
 	ok(fresh["pets"]["collar"] and &"corgi" in fresh["pets"]["owned"], "what was bought stays on a new farm")
 	farm._toggle_menu(&"closet"); await wait(0.3)
 	if farm._closet._looks.size() > 0:

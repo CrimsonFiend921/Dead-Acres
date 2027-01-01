@@ -1,6 +1,6 @@
 extends "res://tests/base.gd"
 ## Every lamp glows at night, also the ones that somebody carries.
-const LEFT := [&"sentry_fence", &"greenhouse", &"farmhouse", &"zombie_hotel", &"kitchen", &"shop", &"windmill", &"lamp_post", &"moon_lamp", &"corner", &"campfire", &"jack_o_lantern", &"lit_tree", &"skull_candles", &"tiny_crypt", &"crooked_hut", &"big_cauldron", &"crystal_ball", &"popcorn_cart", &"ferris_wheel", &"kings_tomb", &"rock"]
+const LEFT := [&"sentry_fence", &"greenhouse", &"farmhouse", &"zombie_hotel", &"kitchen", &"shop", &"windmill", &"lamp_post", &"moon_lamp", &"corner", &"campfire", &"jack_o_lantern", &"lit_tree", &"skull_candles", &"tiny_crypt", &"crooked_hut", &"big_cauldron", &"crystal_ball", &"popcorn_cart", &"ferris_wheel", &"kings_tomb", &"moon_monument", &"rock"]
 
 
 func darker(hour: float) -> void:
@@ -12,7 +12,7 @@ func _initialize() -> void:
 	var arts := {}
 	for id: StringName in Structure.CATALOG:
 		if not DecorSets.is_ready(id): continue
-		for level in (Upgrades.TOP + 1 if Upgrades.ALL.has(id) else 1): arts[Structure.texture(id, level).resource_path.get_file().get_basename()] = Structure.texture(id, level)
+		for level in (Structure.MONUMENT_PIECES if id == Structure.MONUMENT else Upgrades.TOP + 1 if Upgrades.ALL.has(id) else 1): arts[Structure.texture(id, level).resource_path.get_file().get_basename()] = Structure.texture(id, level)
 	for level in Barn.LEVELS.size(): arts[Barn.texture(level).resource_path.get_file().get_basename()] = Barn.texture(level)
 	for name: String in LampGlow.SPOTS.data:
 		if arts.has(name):
@@ -29,6 +29,7 @@ func _initialize() -> void:
 		var span := Structure.span(id)
 		if col + span.x > 13: col = 0; row += 3
 		farm._builder.add_structure(id, Rect2i(Vector2i(col, row), span), id == &"lamp_post"); col += span.x + 1
+		if id == Structure.MONUMENT: farm.structures[Vector2i(col - 2, row)].level = 9
 	farm._builder.add_structure(&"grave", Rect2i(0, 12, 1, 1), false)
 	var grave: Node = farm.structures[Vector2i(0, 12)]
 	grave.bury(&"mort", &"", 10.0); grave.finish_now()

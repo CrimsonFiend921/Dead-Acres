@@ -53,6 +53,7 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"statue_brutus": {"title": "Brutus statue", "art": "decorations/statue_brutus.png", "span": Vector2i(2, 2), "scale": Vector2(0.56, 0.56), "base": 84.0},
 	&"statue_farmhand": {"title": "Farmhand statue", "art": "decorations/statue_farmhand.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
 	&"statue_sprig": {"title": "Sprig statue", "art": "decorations/statue_sprig.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
+	&"moon_monument": {"title": "Moon monument", "art": "decorations/moon_monument.png", "scale": Vector2(0.6, 0.6), "base": 62.0},
 	&"trophy_bronze": {"title": "Bronze trophy", "art": "decorations/trophy_bronze.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
 	&"trophy_silver": {"title": "Silver trophy", "art": "decorations/trophy_silver.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
 	&"trophy_gold": {"title": "Gold trophy", "art": "decorations/trophy_gold.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
@@ -117,10 +118,14 @@ const HOTEL := &"zombie_hotel"
 const HOTEL_ROOM := 10
 const HOTEL_REST := 0.5
 
+## Stands on the farm for free after the first prestige, and gains a piece every time, up to this many.
+const MONUMENT := &"moon_monument"
+const MONUMENT_PIECES := 10
+
 ## Won, never bought.
 const WON: Array[StringName] = [&"trophy_bronze", &"trophy_silver", &"trophy_gold",
 	&"prize_pumpkin", &"lucky_coin", &"frog_pond", &"moon_lamp", &"victory_flag", &"parcel_pile", &"garden_gnome",
-	&"statue_shambo", &"statue_drizzle", &"statue_pip", &"statue_mort", &"statue_brutus", &"statue_farmhand", &"statue_sprig"]
+	&"statue_shambo", &"statue_drizzle", &"statue_pip", &"statue_mort", &"statue_brutus", &"statue_farmhand", &"statue_sprig", &"moon_monument"]
 
 ## What the buildings with a job do. The numbers are checked in tests/buying.gd.
 const JOBS: Dictionary[StringName, String] = {
@@ -130,6 +135,7 @@ const JOBS: Dictionary[StringName, String] = {
 	&"wheelbarrow": "It carries bigger harvests: every fifth crop you pick brings one more.",
 	&"zombie_hotel": "It has beds for 10 more zombies, and those who were knocked out get up in half the time.",
 	&"silo": "It makes room for 50 more crops in your barn.",
+	&"moon_monument": "It gains a piece every time you prestige, up to ten.",
 }
 ## What the shop says about everything else that does something.
 const USES: Dictionary[StringName, String] = {
@@ -154,10 +160,11 @@ const ONLY_LIGHT := "Only a decoration. It shines at night."
 const TAPPABLE: Array[StringName] = [&"shop", &"grave", &"order_board", &"kitchen", &"greenhouse", &"sentry_fence", &"dog_house", &"cat_house"]
 
 var id: StringName
-## How often it was upgraded, see Upgrades. For the house of a pet, see Pets.house_look().
+## How often it was upgraded, see Upgrades. For the house of a pet, see Pets.house_look(),
+## and for the monument Prestige.monument_look.
 var level := 0:
 	set(value):
-		level = clampi(value, 0, Upgrades.TOP if Upgrades.ALL.has(id) or Pets.HOUSES.has(id) else 0)
+		level = clampi(value, 0, MONUMENT_PIECES - 1 if id == MONUMENT else Upgrades.TOP if Upgrades.ALL.has(id) or Pets.HOUSES.has(id) else 0)
 		queue_redraw()
 ## Only for gates.
 var is_open := false:

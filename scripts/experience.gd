@@ -59,7 +59,7 @@ const REWARD_STEP := 2
 const BIG_STEP := 10
 const BIG_BRAINS := 3
 
-## The part of the usual XP a level takes, see NewFarm.
+## The part of the usual XP a level takes, see Prestige.
 static var part := 1.0
 
 var level := 1
