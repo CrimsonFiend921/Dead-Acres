@@ -56,6 +56,11 @@ func _initialize() -> void:
 	ok(farm.pets.looks[&"dog"] == &"corgi" and farm.inventory.gold == 2800, "a breed costs gold")
 	farm._choose_look(&"ghost_cat")
 	ok(farm.pets.looks[&"cat"] == &"ghost_cat" and farm.inventory.brains == 10, "a special one costs brains")
+	farm.inventory.add_brains(90)
+	for golden: StringName in [&"golden_dog", &"golden_cat"]:
+		var brains: int = farm.inventory.brains
+		farm._choose_look(golden)
+		ok(farm.pets.looks[all.LOOKS[golden]["kind"]] == golden and farm.inventory.brains == brains - 50, "%s costs 50 brains" % golden)
 	farm._choose_look(&"zombie_dog"); ok(not farm.pets.owns(&"zombie_dog"), "too few brains")
 	ok(load("res://scripts/pets.gd").effect_text(&"dog", farm.pets.levels[&"dog"]) == strong, "a look makes nobody stronger")
 	farm._choose_look(&"dog"); farm._choose_look(&"tabby"); ok(farm.inventory.gold == 2800, "going back is free")
