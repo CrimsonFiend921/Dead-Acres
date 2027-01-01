@@ -36,7 +36,7 @@ const PARTS: Array[Array] = [
 	["sprites/hud/edit.png", "Move things", "Tap the pencil under the Store, then what you want to move, rotate or delete."],
 	["sprites/hud/harvest_moon.png", "Prestige", "Begin again at level 1 for harvest moons, which make every later farm better for good. Your badge, your title and your moon monument show how often you did it.", &"prestige"],
 	["icons/roadmap.png", "Roadmap", "Tap the planks and then Roadmap to see what comes to the game next."],
-	["", "Seasons", "The round clock at the top left shows the season. Crops grow faster in their own season and sell for more in the others. Tap the clock to see which."],
+	["", "Seasons", "The round clock at the top left shows the season. Crops grow faster in their own season and sell for more in the one across the clock. Tap the clock to see which."],
 ]
 
 

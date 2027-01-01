@@ -18,8 +18,8 @@ const CROPS: Dictionary[StringName, StringName] = {
 }
 
 ## The season in which every other crop grows in real life. Then it ripens sooner, and in
-## all other seasons it is scarce and sells for more. It never gets slower or cheaper. Brain
-## berries are made up, so they fill the winter.
+## the season farthest from it, across the clock, it is scarce and sells for more. It never
+## gets slower or cheaper. Brain berries are made up, so they fill the winter.
 const OF_CROP: Dictionary[StringName, StringName] = {
 	&"carrot": &"spring", &"potato": &"spring", &"artichoke": &"spring",
 	&"sunflower": &"summer", &"corn": &"summer", &"tomato": &"summer", &"chili": &"summer",
@@ -29,8 +29,10 @@ const OF_CROP: Dictionary[StringName, StringName] = {
 }
 ## The part of its time a crop needs when it is planted in its season.
 const GROW_TIME := 0.75
-## How many times its price it sells for in the other seasons.
+## How many times its price it sells for in the season across the clock.
 const SCARCE_PRICE := 1.2
+## The same for the player, on the signs of the crops.
+const SCARCE_SIGN := "+20%"
 
 ## For tests: whether crops grow faster and sell for more.
 static var has_bonuses := true
@@ -82,6 +84,11 @@ static func of(crop_id: StringName) -> StringName:
 	return CROPS.find_key(crop_id) if CROPS.values().has(crop_id) else OF_CROP[crop_id]
 
 
+## The season farthest from this one, in which its crops sell best.
+static func peak(season: StringName) -> StringName:
+	return ORDER[(ORDER.find(season) + 2) % ORDER.size()]
+
+
 ## Whether it ripens sooner when it is planted now.
 static func is_quick(crop_id: StringName) -> bool:
 	return has_bonuses and OF_CROP.get(crop_id, &"") == now()
@@ -89,7 +96,7 @@ static func is_quick(crop_id: StringName) -> bool:
 
 ## Whether it sells for more now.
 static func is_scarce(crop_id: StringName) -> bool:
-	return has_bonuses and OF_CROP.has(crop_id) and OF_CROP[crop_id] != now()
+	return has_bonuses and OF_CROP.has(crop_id) and peak(OF_CROP[crop_id]) == now()
 
 
 ## The part of its time that a crop planted now needs.

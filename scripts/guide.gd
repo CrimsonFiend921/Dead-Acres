@@ -72,7 +72,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"weather": "The weather changes every few hours. Tap the cloud at the top to see what it does for your farm.",
 	&"night": "It gets dark on your farm when it gets dark outside. Graves work faster until the morning.",
 	&"season_clock": "The round clock at the top shows the season. A new one begins every Monday and brings its own crop. Tap the clock to see what each season does.",
-	&"season_crops": "New: every crop has a season, shown by the round sign on your seeds. In its season it grows 25% faster. In the others it is rare and sells for 20% more.",
+	&"season_crops": "New: every crop has a season, shown by the round sign on your seeds. In its season it grows 25% faster. In the season across the clock it is rare and sells for 20% more.",
 	&"battery": "Is your phone old or low on battery? Turn on Save battery in Settings. Your farm grows just as fast.",
 	&"reminders": "Want to know when your crops are ripe? Turn on reminders in Settings, and your phone tells you.",
 	&"watering": "Tap a growing crop, then the watering can over it. Each crop can be watered once, and ripens sooner.",

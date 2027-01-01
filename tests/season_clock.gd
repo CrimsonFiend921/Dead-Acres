@@ -31,7 +31,7 @@ func _initialize() -> void:
 	for season in Seasons.ORDER:
 		await click(panel.dial.get_global_transform() * panel.dial.spot_of(season))
 		await wait(0.2)
-		ok(panel.season == season and panel._name.text == Seasons.TITLES[season] and panel._effects.get_child_count() == 4, "shows " + season)
+		ok(panel.season == season and panel._name.text == Seasons.TITLES[season] and panel._effects.get_child_count() == 5, "shows " + season)
 		ok(panel._when.text.begins_with("It is now" if season == &"winter" else "It begins"), panel._when.text)
 		await shot("c_" + season)
 	await turn(true)

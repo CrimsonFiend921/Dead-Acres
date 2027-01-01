@@ -117,7 +117,7 @@ static func about(id: StringName) -> String:
 		if id == Prices.special:
 			return "Ripe in %s. Crop of the day: each one sells for %d gold." % [time, Prices.in_season(id) * CropOfDay.TIMES]
 		if Seasons.is_scarce(id):
-			return "Ripe in %s. Out of season: each one sells for %d instead of %d gold." % [time, Prices.in_season(id), Prices.CROPS[id]]
+			return "Ripe in %s. Peak season: each one sells for %d instead of %d gold." % [time, Prices.in_season(id), Prices.CROPS[id]]
 		return "Ripe in %s. Each one sells for %d gold." % [time, Prices.CROPS[id]]
 	var span := Structure.span(id)
 	# On a line of its own, so that both parts find their translation.
