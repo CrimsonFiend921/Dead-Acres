@@ -23,7 +23,8 @@ const TABS: Dictionary[String, Array] = {
 		&"lamp_post", &"fountain", &"golden_shambo",
 		&"heart_balloons", &"painted_eggs", &"campfire", &"jack_o_lantern", &"lit_tree",
 		Trophies.BRONZE, Trophies.SILVER, Trophies.GOLD,
-		&"prize_pumpkin", &"lucky_coin", &"frog_pond", &"moon_lamp", &"victory_flag", &"parcel_pile"],
+		&"prize_pumpkin", &"lucky_coin", &"frog_pond", &"moon_lamp", &"victory_flag", &"parcel_pile",
+		&"statue_shambo", &"statue_drizzle", &"statue_pip", &"statue_mort", &"statue_brutus", &"statue_farmhand", &"statue_sprig"],
 }
 
 var _cards: Dictionary[StringName, PictureCard] = {}

@@ -51,7 +51,7 @@ func _make_row(zombie: Zombie, fighter: Fighter, is_best: bool, is_promoted: boo
 	var row := HBoxContainer.new()
 	row.custom_minimum_size.x = (TEXT_WIDTH - 24) / COLUMNS
 	row.add_theme_constant_override("separation", 14)
-	var portrait := HudStyle.picture(ZombieTypes.portrait(zombie.type), PORTRAIT_SIZE)
+	var portrait := HudStyle.picture(zombie.portrait(), PORTRAIT_SIZE)
 	portrait.modulate = ZombieSlot.OUT_TINT if fighter and fighter.is_down else Color.WHITE
 	row.add_child(portrait)
 	var words := VBoxContainer.new()

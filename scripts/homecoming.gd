@@ -37,7 +37,7 @@ func look_around(seconds: float) -> Array[Dictionary]:
 	var rested := farm.army.zombies.filter(func(zombie: Zombie) -> bool:
 		return zombie not in errands and zombie.back_at <= now and zombie.back_at > now - seconds)
 	if not rested.is_empty():
-		_tell(lines, ZombieTypes.portrait(rested[0].type), "Back on their feet: %d" % rested.size())
+		_tell(lines, rested[0].portrait(), "Back on their feet: %d" % rested.size())
 	for workshop: Workshop in _ready_ones(Workshop):
 		if not workshop.is_empty():
 			_tell(lines, workshop.product_picture(), "Ready: %s (%s)" % [Structure.title(workshop.id), workshop.product_title()])
@@ -75,7 +75,7 @@ func _let_helpers_work() -> Array[Dictionary]:
 				farm._keeper._help(job, cell)
 				done += 1
 		if done > 0:
-			_tell(lines, ZombieTypes.portrait(worker.type), (NEWS[job] if done > 1 else NEWS[job].trim_suffix("s")) % [worker.title(), done])
+			_tell(lines, worker.portrait(), (NEWS[job] if done > 1 else NEWS[job].trim_suffix("s")) % [worker.title(), done])
 	Sound.is_muted = false
 	farm.is_in_bulk = false
 	Plot.is_calm = false

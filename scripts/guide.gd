@@ -27,7 +27,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"shop": "Spend your gold here. Tap something to choose it, and press Buy. New seeds, buildings and decorations open up as you reach higher levels.",
 	&"store": "Boosters help you for half an hour. They cost gold or brains that you earned. Seeds and buildings are in the shop on your farm.",
 	&"order_of_day": "New on the order board: the order of the day! It wants five kinds of crops and pays three times their price, but only until midnight.",
-	&"collection": "New in the Zompedia: a collection of every zombie with every mutation. The more you find of one kind, the more brains you win!",
+	&"collection": "New in the Zompedia: a collection of every zombie with every mutation. Find all 19 of one kind to win its marble statue and 50 brains!",
 	&"waiting": "New: the green number at the top left counts everything that waits for you. Tap it for a list that leads you there.",
 	&"mixed_harvest": "Harvest many different crops in one day! Each one adds 3% gold to all harvests until midnight, up to 30%.",
 	&"shortcuts": "New in the Store: buttons for your farm that harvest, plant or water everything with one tap. They cost many brains, but only once.",

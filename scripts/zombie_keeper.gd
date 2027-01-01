@@ -162,7 +162,7 @@ func _welcome(walker: FarmZombie, zombie: Zombie, is_first: bool) -> void:
 
 func _introduce(zombie: Zombie) -> void:
 	farm._ask_panel.tell("New zombie: %s!" % ZombieTypes.title(zombie.type),
-		ZombieTypes.picture(zombie.type), "%s\nFind it in Zombies and in the Zompedia." % ZombieTypes.ALL[zombie.type]["ability"])
+		zombie.picture(), "%s\nFind it in Zombies and in the Zompedia." % ZombieTypes.ALL[zombie.type]["ability"])
 
 
 func show_zombie(zombie: Zombie) -> void:
@@ -255,7 +255,7 @@ func switch_favorite(zombie: Zombie) -> void:
 func ask_release(zombie: Zombie) -> void:
 	if not zombie.can_leave():
 		return
-	farm._ask_panel.ask("Let %s go?" % zombie.title(), ZombieTypes.portrait(zombie.type), _farewell(zombie),
+	farm._ask_panel.ask("Let %s go?" % zombie.title(), zombie.portrait(), _farewell(zombie),
 		"Let it go for %d gold" % ZombieTypes.farewell_gold(zombie.type), release.bind(zombie), true, HudStyle.STOP)
 
 

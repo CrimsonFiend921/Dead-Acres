@@ -78,8 +78,14 @@ func can_leave() -> bool:
 	return not is_favorite and errand.is_empty() and not is_away
 
 
-func tint() -> Color:
-	return Color.WHITE if mutation.is_empty() else ZombieTypes.MUTATIONS[mutation]["tint"]
+## The whole zombie, as it looks.
+func picture() -> Texture2D:
+	return ZombieTypes.picture(type) if mutation.is_empty() else Sprites.mixed(type, mutation)
+
+
+## For menus: with its name on a sign, or how a crop changed it.
+func portrait() -> Texture2D:
+	return ZombieTypes.portrait(type) if mutation.is_empty() else picture()
 
 
 func is_out() -> bool:

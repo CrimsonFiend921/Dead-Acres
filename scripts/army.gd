@@ -11,7 +11,12 @@ var mutated: Dictionary[StringName, int] = {}
 ## The mutations found on each type.
 var _found: Dictionary[StringName, Array] = {}
 ## Brains for so many different mutations of one type.
-const PRIZES: Dictionary[int, int] = {4: 4, 8: 8, 12: 14, 16: 16, 19: 20}
+const PRIZES: Dictionary[int, int] = {4: 4, 8: 8, 12: 14, 16: 16}
+## All of them win these brains, and a marble statue of that zombie, see Structure.
+const STATUE := "statue_%s"
+const STATUE_BRAINS := 50
+## The types whose statue was handed over.
+var honored: Array[StringName] = []
 ## How many zombies the farm has room for. The barn sets it.
 var capacity := 8
 ## The size of the farm, which decides how many of each kind there can be.
@@ -62,6 +67,18 @@ static func next_prize(so_far: int) -> int:
 	return 0
 
 
+func has_all(type: StringName) -> bool:
+	return found(type).size() == ZombieTypes.MUTATIONS.size()
+
+
+## A type whose statue the player has earned but not seen yet, or empty.
+func next_honor() -> StringName:
+	for type in ZombieTypes.ALL:
+		if has_all(type) and type not in honored:
+			return type
+	return &""
+
+
 ## Adds how this zombie turned out to the collection. Returns the brains it wins.
 func collect(zombie: Zombie) -> int:
 	if zombie.mutation.is_empty() or zombie.mutation in found(zombie.type):
@@ -100,7 +117,7 @@ func has_crop_helper(crop: StringName) -> bool:
 func to_save() -> Dictionary:
 	return {
 		"army": zombies.map(func(zombie: Zombie) -> Dictionary: return zombie.to_save()),
-		"grown": grown, "mutated": mutated, "collection": _found,
+		"grown": grown, "mutated": mutated, "collection": _found, "statues": honored,
 	}
 
 
@@ -108,6 +125,10 @@ func restore(data: Dictionary) -> void:
 	zombies.clear()
 	grown.clear()
 	_found.clear()
+	honored.clear()
+	for id: String in data.get("statues", []):
+		if ZombieTypes.ALL.has(id):
+			honored.append(StringName(id))
 	for saved: Dictionary in data.get("army", []):
 		var zombie := Zombie.from_save(saved)
 		if zombie:

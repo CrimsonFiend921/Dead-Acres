@@ -89,6 +89,8 @@ const ALL: Dictionary[String, Array] = {
 		"Now you can harvest the crop. The zombie has a 1 in 5 chance to rise changed.",
 		"If it worked, a hand of that crop reaches out of the ripe grave. Tap it to see who climbs out.",
 		"Open the Zompedia. Plants tells you what every crop does, and Collection what you have found.",
+		"In the Collection, tap a kind of zombie and then one you have found to see it large.",
+		"Once you have found all 19 of one kind, you win 50 brains and its marble statue. It waits under Building, in Decor, and costs nothing.",
 	],
 	"Room for zombies": [
 		"Tap the planks, and then Zombies. The number at the top says how many fit on your farm.",
