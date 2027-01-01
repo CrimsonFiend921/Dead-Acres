@@ -16,6 +16,6 @@ func _initialize() -> void:
 		await wait(0.4); await shot("t_tip%d" % i)
 		if farm._guide.visible:
 			tips.append(farm._guide._tip); await click(farm._guide._got_it.get_global_rect().get_center())
-	ok(&"endless" in tips and &"new_farm" in tips, "tips %s" % [tips])
+	ok(&"endless" in tips and &"prestige" in tips, "tips %s" % [tips])
 	await wait(2.5)
 	finish()

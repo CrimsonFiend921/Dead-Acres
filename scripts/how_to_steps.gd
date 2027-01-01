@@ -146,6 +146,14 @@ const ALL: Dictionary[String, Array] = {
 		"Drag it to its new spot, or tap Rotate or Delete.",
 		"Tap Done when you like your farm.",
 	],
+	"Prestige": [
+		"Reach level 50. You get one harvest moon then, two from level 75 and three at level 100.",
+		"Gold and everything you bought with it stay behind. Brains, clothes, pets and prizes come along.",
+		"Tap the planks, then Settings, and then Prestige.",
+		"Choose a rule that makes your next farm harder, for twice as many gifts, or no rule.",
+		"Choose a gift for every moon. Gifts stay for good.",
+		"Place your moon monument from Building, under Decor.",
+	],
 	"Roadmap": [
 		"Tap the planks, and then Roadmap.",
 		"Scroll down to see every update that is planned.",

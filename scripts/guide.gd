@@ -64,7 +64,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"golden": "Look, a golden crop! They are rare, and you get ten times the gold for one. Harvest it!",
 	&"homecoming": "Zombies with a job on the farm keep busy while you are away. Tap a zombie to give it one.",
 	&"endless": "The endless invasion is open! Choose Endless in the Invasion menu, and see how many waves your zombies can beat.",
-	&"new_farm": "You reached the last level! In Settings you can begin again with a bonus, whenever you like.",
+	&"prestige": "New: you can prestige! You begin again at level 1, and harvest moons make every farm after that better for good. You get one moon now, two from level 75 and three at level 100. Open Settings, and then Prestige, whenever you like.",
 	&"roadmap": "Here is what comes to Dead Acres next. Scroll down to see all of it.",
 	&"trophies": "Big milestones win you a trophy. Tap one that you have won to put it on your farm.",
 	&"levels": "Here is what your levels opened up. What is still in a chained box is a surprise. Harvests, orders, dishes and invasions give XP.",
