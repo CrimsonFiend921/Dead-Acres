@@ -370,7 +370,8 @@ func _ready() -> void:
 	_zombie_panel.feed_pressed.connect(_keeper.feed)
 	_zombie_panel.job_pressed.connect(_keeper.switch_job)
 	_zombie_panel.wake_pressed.connect(_keeper.wake)
-	_zombie_panel.release_pressed.connect(_keeper.release)
+	_zombie_panel.release_pressed.connect(_keeper.ask_release)
+	_zombie_panel.favorite_pressed.connect(_keeper.switch_favorite)
 	_zombie_panel.hat_pressed.connect(_change_hat)
 	_zombie_panel.nature_pressed.connect(_keeper.change_nature)
 	_zombie_panel.train_pressed.connect(_keeper.train)
@@ -1178,13 +1179,18 @@ func _throw_confetti() -> void:
 func _earn_gold(amount: int, from := Vector2.INF) -> void:
 	if amount <= 0:
 		return
+	_pay_gold(amount, from)
+	records.add(&"gold_earned", amount)
+
+
+## Gold that comes back to the player, which isn't earned.
+func _pay_gold(amount: int, from := Vector2.INF) -> void:
 	if not from.is_finite():
 		from = get_viewport_rect().size / 2.0
 	if not is_in_bulk:
 		_hud.add_child(FlyingCoins.new(amount, from, _gold.get_global_rect().get_center()))
 	Sound.play("coin")
 	inventory.earn(amount)
-	records.add(&"gold_earned", amount)
 
 
 func _upgrade_barn() -> void:

@@ -39,7 +39,7 @@ func _initialize() -> void:
 	ok(zombie.training == 10 and farm.inventory.gold == 100000 - 26960, "ten at most, %d gold left" % farm.inventory.gold)
 	farm._keeper.show_zombie(zombie)
 	await wait(0.4)
-	ok(panel._train.disabled and not panel._tip.visible, "fully trained, and the tip came once")
+	ok(panel._train.disabled and not "train your zombies" in panel._tip.text, "fully trained, and the tip came once")
 	await shot("tr_full")
 	panel.dismiss()
 	farm._level_panel.open(14, Unlocks.at_level(14))

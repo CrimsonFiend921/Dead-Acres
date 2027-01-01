@@ -1,7 +1,7 @@
 class_name ZombieSlot
 extends Button
 ## A small square with a zombie's portrait, or an empty place for one. Marks
-## show its mutation, its meal, and whether it is helping or knocked out.
+## show its mutation, its meal, and whether it is a favorite, helping or knocked out.
 
 const MARK_SIZE := Vector2(42, 42)
 const OUT_TINT := Color(0.45, 0.45, 0.55)
@@ -12,6 +12,7 @@ var _portrait := TextureRect.new()
 var _mutation := HudStyle.picture(null, MARK_SIZE)
 var _meal := HudStyle.picture(null, MARK_SIZE)
 var _job := HudStyle.picture(preload("res://assets/sprites/hud/job.png"), MARK_SIZE)
+var _favorite := HudStyle.picture(preload("res://assets/sprites/ui/heart.png"), MARK_SIZE)
 var _stars := StarRow.new(22)
 var _time := HudStyle.label("", 28)
 
@@ -29,7 +30,8 @@ func _init(slot_size: Vector2) -> void:
 	_mutation.position = Vector2(2, 2)
 	_meal.position = Vector2(slot_size.x - MARK_SIZE.x - 2, 2)
 	_job.position = slot_size - MARK_SIZE - Vector2(2, 2)
-	for mark: TextureRect in [_mutation, _meal, _job]:
+	_favorite.position = Vector2(2, slot_size.y - MARK_SIZE.y - 28)
+	for mark: TextureRect in [_mutation, _meal, _job, _favorite]:
 		mark.size = MARK_SIZE
 		add_child(mark)
 	_stars.position = Vector2(4, slot_size.y - 27)
@@ -44,7 +46,7 @@ func _init(slot_size: Vector2) -> void:
 func show_zombie(shown: Zombie) -> void:
 	zombie = shown
 	disabled = zombie == null
-	for mark: Control in [_portrait, _mutation, _meal, _job, _stars, _time]:
+	for mark: Control in [_portrait, _mutation, _meal, _job, _favorite, _stars, _time]:
 		mark.visible = zombie != null
 	_show_place(&"slot_empty" if zombie == null else &"slot_out" if zombie.is_out() else &"slot")
 	if zombie == null:
@@ -55,6 +57,7 @@ func show_zombie(shown: Zombie) -> void:
 	_meal.texture = _crop(zombie.meal)
 	_stars.stars = zombie.rank()
 	_job.visible = zombie.is_helping and not zombie.is_out()
+	_favorite.visible = zombie.is_favorite
 	_time.text = PlotSign.brief_time(zombie.seconds_out()) if zombie.is_out() else ""
 
 

@@ -153,6 +153,12 @@ static func price(type: StringName, has: int) -> int:
 	return first if type != FARMHAND else first + FARMHAND_STEP * has
 
 
+## What comes back when one is let go. It never depends on what was paid or what became
+## of the zombie, and is far less than any costs, so growing them for it loses gold.
+static func farewell_gold(type: StringName) -> int:
+	return int(ALL[type]["price"]) / 4
+
+
 static func title(type: StringName) -> String:
 	return ALL[type]["title"]
 

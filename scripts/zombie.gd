@@ -46,6 +46,8 @@ var hat: StringName = &"":
 	set(value):
 		hat = value
 		hat_changed.emit()
+## Kept by the player: it can't be let go.
+var is_favorite := false
 ## Does its job on the farm between invasions.
 var is_helping := false
 ## Knocked out in an invasion, or on an errand, until this Unix time.
@@ -69,6 +71,11 @@ func title() -> String:
 func kind() -> String:
 	var plain := ZombieTypes.title(type)
 	return plain if mutation.is_empty() else "%s %s" % [ZombieTypes.MUTATIONS[mutation]["title"], plain]
+
+
+## Favorites stay, and one on an errand still has something to bring home.
+func can_leave() -> bool:
+	return not is_favorite and errand.is_empty() and not is_away
 
 
 func tint() -> Color:
@@ -108,7 +115,8 @@ func stat(id: String) -> float:
 
 func to_save() -> Dictionary:
 	return {"type": type, "mutation": mutation, "meal": meal, "helping": is_helping,
-		"back_at": back_at, "name": name, "wins": wins, "hat": hat, "training": training, "nature": nature, "errand": errand}
+		"back_at": back_at, "name": name, "wins": wins, "hat": hat, "training": training, "nature": nature, "errand": errand,
+		"favorite": is_favorite}
 
 
 ## Returns null for a zombie this version doesn't know.
@@ -119,6 +127,7 @@ static func from_save(saved: Dictionary) -> Zombie:
 	var zombie := Zombie.new(now, crop_now(saved["type"], saved["mutation"]))
 	zombie.meal = known(saved["meal"])
 	zombie.is_helping = saved["helping"]
+	zombie.is_favorite = saved.get("favorite", false)
 	zombie.name = str(saved.get("name", "")).left(NAME_LENGTH)
 	var hat_id: String = saved.get("hat", "")
 	zombie.hat = StringName(hat_id) if Outfit.CLOTHES.has(hat_id) else &""

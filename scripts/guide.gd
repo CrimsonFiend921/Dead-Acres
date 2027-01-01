@@ -49,6 +49,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"zombie_hotel": "The zombie hotel is open. It has beds for 10 more zombies, and those who were knocked out get up in half the time.",
 	&"bigger_barn": "You have enough gold for a bigger barn! It holds more crops, and more zombies can live on your farm. Tap your barn, and then the button to upgrade it.",
 	&"natures": "Every zombie has a personality of its own, such as Lazy, Brave or Hungry. Read here what it does.",
+	&"favorites": "Switch on Favorite for a zombie you want to keep. Any other can be let go to make room, and a quarter of its basic price comes back.",
 	&"training": "New: train your zombies with gold. Every training makes a zombie tougher and stronger, for good.",
 	&"goals": "Reach these goals as you play, and collect gold and brains for them here.",
 	&"challenges": "Three small challenges are waiting here every day. Finish all of them for a bonus. New ones come at midnight.",
@@ -112,7 +113,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"walk_greenhouse": "Well done! Tap the greenhouse again when everything is ripe. The harvest goes to your barn.",
 	&"forest": "Wild forest grows all around your farm. When you buy more land under Upgrade, it makes room.",
 	&"kinds": "Your farm has room for only so many zombies of each kind. The card shows how many you have. More land makes room for more.",
-	&"full_farm": "No more zombies fit on your farm. Upgrade your barn to make room, or let one go: tap it under Zombies.",
+	&"full_farm": "No more zombies fit on your farm. Upgrade your barn to make room, or let one go for a little gold: tap it under Zombies.",
 	&"full_barn": "Your barn is full, so nothing more can be harvested. Tap it to sell something. A bigger barn holds more.",
 	&"knocked_out": "Beaten zombies aren't lost. They rest in the ground for a while and come back by themselves. A brain wakes one right away.",
 	&"no_energy": "Your zombies are tired. Energy comes back by itself, a little every few minutes. The Store sells more.",
@@ -130,7 +131,7 @@ const TOUR: Array[StringName] = [&"tour_level", &"tour_energy", &"tour_money", &
 const ON_OPENING: Dictionary[StringName, StringName] = {
 	&"menu": &"", &"seeds": &"", &"building": &"", &"tools": &"", &"shop": &"", &"store": &"", &"closet": &"", &"zompedia": &"", &"upgrade": &"",
 	&"barn": &"", &"goals": &"", &"challenges": &"", &"event": &"", &"mastery": &"", &"levels": &"", &"trophies": &"", &"roadmap": &"",
-	&"zombies": &"grave", &"zombie": &"grave", &"invasion": &"grave", &"homecoming": &"grave", &"teams": &"grave", &"natures": &"grave",
+	&"zombies": &"grave", &"zombie": &"grave", &"invasion": &"grave", &"homecoming": &"grave", &"teams": &"grave", &"natures": &"grave", &"favorites": &"grave",
 	&"orders": &"order_board", &"kitchen": &"kitchen", &"greenhouse": &"greenhouse", &"pets": &"dog_house", &"errands": &"errands",
 }
 ## A tip for something that a new level opened has this before its id.
