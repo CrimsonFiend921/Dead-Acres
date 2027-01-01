@@ -1,7 +1,7 @@
 extends "res://tests/base.gd"
 # The shop is a building, and the Store sells boosters. Nothing takes real money.
 const C := Vector2i(3, 3)
-func shops() -> int: return farm.structures.values().filter(func(s): return s.id == &"shop").size()
+func shops() -> int: return farm.structures.keys().filter(func(c): return farm.structures[c].id == &"shop" and farm.structures[c].cells.position == c).size()
 func close() -> void: farm._menu.close(); await wait(0.4)
 func _initialize() -> void:
 	# A farm from before there was a shop to build.

@@ -36,8 +36,8 @@ const ROCK := preload("res://assets/sprites/decorations/rock.png")
 const DEAD_TREE := preload("res://assets/sprites/decorations/dead_spooky_tree.png")
 const HAY := preload("res://assets/sprites/decorations/hay_bale.png")
 ## How much smaller the pictures that were redrawn sharper are drawn here.
-const SHRINK: Dictionary[Texture2D, float] = {HOUSE: 0.504, SILO: 0.607, TREE: 0.504, SCARECROW: 0.642,
-	WELL: 0.602, BUSH: 0.506, ROCK: 0.506, DEAD_TREE: 0.514, HAY: 0.505}
+const SHRINK: Dictionary[Texture2D, float] = {HOUSE: 0.504, SILO: 0.449, TREE: 0.504, SCARECROW: 0.642,
+	WELL: 0.602, BUSH: 0.506, ROCK: 0.506, DEAD_TREE: 0.514, HAY: 0.493}
 const PUMPKIN := preload("res://assets/sprites/crops/pumpkin_mature.png")
 const POND := preload("res://assets/sprites/decorations/frog_pond.png")
 const CORN := preload("res://assets/sprites/crops/corn_mature.png")

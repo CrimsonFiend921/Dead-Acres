@@ -45,7 +45,7 @@ func tip_spot(tip: StringName) -> Rect2:
 			return farm._icons.done_spot()
 		&"tour_seeds":
 			return farm._icons.seed_spot()
-		&"tour_menu", &"plots", &"land", &"knacks", &"endless", &"pet_houses":
+		&"tour_menu", &"plots", &"land", &"knacks", &"endless", &"pet_houses", &"larger_things":
 			return farm._icons.planks_spot()
 		&"weather":
 			return farm._weather_button.get_global_rect() if farm._weather_button.is_visible_in_tree() else Pointer.NOWHERE

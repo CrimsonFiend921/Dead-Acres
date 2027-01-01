@@ -119,7 +119,9 @@ static func about(id: StringName) -> String:
 		if Seasons.is_scarce(id):
 			return "Ripe in %s. Out of season: each one sells for %d instead of %d gold." % [time, Prices.in_season(id), Prices.CROPS[id]]
 		return "Ripe in %s. Each one sells for %d gold." % [time, Prices.CROPS[id]]
-	return Structure.about(id)
+	var span := Structure.span(id)
+	# On a line of its own, so that both parts find their translation.
+	return Structure.about(id) + ("" if span == Vector2i.ONE else "\nSize: %d x %d." % [span.x, span.y])
 
 
 func show_choice() -> void:
