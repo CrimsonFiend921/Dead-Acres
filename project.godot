@@ -13,7 +13,7 @@ config_version=5
 config/name="Dead Acres"
 config/description="Dead Acres: a cheerful zombie farming game for Android. Plow, plant, harvest crops and zombies, then invade the neighbors."
 run/main_scene="res://scenes/studio.tscn"
-config/version="1.0.16"
+config/version="1.0.17"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/app_icon/icon.png"
 
