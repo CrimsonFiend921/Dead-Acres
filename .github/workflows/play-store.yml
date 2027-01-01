@@ -166,6 +166,9 @@ jobs:
           # The reminders from addons/reminders: permission, receiver, code and icon.
           grep -q "android.permission.POST_NOTIFICATIONS" manifest.xml
           grep -q "com.crimsonfiend.deadacres.reminders.Reminder" manifest.xml
+          # Google only lets products be made for a bundle with this permission.
+          grep -q "com.android.vending.BILLING" manifest.xml
+          grep -q "org.godotengine.plugin.googleplaybilling.GodotGooglePlayBilling" manifest.xml
           unzip -l "${BUNDLE}" | grep "dead_acres_reminder"
           unzip -q -o "${BUNDLE}" 'base/dex/*' -d "${RUNNER_TEMP}/bundle"
           grep -l "com/crimsonfiend/deadacres/reminders/Reminder" "${RUNNER_TEMP}"/bundle/base/dex/*.dex

@@ -1,23 +1,31 @@
 class_name StorePicker
 extends CardTabs
-## The Store menu: boosters for gold or brains, and what will be for sale for
-## real money later. Seeds, buildings and land are sold in the shop on the farm,
+## The Store menu: boosters for gold or brains, and packs of brains and gold for
+## real money, see Payments. Seeds, buildings and land are sold in the shop on the farm,
 ## see ShopPicker.
 
 signal booster_bought(id: StringName)
 signal shortcut_bought(id: StringName)
 signal collar_bought
+## The player wants to pay real money for this. Google Play asks once more.
+signal pack_wanted(id: StringName)
 
 const BOOSTERS := "Boosters"
 const SHORTCUTS := "Shortcuts"
 const PAID_TABS: Array[String] = [PaidItems.BRAINS, PaidItems.GOLD]
-const SOON := "Coming soon. It can't be bought yet."
-const ALL_SOON := "Coming soon. Nothing here can be bought yet."
+## Why the packs can't be bought right now.
+const NOT_NOW: Dictionary[Payments.State, String] = {
+	Payments.State.NO_PLAY: "Packs can only be bought in the game from Google Play. This copy isn't from there.",
+	Payments.State.ASKING: "Asking Google Play for the prices...",
+	Payments.State.NO_ANSWER: "Google Play doesn't answer. Is your phone online?",
+}
 
 var _boosters: Boosters
 var _shortcuts: Shortcuts
 var _pets: Pets
 var _paid: PaidItems
+## Given by the farm.
+var payments: Payments
 var _inventory: Inventory
 var _energy: Energy
 var _level := 1
@@ -44,8 +52,6 @@ func setup() -> void:
 		for id in PaidItems.ALL:
 			if PaidItems.ALL[id]["tab"] == tab:
 				var card := _make_card(id, PaidItems.ALL[id]["title"], PaidItems.picture.bind(id))
-				# Until it can be paid for, every card says so.
-				card.set_note(PaidItems.ALL[id]["dollars"] if PaidItems.can_be_bought() else "Soon: %s" % PaidItems.ALL[id]["dollars"])
 				paid.append(card)
 		add_tab(tab, paid)
 
@@ -91,6 +97,9 @@ func refresh(boosters: Boosters, inventory: Inventory, energy: Energy, shortcuts
 	for id in PaidItems.ALL:
 		if _cards.has(id):
 			_cards[id].set_detail(PaidItems.holds(id))
+			var price := payments.price(id)
+			_cards[id].set_note(price if not price.is_empty() else "Google Play")
+			_cards[id].set_pale(price.is_empty() or not paid.is_left(id))
 	show_choice()
 
 
@@ -103,19 +112,39 @@ func show_on(tab: String, id: StringName = &"") -> void:
 
 func show_choice() -> void:
 	bar.say("")
-	if chosen.is_empty() and not PaidItems.can_be_bought() and PAID_TABS.any(func(tab: String) -> bool: return _pages.has(tab) and _pages[tab].visible):
-		bar.explain(ALL_SOON)
+	if chosen.is_empty() and payments and NOT_NOW.has(payments.state) and shows_packs():
+		bar.explain(NOT_NOW[payments.state])
 	elif chosen.is_empty() or _inventory == null:
 		bar.explain("Tap something to see what it does.")
 	elif PaidItems.ALL.has(chosen):
-		bar.say(PaidItems.text(chosen))
-		bar.explain(SOON if _paid.is_left(chosen) else "You had this one today. It is back tomorrow.")
+		_offer_pack()
 	elif chosen == Pets.COLLAR:
 		_offer_collar()
 	elif Shortcuts.ALL.has(chosen):
 		_offer_shortcut()
 	else:
 		_offer_booster()
+
+
+func shows_packs() -> bool:
+	return PAID_TABS.any(func(tab: String) -> bool: return _pages.has(tab) and _pages[tab].visible)
+
+
+func _offer_pack() -> void:
+	bar.say(PaidItems.text(chosen))
+	var price := payments.price(chosen)
+	if NOT_NOW.has(payments.state):
+		bar.explain(NOT_NOW[payments.state])
+	elif payments.is_pending(chosen):
+		bar.explain("Your payment isn't through yet. The pack comes once it is.")
+	elif not _paid.is_left(chosen):
+		bar.explain("You had this one today. It is back tomorrow.")
+	elif price.is_empty():
+		bar.explain("This one isn't for sale right now.")
+	elif payments.is_paying():
+		bar.explain("Waiting for Google Play...")
+	else:
+		bar.offer_for_money(PaidItems.ALL[chosen]["title"], price)
 
 
 func _offer_collar() -> void:
@@ -152,7 +181,6 @@ func _has(id: StringName) -> int:
 	return _inventory.brains if Boosters.in_brains(id) else _inventory.gold
 
 
-## Nothing for real money ever gets here while payments aren't connected.
 func _buy(id: StringName) -> void:
 	if Boosters.ALL.has(id):
 		booster_bought.emit(id)
@@ -160,6 +188,8 @@ func _buy(id: StringName) -> void:
 		shortcut_bought.emit(id)
 	elif id == Pets.COLLAR and not _pets.has_collar:
 		collar_bought.emit()
+	elif PaidItems.ALL.has(id) and _paid.is_left(id):
+		pack_wanted.emit(id)
 
 
 func _make_card(id: StringName, title: String, texture: Variant) -> PictureCard:

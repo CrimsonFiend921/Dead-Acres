@@ -214,6 +214,14 @@ jobs:
           echo "aapt=${AAPT}" >> "$GITHUB_OUTPUT"
           echo "Using aapt: ${AAPT}"
 
+      - name: Check that the Google Play library is in the APK
+        shell: bash
+        run: |
+          "${{ steps.aapt.outputs.aapt }}" dump permissions "${EXPORT_PATH}" | tee permissions.txt
+          grep -q "com.android.vending.BILLING" permissions.txt
+          "${{ steps.aapt.outputs.aapt }}" dump xmltree "${EXPORT_PATH}" AndroidManifest.xml > manifest.txt
+          grep -q "GodotGooglePlayBilling" manifest.txt
+
       - name: Startup gate (smoke test)
         # Don't override PATH here: `${{ env.PATH }}` interpolates as
         # the empty string at workflow scope, which clobbers the

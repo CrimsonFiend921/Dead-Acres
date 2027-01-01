@@ -1,5 +1,5 @@
 extends "res://tests/base.gd"
-# What the packs for real money hold. None of them can be bought yet.
+# What the packs for real money hold. Buying them is in payments.gd.
 func _initialize() -> void:
 	await start({"farm_size": 6, "level": 40, "early_level": 0, "gold": 100, "brains": 5, "guide_done": true, "barn": {"col": 0, "row": 0, "crops": {}}})
 	var all := PaidItems.ALL
@@ -18,8 +18,8 @@ func _initialize() -> void:
 	for tab in ["Brains", "Gold"]:
 		# A tap on the gold or the brains at the top opens them.
 		await click((farm._brains if tab == "Brains" else farm._gold).get_global_rect().get_center()); await wait(0.5)
-		ok(farm._menu.current == &"store" and store._pages[tab].visible and "Coming soon" in store.bar._about.text, "%s at the top opens its page: %s" % [tab, store.bar._about.text]); await shot("p_%s_page" % tab.to_lower())
-		ok(store._cards.keys().filter(func(id: StringName) -> bool: return PaidItems.ALL.has(id)).all(func(id: StringName) -> bool: return store._cards[id]._note_text.text.begins_with("Soon: $")), "every pack says soon")
+		ok(farm._menu.current == &"store" and store._pages[tab].visible and "only be bought in the game from Google Play" in store.bar._about.text, "%s at the top opens its page: %s" % [tab, store.bar._about.text]); await shot("p_%s_page" % tab.to_lower())
+		ok(store._cards.keys().filter(func(id: StringName) -> bool: return PaidItems.ALL.has(id)).all(func(id: StringName) -> bool: return store._cards[id]._note_text.text == "Google Play"), "no price without Google Play")
 		store.chosen = &"brains_large" if tab == "Brains" else &"gold_large"; store.show_choice(); await wait(0.2); await shot("p_" + tab.to_lower())
 		ok(find_button("Buy") == null, "can't be bought: %s" % store.bar._about.text)
 	# Once a day each.
@@ -34,5 +34,5 @@ func _initialize() -> void:
 	await turn(true); await wait(0.3); await shot("p_side"); await turn(false); farm._menu.close(); await wait(0.3)
 	farm._saver.save_soon(); farm._saver.save_now(); var data := SaveFile.read(); await start(data); paid = farm.paid_items
 	ok(not paid.is_left(&"gold_large"), "saved"); paid._day = "2020-01-01"; ok(paid.is_left(&"gold_large"), "back the next day")
-	ok(not PaidItems.can_be_bought() and farm.inventory.gold == 100 and farm.inventory.brains == 5, "nothing was sold")
+	ok(farm.inventory.gold == 100 and farm.inventory.brains == 5, "nothing was sold")
 	finish()

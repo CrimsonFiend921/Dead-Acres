@@ -67,9 +67,15 @@ func save_on_leaving() -> void:
 	save_now()
 
 
-func save_now() -> void:
+## Saves at once, for what must not get lost. Returns whether it is safely on the device.
+func save_for_sure() -> bool:
+	_is_save_due = true
+	return save_now()
+
+
+func save_now() -> bool:
 	if not _is_save_due or farm._is_erased:
-		return
+		return false
 	_is_save_due = false
 	var saved_plots: Array[Dictionary] = []
 	for cell in farm.plots:
@@ -140,7 +146,7 @@ func save_now() -> void:
 			"col": farm.barn_cells.position.x, "row": farm.barn_cells.position.y,
 			"crops": farm.barn.crops, "flipped": farm.barn.flipped,
 		}
-	SaveFile.write(data)
+	return SaveFile.write(data)
 
 
 ## Puts the saved farm back. Crops kept growing while the game was closed.

@@ -1,14 +1,17 @@
 class_name PaidItems
 extends RefCounted
-## What will cost real money once payments are connected: special looks, brains
-## and gold. Nothing here can be bought yet, and nothing in the game needs it.
-## See docs/play-store.md for what has to happen before.
+## What costs real money: packs of brains and gold, see Payments, and later special looks.
+## Nothing in the game needs them. Google Play knows each pack by its id here, so an id
+## must never change.
 
+## Google forgets a purchase once it is handed over, so older tokens never come back.
+const TOKENS_KEPT := 50
 const LOOKS := "Looks"
 const BRAINS := "Brains"
 const GOLD := "Gold"
 ## `brains` is what a pack holds, and `crops` how many of the best crop its gold is worth, so
-## that gold keeps its value as the farm grows. `dollars` is the price in the United States.
+## that gold keeps its value as the farm grows. `dollars` is the price in the United States,
+## for the owner to set in Play Console. The game shows the price that Google gives.
 ## The owner decided on these numbers. Brains must never make a one-tap button cheaper than
 ## its own price in Shortcuts.
 const ALL: Dictionary[StringName, Dictionary] = {
@@ -25,13 +28,10 @@ const ALL: Dictionary[StringName, Dictionary] = {
 ## Gold packs that were bought on this day. Each can be had once a day.
 var _day := ""
 var _bought: Array[StringName] = []
-
-
-## Whether Google Play can take payments. Until the owner's Play Console account
-## is connected nothing is for sale. The Store shows the packs of brains and gold, and says
-## on every card that they come soon.
-static func can_be_bought() -> bool:
-	return false
+## The purchases that are in this farm already, by Google's token, the newest last.
+var _received: Array[String] = []
+## The gold a pack showed when the player went to pay for it. It never brings less.
+var _promised: Dictionary[StringName, int] = {}
 
 
 static func picture(id: StringName) -> Texture2D:
@@ -72,8 +72,30 @@ func count_buy(id: StringName) -> void:
 	_bought.append(id)
 
 
+func promise(id: StringName) -> void:
+	if ALL[id].has("crops"):
+		_promised[id] = gold_in(id)
+
+
+## The gold for a pack that was paid for. The farm may have grown since then, or started over.
+func gold_for(id: StringName) -> int:
+	return maxi(gold_in(id), _promised.get(id, 0))
+
+
+func has_received(token: String) -> bool:
+	return token in _received
+
+
+func receive(token: String, id: StringName) -> void:
+	_received.append(token)
+	if _received.size() > TOKENS_KEPT:
+		_received.pop_front()
+	_promised.erase(id)
+	count_buy(id)
+
+
 func to_save() -> Dictionary:
-	return {"gold_packs": {"day": _day, "bought": _bought}}
+	return {"gold_packs": {"day": _day, "bought": _bought, "promised": _promised}, "purchases": _received}
 
 
 func restore(data: Dictionary) -> void:
@@ -83,3 +105,9 @@ func restore(data: Dictionary) -> void:
 	for id: String in saved.get("bought", []):
 		if ALL.has(StringName(id)):
 			_bought.append(StringName(id))
+	_promised.clear()
+	var promised: Dictionary = saved.get("promised", {})
+	for id: String in promised:
+		if ALL.has(StringName(id)):
+			_promised[StringName(id)] = int(promised[id])
+	_received.assign(data.get("purchases", []))

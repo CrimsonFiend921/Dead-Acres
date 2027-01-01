@@ -11,26 +11,30 @@ static var _written := ""
 static var _length := 0
 
 
-static func write(data: Dictionary) -> void:
+## Returns whether the farm is safely on the device.
+static func write(data: Dictionary) -> bool:
 	data["version"] = VERSION
 	# Write beside the save first, so a crash midway can't damage it.
 	var temporary := path + ".new"
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		push_warning("Could not save: %s" % error_string(FileAccess.get_open_error()))
-		return
+		return false
 	var text := JSON.stringify(data)
 	var is_written := file.store_string(text)
 	file.close()
 	if not is_written:
 		push_warning("Could not save: the device may be full.")
-		return
+		return false
 	# Only a readable save may become the backup.
 	if _is_ours() or not _read_from(path).is_empty():
 		DirAccess.rename_absolute(path, _backup())
-	DirAccess.rename_absolute(temporary, path)
+	if DirAccess.rename_absolute(temporary, path) != OK:
+		push_warning("Could not save: the new save can't take the old one's place.")
+		return false
 	_written = path
 	_length = text.to_utf8_buffer().size()
+	return true
 
 
 static func _is_ours() -> bool:
