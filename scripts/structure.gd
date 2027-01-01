@@ -46,6 +46,13 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"windmill": {"title": "Windmill", "art": "buildings/windmill.png", "scale": Vector2(0.5, 0.5), "base": 58.0},
 	&"topiary": {"title": "Fancy bush", "art": "decorations/topiary.png", "scale": Vector2(0.5, 0.5), "base": 42.0},
 	&"golden_shambo": {"title": "Gold Shambo", "art": "decorations/golden_shambo.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
+	&"statue_shambo": {"title": "Shambo statue", "art": "decorations/statue_shambo.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
+	&"statue_drizzle": {"title": "Drizzle statue", "art": "decorations/statue_drizzle.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
+	&"statue_pip": {"title": "Pip statue", "art": "decorations/statue_pip.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
+	&"statue_mort": {"title": "Mort statue", "art": "decorations/statue_mort.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
+	&"statue_brutus": {"title": "Brutus statue", "art": "decorations/statue_brutus.png", "span": Vector2i(2, 2), "scale": Vector2(0.56, 0.56), "base": 84.0},
+	&"statue_farmhand": {"title": "Farmhand statue", "art": "decorations/statue_farmhand.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
+	&"statue_sprig": {"title": "Sprig statue", "art": "decorations/statue_sprig.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
 	&"trophy_bronze": {"title": "Bronze trophy", "art": "decorations/trophy_bronze.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
 	&"trophy_silver": {"title": "Silver trophy", "art": "decorations/trophy_silver.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
 	&"trophy_gold": {"title": "Gold trophy", "art": "decorations/trophy_gold.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
@@ -112,7 +119,8 @@ const HOTEL_REST := 0.5
 
 ## Won, never bought.
 const WON: Array[StringName] = [&"trophy_bronze", &"trophy_silver", &"trophy_gold",
-	&"prize_pumpkin", &"lucky_coin", &"frog_pond", &"moon_lamp", &"victory_flag", &"parcel_pile", &"garden_gnome"]
+	&"prize_pumpkin", &"lucky_coin", &"frog_pond", &"moon_lamp", &"victory_flag", &"parcel_pile", &"garden_gnome",
+	&"statue_shambo", &"statue_drizzle", &"statue_pip", &"statue_mort", &"statue_brutus", &"statue_farmhand", &"statue_sprig"]
 
 ## What the buildings with a job do. The numbers are checked in tests/buying.gd.
 const JOBS: Dictionary[StringName, String] = {

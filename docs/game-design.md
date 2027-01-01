@@ -246,9 +246,9 @@ original. Nothing from the original game is reused.
   has a 1 in 5 chance to change the zombie. The first one, which the walk-through
   leads to, always works. The Bury tab says which crop is there. Each crop has its own mutation. A
   ripe grave then shows a clawing hand of that crop (`sprites/graves/`), the same for every kind, and
-  after the tap the zombie climbs out in its two rising poses. The
-  zombie wears that crop as a hat, unless it has one from the Closet. Later every pair of
-  zombie and crop gets a picture of its own.
+  after the tap the zombie climbs out in its two rising poses. Every pair of
+  zombie and crop has nine pictures of its own (`sprites/zombies/mixed/`, `Sprites.mixed()`), on the
+  farm, in battle and in every menu. Only hats from the Closet go on top.
 - **Room for zombies:** the barn and the hotel set how many zombies there can be, and the land
   how many of each kind (`ZombieTypes.ROOM`): 4 Shambos but 1 Brutus at the start, more with each
   step of land. The cards show "3 of 4". Zombies over the limit from older saves stay.
@@ -844,9 +844,16 @@ stars stay on a new farm and count in High Score.
 
 ### Zombie collection
 
-The Zompedia has a tab with every kind of zombie and the 16 ways each can turn out, 192 in
-all (`Army.collect`, `scripts/collection_panel.gd`). The fourth of one kind wins 3 brains, the
-eighth 5, the twelfth 8 and the last 20. The collection stays on a new farm.
+The Zompedia has a tab with every kind of zombie and the 19 ways each can turn out, 133 in
+all (`Army.collect`, `scripts/collection_panel.gd`). Each shows that zombie's own picture with
+its name, a dark shape named "???" until it is found, or only a shape in a chained box while its
+crop is locked. A tap on a found one shows it large. 4, 8, 12 and 16 of one kind win a few brains
+(`Army.PRIZES`).
+
+All 19 win 50 brains and a full marble statue of that zombie, with confetti and a window that
+offers to place it (`Farm._unveil_statue()`). It is free, waits in Building under Decor, and is only a
+decoration. A farm that had all 19 before gets it when it opens. A new farm at level 100 keeps the
+collection and gets its statues back to place again.
 
 ### Zombie hotel
 

@@ -51,7 +51,7 @@ func show_zombie(shown: Zombie) -> void:
 	_show_place(&"slot_empty" if zombie == null else &"slot_out" if zombie.is_out() else &"slot")
 	if zombie == null:
 		return
-	_portrait.texture = ZombieTypes.portrait(zombie.type)
+	_portrait.texture = zombie.portrait()
 	_portrait.modulate = OUT_TINT if zombie.is_out() else Color.WHITE
 	_mutation.texture = _crop(zombie.mutation)
 	_meal.texture = _crop(zombie.meal)

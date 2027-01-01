@@ -13,8 +13,11 @@ const TAP_SLOP := 20.0
 var zombies: Array[Zombie] = []:
 	set(value):
 		zombies = value
+		_arts.clear()
 		queue_redraw()
 
+## Held here, because a drawn picture has to stay loaded.
+var _arts: Dictionary[Zombie, Texture2D] = {}
 var _dragged := -1
 var _pressed_at := Vector2.ZERO
 var _finger := Vector2.ZERO
@@ -72,8 +75,13 @@ func _draw() -> void:
 
 
 func _draw_zombie(zombie: Zombie, corner: Vector2) -> void:
-	var art := ZombieTypes.portrait(zombie.type)
-	draw_texture_rect(art, Rect2(corner + Vector2(6, 12), Vector2(96, 102)), false)
+	if not _arts.has(zombie):
+		_arts[zombie] = zombie.portrait()
+	var art := _arts[zombie]
+	var size := Vector2(96, 102)
+	if not zombie.mutation.is_empty():
+		size = art.get_size() * minf(size.x / art.get_width(), size.y / art.get_height())
+	draw_texture_rect(art, Rect2(corner + Vector2(54, 63) - size / 2.0, size), false)
 	if not zombie.meal.is_empty():
 		var meal := Sprites.crop(zombie.meal)
 		draw_texture_rect(meal, Rect2(corner + Vector2(64, 4), Vector2(42, 42)), false)

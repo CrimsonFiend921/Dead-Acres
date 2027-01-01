@@ -87,10 +87,14 @@ const DRAWN: Dictionary[String, float] = {
 }
 
 
+## All zombies that a crop changed are this tall, without what grows on their heads.
+const MIXED := 320.0
+
+
 ## The scale that gives a character its height on the farm.
-static func on_farm(character: String) -> float:
-	return FARMER * HEIGHTS[character] / DRAWN[character]
+static func on_farm(character: String, crop := &"") -> float:
+	return FARMER * HEIGHTS[character] / (DRAWN[character] if crop.is_empty() else MIXED)
 
 
-static func in_battle(character: String) -> float:
-	return on_farm(character) * FARMER_IN_BATTLE / FARMER
+static func in_battle(character: String, crop := &"") -> float:
+	return on_farm(character, crop) * FARMER_IN_BATTLE / FARMER

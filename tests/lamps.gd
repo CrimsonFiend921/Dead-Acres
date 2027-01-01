@@ -18,6 +18,10 @@ func _initialize() -> void:
 		if arts.has(name):
 			ok(LampGlow.spots(arts[name]).all(func(spot: Array) -> bool: return Rect2(Vector2.ZERO, arts[name].get_size()).has_point(Vector2(spot[0], spot[1]))), "the lamps of %s" % name)
 	ok(not LampGlow.has(Structure.texture(&"rock")) and not LampGlow.carries(&"pip") and LampGlow.carries(&"mort"), "only what has a lamp")
+	# Also the lantern of a Mort that a crop changed, in every pose that holds it.
+	for crop: StringName in ZombieTypes.MUTATIONS:
+		for pose in ["idle", "walk_1", "walk_4", "attack_1", "attack_2", "emerge_2"]:
+			if not LampGlow.has(Sprites.mixed(&"mort", crop, pose)): ok(false, "a lantern for Mort with %s, %s" % [crop, pose])
 	await start({"farm_size": 14, "level": 60, "gold": 5000, "guide_done": true, "present_day": "2099-01-01", "barn": {"col": 0, "row": 0, "level": 0, "crops": {}}})
 	var col := 3
 	var row := 0

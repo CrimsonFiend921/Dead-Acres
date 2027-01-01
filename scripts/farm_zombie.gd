@@ -32,16 +32,15 @@ func _init(of: Zombie, ways: Paths) -> void:
 	zombie = of
 	paths = ways
 	_luck.seed = randi()
-	sprite_frames = Sprites.character(zombie.type)
+	sprite_frames = Sprites.character(zombie.type, zombie.mutation)
 	centered = false
 	offset = -Sprites.FEET
-	_size = Stature.on_farm(zombie.type)
+	_size = Stature.on_farm(zombie.type, zombie.mutation)
 	scale = Vector2.ONE * _size
-	self_modulate = zombie.tint()
 	dress(self, zombie)
 
 
-## Adds what a zombie wears: its hat, or the crop that changed it.
+## Adds the hat that a zombie wears.
 static func dress(sprite: AnimatedSprite2D, of: Zombie) -> void:
 	sprite.play(&"idle")
 	sprite.add_child(ZombieHat.new(of, sprite))

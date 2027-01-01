@@ -1,6 +1,6 @@
 class_name ZombieHat
 extends Sprite2D
-## A hat from the Closet on a zombie, or the hat of the crop that changed it. Follows
+## A hat from the Closet on a zombie. Follows
 ## the head through every picture of the animation it is added to.
 
 ## Width of each kind's head, compared with a person's.
@@ -81,11 +81,19 @@ func _init(of: Zombie, wearer: AnimatedSprite2D) -> void:
 
 func follow() -> void:
 	var shown := _wearer.sprite_frames.get_frame_texture(_wearer.animation, _wearer.frame) as AtlasTexture
-	var pose := shown.atlas.resource_path.get_file().get_basename() if shown else ""
-	var about: Dictionary = Outfit.CLOTHES.get(_zombie.hat, Outfit.CLOTHES.get(Outfit.crop_hat(_zombie.mutation), {}))
+	var file := shown.atlas.resource_path.get_file().get_basename() if shown else ""
+	var is_mixed := not _zombie.mutation.is_empty()
+	var pose := "%s_%s" % [_zombie.type, file.trim_prefix(_zombie.mutation + "_")] if is_mixed else file
+	var about: Dictionary = Outfit.CLOTHES.get(_zombie.hat, {})
 	visible = not about.is_empty() and HEADS.has(pose)
 	_back.hide()
 	if visible:
 		var head := HEADS[pose]
-		Clothes.set_hat(self, _back, about, shown.margin.position - Sprites.FEET + Vector2(head.x, head.y), \
-				SIZES[_zombie.type], head.z)
+		var at := shown.margin.position - Sprites.FEET + Vector2(head.x, head.y)
+		var larger := 1.0
+		if is_mixed:
+			# The head is at the same place above the feet as that of the plain one.
+			var feet: Array = Sprites.manifest()["feet"]["zombies/%s.png" % pose]
+			larger = Stature.MIXED / Stature.DRAWN[_zombie.type]
+			at = Vector2(head.x - feet[0], head.y - feet[1]) * larger
+		Clothes.set_hat(self, _back, about, at, SIZES[_zombie.type] * larger, head.z)

@@ -39,7 +39,10 @@ func _init() -> void:
 
 
 static func spots(art: Texture2D) -> Array:
-	return SPOTS.data.get(art.resource_path.get_file().get_basename(), [])
+	var path := art.resource_path.get_basename()
+	# A zombie changed by a crop has its name only in its folder.
+	var id := path.get_file() if not "/mixed/" in path else "%s_%s" % [path.get_base_dir().get_file(), path.get_file()]
+	return SPOTS.data.get(id, [])
 
 
 static func has(art: Texture2D) -> bool:

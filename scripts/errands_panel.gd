@@ -56,7 +56,7 @@ func _show() -> void:
 		_faces[id].visible = runner != null
 		_status[id].text = Errands.ALL[id]["text"]
 		if runner:
-			_faces[id].texture = ZombieTypes.portrait(runner.type)
+			_faces[id].texture = runner.portrait()
 			_status[id].text = "%s is back in %s." % [runner.title(), PlotSign.brief_time(runner.seconds_out())]
 	_all.disabled = _next == null or not is_place_free
 

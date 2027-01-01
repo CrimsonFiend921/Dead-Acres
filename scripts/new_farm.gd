@@ -68,7 +68,7 @@ static func save_of(farm: Farm, gifts: Array[StringName], rule: StringName = &""
 		if gift in gifts_left(farm.records):
 			farm.records.add(gift)
 	var data := {"guide_done": true, "tips_seen": farm._guide.seen, "grown": farm.army.grown, "mutated": farm.army.mutated,
-		"collection": farm.army._found, "farm_rule": rule}
+		"collection": farm.army._found, "statues": farm.army.honored, "farm_rule": rule}
 	for kept: Dictionary in [farm.records.to_save(), farm.goals.to_save(), farm.trophies.to_save(), farm.outfit.to_save(),
 			farm.daily.to_save(), farm.promo_codes.to_save(), farm.challenges.to_save(), farm.brain_days.to_save(), farm.shortcuts.to_save(), farm.pets.to_save(), farm.paid_items.to_save(), farm.endless_week.to_save()]:
 		data.merge(kept)
@@ -81,6 +81,9 @@ static func save_of(farm: Farm, gifts: Array[StringName], rule: StringName = &""
 		trophies[metal] = trophies.get(metal, 0) + 1
 	data["early_level"] = 0
 	data["gold"] = Prices.STARTING_GOLD
+	# So do the statues, to be placed again.
+	for type in farm.army.honored:
+		trophies[Army.STATUE % type] = 1
 	data["owned"] = trophies
 	var best := best_zombie(farm.army)
 	if best:

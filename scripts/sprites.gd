@@ -19,6 +19,11 @@ const LATE_CROPS: Array[StringName] = [&"strawberry", &"melon", &"grapes", &"fro
 
 static var _manifest: Dictionary
 static var _characters: Dictionary[String, SpriteFrames] = {}
+## The zombies that a crop changed have pictures of their own, in MIXED. There are far too many to keep,
+## so these are only remembered while some zombie shows them.
+const MIXED := "zombies/mixed/%s/%s_%s.webp"
+static var _mixed: Dictionary[String, WeakRef] = {}
+static var _mixed_feet: Dictionary
 ## Every picture asked for so far. Something that only looks its picture up while it
 ## draws doesn't hold on to it, and a picture nobody holds turns into a white box.
 static var _kept: Dictionary[String, Texture2D] = {}
@@ -57,7 +62,10 @@ static func crop_scale(crop_id: StringName) -> float:
 
 ## Builds the SpriteFrames for a character from its manifest animations.
 ## "man_idle" becomes the animation "idle" for the character "man".
-static func character(id: String) -> SpriteFrames:
+## `crop` is the one that changed a zombie, or empty.
+static func character(id: String, crop := &"") -> SpriteFrames:
+	if not crop.is_empty():
+		return _mixed_character(id, crop)
 	if _characters.has(id):
 		return _characters[id]
 	var frames := SpriteFrames.new()
@@ -74,6 +82,35 @@ static func character(id: String) -> SpriteFrames:
 			frames.add_frame(animation, _on_canvas(texture(path), manifest()["feet"][path]))
 	frames.remove_animation(&"default")
 	_characters[id] = frames
+	return frames
+
+
+## A picture of a zombie that a crop changed. Whoever shows it has to hold on to it.
+static func mixed(type: StringName, crop: StringName, pose := "idle") -> Texture2D:
+	return load(ROOT + MIXED % [type, crop, pose])
+
+
+static func _mixed_character(id: String, crop: StringName) -> SpriteFrames:
+	var key := "%s %s" % [id, crop]
+	var known: SpriteFrames = _mixed[key].get_ref() if _mixed.has(key) else null
+	if known:
+		return known
+	if _mixed_feet.is_empty():
+		_mixed_feet = (load(ROOT + "zombies/mixed/feet.json") as JSON).data
+	# The same poses as the plain one. Those of the grave aren't needed here.
+	var plain := character(id)
+	var frames := SpriteFrames.new()
+	for animation in plain.get_animation_names():
+		if animation == "emerge":
+			continue
+		frames.add_animation(animation)
+		frames.set_animation_speed(animation, plain.get_animation_speed(animation))
+		frames.set_animation_loop(animation, plain.get_animation_loop(animation))
+		for index in plain.get_frame_count(animation):
+			var pose := (plain.get_frame_texture(animation, index) as AtlasTexture).atlas.resource_path.get_file().get_basename().trim_prefix(id + "_")
+			frames.add_frame(animation, _on_canvas(mixed(id, crop, pose), _mixed_feet[id]["%s_%s" % [crop, pose]]))
+	frames.remove_animation(&"default")
+	_mixed[key] = weakref(frames)
 	return frames
 
 
