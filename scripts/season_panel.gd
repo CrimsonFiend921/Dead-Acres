@@ -7,7 +7,6 @@ const WIDTH := 820.0
 const DIAL := 440.0
 const PICTURE_SIZE := Vector2(110, 110)
 const CROP_SIZE := Vector2(84, 84)
-const UNKNOWN := Color(0.2, 0.16, 0.14, 0.75)
 ## The crop that is only sold then comes first, then the weather, then how the farm looks.
 const EFFECTS: Dictionary[StringName, Array] = {
 	&"spring": ["The shop sells strawberry seeds only in spring.",
@@ -19,6 +18,8 @@ const EFFECTS: Dictionary[StringName, Array] = {
 	&"winter": ["The shop sells frost cabbage seeds only in winter.",
 		"Snow falls instead of rain. Growing crops ripen 10% sooner.", "Snow lies on your grass, buildings and decorations all week."],
 }
+## For a crop that is still locked.
+const SECRET := "This season has a crop of its own."
 ## The title when a season has just begun.
 const NEWS: Dictionary[StringName, String] = {
 	&"spring": "Spring is here!", &"summer": "Summer is here!", &"autumn": "Autumn is here!", &"winter": "Winter is here!",
@@ -82,8 +83,8 @@ func show_season(which: StringName) -> void:
 		old.queue_free()
 	var crop := Seasons.CROPS[which]
 	var texts: Array = EFFECTS[which]
-	var level := Unlocks.level_of(crop)
-	_effects.add_child(_make_row(Sprites.crop(crop), texts[0], "From level %d" % level if level > _level else ""))
+	var is_hidden := Secret.is_hidden(crop, _level)
+	_effects.add_child(_make_row(Sprites.crop(crop), SECRET if is_hidden else texts[0], is_hidden))
 	_effects.add_child(_make_crops(which))
 	_effects.add_child(_make_row(Weather.picture(Weather.SNOW if which == &"winter" else Weather.RAIN), texts[1]))
 	_effects.add_child(_make_row(Sprites.texture(LOOKS[which]), texts[2]))
@@ -95,7 +96,7 @@ func _fit_screen() -> void:
 	super()
 
 
-func _make_row(picture: Texture2D, text: String, note := "") -> Control:
+func _make_row(picture: Texture2D, text: String, is_hidden := false) -> Control:
 	var card := PanelContainer.new()
 	card.custom_minimum_size.x = WIDTH
 	var style := HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 5)
@@ -104,17 +105,14 @@ func _make_row(picture: Texture2D, text: String, note := "") -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 20)
 	card.add_child(row)
-	row.add_child(HudStyle.picture(picture, PICTURE_SIZE))
+	row.add_child(Secret.box(picture, PICTURE_SIZE) if is_hidden else HudStyle.picture(picture, PICTURE_SIZE))
 	var lines := VBoxContainer.new()
 	lines.size_flags_horizontal = SIZE_EXPAND_FILL
 	lines.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(lines)
-	for line in [text, note]:
-		if line.is_empty():
-			continue
-		var words := HudStyle.paragraph(line, 34 if line == text else 28, WIDTH - PICTURE_SIZE.x - 60.0)
-		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		lines.add_child(words)
+	var words := HudStyle.paragraph(text, 34, WIDTH - PICTURE_SIZE.x - 60.0)
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	lines.add_child(words)
 	return card
 
 
@@ -132,10 +130,7 @@ func _make_crops(which: StringName) -> Control:
 	crops.add_theme_constant_override("separation", 10)
 	for id in Seasons.OF_CROP:
 		if Seasons.OF_CROP[id] == which:
-			var picture := HudStyle.picture(Sprites.crop(id), CROP_SIZE)
-			if Unlocks.level_of(id) > _level:
-				picture.modulate = UNKNOWN
-			crops.add_child(picture)
+			crops.add_child(Secret.box(Sprites.crop(id), CROP_SIZE) if Secret.is_hidden(id, _level) else HudStyle.picture(Sprites.crop(id), CROP_SIZE))
 	words.add_child(crops)
 	words.move_child(crops, 1)
 	return card

@@ -46,7 +46,7 @@ func ask(title: String, picture: Texture2D, text: String, action: String, then: 
 
 ## Shows the picture as a dark shape, for things not discovered yet.
 func hide_picture() -> void:
-	_picture.modulate = Zompedia.UNKNOWN
+	_picture.modulate = Secret.SHAPE
 
 
 ## Gives a whole scene more room, as far as the screen has it.

@@ -660,6 +660,7 @@ func _toggle_menu(menu: StringName) -> void:
 			&"photo":
 				_start_photo()
 			&"settings":
+				_settings_panel.is_last_level = experience.level == Experience.MAX_LEVEL or NewFarm.moons(records) > 0
 				_settings_panel.open()
 			&"home":
 				_go_home()
@@ -674,6 +675,7 @@ func _toggle_menu(menu: StringName) -> void:
 	_tools.refresh(barn != null or not plots.is_empty() or not structures.is_empty(), plots.values().any(func(plot: Plot) -> bool: return plot.is_growing()), _ripe_cells().size(), _bare_cells().size(),
 		_care.dry_cells().size(), experience.level)
 	if menu == &"zompedia":
+		_zompedia.refresh(army)
 		_zompedia.show_plants(records, experience.level)
 	_menu.open(menu)
 	if menu == &"closet" and not Costumes.drawn().is_empty():
@@ -782,6 +784,7 @@ func _show_inventory() -> void:
 ## Tells the army who still lies in a grave, because those take up room as well.
 func _count_graves() -> void:
 	army.farm_size = farm_size
+	army.level = experience.level
 	army.buried.clear()
 	for structure: Structure in structures.values():
 		if structure is Grave and not structure.is_empty():
@@ -1023,6 +1026,7 @@ func _renew_crop_of_day() -> void:
 
 ## The bonuses from the levels, see Perks.
 func _apply_perks() -> void:
+	army.level = experience.level
 	Rewards.level = experience.level
 	Zombie.training_limit = Zombie.MOST_TRAINING + int(Perks.total(Perks.CHEST, experience.level))
 	Zombie.farm_strength = Perks.total(Perks.STRENGTH, experience.level) + NewFarm.gift_bonus(NewFarm.STRENGTH, records)
@@ -2073,11 +2077,9 @@ func _offer_upgrade(structure: Structure) -> void:
 	if not is_instance_valid(structure) or not Upgrades.is_offered(structure, experience.level):
 		return
 	var next := structure.level + 1
-	var from := Unlocks.level_of(Upgrades.id_of(structure.id, next))
-	var is_open := from <= experience.level
 	_ask_panel.ask(Upgrades.title(Upgrades.id_of(structure.id, next)), Structure.texture(structure.id, next),
 		"Now: %s\n\nThen: %s" % [Upgrades.text(structure.id, structure.level), Upgrades.text(structure.id, next)],
-		"Upgrade for %s gold" % HudStyle.number(Upgrades.price(structure.id, next)) if is_open else "From level %d" % from,
+		"Upgrade for %s gold" % HudStyle.number(Upgrades.price(structure.id, next)),
 		_upgrade.bind(structure), Upgrades.can_buy(structure, experience.level, inventory))
 
 

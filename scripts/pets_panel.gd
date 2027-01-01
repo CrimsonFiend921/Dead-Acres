@@ -61,12 +61,9 @@ func refresh(pets: Pets, inventory: Inventory, level: int) -> void:
 			_effects[kind].text += "\n" + luck
 		if is_here and pets.next_house_level(kind) > 0:
 			_effects[kind].text += "\nAt level %d its house gets a better look." % pets.next_house_level(kind)
-		_go[kind].visible = not is_here
+		_go[kind].visible = not is_here and not Secret.is_hidden(Pets.house_of(kind), level)
 		_go[kind].text = "Get a dog house" if kind == Pets.DOG else "Get a cat house"
 		_go[kind].add_theme_font_size_override("font_size", HudStyle.fitting_size(_go[kind].text, 34, HALF.x - 50.0))
-		_go[kind].disabled = Unlocks.level_of(Pets.house_of(kind)) > level
-		if _go[kind].disabled:
-			_go[kind].text = "Level %d" % Unlocks.level_of(Pets.house_of(kind))
 		_switches[kind].visible = is_here
 		SettingsPanel.show_switch(_switches[kind], "Fights in invasions", kind in pets.going)
 		var price := pets.training_price(kind)

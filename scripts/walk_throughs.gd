@@ -317,7 +317,7 @@ func learns_with(grave: Grave) -> bool:
 func _someone() -> StringName:
 	for type in ZombieTypes.ALL:
 		if Unlocks.level_of(type) <= farm.experience.level and farm.army.has_room_for(type) \
-				and farm.inventory.gold >= ZombieTypes.price(type, farm.army.seeds):
+				and farm.inventory.gold >= farm.army.price(type):
 			return type
 	return &""
 

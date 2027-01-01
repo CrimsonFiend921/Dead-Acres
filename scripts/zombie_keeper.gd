@@ -56,10 +56,8 @@ func bury(type: StringName) -> void:
 	if not farm.army.has_room_for(type):
 		farm._menu.say("Your farm has no room for another %s." % ZombieTypes.title(type))
 		return
-	if not farm.inventory.spend(ZombieTypes.price(type, farm.army.seeds)):
+	if not farm.inventory.spend(farm.army.price(type)):
 		return
-	if type == ZombieTypes.FARMHAND:
-		farm.army.seeds += 1
 	var seconds: float = ZombieTypes.ALL[type]["seconds"]
 	if farm.army.has_helper(&"mort"):
 		seconds *= TENDED_TIME
@@ -71,6 +69,7 @@ func bury(type: StringName) -> void:
 	var crops := _crops_beside(grave.cells.position)
 	grave.bury(type, _find_mutation(crops, not crops.is_empty() and farm._lessons.walks.learns_with(grave)), seconds)
 	grave.had_crop = not crops.is_empty()
+	farm._count_graves()
 	farm._open_grave = null
 	farm._menu.close()
 	farm._send_farmer(grave.cells.position, &"dig")
@@ -252,7 +251,7 @@ func describe_zombie(type: StringName) -> void:
 	var about := ZombieTypes.ALL[type]
 	if farm.army.grown.get(type, 0) == 0:
 		farm._ask_panel.tell("???", ZombieTypes.picture(type),
-			"Nobody has seen this one yet. Its corpse is sold from level %d." % Unlocks.level_of(type))
+			"You haven't grown this one yet. Tap an empty grave to bury one.")
 		farm._ask_panel.hide_picture()
 		return
 	farm._ask_panel.tell(about["title"], ZombieTypes.picture(type),

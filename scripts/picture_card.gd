@@ -27,6 +27,8 @@ const BRAINS := " brains"
 const OWNED: Array[String] = ["Yours", "Wearing", "Wear it", "Chosen", "Choose it", "Free", "Built", "Complete", "Your farm"]
 const UNKNOWN := "Not found"
 const STYLES: Array[StringName] = [&"normal", &"hover", &"disabled", &"pressed", &"hover_pressed"]
+## Where the shape of something locked is.
+const SHAPE_RECT := Rect2(46, 62, 204, 176)
 const DIMMED := Color(0.5, 0.47, 0.47, 0.9)
 
 var _picture: LazyPicture
@@ -46,6 +48,13 @@ var _lock := HudStyle.picture(preload("res://assets/sprites/ui/lock.png"), Vecto
 ## What the note says about the card.
 var _look := &"card"
 var _is_pale := false
+## Another picture for the shape of something locked, where the usual one has a name on it.
+var silhouette: Variant = null
+## Locked: only a shape in a chained box, see Secret.
+var _is_secret := false
+var _title := ""
+var _art: Variant
+var _usual_place := Rect2()
 ## What it wears right now, to change only when it has to.
 var _worn := ""
 
@@ -60,6 +69,7 @@ func _init(title: String, texture: Variant) -> void:
 		add_theme_color_override(color_name, Color.TRANSPARENT)
 	add_theme_font_size_override("font_size", 8)
 	clip_text = true
+	_art = texture
 	_picture = LazyPicture.new(texture)
 	_picture.position = PICTURE_RECT.position
 	_picture.size = PICTURE_RECT.size
@@ -93,7 +103,8 @@ func _init(title: String, texture: Variant) -> void:
 
 
 func rename(title: String) -> void:
-	text = title
+	_title = title
+	text = "" if _is_secret else title
 	_name.text = title
 	_name.add_theme_font_size_override("font_size", HudStyle.fitting_size(title, NAME_SIZE, NAME_RECT.size.x - 12.0))
 	_name.position = Vector2(NAME_RECT.position.x, NAME_RECT.position.y if _detail == null else HIGH_NAME_TOP)
@@ -105,7 +116,7 @@ func use_two_lines() -> void:
 	_picture.size.y = LOW_PICTURE
 	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_name.add_theme_constant_override("line_spacing", -4)
-	var words := String(TranslationServer.translate(text))
+	var words := String(TranslationServer.translate(_title))
 	var letters := HudStyle.text_size(TWO_LINES_SIZE)
 	while letters > 16 and ThemeDB.fallback_font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, TWO_LINES.size.x - 12.0, letters).y > TWO_LINES.size.y:
 		letters -= 1
@@ -115,6 +126,7 @@ func use_two_lines() -> void:
 
 
 func set_enabled(enabled: bool) -> void:
+	_reveal()
 	disabled = not enabled
 	_is_pale = false
 	_lock.hide()
@@ -134,6 +146,7 @@ func set_pale(pale: bool) -> void:
 
 ## Another picture on the same card, given like the first one.
 func show_picture(texture: Variant) -> void:
+	_art = texture
 	_picture.show_picture(texture)
 
 
@@ -147,6 +160,7 @@ func paint_picture(painted: Material) -> void:
 
 ## Writes a few words on the plaque. An amount of brains gets their picture.
 func set_note(note: String) -> void:
+	_reveal()
 	_look = &"card_owned" if note in OWNED or note.begins_with("You have ") or note.ends_with(" grown") \
 			else &"card_locked" if note == UNKNOWN else &"card"
 	_brain.visible = note.ends_with(BRAINS)
@@ -190,19 +204,48 @@ func set_price(price: int, before := "") -> void:
 	_price.show()
 
 
-## For something the player can't buy before this level.
-func set_locked(level: int) -> void:
-	set_note("Level %d" % level)
+## For something the player's level hasn't opened yet: a dark shape in a chained box, and nothing
+## else. It stays like that until the card gets a note, a price or is enabled.
+func set_locked() -> void:
 	set_enabled(false)
-	if _season:
-		_season.hide()
+	_is_secret = true
+	text = ""
+	for part: Control in [_name, _plaque, _badge, _detail, _season]:
+		if part:
+			part.hide()
+	_usual_place = Rect2(_picture.position, _picture.size)
+	_picture.position = SHAPE_RECT.position
+	_picture.size = SHAPE_RECT.size
+	_picture.modulate = Secret.SHAPE
+	if silhouette != null:
+		_picture.show_picture(silhouette)
 	_lock.show()
+
+
+func is_locked() -> bool:
+	return _is_secret
+
+
+func _reveal() -> void:
+	if not _is_secret:
+		return
+	_is_secret = false
+	text = _title
+	_name.show()
+	if _detail:
+		_detail.show()
+	_lock.hide()
+	_picture.position = _usual_place.position
+	_picture.size = _usual_place.size
+	_picture.modulate = Color.WHITE
+	if silhouette != null:
+		_picture.show_picture(_art)
 
 
 ## Shows how many the player owns on the picture, or nothing for zero.
 func set_badge(count: int) -> void:
 	_badge.text = "x%d" % count
-	_badge.visible = count > 0
+	_badge.visible = count > 0 and not _is_secret
 
 
 ## The sign of a crop's season at the upper right, with a small picture of its bonus now.

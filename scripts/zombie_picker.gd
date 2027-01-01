@@ -49,6 +49,8 @@ func _init() -> void:
 	var corpses: Array[PictureCard] = []
 	for type in ZombieTypes.ALL:
 		var card := PictureCard.new(ZombieTypes.title(type), ZombieTypes.portrait.bind(type))
+		# The portrait has the name on its sign.
+		card.silhouette = ZombieTypes.picture.bind(type)
 		make_choice(type, card)
 		_cards[type] = card
 		corpses.append(card)
@@ -61,14 +63,15 @@ func refresh(army: Army, gold: int, level: int) -> void:
 	_errands.visible = level >= Unlocks.level_of(Errands.ID)
 	for type in _cards:
 		if Unlocks.level_of(type) > level:
-			_cards[type].set_locked(Unlocks.level_of(type))
+			_cards[type].set_locked()
 			continue
 		var about := ZombieTypes.ALL[type]
-		var price := ZombieTypes.price(type, army.seeds)
+		var price := army.price(type)
 		_cards[type].set_price(price, PlotSign.brief_time(int(about["seconds"])) + " ")
 		_cards[type].set_detail("%d of %d" % [army.count(type), army.most(type)])
 		if not army.has_room_for(type):
-			_cards[type].set_note("No room")
+			var next := ZombieTypes.next_farmhand_level(army.count(type)) if type == ZombieTypes.FARMHAND else 0
+			_cards[type].set_note("Level %d" % next if next > 0 else "No room")
 		_cards[type].set_pale(gold < price or not army.has_room_for(type))
 	show_choice()
 	if is_visible_in_tree():
@@ -92,6 +95,9 @@ func show_choice() -> void:
 		bar.explain("Tap one to see who it is and what it costs." + ("" if beside.is_empty() else "\n" + beside))
 		return
 	var count := "You have %d of %d." % [_army.count(chosen), _army.most(chosen)]
+	if chosen == ZombieTypes.FARMHAND:
+		_show_farmhand(count)
+		return
 	var can_grow := Land.after(_army.farm_size) > 0
 	if not _army.has_room_for(chosen):
 		bar.say(count)
@@ -102,7 +108,19 @@ func show_choice() -> void:
 		bar.say(beside)
 	else:
 		bar.say(count + " " + "More land makes room for more." if can_grow else count)
-	bar.offer(ZombieTypes.ALL[chosen]["ability"], ZombieTypes.price(chosen, _army.seeds), _gold)
+	bar.offer(ZombieTypes.ALL[chosen]["ability"], _army.price(chosen), _gold)
+
+
+## The level decides how many of these there can be, not the land.
+func _show_farmhand(count: String) -> void:
+	if not _army.has_room_for(chosen):
+		var next := ZombieTypes.next_farmhand_level(_army.count(chosen))
+		bar.say(count)
+		bar.explain("You can have one more at level %d." % next if next > 0 else "There can't be more Farmhands than that.")
+		return
+	var next := ZombieTypes.next_farmhand_level(_army.most(chosen))
+	bar.say(beside if has_crop_beside and not beside.is_empty() else count if next == 0 else "%s One more at level %d." % [count, next])
+	bar.offer(ZombieTypes.ALL[chosen]["ability"], _army.price(chosen), _gold)
 
 
 func _buy(id: StringName) -> void:

@@ -54,6 +54,8 @@ static func name_of(id: StringName) -> String:
 		return Farm.CROPS[id]
 	if ZombieTypes.ALL.has(id):
 		return ZombieTypes.title(id)
+	if id in ZombieTypes.MORE_FARMHANDS:
+		return "One more Farmhand"
 	if Land.is_land(id):
 		return "More land"
 	if id in Soil.IDS:
@@ -85,6 +87,8 @@ static func picture_of(id: StringName) -> Texture2D:
 		return SeedPicker.packet(id)
 	if ZombieTypes.ALL.has(id):
 		return ZombieTypes.picture(id)
+	if id in ZombieTypes.MORE_FARMHANDS:
+		return ZombieTypes.picture(ZombieTypes.FARMHAND)
 	if Land.is_land(id):
 		return UpgradePicker.LAND_PICTURE
 	if id in Soil.IDS:
@@ -141,15 +145,9 @@ func open(level: int, unlocked: Array[StringName]) -> void:
 	if not perk.is_empty() and unlocked.is_empty():
 		_grid.add_child(HudStyle.picture(Perks.PICTURES[perk], PICTURE_SIZE))
 	var next_level := Experience.next_reward(level)
-	var next := Unlocks.at_level(next_level)
-	var next_perk := Perks.at_level(next_level)
 	# The hand can't point into this window, so it says where everything new is.
 	_where.visible = unlocked.any(func(id: StringName) -> bool: return Prices.STRUCTURES.has(id) or Farm.CROPS.has(id) and id != &"brain_berry")
-	_next.visible = not next.is_empty() or not next_perk.is_empty()
-	if not next_perk.is_empty():
-		_next.text = "Next, at level %d: %s" % [next_level, Perks.TEXTS[next_perk]]
-	if not next.is_empty():
-		_next.text = "Next, at level %d: %s" % [next_level, name_of(next[0])]
-		if next.size() > 1:
-			_next.text = "Next, at level %d: %s and more" % [next_level, name_of(next[0])]
+	# What it is stays a secret, see Secret.
+	_next.visible = next_level > 0
+	_next.text = "Something new waits for you at level %d." % next_level
 	popup()

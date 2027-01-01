@@ -7,11 +7,10 @@ func _initialize() -> void:
 		"barn": {"col": 0, "row": 0, "crops": {}}, "army": [Zombie.new(&"drizzle").to_save(), best.to_save()], "trophies": ["raider", "green_thumb", "legend"],
 		"plots": [{"col": 3, "row": 3, "state": "READY", "crop": "corn", "planted_at": 0}]})
 	var usual: int = farm.experience.to_next(30)
-	farm._settings_panel.open(); await wait(0.4); await shot("nf_settings"); await tap("New farm with a bonus"); await wait(0.5)
-	ok(not farm._ask_panel._action.visible, farm._ask_panel._text.text)
-	await shot("nf_early"); farm._ask_panel.dismiss(); await wait(0.3)
+	farm._toggle_menu(&"settings"); await wait(0.4); await shot("nf_settings")
+	ok(find_button("New farm with a bonus") == null, "a secret until the last level"); farm._settings_panel.dismiss(); await wait(0.3)
 	farm.experience.level = 100; farm._celebrated_level = 100
-	farm._settings_panel.open(); await wait(0.4); await tap("New farm with a bonus"); await wait(0.5); await shot("nf_ask")
+	farm._toggle_menu(&"settings"); await wait(0.4); await tap("New farm with a bonus"); await wait(0.5); await shot("nf_ask")
 	farm.records._counts[&"moon_gold"] = 3
 	await click(farm._ask_panel._action.get_global_rect().get_center()); await wait(0.6); await shot("nf_rule"); await tap("Dear seeds"); await wait(0.6); await shot("nf_moon")
 	ok(farm._moon_panel.visible and farm._moon_panel._cards[&"moon_gold"].disabled, "a gift to choose, but no fourth golden moon")

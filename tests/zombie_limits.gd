@@ -2,8 +2,8 @@ extends "res://tests/base.gd"
 ## How many zombies of each kind the land has room for.
 func _initialize() -> void:
 	for type: StringName in ZombieTypes.ALL:
-		ok(ZombieTypes.ROOM.has(type) and ZombieTypes.most(type, 5) >= 1 and ZombieTypes.most(type, 32) > ZombieTypes.most(type, 5), "%s: %d at first, %d at the end" % [type, ZombieTypes.most(type, 5), ZombieTypes.most(type, 32)])
-	ok(ZombieTypes.most(&"shambo", 5) == 4 and ZombieTypes.most(&"brutus", 5) == 1, "4 Shambos, 1 Brutus")
+		ok(ZombieTypes.most(type, 5, 1) >= 1 and ZombieTypes.most(type, 32, 100) > ZombieTypes.most(type, 5, 1), "%s: %d at first, %d at the end" % [type, ZombieTypes.most(type, 5, 1), ZombieTypes.most(type, 32, 100)])
+	ok(ZombieTypes.most(&"shambo", 5, 1) == 4 and ZombieTypes.most(&"brutus", 5, 1) == 1, "4 Shambos, 1 Brutus")
 	var graves := []
 	for i in 3: graves.append({"id": "grave", "col": 4, "row": i, "flipped": false})
 	await start({"farm_size": 5, "guide_done": true, "trophies": Array(load("res://scripts/trophies.gd").ALL.keys()), "level": 30, "gold": 90000, "farmer": "man", "present_day": "2099-01-01", "barn": {"col": 0, "row": 0, "level": 3, "crops": {}}, "structures": graves})

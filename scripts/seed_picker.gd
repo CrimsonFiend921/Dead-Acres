@@ -26,6 +26,8 @@ func setup(crops: Dictionary[StringName, String], grow_seconds: Dictionary[Strin
 	var group := ButtonGroup.new()
 	for id in in_order():
 		var card := PictureCard.new(crops[id], packet.bind(id))
+		# All packets have the same shape.
+		card.silhouette = Sprites.crop.bind(id)
 		card.mouse_filter = MOUSE_FILTER_PASS
 		card.toggle_mode = true
 		card.button_group = group
@@ -59,7 +61,7 @@ func refresh(inventory: Inventory, level: int) -> void:
 		elif inventory.has_seed(id):
 			_cards[id].set_note("You have %d" % inventory.amount(id))
 		elif Unlocks.level_of(id) > level:
-			_cards[id].set_locked(Unlocks.level_of(id))
+			_cards[id].set_locked()
 			continue
 		else:
 			_cards[id].set_price(Prices.in_store(id), "%d for" % Prices.pack_size(id))

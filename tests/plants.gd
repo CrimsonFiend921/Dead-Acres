@@ -15,12 +15,12 @@ func _initialize() -> void:
 	for page in farm._goals_panel._pages():
 		await shot("pl_mastery_%d" % page)
 		if page + 1 < farm._goals_panel._pages(): await click(farm._goals_panel._turn.get_global_rect().get_center()); await wait(0.2)
-	ok(farm._goals_panel._list.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "From level 80"), "the dragon fruit says its level")
+	ok(farm._goals_panel._list.find_children("*", "Label", true, false).all(func(l: Label) -> bool: return not "Dragon" in l.text and not "level" in l.text), "the dragon fruit is a secret")
 	farm._goals_panel.dismiss(); await wait(0.3)
 	# The Plants tab.
 	farm._toggle_menu(&"zompedia"); farm._zompedia.show_tab("Plants"); await wait(0.4); await shot("pl_tab")
 	var cards: Dictionary = farm._zompedia._plants
-	ok(cards.size() == farm.CROPS.size() and cards[&"dragon_fruit"]._note_text.text == "Level 80" and cards[&"artichoke"]._note_text.text == "25 harvested", "all crops, with their level or their harvests")
+	ok(cards.size() == farm.CROPS.size() and cards[&"dragon_fruit"].is_locked() and cards[&"artichoke"]._note_text.text == "25 harvested", "all crops, with their harvests or in a chained box")
 	var screen := root.get_visible_rect()
 	for id: StringName in cards:
 		cards[id].pressed.emit(); await wait(0.25)

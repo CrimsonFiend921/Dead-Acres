@@ -8,8 +8,6 @@ signal upgrade_pressed
 
 const ICON_SIZE := Vector2(92, 92)
 const NAME_WIDTH := 220.0
-## Crops up to this level show from the start, as something to look forward to.
-const ALWAYS_SHOWN := 18
 const PER_PAGE := 8
 const UPGRADE_WIDTH := 780.0
 const SELL_SIZE := Vector2(170, 84)
@@ -85,7 +83,7 @@ func refresh(barn: Barn, gold: int, kept: Dictionary[StringName, int], level: in
 			next["title"], next["capacity"], next["army"], next["price"]]
 		_upgrade.disabled = gold < next["price"]
 		if Unlocks.level_of_barn(barn.level + 1) > level:
-			_upgrade.text = "%s: from level %d" % [next["title"], Unlocks.level_of_barn(barn.level + 1)]
+			_upgrade.text = "A bigger barn comes later"
 			_upgrade.disabled = true
 		_upgrade.add_theme_font_size_override("font_size", HudStyle.fitting_size(_upgrade.text, 34, UPGRADE_WIDTH))
 
@@ -93,7 +91,7 @@ func refresh(barn: Barn, gold: int, kept: Dictionary[StringName, int], level: in
 func _sort(barn: Barn, level: int) -> void:
 	for is_held: bool in [true, false]:
 		for id in _rows:
-			var is_known := Seasons.sells(id) and Unlocks.level_of(id) <= maxi(level, ALWAYS_SHOWN)
+			var is_known := Seasons.sells(id) and Unlocks.level_of(id) <= level
 			if (barn.crops.get(id, 0) > 0) == is_held and (is_held or is_known):
 				_order.append(id)
 	for at in _order.size():
