@@ -601,6 +601,17 @@ pictures of all its pieces are in the game.
 | 56 | Creaky Carnival | popcorn cart 10000, duck game 12000, strong bell 15000, jack in a box 20000, ticket booth 25000, ferris wheel 40000 | 122000 |
 | 74 | Royal Crypt | royal banner 40000, golden urn 50000, Knight's armor 60000, jewel chest 80000, bone throne 100000, King's tomb 170000 | 500000 |
 
+### Sizes of decorations
+
+Most cover one tile. These cover more, as `span` in `Structure.CATALOG` (columns x rows). Turned around, a long one
+runs the other way. Decorations of older farms that don't fit any more wait under Building (`FarmSaver`).
+
+| Tiles | Decorations |
+| ----- | ----------- |
+| 2 x 3 | Ferris wheel, King's tomb |
+| 2 x 2 | fountain, frog pond, Brutus statue, tiny crypt, picnic table, slime pool, crooked hut, duck game, ticket booth |
+| 1 x 2 | old tractor, pie stand, bone bench, coffin flowers |
+
 ### Levels
 
 Harvesting and orders earn XP. Set in `scripts/experience.gd`.

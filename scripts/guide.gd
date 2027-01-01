@@ -102,6 +102,7 @@ const TIPS: Dictionary[StringName, String] = {
 	&"walk_pets": "Well done! It roams your farm now, and it helps you in invasions. The dog also barks where a treasure is buried: tap that spot to dig.",
 	&"pet_training": "Train your pet! Tap it or its house, and then tap Train. The first time costs 400 gold, and every time after that twice as much. Each training makes it stronger in invasions, for good. At level 5 and at level 10, its house gets a better look too.",
 	&"pet_houses": "New: pets have a house of their own now! Yours is a gift, and waits for you under Building.",
+	&"larger_things": "New: big decorations really are big now! Those without enough room around them wait for you under Building. Place them for free where you like.",
 	&"walk_build": "Well done! The shop has more buildings for you. Tap one on your farm at any time to see what it does.",
 	&"walk_order": "Well done! New orders come in all the time. Swap one if you don't like it.",
 	&"walk_job": "Well done! Each of the seven kinds has a job of its own, and holds the tool for it. It keeps working while you are away, and it can still join invasions.",

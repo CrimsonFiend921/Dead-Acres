@@ -9,6 +9,8 @@ const SAVE_DELAY := 0.5
 ## With a long line for the farmer, something changes all the time.
 const LONG_DELAY := 4.0
 const CHECK_DELAY := 0.5
+## These covered more than one cell before saves said how many.
+const ALWAYS_LARGE: Array[StringName] = [&"farmhouse", &"greenhouse", &"sentry_fence", &"zombie_hotel", &"statue_brutus"]
 
 var farm: Farm
 
@@ -95,6 +97,9 @@ func save_now() -> void:
 			var saved := {
 				"id": structure.id, "col": cell.x, "row": cell.y, "flipped": structure.flipped,
 			}
+			if structure.cells.size != Vector2i.ONE:
+				saved["cols"] = structure.cells.size.x
+				saved["rows"] = structure.cells.size.y
 			if structure.level > 0:
 				saved["level"] = structure.level
 			if structure is Grave or structure is Workshop:
@@ -195,18 +200,17 @@ func load_save() -> void:
 		var cell := Vector2i(int(saved["col"]), int(saved["row"]))
 		if farm._builder.is_free(Rect2i(cell, Vector2i.ONE)):
 			_restore_plot(farm._builder.add_plot(cell), saved)
+	# What is larger now than when it was saved comes last, so that it takes no place from others.
+	var grown: Array[Dictionary] = []
 	for saved: Dictionary in data.get("structures", []):
-		var id := StringName(saved["id"])
-		if not Structure.CATALOG.has(id):
+		if not Structure.CATALOG.has(StringName(saved["id"])):
 			continue
-		var cells := Rect2i(Vector2i(int(saved["col"]), int(saved["row"])), Structure.span(id))
-		if farm._builder.is_free(cells):
-			farm._builder.add_structure(id, cells, saved["flipped"])
-			farm.structures[cells.position].level = int(saved.get("level", 0))
-			if id == Grave.ID:
-				(farm.structures[cells.position] as Grave).restore(saved)
-			elif farm.structures[cells.position] is Workshop:
-				farm.structures[cells.position].restore(saved)
+		var cells := _saved_cells(saved)
+		if cells.size != Structure.span(StringName(saved["id"]), saved["flipped"]):
+			grown.append(saved)
+		elif farm._builder.is_free(cells):
+			_restore_structure(saved, cells)
+	_restore_grown(grown)
 	# Last, because it looks at the barn and at what stands where.
 	farm.army.restore(data)
 	farm._raid.restore(data, farm.army.zombies)
@@ -267,3 +271,36 @@ func _give_crop_hats() -> void:
 				or farm.plots.values().any(func(plot: Plot) -> bool: return plot.crop_id == crop)):
 			farm.outfit.add(hat)
 			farm._guide.suggest(&"crop_hats")
+
+
+## The cells it covered when it was saved. Older versions didn't write that down: back then only
+## these covered more than one.
+static func _saved_cells(saved: Dictionary) -> Rect2i:
+	var size := Structure.span(StringName(saved["id"]), saved["flipped"]) if StringName(saved["id"]) in ALWAYS_LARGE else Vector2i.ONE
+	return Rect2i(int(saved["col"]), int(saved["row"]), int(saved.get("cols", size.x)), int(saved.get("rows", size.y)))
+
+
+func _restore_structure(saved: Dictionary, cells: Rect2i) -> void:
+	farm._builder.add_structure(StringName(saved["id"]), cells, saved["flipped"])
+	var structure := farm.structures[cells.position]
+	structure.level = int(saved.get("level", 0))
+	if structure is Grave or structure is Workshop:
+		structure.restore(saved)
+
+
+## Decorations that cover more cells in this version stay where they stood if the cells around
+## them are free, whichever way they have to grow. The others wait under Building.
+func _restore_grown(grown: Array[Dictionary]) -> void:
+	for saved in grown:
+		var before := _saved_cells(saved)
+		var span := Structure.span(StringName(saved["id"]), saved["flipped"])
+		var fits := false
+		for back in span.x + span.y - 1:
+			for col in mini(back, span.x - 1) + 1:
+				var cells := Rect2i(before.position - Vector2i(col, back - col), span)
+				if not fits and back - col < span.y and farm._builder.is_free(cells):
+					fits = true
+					_restore_structure(saved, cells)
+		if not fits:
+			farm.inventory.add(StringName(saved["id"]))
+			farm._guide.suggest(&"larger_things")

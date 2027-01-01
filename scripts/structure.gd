@@ -42,7 +42,7 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"jack_o_lantern": {"title": "Lantern", "art": "decorations/jack_o_lantern.png", "scale": Vector2(0.5, 0.5), "base": 46.0},
 	&"lit_tree": {"title": "Lit tree", "art": "decorations/lit_tree.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
 	&"lamp_post": {"title": "Lamp post", "art": "decorations/lamp_post.png", "scale": Vector2(0.5, 0.5), "base": 34.0},
-	&"fountain": {"title": "Fountain", "art": "decorations/fountain.png", "scale": Vector2(0.5, 0.5), "base": 54.0},
+	&"fountain": {"title": "Fountain", "art": "decorations/fountain.png", "span": Vector2i(2, 2), "scale": Vector2(0.9, 0.9), "base": 112.0},
 	&"windmill": {"title": "Windmill", "art": "buildings/windmill.png", "scale": Vector2(0.5, 0.5), "base": 58.0},
 	&"topiary": {"title": "Fancy bush", "art": "decorations/topiary.png", "scale": Vector2(0.5, 0.5), "base": 42.0},
 	&"golden_shambo": {"title": "Gold Shambo", "art": "decorations/golden_shambo.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
@@ -53,13 +53,13 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"statue_brutus": {"title": "Brutus statue", "art": "decorations/statue_brutus.png", "span": Vector2i(2, 2), "scale": Vector2(0.56, 0.56), "base": 84.0},
 	&"statue_farmhand": {"title": "Farmhand statue", "art": "decorations/statue_farmhand.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
 	&"statue_sprig": {"title": "Sprig statue", "art": "decorations/statue_sprig.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
-	&"moon_monument": {"title": "Moon monument", "art": "decorations/moon_monument.png", "scale": Vector2(0.6, 0.6), "base": 62.0},
+	&"moon_monument": {"title": "Moon monument", "art": "decorations/moon_monument.png", "scale": Vector2(0.85, 0.85), "base": 68.0},
 	&"trophy_bronze": {"title": "Bronze trophy", "art": "decorations/trophy_bronze.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
 	&"trophy_silver": {"title": "Silver trophy", "art": "decorations/trophy_silver.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
 	&"trophy_gold": {"title": "Gold trophy", "art": "decorations/trophy_gold.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
-	&"prize_pumpkin": {"title": "Prize pumpkin", "art": "decorations/prize_pumpkin.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
-	&"lucky_coin": {"title": "Lucky coin", "art": "decorations/lucky_coin.png", "scale": Vector2(0.52, 0.52), "base": 56.0},
-	&"frog_pond": {"title": "Frog pond", "art": "decorations/frog_pond.png", "scale": Vector2(0.52, 0.52), "base": 52.0},
+	&"prize_pumpkin": {"title": "Prize pumpkin", "art": "decorations/prize_pumpkin.png", "scale": Vector2(0.75, 0.75), "base": 58.0},
+	&"lucky_coin": {"title": "Lucky coin", "art": "decorations/lucky_coin.png", "scale": Vector2(0.8, 0.8), "base": 66.0},
+	&"frog_pond": {"title": "Frog pond", "art": "decorations/frog_pond.png", "span": Vector2i(2, 2), "scale": Vector2(1.1, 1.1), "base": 106.0},
 	&"moon_lamp": {"title": "Moon lamp", "art": "decorations/moon_lamp.png", "scale": Vector2(0.55, 0.55), "base": 40.0},
 	&"victory_flag": {"title": "Victory flag", "art": "decorations/victory_flag.png", "scale": Vector2(0.55, 0.55), "base": 40.0},
 	&"garden_gnome": {"title": "Garden gnome", "art": "decorations/garden_gnome.png", "scale": Vector2(0.3, 0.3), "base": 46.0},
@@ -68,39 +68,39 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"milk_cans": {"title": "Milk cans", "art": "decorations/sets/milk_cans.png", "scale": Vector2(0.5, 0.5), "base": 36.0},
 	&"turnip_pile": {"title": "Turnip pile", "art": "decorations/sets/turnip_pile.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
 	&"corn_bundle": {"title": "Corn bundle", "art": "decorations/sets/corn_bundle.png", "scale": Vector2(0.5, 0.5), "base": 34.0},
-	&"pie_stand": {"title": "Pie stand", "art": "decorations/sets/pie_stand.png", "scale": Vector2(0.5, 0.5), "base": 54.0},
+	&"pie_stand": {"title": "Pie stand", "art": "decorations/sets/pie_stand.png", "span": Vector2i(1, 2), "scale": Vector2(0.6111, 0.6111), "base": 104.0},
 	&"weather_vane": {"title": "Weather vane", "art": "decorations/sets/weather_vane.png", "scale": Vector2(0.5, 0.5), "base": 30.0},
-	&"old_tractor": {"title": "Old tractor", "art": "decorations/sets/old_tractor.png", "scale": Vector2(0.5, 0.5), "base": 56.0},
+	&"old_tractor": {"title": "Old tractor", "art": "decorations/sets/old_tractor.png", "span": Vector2i(1, 2), "scale": Vector2(0.5747, 0.5747), "base": 104.0},
 	&"skull_candles": {"title": "Skull candles", "art": "decorations/sets/skull_candles.png", "scale": Vector2(0.5, 0.5), "base": 42.0},
 	&"old_tombstone": {"title": "Old tombstone", "art": "decorations/sets/old_tombstone.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
 	&"raven_perch": {"title": "Raven perch", "art": "decorations/sets/raven_perch.png", "scale": Vector2(0.5, 0.5), "base": 28.0},
-	&"bone_bench": {"title": "Bone bench", "art": "decorations/sets/bone_bench.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
-	&"coffin_flowers": {"title": "Coffin flowers", "art": "decorations/sets/coffin_flowers.png", "scale": Vector2(0.5, 0.5), "base": 56.0},
-	&"tiny_crypt": {"title": "Tiny crypt", "art": "decorations/sets/tiny_crypt.png", "scale": Vector2(0.5, 0.5), "base": 64.0},
+	&"bone_bench": {"title": "Bone bench", "art": "decorations/sets/bone_bench.png", "span": Vector2i(1, 2), "scale": Vector2(0.5225, 0.5225), "base": 104.0},
+	&"coffin_flowers": {"title": "Coffin flowers", "art": "decorations/sets/coffin_flowers.png", "span": Vector2i(1, 2), "scale": Vector2(0.5581, 0.5581), "base": 106.0},
+	&"tiny_crypt": {"title": "Tiny crypt", "art": "decorations/sets/tiny_crypt.png", "span": Vector2i(2, 2), "scale": Vector2(0.6757, 0.6757), "base": 140.0},
 	&"lawn_chair": {"title": "Lawn chair", "art": "decorations/sets/lawn_chair.png", "scale": Vector2(0.5, 0.5), "base": 46.0},
 	&"cool_box": {"title": "Cool box", "art": "decorations/sets/cool_box.png", "scale": Vector2(0.5, 0.5), "base": 48.0},
-	&"sun_umbrella": {"title": "Sun umbrella", "art": "decorations/sets/sun_umbrella.png", "scale": Vector2(0.5, 0.5), "base": 30.0},
+	&"sun_umbrella": {"title": "Sun umbrella", "art": "decorations/sets/sun_umbrella.png", "scale": Vector2(0.6, 0.6), "base": 36.0},
 	&"smoky_grill": {"title": "Smoky grill", "art": "decorations/sets/smoky_grill.png", "scale": Vector2(0.5, 0.5), "base": 36.0},
-	&"picnic_table": {"title": "Picnic table", "art": "decorations/sets/picnic_table.png", "scale": Vector2(0.5, 0.5), "base": 60.0},
-	&"slime_pool": {"title": "Slime pool", "art": "decorations/sets/slime_pool.png", "scale": Vector2(0.5, 0.5), "base": 58.0},
+	&"picnic_table": {"title": "Picnic table", "art": "decorations/sets/picnic_table.png", "span": Vector2i(2, 2), "scale": Vector2(0.6073, 0.6073), "base": 120.0},
+	&"slime_pool": {"title": "Slime pool", "art": "decorations/sets/slime_pool.png", "span": Vector2i(2, 2), "scale": Vector2(0.6073, 0.6073), "base": 116.0},
 	&"toadstools": {"title": "Toadstools", "art": "decorations/sets/toadstools.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
 	&"broom_rack": {"title": "Broom rack", "art": "decorations/sets/broom_rack.png", "scale": Vector2(0.5, 0.5), "base": 46.0},
 	&"potion_shelf": {"title": "Potion shelf", "art": "decorations/sets/potion_shelf.png", "scale": Vector2(0.5, 0.5), "base": 46.0},
 	&"crystal_ball": {"title": "Crystal ball", "art": "decorations/sets/crystal_ball.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
-	&"big_cauldron": {"title": "Big cauldron", "art": "decorations/sets/big_cauldron.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
-	&"crooked_hut": {"title": "Crooked hut", "art": "decorations/sets/crooked_hut.png", "scale": Vector2(0.5, 0.5), "base": 58.0},
-	&"popcorn_cart": {"title": "Popcorn cart", "art": "decorations/sets/popcorn_cart.png", "scale": Vector2(0.5, 0.5), "base": 48.0},
-	&"duck_game": {"title": "Duck game", "art": "decorations/sets/duck_game.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
-	&"strong_bell": {"title": "Strong bell", "art": "decorations/sets/strong_bell.png", "scale": Vector2(0.5, 0.5), "base": 48.0},
+	&"big_cauldron": {"title": "Big cauldron", "art": "decorations/sets/big_cauldron.png", "scale": Vector2(0.58, 0.58), "base": 50.0},
+	&"crooked_hut": {"title": "Crooked hut", "art": "decorations/sets/crooked_hut.png", "span": Vector2i(2, 2), "scale": Vector2(0.6575, 0.6575), "base": 138.0},
+	&"popcorn_cart": {"title": "Popcorn cart", "art": "decorations/sets/popcorn_cart.png", "scale": Vector2(0.58, 0.58), "base": 54.0},
+	&"duck_game": {"title": "Duck game", "art": "decorations/sets/duck_game.png", "span": Vector2i(2, 2), "scale": Vector2(0.6491, 0.6491), "base": 114.0},
+	&"strong_bell": {"title": "Strong bell", "art": "decorations/sets/strong_bell.png", "scale": Vector2(0.62, 0.62), "base": 58.0},
 	&"jack_in_a_box": {"title": "Jack in a box", "art": "decorations/sets/jack_in_a_box.png", "scale": Vector2(0.5, 0.5), "base": 46.0},
-	&"ticket_booth": {"title": "Ticket booth", "art": "decorations/sets/ticket_booth.png", "scale": Vector2(0.5, 0.5), "base": 58.0},
-	&"ferris_wheel": {"title": "Ferris wheel", "art": "decorations/sets/ferris_wheel.png", "scale": Vector2(0.5, 0.5), "base": 54.0},
+	&"ticket_booth": {"title": "Ticket booth", "art": "decorations/sets/ticket_booth.png", "span": Vector2i(2, 2), "scale": Vector2(0.7182, 0.7182), "base": 138.0},
+	&"ferris_wheel": {"title": "Ferris wheel", "art": "decorations/sets/ferris_wheel.png", "span": Vector2i(2, 3), "scale": Vector2(1.113, 1.113), "base": 172.0},
 	&"royal_banner": {"title": "Royal banner", "art": "decorations/sets/royal_banner.png", "scale": Vector2(0.5, 0.5), "base": 32.0},
 	&"golden_urn": {"title": "Golden urn", "art": "decorations/sets/golden_urn.png", "scale": Vector2(0.5, 0.5), "base": 42.0},
 	&"knights_armor": {"title": "Knight's armor", "art": "decorations/sets/knights_armor.png", "scale": Vector2(0.5, 0.5), "base": 24.0},
 	&"jewel_chest": {"title": "Jewel chest", "art": "decorations/sets/jewel_chest.png", "scale": Vector2(0.5, 0.5), "base": 52.0},
 	&"bone_throne": {"title": "Bone throne", "art": "decorations/sets/bone_throne.png", "scale": Vector2(0.5, 0.5), "base": 48.0},
-	&"kings_tomb": {"title": "King's tomb", "art": "decorations/sets/kings_tomb.png", "scale": Vector2(0.5, 0.5), "base": 66.0},
+	&"kings_tomb": {"title": "King's tomb", "art": "decorations/sets/kings_tomb.png", "span": Vector2i(2, 3), "scale": Vector2(0.7888, 0.7888), "base": 176.0},
 }
 
 ## Buildings are this much larger than in the CATALOG, to go with the farmer.
@@ -218,8 +218,10 @@ static func texture(structure_id: StringName, at_level := 0) -> Texture2D:
 	return Sprites.texture(art if at_level == 0 else art.replace(".png", "_%d.png" % (at_level + 1)))
 
 
-static func span(structure_id: StringName) -> Vector2i:
-	return CATALOG[structure_id].get("span", Vector2i.ONE)
+## How many cells it covers, as columns and rows. Mirrored, a long one runs the other way.
+static func span(structure_id: StringName, is_flipped := false) -> Vector2i:
+	var size: Vector2i = CATALOG[structure_id].get("span", Vector2i.ONE)
+	return Vector2i(size.y, size.x) if is_flipped else size
 
 
 ## What it does at its level, for a tap on it.

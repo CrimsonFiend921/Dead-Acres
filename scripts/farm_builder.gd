@@ -163,7 +163,7 @@ func _span_of(id: StringName) -> Vector2i:
 			return Barn.SPAN
 		BuildPicker.FIELD:
 			return FIELD_SPAN
-	return Structure.span(id)
+	return Structure.span(id, _is_flipped)
 
 
 func start_placing(id: StringName) -> void:
@@ -454,7 +454,7 @@ func pick_up(cell: Vector2i) -> void:
 func _carry_to(cell: Vector2i) -> void:
 	if is_deleting:
 		return
-	var span := _moving_from.size
+	var span: Vector2i = Structure.span(farm._moving.id, farm._moving.flipped) if farm._moving is Structure else _moving_from.size
 	var cells := Rect2i(cell.clamp(Vector2i.ZERO, Vector2i.ONE * farm.farm_size - span), span)
 	var free := is_free(cells)
 	farm._moving.position = FarmMap.center_of(cells)
