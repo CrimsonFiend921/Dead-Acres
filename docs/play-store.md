@@ -16,14 +16,15 @@ The package name `com.crimsonfiend.deadacres` can never change after the first u
 2. **Make the upload key, once.** On the repository's page: Code > Codespaces > Create
    codespace on main. In its terminal: `bash scripts/make_upload_key.sh`. It makes the key,
    asks for a sign-in with a short code, and stores the three secrets that the build needs.
-   Save the key and its password in a safe place of your own, then delete the Codespace.
+   Download the key and its password from the folder KEY-TO-DOWNLOAD and save them in a safe
+   place of your own, then delete the Codespace.
 3. **Build the bundle:** Actions > play-store > Run workflow, on `main`. About 8 minutes
    later `play-store-bundle` is at the bottom of the run's page. It downloads as a zip, and
    the `.aab` inside is what Google takes.
 4. **Publish the privacy policy:** Settings > Pages > Deploy from a branch, `main`, `/docs`.
    The page is then https://crimsonfiend921.github.io/Dead-Acres/privacy/
 5. **Create the app** in [Play Console](https://play.google.com/console): Dead Acres, English
-   (United States), game, free. Leave Play App Signing on.
+   (United States), game, free, package name `com.crimsonfiend.deadacres`. Leave Play App Signing on.
 6. **Internal testing** first: upload the bundle and try it on your own phone. The test APK
    from GitHub is signed with another key, so uninstall it first. Its farm doesn't carry over.
 7. **Fill in the store page and the forms** with the texts, pictures and answers below.
