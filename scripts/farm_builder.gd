@@ -239,6 +239,7 @@ func add_barn(cells: Rect2i, is_flipped := false) -> void:
 	farm.barn.name = "Barn"
 	farm.barn.position = FarmMap.center_of(cells)
 	farm.barn.level = farm.barn_level
+	farm.barn.glow(Daylight.darkness())
 	farm.barn.flipped = is_flipped
 	farm.barn_cells = cells
 	farm._plots.add_child(farm.barn)

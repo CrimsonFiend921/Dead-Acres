@@ -19,7 +19,7 @@ func _initialize() -> void:
 		farm._toggle_menu(&"shop")
 		await wait(0.4)
 		var shown: int = farm._shop._cards.values().filter(func(card: Control) -> bool: return card.visible).size()
-		ok(farm._shop._cards[crop].visible and shown == (45 if season == &"winter" else 44) + 1, "%s sells %s, %d cards" % [season, crop, shown])
+		ok(farm._shop._cards[crop].visible and shown == (45 if season == &"winter" else 44) + 1 + DecorSets.ALL.size() * 6, "%s sells %s, %d cards" % [season, crop, shown])
 		await shot("s_store_" + season)
 		farm._buy(crop)
 		farm._toggle_menu(&"seeds")

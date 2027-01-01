@@ -144,10 +144,15 @@ func _show_pose(pose: String, who: StringName, crop: StringName) -> void:
 func _draw() -> void:
 	super()
 	if _pose.is_empty():
+		if _light:
+			_light.put([])
 		return
 	var is_hand := _pose == HAND
 	var drawn := _art.get_size() * (HAND_SCALE if is_hand else Stature.on_farm(_shown))
 	var base := ZOMBIE_BASE + (HAND_BELOW * HAND_SCALE if is_hand else 0.0)
 	var left := -ZOMBIE_LEFT if flipped else ZOMBIE_LEFT
 	var tint: Color = Color.WHITE if is_hand or _crop.is_empty() else ZombieTypes.MUTATIONS[_crop]["tint"]
-	draw_texture_rect(_art, Rect2(Vector2(left - drawn.x / 2.0, base - drawn.y), drawn), false, tint)
+	var rect := Rect2(Vector2(left - drawn.x / 2.0, base - drawn.y), drawn)
+	draw_texture_rect(_art, rect, false, tint)
+	if _light:
+		_light.put([[_art, rect]])

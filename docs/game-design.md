@@ -409,7 +409,8 @@ original. Nothing from the original game is reused.
 - **Water all:** from level 16, a card in Tools that waters every dry crop.
 - **Levels page:** a tap on the level bar shows what the levels open and
   what comes next. The player's rank grows from Greenhorn to Legend of Dead Acres.
-- **Lights:** lamp posts, campfires, jack-o'-lanterns and kitchens glow in the dark.
+- **Lights:** everything with a lamp, candle, bulb or fire glows softly in the dark, also Mort's lantern. The spots
+  are in `assets/sprites/lamps.json`; a new picture with a lamp needs its spot there (`scripts/lamp_glow.gd`).
 - **Wind and dust:** crops sway together, and plowing raises dust.
 - **Luck in battle:** every hit does up to 30% more or less harm.
 - **Studio clip:** the Crimson Games clip plays once each time the game opens, after

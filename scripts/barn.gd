@@ -40,6 +40,8 @@ var extra_room := 0
 var land_room := 0
 var crops: Dictionary[StringName, int] = {}
 
+var _light: LampGlow
+
 
 static func texture(at_level := 0) -> Texture2D:
 	return LEVELS[at_level]["art"]
@@ -99,3 +101,10 @@ func _draw() -> void:
 	var rect := sprite_rect(level, flipped)
 	draw_texture_rect(texture(level), rect, false)
 	SnowCover.lay(self, texture(level), rect)
+	if _light:
+		_light.put([[texture(level), rect]])
+
+
+## Lights its lamps, from 0 by day to 1 at night.
+func glow(darkness: float) -> void:
+	_light = LampGlow.of(self, _light, darkness)

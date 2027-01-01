@@ -45,6 +45,8 @@ func _init(of: Zombie, ways: Paths) -> void:
 static func dress(sprite: AnimatedSprite2D, of: Zombie) -> void:
 	sprite.play(&"idle")
 	sprite.add_child(ZombieHat.new(of, sprite))
+	if LampGlow.carries(of.type):
+		sprite.add_child(LampGlow.carried(sprite))
 
 
 func _ready() -> void:
