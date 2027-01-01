@@ -69,6 +69,8 @@ func _pages() -> int:
 
 
 func _make_row(id: StringName, barn: Barn, level: int) -> Control:
+	if Recipes.level_of(id) > level and not Recipes.can_cook(id, barn):
+		return Secret.row([Recipes.picture.bind(id)], ROW_SIZE)
 	var recipe := Recipes.ALL[id]
 	var card := PanelContainer.new()
 	card.custom_minimum_size = ROW_SIZE
@@ -87,10 +89,6 @@ func _make_row(id: StringName, barn: Barn, level: int) -> Control:
 	var title := HudStyle.label(recipe["title"], 38)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	words.add_child(title)
-	if Recipes.level_of(id) > level:
-		card.modulate.a = 0.55
-		row.add_child(HudStyle.label("Level %d" % Recipes.level_of(id), 36))
-		return card
 	var needs := HBoxContainer.new()
 	needs.add_theme_constant_override("separation", 6)
 	words.add_child(needs)

@@ -57,11 +57,14 @@ func open(counts: Array[int], gold: int, level: int, plot_soil: int) -> void:
 	_plot_soil = plot_soil
 	for soil in _cards:
 		if Soil.level_of(soil) > level:
-			_cards[soil].set_locked(Soil.level_of(soil))
-			_cards[soil].set_enabled(true)
+			_cards[soil].set_locked()
 		else:
+			_cards[soil].set_enabled(true)
 			_cards[soil].set_note("1 plot" if counts[soil] == 1 else "%d plots" % counts[soil])
-	_show_soil(mini(plot_soil + 1, Soil.TOP))
+	var best := Soil.RICH
+	while best < Soil.TOP and Soil.level_of(best + 1) <= level:
+		best += 1
+	_show_soil(mini(plot_soil + 1, best))
 	popup()
 
 
@@ -80,9 +83,7 @@ func _show_soil(soil: int) -> void:
 	var ready := _counts[soil - 1]
 	_many.visible = not _one.visible or ready > 1
 	_many.disabled = not is_open or count == 0
-	if not is_open:
-		_many.text = "From level %d" % Soil.level_of(soil)
-	elif ready == 0:
+	if ready == 0:
 		_many.text = "First, a plot needs rich soil" if soil == Soil.GOLDEN and _counts[Soil.PLAIN] > 0 else "All your plots have it"
 	elif count == 0:
 		_many.text = "%s gold for each plot" % HudStyle.number(price)

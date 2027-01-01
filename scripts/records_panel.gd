@@ -3,6 +3,7 @@ extends Dialog
 ## The High Score screen: the player's own records.
 
 const WIDTH := 760.0
+const ALWAYS: Array[StringName] = [&"gold_earned", &"crops_harvested"]
 
 
 func _init() -> void:
@@ -15,7 +16,9 @@ func open(records: Records, level: int) -> void:
 		old.queue_free()
 	rows.add_child(_make_row("Level", level))
 	for id in Records.TITLES:
-		rows.add_child(_make_row(Records.TITLES[id], records.count(id)))
+		# What the player hasn't done yet may still be a secret.
+		if id in ALWAYS or records.count(id) > 0:
+			rows.add_child(_make_row(Records.TITLES[id], records.count(id)))
 	popup()
 
 

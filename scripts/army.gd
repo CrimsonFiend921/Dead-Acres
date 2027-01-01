@@ -12,12 +12,12 @@ var mutated: Dictionary[StringName, int] = {}
 var _found: Dictionary[StringName, Array] = {}
 ## Brains for so many different mutations of one type.
 const PRIZES: Dictionary[int, int] = {4: 4, 8: 8, 12: 14, 16: 16, 19: 20}
-## How many farmhands the player has bought. Each makes the next one dearer.
-var seeds := 0
 ## How many zombies the farm has room for. The barn sets it.
 var capacity := 8
 ## The size of the farm, which decides how many of each kind there can be.
 var farm_size := Land.START
+## The player's level, which decides how many farmhands there can be.
+var level := 1
 ## How many of each kind still lie in their graves.
 var buried: Dictionary[StringName, int] = {}
 
@@ -32,7 +32,12 @@ func count(type: StringName) -> int:
 
 
 func most(type: StringName) -> int:
-	return ZombieTypes.most(type, farm_size)
+	return ZombieTypes.most(type, farm_size, level)
+
+
+## What one more of this kind costs.
+func price(type: StringName) -> int:
+	return ZombieTypes.price(type, count(type))
 
 
 ## Whether the farm has room for one more of this kind. Nobody loses one they have already.
@@ -95,7 +100,7 @@ func has_crop_helper(crop: StringName) -> bool:
 func to_save() -> Dictionary:
 	return {
 		"army": zombies.map(func(zombie: Zombie) -> Dictionary: return zombie.to_save()),
-		"grown": grown, "mutated": mutated, "farmhand_seeds": seeds, "collection": _found,
+		"grown": grown, "mutated": mutated, "collection": _found,
 	}
 
 
@@ -127,5 +132,4 @@ func restore(data: Dictionary) -> void:
 		collect(zombie)
 		if not zombie.mutation.is_empty() and not mutated.has(zombie.mutation):
 			mutated[zombie.mutation] = 1
-	seeds = maxi(0, int(data.get("farmhand_seeds", 0)))
 	changed.emit()

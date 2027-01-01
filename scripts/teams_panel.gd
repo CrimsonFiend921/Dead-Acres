@@ -9,7 +9,6 @@ const ROW_SIZE := Vector2(900, 158)
 const FACE_SIZE := Vector2(104, 112)
 const FACES_WIDTH := 336.0
 const GAP := 12
-const HIDDEN := Color(0.1, 0.07, 0.04, 0.75)
 const MISSING := Color(1, 1, 1, 0.4)
 
 var _list := VBoxContainer.new()
@@ -26,7 +25,9 @@ func open(army: Army, line: Array[Zombie]) -> void:
 		_list.remove_child(old)
 		old.queue_free()
 	for id in Teams.ALL:
-		_list.add_child(_make_row(id, army, line))
+		var hidden: Array = Teams.kinds(id).filter(func(kind: StringName) -> bool: return Secret.is_hidden(kind, army.level) and army.grown.get(kind, 0) == 0)
+		_list.add_child(_make_row(id, army, line) if hidden.is_empty() or Teams.is_complete(id, line)
+				else Secret.row((hidden if Teams.ALL[id].has("different") else Teams.kinds(id)).map(func(kind: StringName) -> Callable: return ZombieTypes.picture.bind(kind)), ROW_SIZE))
 	popup()
 
 
@@ -48,10 +49,11 @@ func _make_row(id: StringName, army: Army, line: Array[Zombie]) -> Button:
 	faces.mouse_filter = MOUSE_FILTER_IGNORE
 	row.add_child(faces)
 	for kind: StringName in team.get("kinds", []):
-		var face := HudStyle.picture(ZombieTypes.portrait.bind(kind), FACE_SIZE)
+		var is_known: bool = army.grown.get(kind, 0) > 0
+		var face := HudStyle.picture((ZombieTypes.portrait if is_known else ZombieTypes.picture).bind(kind), FACE_SIZE)
 		var has_kind := army.zombies.any(func(zombie: Zombie) -> bool: return zombie.type == kind)
 		if not has_kind:
-			face.modulate = MISSING if army.grown.get(kind, 0) > 0 else HIDDEN
+			face.modulate = MISSING if is_known else Secret.SHAPE
 		faces.add_child(face)
 	if not team.has("kinds"):
 		faces.add_child(HudStyle.label("3 x" if team.has("same") else "7 x", 60))

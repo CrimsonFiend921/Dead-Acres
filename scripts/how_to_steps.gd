@@ -29,7 +29,7 @@ const ALL: Dictionary[String, Array] = {
 	"Faster crops": [
 		"Tap a crop that is still growing.",
 		"Tap the watering can over it. It works once for each crop.",
-		"From level 6 the shop sells Zomb-Gro. Tap the bag over the crop to use one.",
+		"The shop sells Zomb-Gro. Tap the bag over the crop to use one.",
 		"Buy a well in the shop and place it beside your plots, so that they grow faster.",
 		"Plant crops in their own season. Then they ripen 25% faster.",
 	],
@@ -51,11 +51,13 @@ const ALL: Dictionary[String, Array] = {
 		"Watch the bar beside the star at the top left. When it is full, you reach the next level.",
 		"Tap the star to see what every level opens up.",
 	],
-	"Orders and dishes": [
+	"Orders": [
 		"Buy an order board in the shop and place it.",
 		"Tap the board. Tap Send when your barn has what a neighbor wants.",
 		"Tap Swap if you don't like an order.",
-		"From level 8, buy a kitchen and place it.",
+	],
+	"Dishes": [
+		"Buy a kitchen in the shop and place it.",
 		"Tap the kitchen, and then Cook beside a dish.",
 		"Tap the kitchen again when the dish is ready to get the gold.",
 	],
@@ -67,13 +69,13 @@ const ALL: Dictionary[String, Array] = {
 		"Plant a crop for the first time to win its hat.",
 	],
 	"Zombies": [
-		"From level 2, buy a grave in the shop and place it.",
+		"Buy a grave in the shop and place it.",
 		"Tap the empty grave, choose who to bury and tap Buy.",
 		"Wait until the grave is ready, and then tap it. Your zombie climbs out.",
 		"Tap the planks, and then Zombies, to see your army.",
 		"Tap a zombie there to name it, feed it, train it or change its hat.",
 	],
-	"Seven jobs": [
+	"Zombie jobs": [
 		"Tap the planks, and then Zombies.",
 		"Tap the zombie that should work.",
 		"Tap the button that says Off duty. Now it helps on your farm.",
@@ -92,6 +94,7 @@ const ALL: Dictionary[String, Array] = {
 		"Tap the planks, and then Zombies. The number at the top says how many fit on your farm.",
 		"Tap your barn to buy a bigger one. More zombies can live on your farm then.",
 		"Buy more land under Upgrade to have more zombies of one kind.",
+		"Farmhands depend on your level: one at level 18, and one more at levels 38, 58, 78 and 100. Each one you have makes the next cost 250 gold more.",
 		"To let one go, tap it under Zombies, and then tap Let it go twice.",
 	],
 	"Invasions": [
@@ -103,7 +106,7 @@ const ALL: Dictionary[String, Array] = {
 		"Tap a zombie that dreams of brains to wake it, and one with a bolt to use its special move.",
 	],
 	"Pets": [
-		"From level 6, buy a dog house or a cat house in the shop.",
+		"Buy a dog house or a cat house in the shop.",
 		"Tap the planks, then Building, and place the house. Your pet moves in.",
 		"Tap your pet or its house.",
 		"Switch on Fights in invasions to take it along. Without the double collar, only one pet can go.",
@@ -111,7 +114,7 @@ const ALL: Dictionary[String, Array] = {
 		"Choose another look for it in the Closet, under Pets.",
 	],
 	"Raids": [
-		"Reach level 16 and win an invasion. From then on, neighbors come now and then.",
+		"Win an invasion. From then on, neighbors come now and then.",
 		"Keep at least 3 rested zombies in the line under Invasion. They defend your farm.",
 		"When a raid comes, tap Defend the farm.",
 		"Tap your zombies in the fight, just as in an invasion.",
@@ -148,12 +151,17 @@ const ALL: Dictionary[String, Array] = {
 		"Tap a quarter of the clock to see what that season does.",
 		"Look for the round sign on your seeds. It shows the season of each crop.",
 		"Plant a crop in its season to grow it 25% faster, or sell it in another one for 20% more.",
-		"From level 12, a greenhouse grows seasonal crops all year.",
+		"A greenhouse grows seasonal crops all year.",
 	],
 	"Errands": [
-		"Reach level 60, and keep some zombies without a job and out of the line for the invasion.",
+		"Keep some zombies without a job and out of the line for the invasion.",
 		"Tap the planks, then Zombies, and then Errands.",
 		"Tap Send beside a place. The zombie is gone for 8 hours.",
 		"Come back later to see what it brought.",
 	],
 }
+
+
+## The steps of a topic, without those about something this level hasn't opened yet.
+static func of(topic: String, level: int) -> Array:
+	return ALL[topic].map(func(step: String) -> String: return Secret.known(step, level)).filter(func(step: String) -> bool: return not step.is_empty())

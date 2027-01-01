@@ -38,9 +38,11 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 	_packs.add_theme_constant_override("icon_max_width", 48)
 	bar.add_extra(_packs)
 	var seeds: Array[PictureCard] = []
-	for id in crops:
+	for id in SeedPicker.in_order():
 		if Prices.SEED_PACKS.has(id):
 			seeds.append(_make_card(id, crops[id], SeedPicker.packet.bind(id)))
+			# All packets have the same shape.
+			_cards[id].silhouette = Sprites.crop.bind(id)
 	_packs.pressed.connect(func() -> void:
 		packs = PACKS[(PACKS.find(packs) + 1) % _most_packs]
 		packs_changed.emit())
@@ -86,7 +88,7 @@ func refresh(inventory: Inventory, level: int, farm_size: int) -> void:
 			continue
 		card.set_badge(inventory.amount(id))
 		if Unlocks.level_of(id) > level:
-			card.set_locked(Unlocks.level_of(id))
+			card.set_locked()
 			continue
 		if Prices.SEED_PACKS.has(id):
 			card.set_season(Seasons.of(id), Seasons.is_quick(id), Seasons.is_scarce(id))

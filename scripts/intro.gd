@@ -66,6 +66,8 @@ func _ready() -> void:
 		_start_game())
 	_settings.pressed.connect(_settings_panel.open)
 	var saved := SaveFile.read()
+	# For the page on how to play.
+	Rewards.level = int(saved.get("level", 1))
 	if not saved.is_empty():
 		_settings_panel.show_farmer(StringName(saved.get("farmer", "")))
 	_settings_panel.farmer_chosen.connect(func(person: StringName) -> void:

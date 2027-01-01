@@ -5,6 +5,7 @@ extends RefCounted
 ## "land_9" is the land that makes the farm 9 x 9, and "barn_3" the barn at that
 ## place in Barn.LEVELS.
 ## An upgrade such as "kitchen_2" is the second level of that building, see Upgrades.
+## "farmhand_2" allows a second farmhand, see ZombieTypes.most().
 ## Anything not listed is there from the start. What a player already owns can
 ## always be used. New things come at every second level only, like the rewards.
 
@@ -90,6 +91,10 @@ const LEVELS: Dictionary[StringName, int] = {
 	&"zombie_hotel": 90,
 	&"land_30": 94,
 	&"land_32": 100,
+	&"farmhand_2": 38,
+	&"farmhand_3": 58,
+	&"farmhand_4": 78,
+	&"farmhand_5": 100,
 }
 
 
@@ -98,6 +103,7 @@ const SINCE: Array[StringName] = [&"cat_house", &"sprig", &"artichoke", &"pineap
 	&"errands", &"brack", &"rich_soil", &"golden_soil", &"boots", &"gloves", &"rake", &"tank", &"soft_graves",
 	&"land_12", &"land_14", &"land_16", &"land_18", &"land_20", &"land_22",
 	&"land_24", &"land_26", &"land_28", &"land_30", &"land_32",
+	&"farmhand_2", &"farmhand_3", &"farmhand_4", &"farmhand_5",
 	&"well_2", &"well_3", &"kitchen_2", &"kitchen_3", &"greenhouse_2", &"greenhouse_3", &"sentry_fence_2", &"sentry_fence_3"]
 
 ## Until version 0.56 there was something new at every level up to 20. Whoever got it

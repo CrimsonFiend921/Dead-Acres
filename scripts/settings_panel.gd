@@ -22,6 +22,8 @@ const NAMES: Dictionary[String, String] = {"Effects": "Sounds", "Music": "Music"
 
 var _sliders: Dictionary[String, VolumeSlider] = {}
 var _restart := HudStyle.button("", Vector2(370, 104), 32, HudStyle.STOP)
+## The way to a new farm with a bonus is a secret until the last level opens it. The farm sets this.
+var is_last_level := false
 var _new_farm := make_switch("New farm with a bonus")
 var _vibration := make_switch()
 var _tutorials := make_switch()
@@ -124,11 +126,10 @@ func _ready() -> void:
 
 
 ## Lets the player switch the farmer. Without a farm there is
-## none to switch, and none to leave for a new one.
+## none to switch.
 func show_farmer(person: StringName) -> void:
 	_farmer.show_chosen(person)
 	_farmer.show()
-	_new_farm.show()
 
 
 func open() -> void:
@@ -136,6 +137,7 @@ func open() -> void:
 	_restart.text = "Delete this farm"
 	_code.text = ""
 	answer_code("Got a promo code? Type it here.")
+	_new_farm.visible = _farmer.visible and is_last_level
 	_show()
 	popup()
 

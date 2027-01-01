@@ -228,7 +228,7 @@ func _show() -> void:
 			_farms[id].text = "???"
 		if not is_endless and Rewards.level < Rival.level_of(id):
 			missing = 1
-			_farms[id].text = "Level %d" % Rival.level_of(id)
+			_farms[id].text = "???"
 		_farms[id].disabled = missing > 0
 		var longest: String = Array(_farms[id].text.split("\n")).reduce(func(a: String, b: String) -> String: return a if a.length() > b.length() else b)
 		_farms[id].add_theme_font_size_override("font_size", HudStyle.fitting_size(longest, 30 if missing == 0 else 25, FARM_SIZE.x - 24.0))

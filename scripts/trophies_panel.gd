@@ -58,6 +58,15 @@ func _show_page() -> void:
 func _make_place(id: StringName, farm: Farm) -> Button:
 	var about := Trophies.ALL[id]
 	var is_won := id in farm.trophies.won
+	if not is_won and Secret.is_hidden(about.get("from", 1), farm.experience.level):
+		var secret := HudStyle.button("", PLACE_SIZE, 30, HudStyle.PANEL)
+		secret.disabled = true
+		secret.add_theme_stylebox_override("disabled", Stall.box(&"card_locked", 0, 0))
+		var shape := Secret.shape(Trophies.picture(id), PLACE_SIZE * 0.6)
+		secret.add_child(shape)
+		shape.position = PLACE_SIZE * 0.2
+		shape.size = PLACE_SIZE * 0.6
+		return secret
 	var place := HudStyle.button("", PLACE_SIZE, 30, HudStyle.SELECTED if is_won else HudStyle.PANEL)
 	place.name = String(id)
 	place.disabled = not is_won
@@ -70,7 +79,7 @@ func _make_place(id: StringName, farm: Farm) -> Button:
 	place.add_child(parts)
 	parts.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 12)
 	var cup := HudStyle.picture(Trophies.picture(id), CUP_SIZE)
-	cup.modulate = Color.WHITE if is_won else Zompedia.UNKNOWN
+	cup.modulate = Color.WHITE if is_won else Secret.SHAPE
 	parts.add_child(cup)
 	# The plank it stands on.
 	var plank := Panel.new()

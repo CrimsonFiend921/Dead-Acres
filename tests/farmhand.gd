@@ -4,17 +4,30 @@ func _initialize() -> void:
 	var graves := []
 	for i in 3: graves.append({"id": "grave", "col": 1 + i * 2, "row": 6, "flipped": false})
 	var plots := [{"col": 3, "row": 3, "state": "EMPTY", "crop": "", "planted_at": 0.0}, {"col": 4, "row": 3, "state": "READY", "crop": "carrot", "planted_at": 0.0}]
-	await start({"farm_size": 10, "guide_done": true, "gold": 9000, "level": 10, "barn": {"col": 0, "row": 0, "crops": {}}, "plots": plots, "structures": graves})
+	await start({"farm_size": 10, "guide_done": true, "gold": 9000, "level": 58, "barn": {"col": 0, "row": 0, "crops": {}}, "plots": plots, "structures": graves})
 	farm._toggle_menu(&"zombies"); farm._zombies.show_tab("Bury"); await wait(0.4)
 	await shot("h_menu"); ok(farm._zombies._cards[&"farmhand"]._picture.texture == load("res://scripts/zombie_types.gd").portrait(&"farmhand"), "its portrait is on the card"); await tap("Farmhand"); await tap("Buy"); await wait(0.4)
 	ok(farm.inventory.gold == 8500, "the first one costs 500"); farm._keeper.bury(&"farmhand"); farm._keeper.bury(&"farmhand")
-	ok(farm.inventory.gold == 8500 - 750 - 1130 and farm.army.seeds == 3, "the next ones 750 and 1130")
+	ok(farm.inventory.gold == 8500 - 750 - 1000 and farm.army.count(&"farmhand") == 3, "the next ones 750 and 1000")
 	var there: Array = farm.structures.values().filter(func(s): return s is Grave)
 	there[0].buried_at -= 1000; there[1].buried_at -= 9000; there[2].finish_now(); await wait(0.3); await shot("h_graves")
 	there[0].finish_now(); await click(farm.get_canvas_transform() * there[0].position); await wait(0.4); await shot("h_new")
 	ok(farm.army.zombies.size() == 1 and farm._ask_panel.visible, "a farmhand rises"); farm._ask_panel.dismiss(); await wait(0.3)
-	farm._saver.save_now(); await start(SaveFile.read()); ok(farm.army.seeds == 3 and ZombieTypes.price(&"farmhand", 3) == 1690, "the price is remembered")
-	farm._toggle_menu(&"zombies"); await wait(0.3); await tap("Bury"); await wait(0.3); await shot("h_dearer"); farm._menu.close()
+	farm._saver.save_now(); await start(SaveFile.read()); ok(farm.army.count(&"farmhand") == 3 and farm.army.price(&"farmhand") == 1250, "the price counts those in the graves")
+	farm._toggle_menu(&"zombies"); await wait(0.3); await tap("Bury"); await wait(0.3); await shot("h_dearer")
+	# No more than the level allows.
+	var card: Node = farm._zombies._cards[&"farmhand"]
+	ok(card._detail.text == "3 of 3" and card._note_text.text == "Level 78", "the card says %s, %s" % [card._detail.text, card._note_text.text])
+	await tap("Farmhand"); await shot("h_limit"); ok(find_button("Buy") == null and "level 78" in farm._zombies.bar._about.text, "no Buy button: " + farm._zombies.bar._about.text)
+	farm._menu.close()
+	ok(not farm.army.has_room_for(&"farmhand"), "three at level 58")
+	var most := []
+	for level in [18, 37, 38, 57, 58, 77, 78, 99, 100]: farm.army.level = level; most.append(farm.army.most(&"farmhand"))
+	ok(most == [1, 1, 2, 2, 3, 3, 4, 4, 5], "by level: %s" % [most]); farm.army.level = 58
+	# One that is gone can be replaced, for the same price again.
+	farm.army.add(Zombie.new(&"farmhand")); ok(farm.army.count(&"farmhand") == 4 and ZombieTypes.next_farmhand_level(4) == 100, "a farm with more keeps them")
+	farm.army.remove(farm.army.zombies[-1])
+	farm.army.buried[&"farmhand"] -= 1; ok(farm.army.has_room_for(&"farmhand") and farm.army.price(&"farmhand") == 1000, "a replacement costs the third one's price again"); farm._count_graves()
 	var z = farm.army.zombies[0]; z.is_helping = true; farm.army.changed.emit()
 	Engine.time_scale = 6.0; await wait(75); Engine.time_scale = 1.0
 	ok(farm.plots.values().all(func(p): return p.is_growing() or p.state == Plot.State.READY) and farm.barn.stored() > 0, "plowed, planted and harvested alone")

@@ -185,7 +185,7 @@ func _teach_graves() -> Dictionary:
 	var level := Unlocks.level_of(Grave.ID)
 	if farm.experience.level < level:
 		farm._guide.suggest(&"swiping")
-		return {"text": "Well done! Keep planting and harvesting to reach level %d. Then you can grow zombies." % level}
+		return {"text": "Well done! Keep planting and harvesting to reach level %d. Something new waits for you there." % level}
 	var graves := farm.structures.values().filter(func(structure: Structure) -> bool: return structure is Grave)
 	if graves.is_empty():
 		if farm.inventory.amount(Grave.ID) > 0:

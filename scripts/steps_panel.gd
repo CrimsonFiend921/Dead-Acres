@@ -20,7 +20,7 @@ func open(topic: String) -> void:
 	for step in _steps.get_children():
 		_steps.remove_child(step)
 		step.queue_free()
-	var texts: Array = HowToSteps.ALL[topic]
+	var texts := HowToSteps.of(topic, Rewards.level)
 	for index in texts.size():
 		_steps.add_child(_make_step(index + 1, texts[index]))
 	popup()

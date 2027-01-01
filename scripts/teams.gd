@@ -18,6 +18,11 @@ const ALL: Dictionary[StringName, Dictionary] = {
 }
 
 
+## The kinds somebody has to have for this team, or none if any will do.
+static func kinds(id: StringName) -> Array:
+	return ZombieTypes.ALL.keys() if ALL[id].has("different") else ALL[id].get("kinds", [])
+
+
 ## The teams that are complete in this line.
 static func in_line(line: Array[Zombie]) -> Array[StringName]:
 	var complete: Array[StringName] = []

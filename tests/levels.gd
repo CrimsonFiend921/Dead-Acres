@@ -25,7 +25,7 @@ func _initialize() -> void:
 	ok(farm.farm_size == 8 and farm.barn.level == 2 and farm.inventory.gold == 40000, "more land and the fourth barn wait for their levels")
 	farm._toggle_menu(&"upgrade")
 	await wait(0.4)
-	ok(farm._upgrades._cards[&"land_9"].disabled and find_button("Buy") == null and "22" in farm._upgrades.bar._about.text, "land is locked: " + farm._upgrades.bar._about.text)
+	ok(farm._upgrades._cards[&"land_9"].disabled and find_button("Buy") == null and farm._upgrades._cards[&"land_9"].is_locked(), "land is locked: " + farm._upgrades.bar._about.text)
 	await shot("l_land")
 	farm._toggle_menu(&"shop")
 	farm._shop.show_tab("Farm")

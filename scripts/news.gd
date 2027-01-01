@@ -25,6 +25,10 @@ static func text(id: StringName) -> String:
 	if ZombieTypes.ALL.has(id):
 		return _lines("New zombie: %s" % ZombieTypes.title(id), "On the farm: %s" % ZombieTypes.ALL[id]["job"],
 			"Tap an empty grave to bury one, for %s gold." % HudStyle.number(ZombieTypes.ALL[id]["price"]))
+	if id in ZombieTypes.MORE_FARMHANDS:
+		var more := ZombieTypes.MORE_FARMHANDS.find(id) + 1
+		return _lines("New: One more Farmhand", "You can have %d Farmhands now." % (more + 1),
+			"Tap an empty grave to bury one, for %s gold." % HudStyle.number(ZombieTypes.price(ZombieTypes.FARMHAND, more)))
 	if STRONG_CROPS.has(id):
 		return _lines("New seeds: %s" % Farm.CROPS[id], "Plant some beside a grave: the later a crop, the stronger the zombies it can make.",
 			"Tap your shop to buy them, for %s gold a pack." % HudStyle.number(Prices.in_store(id)))
@@ -64,7 +68,7 @@ static func is_building(id: StringName) -> bool:
 
 ## Which building on the farm the hand points at, or empty for the planks.
 static func leads_to(id: StringName) -> StringName:
-	if ZombieTypes.ALL.has(id):
+	if ZombieTypes.ALL.has(id) or id in ZombieTypes.MORE_FARMHANDS:
 		return Grave.ID
 	if Upgrades.is_one(id):
 		return Upgrades._building(id)
