@@ -585,6 +585,21 @@ Starting values, set in `scripts/prices.gd`.
 | Flowers, rock | 10 |
 | Fence, any corner | 5 |
 
+### Decoration sets
+
+Six decorations that belong together, in `scripts/decor_sets.gd`. They are only pretty. A whole set opens at one
+level and its pieces are bought one by one, in the Sets tab of the shop. A set stays hidden everywhere until the
+pictures of all its pieces are in the game.
+
+| Level | Set | Pieces and gold | Whole set |
+| ----: | --- | --------------- | --------: |
+| 8 | Harvest Corner | milk cans 30, turnip pile 40, corn bundle 50, pie stand 60, weather vane 80, old tractor 120 | 380 |
+| 14 | Graveyard Garden | skull candles 150, old tombstone 200, raven perch 250, bone bench 300, coffin flowers 400, tiny crypt 600 | 1900 |
+| 24 | Backyard Picnic | lawn chair 600, cool box 800, sun umbrella 1000, smoky grill 1200, picnic table 1500, slime pool 2500 | 7600 |
+| 34 | Witch's Nook | toadstools 2000, broom rack 2500, potion shelf 3000, crystal ball 4000, big cauldron 5000, crooked hut 8000 | 24500 |
+| 56 | Creaky Carnival | popcorn cart 10000, duck game 12000, strong bell 15000, jack in a box 20000, ticket booth 25000, ferris wheel 40000 | 122000 |
+| 74 | Royal Crypt | royal banner 40000, golden urn 50000, Knight's armor 60000, jewel chest 80000, bone throne 100000, King's tomb 170000 | 500000 |
+
 ### Levels
 
 Harvesting and orders earn XP. Set in `scripts/experience.gd`.
@@ -605,32 +620,34 @@ owns always work, and farms from before 0.57.0 keep all that they had reached.
 | 2 | Grave, Shambo, corn, well, order board, hay bale |
 | 4 | Drizzle, tomato, the seasonal crops, scarecrow, oak tree |
 | 6 | Pip, silo, Zomb-Gro, dead tree, farm dog, cat |
-| 8 | Potato, kitchen |
+| 8 | Potato, kitchen, Harvest Corner set |
 | 10 | Mort, house, harvest all |
 | 12 | Pumpkin, greenhouse |
-| 14 | Brutus, zombie training |
+| 14 | Brutus, zombie training, Graveyard Garden set |
 | 16 | Water all, lamp post |
 | 18 | Farmhand, fountain |
 | 20 | Chili, Sprig |
 | 22 | Land for 9 x 9, wheelbarrow |
-| 24 | Eggplant |
+| 24 | Eggplant, Backyard Picnic set |
 | 26 | Monster barn, sentry fence |
 | 28 | Plant all, brain berry seeds in harvests |
 | 30 | Land for 10 x 10 |
 | 32 | Garlic |
-| 34 | Windmill |
+| 34 | Windmill, Witch's Nook set |
 | 36 | Fancy bush |
 | 38 | Artichoke |
 | 40 | Gold Shambo |
 | 42, 54 | Better well, best well |
 | 44, 58 | Better kitchen, best kitchen |
 | 46 | Beet |
+| 56 | Creaky Carnival set |
 | 60 | Zombie errands |
 | 50 | Captain Brack's swamp |
 | 46, 62 | Better greenhouse, best greenhouse |
 | 48, 66 | Better sentry, best sentry |
 | 62 | Pineapple |
 | 70 | Ghost pepper |
+| 74 | Royal Crypt set |
 | 80 | Dragon fruit |
 | 90 | Zombie hotel |
 | 40, 46, 52, 58, 64, 70 | Land for 12 x 12, 14, 16, 18, 20 and 22 |

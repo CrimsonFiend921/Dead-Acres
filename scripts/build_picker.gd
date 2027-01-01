@@ -32,11 +32,23 @@ var _inventory: Inventory
 
 func _init() -> void:
 	super()
-	for tab in TABS:
+	var things := tabs()
+	for tab: String in things:
 		var cards: Array[PictureCard] = []
-		for id: StringName in TABS[tab]:
+		for id: StringName in things[tab]:
 			cards.append(_make_card(id))
-		add_tab(tab, cards)
+		if tab == DecorSets.TAB:
+			add_sets(cards, things[tab])
+		else:
+			add_tab(tab, cards)
+
+
+## The tabs, with the one for the sets once there are any.
+static func tabs() -> Dictionary:
+	var all: Dictionary = TABS.duplicate()
+	if not DecorSets.pieces().is_empty():
+		all[DecorSets.TAB] = DecorSets.pieces()
+	return all
 
 
 static func title(id: StringName) -> String:
@@ -73,6 +85,7 @@ func refresh(inventory: Inventory, level: int, has_room: bool, has_barn: bool, h
 		else:
 			card.set_price(Prices.in_store(id))
 			card.set_enabled(true)
+	show_set_names(level)
 	_cards[FIELD].visible = farm_size > Land.FIRST_ROOM
 	if has_barn:
 		_cards[BARN].set_note("Built")

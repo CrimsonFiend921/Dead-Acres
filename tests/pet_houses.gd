@@ -45,6 +45,7 @@ func _initialize() -> void:
 	# Every building and everything that does something has a tip, with the way to it.
 	var plain := []
 	for id: StringName in Unlocks.LEVELS:
+		if not DecorSets.is_ready(id): continue
 		var is_pretty: bool = load("res://scripts/structure.gd").CATALOG.has(id) and not news.is_building(id)
 		if is_pretty or id in farm.CROPS or id in [&"golden_shambo", &"training"]: continue
 		if news.ELSEWHERE.has(id):
