@@ -8,10 +8,10 @@ const PICTURE_SIZE := Vector2(220, 170)
 const TEXT_SIZE := 30
 ## For the crops the shop always sells, by the season they grow best in.
 const BEST: Dictionary[StringName, String] = {
-	&"spring": "All year. 25% faster in spring, and sells for 20% more in the other seasons.",
-	&"summer": "All year. 25% faster in summer, and sells for 20% more in the other seasons.",
-	&"autumn": "All year. 25% faster in autumn, and sells for 20% more in the other seasons.",
-	&"winter": "All year. 25% faster in winter, and sells for 20% more in the other seasons.",
+	&"spring": "All year. 25% faster in spring, and sells for 20% more in autumn.",
+	&"summer": "All year. 25% faster in summer, and sells for 20% more in winter.",
+	&"autumn": "All year. 25% faster in autumn, and sells for 20% more in spring.",
+	&"winter": "All year. 25% faster in winter, and sells for 20% more in summer.",
 }
 ## For the four crops of one season.
 const ONLY: Dictionary[StringName, String] = {

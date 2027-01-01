@@ -21,6 +21,8 @@ const PIECES: Dictionary[Color, StringName] = {CARD: &"slip_light", PANEL: &"sli
 ## What buttons in these colors are made of. The colored ones have white letters.
 const BUTTONS: Dictionary[Color, StringName] = {
 	CARD: &"plank_light", PANEL: &"plank_light", SELECTED: &"plank_gold", GO: &"button_go", STOP: &"button"}
+const TAG := Color("3c8f2c")
+const TAG_BORDER := Color("1f4d17")
 const COIN := preload("res://assets/sprites/ui/gold_coin.png")
 
 
@@ -87,6 +89,23 @@ static func label(text: String, font_size: int) -> Label:
 	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	result.add_theme_font_size_override("font_size", text_size(font_size))
 	result.add_theme_color_override("font_color", TEXT)
+	return result
+
+
+## A small green tag with white letters, for something that is worth more now.
+static func tag(text: String, font_size: int) -> PanelContainer:
+	var result := PanelContainer.new()
+	var style := flat(TAG, TAG_BORDER, 4)
+	style.set_corner_radius_all(14)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 1
+	style.content_margin_bottom = 1
+	result.add_theme_stylebox_override("panel", style)
+	result.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var words := label(text, font_size)
+	words.add_theme_color_override("font_color", Color.WHITE)
+	result.add_child(words)
 	return result
 
 

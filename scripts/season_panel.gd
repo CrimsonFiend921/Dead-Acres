@@ -84,10 +84,11 @@ func show_season(which: StringName) -> void:
 	var crop := Seasons.CROPS[which]
 	var texts: Array = EFFECTS[which]
 	var is_hidden := Secret.is_hidden(crop, _level)
-	_effects.add_child(_make_row(Sprites.crop(crop), SECRET if is_hidden else texts[0], is_hidden))
-	_effects.add_child(_make_crops(which))
-	_effects.add_child(_make_row(Weather.picture(Weather.SNOW if which == &"winter" else Weather.RAIN), texts[1]))
-	_effects.add_child(_make_row(Sprites.texture(LOOKS[which]), texts[2]))
+	_effects.add_child(_make_row(Secret.box(Sprites.crop(crop), PICTURE_SIZE) if is_hidden else HudStyle.picture(Sprites.crop(crop), PICTURE_SIZE), SECRET if is_hidden else texts[0]))
+	_effects.add_child(_make_crops("Quick", HudStyle.picture(PictureCard.QUICK, PICTURE_SIZE), "These crops grow 25% faster:", which))
+	_effects.add_child(_make_crops("Scarce", _make_tag(), "These crops sell for 20% more:", Seasons.peak(which)))
+	_effects.add_child(_make_row(HudStyle.picture(Weather.picture(Weather.SNOW if which == &"winter" else Weather.RAIN), PICTURE_SIZE), texts[1]))
+	_effects.add_child(_make_row(HudStyle.picture(Sprites.texture(LOOKS[which]), PICTURE_SIZE), texts[2]))
 
 
 ## On a phone on its side the clock stands to the left of the words.
@@ -96,7 +97,7 @@ func _fit_screen() -> void:
 	super()
 
 
-func _make_row(picture: Texture2D, text: String, is_hidden := false) -> Control:
+func _make_row(picture: Control, text: String) -> Control:
 	var card := PanelContainer.new()
 	card.custom_minimum_size.x = WIDTH
 	var style := HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 5)
@@ -105,7 +106,7 @@ func _make_row(picture: Texture2D, text: String, is_hidden := false) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 20)
 	card.add_child(row)
-	row.add_child(Secret.box(picture, PICTURE_SIZE) if is_hidden else HudStyle.picture(picture, PICTURE_SIZE))
+	row.add_child(picture)
 	var lines := VBoxContainer.new()
 	lines.size_flags_horizontal = SIZE_EXPAND_FILL
 	lines.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -116,21 +117,21 @@ func _make_row(picture: Texture2D, text: String, is_hidden := false) -> Control:
 	return card
 
 
-## The crops that grow faster in this season. Those the player can't plant yet are dark.
-func _make_crops(which: StringName) -> Control:
-	var card := _make_row(HudStyle.COIN, "All other crops sell for 20% more.")
-	var row := card.get_child(0) as HBoxContainer
-	var words := row.get_child(1) as VBoxContainer
-	var title := HudStyle.paragraph("These crops grow 25% faster:", 34, WIDTH - PICTURE_SIZE.x - 60.0)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	words.add_child(title)
-	words.move_child(title, 0)
+func _make_tag() -> Control:
+	var place := CenterContainer.new()
+	place.custom_minimum_size = PICTURE_SIZE
+	place.add_child(HudStyle.tag(Seasons.SCARCE_SIGN, 40))
+	return place
+
+
+## The crops that belong to `of`, below what happens to them. Those the player can't plant yet are dark.
+func _make_crops(title: String, picture: Control, text: String, of: StringName) -> Control:
+	var card := _make_row(picture, text)
 	var crops := HBoxContainer.new()
-	crops.name = "Crops"
+	crops.name = title
 	crops.add_theme_constant_override("separation", 10)
 	for id in Seasons.OF_CROP:
-		if Seasons.OF_CROP[id] == which:
+		if Seasons.OF_CROP[id] == of:
 			crops.add_child(Secret.box(Sprites.crop(id), CROP_SIZE) if Secret.is_hidden(id, _level) else HudStyle.picture(Sprites.crop(id), CROP_SIZE))
-	words.add_child(crops)
-	words.move_child(crops, 1)
+	card.get_child(0).get_child(1).add_child(crops)
 	return card
