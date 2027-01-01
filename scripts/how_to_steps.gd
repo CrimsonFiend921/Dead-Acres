@@ -95,7 +95,9 @@ const ALL: Dictionary[String, Array] = {
 		"Tap your barn to buy a bigger one. More zombies can live on your farm then.",
 		"Buy more land under Upgrade to have more zombies of one kind.",
 		"Farmhands depend on your level: one at level 18, and one more at levels 38, 58, 78 and 100. Each one you have makes the next cost 250 gold more.",
-		"To let one go, tap it under Zombies, and then tap Let it go twice.",
+		"To let one go, tap it under Zombies, and then tap Let it go. You see what is lost before you agree. A quarter of its basic price comes back.",
+		"Switch on Favorite for those you want to keep. They can't be let go, and a heart marks them.",
+		"A zombie on an errand can be let go once it is back.",
 	],
 	"Invasions": [
 		"Tap the planks, and then Invasion.",

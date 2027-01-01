@@ -178,6 +178,9 @@ func show_zombie(zombie: Zombie) -> void:
 				farm._zombie_panel.set_tip("Give it a job: tap the button that says Off duty.")
 			&"walk_feeding":
 				farm._zombie_panel.set_tip("Tap a crop to feed it. The text under it says how it helps.")
+			&"":
+				farm._zombie_panel.set_tip(farm._guide.first_time(&"favorites"))
+				farm._guide.mark_seen(&"favorites")
 
 
 func refresh_panel() -> void:
@@ -241,8 +244,46 @@ func wake(zombie: Zombie) -> void:
 	farm._saver.save_soon()
 
 
+func switch_favorite(zombie: Zombie) -> void:
+	zombie.is_favorite = not zombie.is_favorite
+	refresh_panel()
+	farm.army.changed.emit()
+	farm._saver.save_soon()
+
+
+## Letting go can't be undone, so first the player hears what is lost.
+func ask_release(zombie: Zombie) -> void:
+	if not zombie.can_leave():
+		return
+	farm._ask_panel.ask("Let %s go?" % zombie.title(), ZombieTypes.portrait(zombie.type), _farewell(zombie),
+		"Let it go for %d gold" % ZombieTypes.farewell_gold(zombie.type), release.bind(zombie), true, HudStyle.STOP)
+
+
+func _farewell(zombie: Zombie) -> String:
+	var lost: Array[String] = []
+	if not zombie.name.is_empty():
+		lost.append("Its name: %s" % zombie.name)
+	if not zombie.mutation.is_empty():
+		lost.append("Its change: %s" % ZombieTypes.MUTATIONS[zombie.mutation]["title"])
+	if zombie.rank() > 0:
+		lost.append("Its stars: %d" % zombie.rank())
+	if zombie.training > 0:
+		lost.append("Its training: %d of %d" % [zombie.training, Zombie.training_limit])
+	var text := "It won't come back."
+	if not lost.is_empty():
+		text = "It won't come back, and all of this is lost for good:\n" + "\n".join(lost)
+	if not zombie.hat.is_empty():
+		text += "\nIts hat stays in your Closet."
+	return text if zombie.mutation.is_empty() else text + "\nYour Collection keeps what you have found."
+
+
 func release(zombie: Zombie) -> void:
+	if zombie not in farm.army.zombies or not zombie.can_leave():
+		return
+	farm._zombie_panel.dismiss()
 	farm.army.remove(zombie)
+	# Not earned, so that growing zombies to let them go fills no goal for gold.
+	farm._pay_gold(ZombieTypes.farewell_gold(zombie.type))
 	farm._hint.text = "%s wandered off. Good luck out there!" % zombie.title()
 	farm._saver.save_soon()
 

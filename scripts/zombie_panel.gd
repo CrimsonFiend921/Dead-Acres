@@ -9,6 +9,7 @@ signal wake_pressed(zombie: Zombie)
 signal hat_pressed(zombie: Zombie)
 signal train_pressed(zombie: Zombie)
 signal nature_pressed(zombie: Zombie)
+signal favorite_pressed(zombie: Zombie)
 signal release_pressed(zombie: Zombie)
 signal name_given
 
@@ -39,8 +40,8 @@ var _meals := GridContainer.new()
 ## More than two rows of meals scroll, or one if there is a lot to read.
 var _meal_list := ScrollContainer.new()
 var _meal_cards: Dictionary[StringName, PictureCard] = {}
-var _release := HudStyle.button("", Vector2(TEXT_WIDTH, 80), 32, HudStyle.STOP)
-var _is_sure := false
+var _favorite := SettingsPanel.make_switch("", Vector2(TEXT_WIDTH / 2.0 - 8.0, 88))
+var _release := HudStyle.button("", Vector2(TEXT_WIDTH / 2.0 - 8.0, 88), 32, HudStyle.STOP)
 
 
 func _init() -> void:
@@ -90,12 +91,19 @@ func _init() -> void:
 	_meal_list.scroll_deadzone = 20
 	_meal_list.add_child(_meals)
 	rows.add_child(_meal_list)
-	rows.add_child(_release)
+	var last := HBoxContainer.new()
+	last.add_theme_constant_override("separation", 16)
+	for half: Button in [_favorite, _release]:
+		half.size_flags_horizontal = SIZE_EXPAND_FILL
+		last.add_child(half)
+	_favorite.name = "Favorite"
+	rows.add_child(last)
 	_job.pressed.connect(func() -> void: job_pressed.emit(_zombie))
 	_train.pressed.connect(func() -> void: train_pressed.emit(_zombie))
 	_hat.pressed.connect(func() -> void: hat_pressed.emit(_zombie))
 	_wake.pressed.connect(func() -> void: wake_pressed.emit(_zombie))
-	_release.pressed.connect(_ask_release)
+	_favorite.pressed.connect(func() -> void: favorite_pressed.emit(_zombie))
+	_release.pressed.connect(func() -> void: release_pressed.emit(_zombie))
 
 
 ## `crops` maps a crop id to its display name.
@@ -110,7 +118,6 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 
 func open(zombie: Zombie, barn: Barn, brains: int) -> void:
 	_zombie = zombie
-	_is_sure = false
 	_is_sure_of_nature = false
 	_name.text = zombie.name
 	refresh(barn, brains)
@@ -174,7 +181,9 @@ func refresh(barn: Barn, brains: int) -> void:
 		_feed_title.text = "Harvest something and you can feed it here before an invasion."
 	_meal_list.visible = shown > 0 and _zombie.meal.is_empty()
 	_meal_list.custom_minimum_size.y = minf(ceilf(shown / 3.0), 1.0 if is_out or not _zombie.mutation.is_empty() else 1.4) * (PictureCard.CARD_SIZE.y + 14)
-	_release.text = "Really? It won't come back" if _is_sure else "Let it go"
+	SettingsPanel.show_switch(_favorite, "Favorite", _zombie.is_favorite)
+	_release.text = "Favorites stay" if _zombie.is_favorite else "Let it go" if _zombie.errand.is_empty() else "On an errand"
+	_release.disabled = not _zombie.can_leave()
 
 
 func _show_errand() -> void:
@@ -208,16 +217,6 @@ func _ask_nature() -> void:
 		_nature.text = "Tap again to pay\n%d brains" % Natures.PRICE
 	else:
 		nature_pressed.emit(_zombie)
-
-
-## Letting go can't be undone, so it takes two taps.
-func _ask_release() -> void:
-	if not _is_sure:
-		_is_sure = true
-		_release.text = "Really? It won't come back"
-		return
-	release_pressed.emit(_zombie)
-	dismiss()
 
 
 func _process(_delta: float) -> void:
