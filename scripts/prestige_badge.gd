@@ -19,10 +19,11 @@ func _init(width: float) -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_picture.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(_picture)
-	HudStyle.outline(_number, roundi(width * 0.1))
+	HudStyle.outline(_number, roundi(width * 0.08))
 	_number.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	# The crescent is on the left, so the number sits a little to the right of it.
-	_number.offset_left = width * 0.08
+	# The night sky of the crest is to the right of the moon, and a little above the middle.
+	_number.offset_left = width * 0.27
+	_number.offset_bottom = width * -0.05
 	_number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_number.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_number)
@@ -36,7 +37,7 @@ func show_count(count: int) -> void:
 		return
 	_picture.texture = Prestige.badge(count)
 	_number.text = str(count)
-	_number.add_theme_font_size_override("font_size", roundi(custom_minimum_size.x * NUMBER_PART * (1.0 if count < 10 else 0.85 if count < 100 else 0.65)))
+	_number.add_theme_font_size_override("font_size", roundi(custom_minimum_size.x * NUMBER_PART * (1.0 if count < 10 else 0.7 if count < 100 else 0.5)))
 
 
 func _gui_input(event: InputEvent) -> void:

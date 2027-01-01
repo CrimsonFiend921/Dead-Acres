@@ -7,11 +7,6 @@ larger with the same proportions. Then remove its line here.
 Clothes drawn as full farmer pictures, one set for each outfit, would look
 better than coloring. Draw them over the farmers in long johns, in the same 7 poses.
 
-| File | Shows |
-| --- | --- |
-| `../sprites/hud/prestige_1.png` to `_4.png` | The prestige badges. The number is written by the game |
-| `../sprites/decorations/moon_monument.png` to `_10.png` | The moon monument, and its snow in `../sprites/snow/` |
-
 Drawn by code, so there is no file yet:
 
 | Where | Size to make | Shows |
