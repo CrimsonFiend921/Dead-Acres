@@ -63,15 +63,13 @@ static func text_of(id: StringName) -> String:
 	return text(_building(id), _level(id))
 
 
-## Whether the player should hear about the next level of this building: not before
-## the first upgrade is open.
+## Whether the player should hear about the next level of this building: not before it is open.
 static func is_offered(structure: Structure, player_level: int) -> bool:
-	return ALL.has(structure.id) and structure.level < TOP and Unlocks.level_of(id_of(structure.id, 1)) <= player_level
+	return ALL.has(structure.id) and structure.level < TOP and Unlocks.level_of(id_of(structure.id, structure.level + 1)) <= player_level
 
 
 static func can_buy(structure: Structure, player_level: int, inventory: Inventory) -> bool:
-	return is_offered(structure, player_level) and Unlocks.level_of(id_of(structure.id, structure.level + 1)) <= player_level \
-		and inventory.gold >= price(structure.id, structure.level + 1)
+	return is_offered(structure, player_level) and inventory.gold >= price(structure.id, structure.level + 1)
 
 
 static func _building(id: StringName) -> StringName:

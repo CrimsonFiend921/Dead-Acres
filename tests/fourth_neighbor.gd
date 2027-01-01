@@ -13,7 +13,7 @@ func _initialize() -> void:
 	await start(save_of(49, {"pete": 20, "plum": 20, "bristle": 20}))
 	farm._toggle_menu(&"invasion"); await wait(0.4); await shot("fn_level")
 	var button: Button = farm._raid._farms[&"brack"]
-	ok(button.disabled and button.text == "Level 50" and not farm._raid._farms[&"endless"].disabled, "waits for level 50, the endless invasion doesn't")
+	ok(button.disabled and button.text == "???" and not farm._raid._farms[&"endless"].disabled, "waits for level 50, the endless invasion doesn't")
 	farm._keeper.invade(farm._raid.line(), &"brack"); ok(farm._invasion == null, "and can't be invaded")
 	await start(save_of(50, {"pete": 20, "plum": 20, "bristle": 2}))
 	farm._toggle_menu(&"invasion"); await wait(0.4)

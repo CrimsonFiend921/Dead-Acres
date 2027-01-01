@@ -244,7 +244,9 @@ original. Nothing from the original game is reused.
   app is closed.
 - **Mutations:** a crop growing right beside a grave when the corpse is buried
   has a 1 in 5 chance to change the zombie. The first one, which the walk-through
-  leads to, always works. The Bury tab says which crop is there. Each crop has its own mutation. The
+  leads to, always works. The Bury tab says which crop is there. Each crop has its own mutation. A
+  ripe grave then shows a clawing hand of that crop (`sprites/graves/`), the same for every kind, and
+  after the tap the zombie climbs out in its two rising poses. The
   zombie wears that crop as a hat, unless it has one from the Closet. Later every pair of
   zombie and crop gets a picture of its own.
 - **Room for zombies:** the barn and the hotel set how many zombies there can be, and the land
@@ -255,6 +257,11 @@ original. Nothing from the original game is reused.
 - **Farm jobs:** a helper works by itself while the app is open, one plot every
   12 seconds or so. Off duty is the default.
 - **Feeding:** one stored crop per zombie boosts it in its next invasion.
+- **Locked things are secret** (`scripts/secret.gd`): what the level hasn't opened yet is only a
+  dark shape in a chained box, in every menu and list. It has no name, level, price or text, and a
+  tap does nothing. Goals, trophies, tips and How to play leave it out as well: a sentence about it
+  goes in `Secret.SENTENCES`, and a topic gets its unlock in `HowToPanel.PARTS`. Still shown: what
+  costs too much, the "Soon" bundles, the roadmap, and the level of the next Farmhand.
 - **Zompedia:** every zombie and mutation, as dark shapes until grown. The Plants tab has all crops,
   and a tap on one shows what it needs and what it gives (`scripts/plant_panel.gd`).
 - **Invasion mode:** an auto-battler. Three to eight zombies walk in one by one,
@@ -481,7 +488,7 @@ Set in `scripts/zombie_types.gd`.
 | Pip | 6 | 60 | 10 min | 50 | 14 | Throws from far away | Plants the chosen seed |
 | Mort | 10 | 150 | 40 min | 75 | 20 | 50% stronger at night | Tends graves: 10% sooner |
 | Brutus | 14 | 300 | 2 h | 220 | 32 | Knocks guards back | Plows |
-| Farmhand | 18 | 500, see below | 3 h | 160 | 26 | Stabs the one behind too | Plows, plants and harvests |
+| Farmhand | 18 | 500, see below | 3 h | 200 | 26 | Stabs the one behind too | Plows, plants and harvests |
 | Sprig | 20 | 450 | 1 h | 140 | 16 | Every hit heals the most hurt zombie | Feeds: skips 10% of a crop's time |
 
 Each of the seven holds the tool for its job and walks to where the work is. Watering, Sprig's
@@ -493,8 +500,10 @@ Sprig and Wisp into a Ghostly Farmhand. Shroomy, half a mushroom already, became
 as the twelve did, up to Captain Brack after 20 wins. The higher ranks need zombies changed by
 the late crops.
 
-The farmhand grows from a seed. Each seed the player buys costs half as much again
-as the one before: 500, 750, 1130, 1690, 2530 and so on. His special move, the
+The player's level limits the farmhands, not the land: one from level 18, and one more at
+levels 38, 58, 78 and 100 (`farmhand_2` to `farmhand_5` in `scripts/unlocks.gd`). Those in a grave
+count. Each one the player has makes the next cost 250 gold more: 500, 750, 1000, 1250, 1500.
+One that takes the place of another costs the same again, and a farm that has more keeps them. His special move, the
 fork charge, stabs everyone in front.
 
 | Crop | Mutation beside a grave | As a helper too | Meal before an invasion |
@@ -601,7 +610,7 @@ owns always work, and farms from before 0.57.0 keep all that they had reached.
 | 12 | Pumpkin, greenhouse |
 | 14 | Brutus, zombie training |
 | 16 | Water all, lamp post |
-| 18 | Farmhand seed, fountain |
+| 18 | Farmhand, fountain |
 | 20 | Chili, Sprig |
 | 22 | Land for 9 x 9, wheelbarrow |
 | 24 | Eggplant |

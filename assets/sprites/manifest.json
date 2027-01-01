@@ -3353,6 +3353,101 @@
       "width": 198,
       "height": 216,
       "category": "crops"
+    },
+    "graves/carrot.png": {
+      "width": 284,
+      "height": 224,
+      "category": "graves"
+    },
+    "graves/sunflower.png": {
+      "width": 284,
+      "height": 221,
+      "category": "graves"
+    },
+    "graves/corn.png": {
+      "width": 284,
+      "height": 221,
+      "category": "graves"
+    },
+    "graves/strawberry.png": {
+      "width": 284,
+      "height": 222,
+      "category": "graves"
+    },
+    "graves/melon.png": {
+      "width": 284,
+      "height": 219,
+      "category": "graves"
+    },
+    "graves/frost_cabbage.png": {
+      "width": 284,
+      "height": 205,
+      "category": "graves"
+    },
+    "graves/potato.png": {
+      "width": 284,
+      "height": 205,
+      "category": "graves"
+    },
+    "graves/pumpkin.png": {
+      "width": 286,
+      "height": 206,
+      "category": "graves"
+    },
+    "graves/chili.png": {
+      "width": 284,
+      "height": 207,
+      "category": "graves"
+    },
+    "graves/garlic.png": {
+      "width": 284,
+      "height": 208,
+      "category": "graves"
+    },
+    "graves/tomato.png": {
+      "width": 286,
+      "height": 215,
+      "category": "graves"
+    },
+    "graves/grapes.png": {
+      "width": 284,
+      "height": 208,
+      "category": "graves"
+    },
+    "graves/eggplant.png": {
+      "width": 284,
+      "height": 214,
+      "category": "graves"
+    },
+    "graves/brain_berry.png": {
+      "width": 284,
+      "height": 209,
+      "category": "graves"
+    },
+    "graves/beet.png": {
+      "width": 284,
+      "height": 208,
+      "category": "graves"
+    },
+    "graves/dragon_fruit.png": {
+      "width": 284,
+      "height": 211,
+      "category": "graves"
+    },
+    "graves/artichoke.png": {
+      "width": 284,
+      "height": 271,
+      "category": "graves"
+    },
+    "graves/pineapple.png": {
+      "width": 284,
+      "height": 269,
+      "category": "graves"
+    },
+    "graves/ghost_pepper.png": {
+      "width": 284,
+      "height": 273,
+      "category": "graves"
     }
   },
   "feet": {

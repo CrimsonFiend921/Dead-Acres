@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c16davrvoqm6m"
-path="res://.godot/imported/farmhand_seed.png-ef2063af6c2e56a45b42fc0046337200.ctex"
+uid="uid://cepdnbgl2nc8t"
+path="res://.godot/imported/melon.png-75bce3e99cd5aa7f1f7e41fa5d667652.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/zombies/farmhand_seed.png"
-dest_files=["res://.godot/imported/farmhand_seed.png-ef2063af6c2e56a45b42fc0046337200.ctex"]
+source_file="res://assets/sprites/graves/melon.png"
+dest_files=["res://.godot/imported/melon.png-75bce3e99cd5aa7f1f7e41fa5d667652.ctex"]
 
 [params]
 

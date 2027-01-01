@@ -49,7 +49,7 @@ func _initialize() -> void:
 	farm._expand(); ok(farm.farm_size == 10, "12 x 12 waits for level 40")
 	farm._icons.set_open(true); await wait(0.4); await shot("lf_menu")
 	await tap("Upgrade"); await wait(0.4); await shot("lf_locked")
-	ok(farm._menu.current == &"upgrade" and find_button("Buy") == null and "40" in farm._upgrades.bar._about.text, farm._upgrades.bar._about.text)
+	ok(farm._menu.current == &"upgrade" and find_button("Buy") == null and "higher levels" in farm._upgrades.bar._about.text, farm._upgrades.bar._about.text)
 	farm._menu.close(); farm.experience.level = 41; await wait(0.4); farm._toggle_menu(&"upgrade"); await wait(0.4); await shot("lf_buy")
 	var room: int = farm.barn.capacity()
 	await tap("Buy"); await wait(0.3)

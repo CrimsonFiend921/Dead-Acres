@@ -83,6 +83,11 @@ func refresh(outfit: Outfit, inventory: Inventory, pets: Pets) -> void:
 		var card := _cards[id]
 		var about := Outfit.CLOTHES[id]
 		card.visible = outfit.owns(id) or Holidays.sells(id)
+		# A hat that is won with a crop nobody has seen yet.
+		if not outfit.owns(id) and about.has("crop") and Secret.is_hidden(about["crop"], Rewards.level):
+			card.set_locked()
+			continue
+		card.set_enabled(true)
 		if outfit.is_worn(id):
 			card.set_note("Wearing")
 		elif outfit.owns(id):
@@ -106,6 +111,9 @@ func refresh(outfit: Outfit, inventory: Inventory, pets: Pets) -> void:
 	for look in _looks:
 		var card := _looks[look]
 		var about := Pets.LOOKS[look]
+		if inventory.amount(about["kind"]) == 0 and Secret.is_hidden(Pets.house_of(about["kind"]), Rewards.level):
+			card.set_locked()
+			continue
 		card.set_enabled(inventory.amount(about["kind"]) > 0)
 		if card.disabled:
 			card.set_note("First get a dog" if about["kind"] == Pets.DOG else "First get a cat")

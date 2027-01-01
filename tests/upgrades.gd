@@ -52,7 +52,7 @@ func _initialize() -> void:
 	ok(is_equal_approx(farm.plots[Vector2i(5, 5)].grow_seconds, 30.0 * 0.6 * (1.0 - Perks.total(Perks.GROWTH, 42))), "40%% faster: %.2f" % farm.plots[Vector2i(5, 5)].grow_seconds)
 	ok(Neighbors.find_helper(farm.structures, Vector2i(4, 6), &"well") == Ground.NO_CELL, "two tiles away is too far")
 	await visit(WELL); await shot("u_locked")
-	ok(farm._ask_panel._action.text == "From level 54" and farm._ask_panel._action.disabled, "the next one waits for its level")
+	ok(not farm._ask_panel.visible, "nothing is said about the next one before its level")
 	farm._upgrade(well); ok(well.level == 1, "and can't be bought")
 	farm._ask_panel.dismiss(); await wait(0.3)
 	farm.experience.level = 70; Rewards.level = 70

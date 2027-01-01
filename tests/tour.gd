@@ -48,6 +48,10 @@ func _initialize() -> void:
 		var page: Node = farm._settings_panel._how_to
 		ok(page.is_visible_in_tree() and page._panel.size.y * page._panel.scale.y <= page.size.y, "how to play fits")
 		ok(page.PARTS.size() == HowToSteps.ALL.size(), "steps for every part")
+		var early: Array = page.parts(10).map(func(part: Array) -> String: return part[1])
+		ok("Pets" in early and "Dishes" in early and "Raids" not in early and "Errands" not in early, "only what level 10 has opened")
+		ok(HowToSteps.of("Room for zombies", 17).size() == HowToSteps.of("Room for zombies", 18).size() - 1, "no word about Farmhands before level 18")
+		page.dismiss(); Rewards.level = 100; await wait(0.3); page.popup(); await wait(0.5); await shot("how_to_all_%s" % sideways)
 		var buttons: Array = page._parts_list.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Step by step")
 		ok(buttons.size() == page.PARTS.size(), "a button on every part")
 		for i in buttons.size():
@@ -58,5 +62,5 @@ func _initialize() -> void:
 			if i in [0, 2, 8, 14]: await shot("steps_%d_%s" % [i, sideways])
 			farm._go_back(); await wait(0.2)
 			if steps.visible or not page.visible: ok(false, "back closes only the steps")
-		page.dismiss(); await wait(0.3); farm._settings_panel.dismiss(); await wait(0.3)
+		page.dismiss(); Rewards.level = 10; await wait(0.3); farm._settings_panel.dismiss(); await wait(0.3)
 	finish()

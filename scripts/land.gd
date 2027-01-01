@@ -67,6 +67,6 @@ static func room(size: int) -> int:
 ## What the player gets by going from one size to the next.
 static func about(from: int, to: int) -> String:
 	var words := "Room for %d more plots or buildings." % (to * to - from * from)
-	var kinds := ZombieTypes.ALL.keys().filter(func(type: StringName) -> bool: return ZombieTypes.most(type, to) > ZombieTypes.most(type, from)).size()
+	var kinds := ZombieTypes.ALL.keys().filter(func(type: StringName) -> bool: return not Secret.is_hidden(type, Rewards.level) and ZombieTypes.most(type, to, Rewards.level) > ZombieTypes.most(type, from, Rewards.level)).size()
 	words += "\nYou can keep more of %d kinds of zombies." % kinds
 	return words if room(to) == room(from) else words + "\nYour barn holds %d more crops." % (room(to) - room(from))

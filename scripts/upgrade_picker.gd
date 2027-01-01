@@ -157,7 +157,12 @@ func _trainee(id: StringName) -> Zombie:
 
 func _show_offer(id: StringName) -> void:
 	if _level_of(id) > _now.level:
-		_cards[id].set_locked(_level_of(id))
+		# What the player has a step of already is no secret. The next one just isn't open yet.
+		if Knacks.ALL.has(id) and _now.knacks.step(id) > 0:
+			_cards[id].set_note("Later")
+			_cards[id].set_enabled(false)
+		else:
+			_cards[id].set_locked()
 	else:
 		_cards[id].set_price(_price_of(id))
 		_cards[id].set_pale(_now.gold < _price_of(id))
@@ -205,10 +210,10 @@ func show_choice() -> void:
 func _explain() -> String:
 	if _pages[LAND_TAB].visible:
 		var next := Land.after(_now.farm_size)
-		return "Your farm is as big as it gets." if next == 0 else "More land opens up at level %d." % Land.level_of(next)
+		return "Your farm is as big as it gets." if next == 0 else "More opens up as you reach higher levels."
 	if _pages[BUILDINGS_TAB].visible and _cards.keys().all(func(id: StringName) -> bool:
 			return not (_is_barn(id) or Upgrades.is_one(id)) or not _cards[id].visible):
-		return "Nothing to upgrade right now. You can upgrade barns, wells, kitchens, greenhouses and sentry fences."
+		return "Nothing to upgrade right now. Some of your buildings can get better later."
 	var shown := _cards.keys().filter(func(id: StringName) -> bool: return _cards[id].is_visible_in_tree())
 	if not shown.is_empty() and shown.all(func(id: StringName) -> bool: return _cards[id].disabled):
 		return "More opens up as you reach higher levels." if shown.any(func(id: StringName) -> bool:

@@ -56,10 +56,8 @@ func bury(type: StringName) -> void:
 	if not farm.army.has_room_for(type):
 		farm._menu.say("Your farm has no room for another %s." % ZombieTypes.title(type))
 		return
-	if not farm.inventory.spend(ZombieTypes.price(type, farm.army.seeds)):
+	if not farm.inventory.spend(farm.army.price(type)):
 		return
-	if type == ZombieTypes.FARMHAND:
-		farm.army.seeds += 1
 	var seconds: float = ZombieTypes.ALL[type]["seconds"]
 	if farm.army.has_helper(&"mort"):
 		seconds *= TENDED_TIME
@@ -71,6 +69,7 @@ func bury(type: StringName) -> void:
 	var crops := _crops_beside(grave.cells.position)
 	grave.bury(type, _find_mutation(crops, not crops.is_empty() and farm._lessons.walks.learns_with(grave)), seconds)
 	grave.had_crop = not crops.is_empty()
+	farm._count_graves()
 	farm._open_grave = null
 	farm._menu.close()
 	farm._send_farmer(grave.cells.position, &"dig")
@@ -124,7 +123,12 @@ func _raise(grave: Grave) -> void:
 	var zombie := grave.raise()
 	Sound.play("rise")
 	var is_first := farm.army.add(zombie)
-	farm._walkers[zombie].position = grave.position + Vector2(0, 40)
+	var walker: FarmZombie = farm._walkers[zombie]
+	walker.position = grave.position + Vector2(0, 40)
+	if not zombie.mutation.is_empty():
+		walker.is_rising = true
+		walker.hide()
+		farm.create_tween().tween_callback(_welcome.bind(walker, zombie, is_first)).set_delay(Grave.CLIMB)
 	farm.records.add(&"zombies_grown")
 	if not zombie.mutation.is_empty():
 		farm.records.add(&"mutants_grown")
@@ -142,11 +146,23 @@ func _raise(grave: Grave) -> void:
 		farm._guide.suggest(&"collection")
 	if prize > 0:
 		farm._hint.text += "\nPrize: %d brains!" % prize
-	if is_first:
-		farm._ask_panel.tell("New zombie: %s!" % ZombieTypes.title(zombie.type),
-			ZombieTypes.picture(zombie.type), "%s\nFind it in Zombies and in the Zompedia." % ZombieTypes.ALL[zombie.type]["ability"])
+	if is_first and zombie.mutation.is_empty():
+		_introduce(zombie)
 	farm._gain_xp(xp)
 	farm._saver.save_soon()
+
+
+## Once a changed zombie has climbed out, it walks on the farm like the others.
+func _welcome(walker: FarmZombie, zombie: Zombie, is_first: bool) -> void:
+	if is_instance_valid(walker):
+		walker.is_rising = false
+	if is_first and farm._invasion == null:
+		_introduce(zombie)
+
+
+func _introduce(zombie: Zombie) -> void:
+	farm._ask_panel.tell("New zombie: %s!" % ZombieTypes.title(zombie.type),
+		ZombieTypes.picture(zombie.type), "%s\nFind it in Zombies and in the Zompedia." % ZombieTypes.ALL[zombie.type]["ability"])
 
 
 func show_zombie(zombie: Zombie) -> void:
@@ -235,8 +251,7 @@ func describe_zombie(type: StringName) -> void:
 	var about := ZombieTypes.ALL[type]
 	if farm.army.grown.get(type, 0) == 0:
 		farm._ask_panel.tell("???", ZombieTypes.picture(type),
-			("Nobody has seen this one yet. Its seed is sold from level %d." if type == ZombieTypes.FARMHAND
-				else "Nobody has seen this one yet. Its corpse is sold from level %d.") % Unlocks.level_of(type))
+			"You haven't grown this one yet. Tap an empty grave to bury one.")
 		farm._ask_panel.hide_picture()
 		return
 	farm._ask_panel.tell(about["title"], ZombieTypes.picture(type),

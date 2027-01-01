@@ -4,7 +4,10 @@ extends RefCounted
 ## playing. The keys match the pictures in assets/sprites/zombies/.
 
 const FARMHAND := &"farmhand"
-const SEED_GROWTH := 1.5
+## Each one the player already has makes the next one cost this much more.
+const FARMHAND_STEP := 250
+## The most there can ever be, with one more at each of the levels of these unlocks.
+const MORE_FARMHANDS: Array[StringName] = [&"farmhand_2", &"farmhand_3", &"farmhand_4", &"farmhand_5"]
 
 ## `price` is the corpse, in gold, and `seconds` how long it lies in the grave.
 ## `pause` is the time between two hits, and `reach` how far they go, in tiles
@@ -36,9 +39,9 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"ability": "Big fists: knocks guards back.",
 		"move": "Ground pound", "move_text": "hurts everyone close by and throws them back",
 		"job": "Plows empty plots."},
-	# Grown from a seed, see price().
+	# Each one costs more than the last, see price().
 	&"farmhand": {"title": "Farmhand", "price": 500, "seconds": 3 * 60 * 60.0, "xp": 90,
-		"health": 160, "damage": 26, "speed": 1.05, "pause": 1.0, "reach": 1.8,
+		"health": 200, "damage": 26, "speed": 1.05, "pause": 1.0, "reach": 1.8,
 		"ability": "Long fork: also stabs whoever stands right behind.",
 		"move": "Fork charge", "move_text": "stabs everyone in front",
 		"job": "Does it all: plows, plants and harvests."},
@@ -51,9 +54,10 @@ const ALL: Dictionary[StringName, Dictionary] = {
 
 ## How many of each kind the smallest farm has room for, and how many times the land has to
 ## grow until it has room for one more. Common zombies need less of it than strong ones.
+## The farmhand is missing here: how many there can be depends on the level, see most().
 const ROOM: Dictionary[StringName, Array] = {
 	&"shambo": [4, 1], &"drizzle": [3, 1], &"pip": [3, 1], &"mort": [2, 1],
-	&"brutus": [1, 2], &"farmhand": [1, 2], &"sprig": [1, 2],
+	&"brutus": [1, 2], &"sprig": [1, 2],
 }
 
 ## Kinds there were until version 1.0.9, and what they are now: mostly a zombie changed by the crop
@@ -128,17 +132,25 @@ static func jobs(type: StringName, mutation: StringName) -> String:
 	return job if extra.is_empty() else "%s Also: %s." % [job, extra]
 
 
-## How many zombies of this kind a farm of this size has room for.
-static func most(type: StringName, farm_size: int) -> int:
+## How many zombies of this kind a farm of this size has room for. Farmhands are limited by
+## the player's level instead: one at first, and five at the last level.
+static func most(type: StringName, farm_size: int, level: int) -> int:
+	if type == FARMHAND:
+		return 1 + MORE_FARMHANDS.filter(func(id: StringName) -> bool: return Unlocks.level_of(id) <= level).size()
 	@warning_ignore("integer_division")
 	return ROOM[type][0] + Land.steps(farm_size) / ROOM[type][1]
 
 
-## What the next one costs, when the player has bought `bought` farmhand seeds.
-## Each seed costs half as much again as the one before.
-static func price(type: StringName, bought: int) -> int:
+## The level that allows one more than `has` farmhands, or 0 for no more.
+static func next_farmhand_level(has: int) -> int:
+	return 0 if has > MORE_FARMHANDS.size() else Unlocks.level_of(MORE_FARMHANDS[maxi(has, 1) - 1])
+
+
+## What the next one costs for a player who has `has` of them now. Only farmhands get dearer,
+## and one that takes the place of another costs the same again.
+static func price(type: StringName, has: int) -> int:
 	var first: int = ALL[type]["price"]
-	return first if type != FARMHAND else roundi(first * pow(SEED_GROWTH, bought) / 10.0) * 10
+	return first if type != FARMHAND else first + FARMHAND_STEP * has
 
 
 static func title(type: StringName) -> String:

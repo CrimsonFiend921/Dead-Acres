@@ -1,6 +1,7 @@
 class_name LevelsPanel
 extends Dialog
-## What the levels open up, and what they pay. Levels that bring nothing are left out.
+## What the levels opened up, and what they paid. Levels that bring nothing are left out. What
+## is still ahead is only a row of chained boxes.
 ## A tap on the level at the top of the screen shows it.
 
 const PER_PAGE := 5
@@ -10,6 +11,7 @@ const THING_WIDTH := 116.0
 ## For a level with one new thing.
 const ONLY_WIDTH := 170.0
 const PICTURE_SIZE := Vector2(92, 92)
+const BOX_SIZE := Vector2(116, 116)
 ## The brains of a level get less room than what it unlocks.
 const BRAINS_WIDTH := 70.0
 const GOLD_WIDTH := 120.0
@@ -106,7 +108,14 @@ func _make_row(level: int) -> Control:
 	if level == 1:
 		unlocked = [&"carrot", &"sunflower", &"fence", &"flowers"]
 	for id in unlocked:
+		if level > _level:
+			things.add_child(Secret.box(Sprites.crop.bind(id) if Prices.CROPS.has(id) else LevelPanel.picture_of.bind(id), BOX_SIZE))
+			continue
 		things.add_child(_make_thing(LevelPanel.picture_of(id), LevelPanel.name_of(id), minf(THING_WIDTH if unlocked.size() > 1 else ONLY_WIDTH, (640.0 if perk.is_empty() else PERK_WIDTH - SHARED_WIDTH) / unlocked.size())))
+	if level > _level:
+		if not perk.is_empty():
+			things.add_child(Secret.box(Perks.PICTURES[perk], BOX_SIZE))
+		return card
 	if not perk.is_empty():
 		things.add_child(_make_thing(Perks.PICTURES[perk], Perks.TEXTS[perk], PERK_WIDTH if unlocked.is_empty() else SHARED_WIDTH))
 		row.add_child(_make_thing(HudStyle.COIN, "+%s" % HudStyle.number(Perks.gold(level)), GOLD_WIDTH))

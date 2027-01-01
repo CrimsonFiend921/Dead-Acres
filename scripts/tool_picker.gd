@@ -52,7 +52,7 @@ func refresh(has_things: bool, has_growing_crops: bool, ripe: int, bare: int, dr
 ## A tool that works the whole farm at once, from its level on.
 func _show_job(card: PictureCard, id: StringName, level: int, note: String, has_work: bool) -> void:
 	if Unlocks.level_of(id) > level:
-		card.set_locked(Unlocks.level_of(id))
+		card.set_locked()
 		return
 	card.set_note(note)
 	card.set_enabled(has_work)

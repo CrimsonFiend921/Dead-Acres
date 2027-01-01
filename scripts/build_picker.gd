@@ -69,7 +69,7 @@ func refresh(inventory: Inventory, level: int, has_room: bool, has_barn: bool, h
 			card.set_note("Built")
 			card.set_enabled(false)
 		elif Unlocks.level_of(id) > level:
-			card.set_locked(Unlocks.level_of(id))
+			card.set_locked()
 		else:
 			card.set_price(Prices.in_store(id))
 			card.set_enabled(true)
