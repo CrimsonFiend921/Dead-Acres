@@ -2,7 +2,7 @@
 
 Rules checked on December 31, 2026:
 [Android version](https://support.google.com/googleplay/android-developer/answer/11926878) (36, which the bundle has),
-[size](https://support.google.com/googleplay/android-developer/answer/9859372) (500 MB, the bundle has about 280),
+[size](https://support.google.com/googleplay/android-developer/answer/9859372) (500 MB, the bundle has about 300),
 [testing](https://support.google.com/googleplay/android-developer/answer/14151465),
 [pictures](https://support.google.com/googleplay/android-developer/answer/9866151),
 [signing](https://support.google.com/googleplay/android-developer/answer/9842756),
