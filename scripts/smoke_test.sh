@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Startup gate. Two-part:
+# Startup gate. Three-part:
 #
 #   1. Project gate:  godot --headless boots the project, runs ~2 seconds
 #                     of frames, and exits. Stderr is scraped for error
@@ -8,13 +8,15 @@
 #                     (Godot headless is known to return non-zero on clean
 #                     shutdown — see issues #118354 and #83449.)
 #
-#   2. APK gate:      build/game.apk (if present) is structurally checked
+#   2. Play gate:     scripts/run_tests.sh plays through the scripts in tests/.
+#
+#   3. APK gate:      build/game.apk (if present) is structurally checked
 #                     with `aapt dump badging`, which fails on bad
 #                     manifests, signing issues, or missing metadata.
 #                     Skipped with a warning if no APK exists yet — the
 #                     CI workflow always builds one before invoking us.
 #
-# Exits 0 only if both pass.
+# Exits 0 only if all pass.
 
 set -uo pipefail
 
@@ -44,10 +46,14 @@ godot --headless --path . --import --quit \
   > "${OUT_LOG}" 2> "${IMPORT_ERR}" \
   || true
 
-echo "==> Startup gate: godot --headless --quit-after ${QUIT_AFTER_FRAMES}"
-godot --headless --path . --quit-after "${QUIT_AFTER_FRAMES}" \
-  >> "${OUT_LOG}" 2> "${ERR_LOG}" \
-  || true   # ignore exit code by design
+# The studio's clip starts first, then the title screen, and the farm only loads
+# after Play, so each scene is booted on its own.
+for scene in res://scenes/studio.tscn res://scenes/intro.tscn res://scenes/farm.tscn; do
+  echo "==> Startup gate: godot --headless --quit-after ${QUIT_AFTER_FRAMES} ${scene}"
+  godot --headless --path . --quit-after "${QUIT_AFTER_FRAMES}" "${scene}" \
+    >> "${OUT_LOG}" 2>> "${ERR_LOG}" \
+    || true   # ignore exit code by design
+done
 
 # Error markers that mean the project is actually broken. We deliberately
 # do NOT match plain "ERROR" anywhere — the engine prints benign cleanup
@@ -63,6 +69,19 @@ if grep -E "${PATTERNS}" "${ERR_LOG}"; then
   exit 1
 fi
 echo "    ok"
+
+# --- Play gate -------------------------------------------------------------
+# The scripts in tests/ play the game and check what happens.
+echo "==> Play gate: tests/"
+if ! bash scripts/run_tests.sh; then
+  echo "!! Play gate FAILED."
+  exit 1
+fi
+echo "==> Play gate in Spanish"
+if ! LANGUAGE_TO_TEST=es bash scripts/run_tests.sh; then
+  echo "!! Play gate FAILED."
+  exit 1
+fi
 
 # --- APK gate -------------------------------------------------------------
 APK="build/game.apk"
@@ -89,6 +108,13 @@ if [ -f "${APK}" ]; then
     echo "${AAPT_OUT}"
     exit 1
   fi
+  # The name phones show under the icon.
+  if ! grep -q "^application-label:'Dead Acres'" <<<"${AAPT_OUT}"; then
+    echo "!! APK gate FAILED: the app isn't called Dead Acres:"
+    grep "^application" <<<"${AAPT_OUT}"
+    exit 1
+  fi
+  grep -E "^application(-label)?:" <<<"${AAPT_OUT}"
   echo "    ok"
 else
   echo "==> APK gate: SKIPPED (${APK} not built; run godot --export-debug first)"

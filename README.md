@@ -25,12 +25,14 @@ This project is built with Claude Code on the web
 ([claude.ai/code](https://claude.ai/code)) plus GitHub Actions. There is
 nothing to install on your laptop: no Godot, no Android Studio, no JDK.
 
-- Engine: Godot 4.6, GDScript, Compatibility renderer, portrait.
+- Engine: Godot 4.7, GDScript, Compatibility renderer, upright and on its side.
 - CI: `.github/workflows/android.yml` runs a headless Godot export inside
-  the `barichello/godot-ci:4.6.2` image, runs the startup smoke test
+  the `barichello/godot-ci:4.7.2` image, runs the startup smoke test
   (`scripts/smoke_test.sh`), and publishes the APK to the `latest` release.
 - The workflow runs on every push to `main`, on pull requests, on `v*`
   tags, and on manual dispatch.
+
+Publishing on the Play Store is described in `docs/play-store.md`.
 
 See `CLAUDE.md` for the project conventions Claude Code follows, and
 `docs/game-design.md` for the game design.
@@ -62,7 +64,10 @@ build.
 ## Project layout
 
 - `scenes/` — Godot scenes (farm grid, invasion, menus)
-- `scripts/` — GDScript, plus `smoke_test.sh` (CI startup gate)
+- `scripts/` — GDScript, plus `smoke_test.sh` (CI startup gate) and
+  `run_tests.sh`
+- `tests/` — scripts that play the game by themselves and check it. Run
+  `bash scripts/run_tests.sh`; the smoke test runs them too
 - `assets/` — sprites and audio (original work only)
 - `data/` — crop, zombie, and shop tables
 - `docs/` — game design

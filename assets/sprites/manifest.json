@@ -1,0 +1,4990 @@
+{
+  "format": "dead-acres-asset-pack",
+  "version": 1,
+  "source": "Jon's own Gemini sheets (2026-12-29), cut out by art/full-sheets/cut.py. Original art, not copied from Zombie Farm.",
+  "notes": [
+    "Frames are individual transparent PNGs of varying sizes, not a uniform grid. Build AnimatedSprite2D SpriteFrames from the individual files listed in animations, do not try to slice a sheet.",
+    "Zombie portraits (zombies/portrait_*.png) are UI badges with the name plate baked in.",
+    "Crop stages are growth stages, not an animation: seed_packet, sprout, mid, mature, harvested.",
+    "Menu panels (menus/panel_*.png) are full images; use as-is or slice into a 9-patch in Godot.",
+    "The farmer in this pack is the classic straw-hat look. Farmer customization (swappable hats/outfits) is not decided yet; see the asset list for the plan."
+  ],
+  "animations": {
+    "shambo_emerge": {
+      "frames": [
+        "zombies/shambo_emerge_1.png",
+        "zombies/shambo_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "shambo_idle": {
+      "frames": [
+        "zombies/shambo_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "shambo_walk": {
+      "frames": [
+        "zombies/shambo_walk_1.png",
+        "zombies/shambo_walk_2.png",
+        "zombies/shambo_walk_3.png",
+        "zombies/shambo_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "shambo_attack": {
+      "frames": [
+        "zombies/shambo_attack_1.png",
+        "zombies/shambo_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "brutus_emerge": {
+      "frames": [
+        "zombies/brutus_emerge_1.png",
+        "zombies/brutus_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "brutus_idle": {
+      "frames": [
+        "zombies/brutus_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "brutus_walk": {
+      "frames": [
+        "zombies/brutus_walk_1.png",
+        "zombies/brutus_walk_2.png",
+        "zombies/brutus_walk_3.png",
+        "zombies/brutus_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "brutus_attack": {
+      "frames": [
+        "zombies/brutus_attack_1.png",
+        "zombies/brutus_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "man_idle": {
+      "frames": [
+        "farmer/man_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "man_walk": {
+      "frames": [
+        "farmer/man_walk_1.png",
+        "farmer/man_walk_2.png",
+        "farmer/man_walk_3.png",
+        "farmer/man_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "man_plant": {
+      "frames": [
+        "farmer/man_plant_1.png",
+        "farmer/man_plant_2.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "man_jab": {
+      "frames": [
+        "farmer/man_jab_1.png",
+        "farmer/man_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "woman_idle": {
+      "frames": [
+        "farmer/woman_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "woman_walk": {
+      "frames": [
+        "farmer/woman_walk_1.png",
+        "farmer/woman_walk_2.png",
+        "farmer/woman_walk_3.png",
+        "farmer/woman_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "woman_plant": {
+      "frames": [
+        "farmer/woman_plant_1.png",
+        "farmer/woman_plant_2.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "woman_jab": {
+      "frames": [
+        "farmer/woman_jab_1.png",
+        "farmer/woman_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "farmhand_attack": {
+      "frames": [
+        "zombies/farmhand_attack_1.png",
+        "zombies/farmhand_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "farmhand_emerge": {
+      "frames": [
+        "zombies/farmhand_emerge_1.png",
+        "zombies/farmhand_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "farmhand_idle": {
+      "frames": [
+        "zombies/farmhand_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "farmhand_walk": {
+      "frames": [
+        "zombies/farmhand_walk_1.png",
+        "zombies/farmhand_walk_2.png",
+        "zombies/farmhand_walk_3.png",
+        "zombies/farmhand_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "man_dig": {
+      "frames": [
+        "farmer/man_dig_1.png",
+        "farmer/man_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "man_pick": {
+      "frames": [
+        "farmer/man_plant_2.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "man_celebrate": {
+      "frames": [
+        "farmer/man_joy_1.png",
+        "farmer/man_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "woman_dig": {
+      "frames": [
+        "farmer/woman_dig_1.png",
+        "farmer/woman_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "woman_pick": {
+      "frames": [
+        "farmer/woman_plant_2.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "woman_celebrate": {
+      "frames": [
+        "farmer/woman_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "sprig_emerge": {
+      "frames": [
+        "zombies/sprig_emerge_1.png",
+        "zombies/sprig_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "sprig_idle": {
+      "frames": [
+        "zombies/sprig_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "sprig_walk": {
+      "frames": [
+        "zombies/sprig_walk_1.png",
+        "zombies/sprig_walk_2.png",
+        "zombies/sprig_walk_3.png",
+        "zombies/sprig_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "sprig_attack": {
+      "frames": [
+        "zombies/sprig_attack_1.png",
+        "zombies/sprig_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "guard_idle": {
+      "frames": [
+        "farmer/guard_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "guard_walk": {
+      "frames": [
+        "farmer/guard_walk_1.png",
+        "farmer/guard_walk_2.png",
+        "farmer/guard_walk_3.png",
+        "farmer/guard_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "guard_jab": {
+      "frames": [
+        "farmer/guard_jab_1.png",
+        "farmer/guard_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "thrower_idle": {
+      "frames": [
+        "farmer/thrower_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "thrower_walk": {
+      "frames": [
+        "farmer/thrower_walk_1.png",
+        "farmer/thrower_walk_2.png",
+        "farmer/thrower_walk_3.png",
+        "farmer/thrower_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "thrower_jab": {
+      "frames": [
+        "farmer/thrower_jab_1.png",
+        "farmer/thrower_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "plum_idle": {
+      "frames": [
+        "farmer/plum_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "plum_walk": {
+      "frames": [
+        "farmer/plum_walk_1.png",
+        "farmer/plum_walk_2.png",
+        "farmer/plum_walk_3.png",
+        "farmer/plum_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "plum_jab": {
+      "frames": [
+        "farmer/plum_jab_1.png",
+        "farmer/plum_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "bristle_idle": {
+      "frames": [
+        "farmer/bristle_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "bristle_walk": {
+      "frames": [
+        "farmer/bristle_walk_1.png",
+        "farmer/bristle_walk_2.png",
+        "farmer/bristle_walk_3.png",
+        "farmer/bristle_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "bristle_jab": {
+      "frames": [
+        "farmer/bristle_jab_1.png",
+        "farmer/bristle_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "brack_idle": {
+      "frames": [
+        "farmer/brack_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "brack_walk": {
+      "frames": [
+        "farmer/brack_walk_1.png",
+        "farmer/brack_walk_2.png",
+        "farmer/brack_walk_1.png",
+        "farmer/brack_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "brack_jab": {
+      "frames": [
+        "farmer/brack_jab_1.png",
+        "farmer/brack_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "dog_sit": {
+      "frames": [
+        "pets/dog_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "dog_bark": {
+      "frames": [
+        "pets/dog_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "dog_bite": {
+      "frames": [
+        "pets/dog_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "dog_nap": {
+      "frames": [
+        "pets/dog_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "dog_run": {
+      "frames": [
+        "pets/dog_run_3.png",
+        "pets/dog_run_4.png",
+        "pets/dog_run_5.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "tabby_sit": {
+      "frames": [
+        "pets/tabby_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "tabby_bark": {
+      "frames": [
+        "pets/tabby_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "tabby_bite": {
+      "frames": [
+        "pets/tabby_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "tabby_nap": {
+      "frames": [
+        "pets/tabby_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "tabby_run": {
+      "frames": [
+        "pets/tabby_run_2.png",
+        "pets/tabby_run_3.png",
+        "pets/tabby_run_4.png",
+        "pets/tabby_run_3.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "zombie_man_idle": {
+      "frames": [
+        "costumes/zombie_man_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "zombie_man_walk": {
+      "frames": [
+        "costumes/zombie_man_walk_1.png",
+        "costumes/zombie_man_walk_2.png",
+        "costumes/zombie_man_walk_1.png",
+        "costumes/zombie_man_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "zombie_man_dig": {
+      "frames": [
+        "costumes/zombie_man_dig_1.png",
+        "costumes/zombie_man_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "zombie_man_plant": {
+      "frames": [
+        "costumes/zombie_man_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "zombie_man_pick": {
+      "frames": [
+        "costumes/zombie_man_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "zombie_man_celebrate": {
+      "frames": [
+        "costumes/zombie_man_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "zombie_man_jab": {
+      "frames": [
+        "costumes/zombie_man_walk_2.png",
+        "costumes/zombie_man_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "zombie_woman_idle": {
+      "frames": [
+        "costumes/zombie_woman_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "zombie_woman_walk": {
+      "frames": [
+        "costumes/zombie_woman_walk_1.png",
+        "costumes/zombie_woman_walk_2.png",
+        "costumes/zombie_woman_walk_1.png",
+        "costumes/zombie_woman_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "zombie_woman_dig": {
+      "frames": [
+        "costumes/zombie_woman_dig_1.png",
+        "costumes/zombie_woman_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "zombie_woman_plant": {
+      "frames": [
+        "costumes/zombie_woman_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "zombie_woman_pick": {
+      "frames": [
+        "costumes/zombie_woman_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "zombie_woman_celebrate": {
+      "frames": [
+        "costumes/zombie_woman_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "zombie_woman_jab": {
+      "frames": [
+        "costumes/zombie_woman_walk_2.png",
+        "costumes/zombie_woman_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "ghost_man_idle": {
+      "frames": [
+        "costumes/ghost_man_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "ghost_man_walk": {
+      "frames": [
+        "costumes/ghost_man_walk_1.png",
+        "costumes/ghost_man_walk_2.png",
+        "costumes/ghost_man_walk_1.png",
+        "costumes/ghost_man_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "ghost_man_dig": {
+      "frames": [
+        "costumes/ghost_man_dig_1.png",
+        "costumes/ghost_man_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "ghost_man_plant": {
+      "frames": [
+        "costumes/ghost_man_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "ghost_man_pick": {
+      "frames": [
+        "costumes/ghost_man_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "ghost_man_celebrate": {
+      "frames": [
+        "costumes/ghost_man_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "ghost_man_jab": {
+      "frames": [
+        "costumes/ghost_man_walk_2.png",
+        "costumes/ghost_man_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "ghost_woman_idle": {
+      "frames": [
+        "costumes/ghost_woman_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "ghost_woman_walk": {
+      "frames": [
+        "costumes/ghost_woman_walk_1.png",
+        "costumes/ghost_woman_walk_2.png",
+        "costumes/ghost_woman_walk_1.png",
+        "costumes/ghost_woman_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "ghost_woman_dig": {
+      "frames": [
+        "costumes/ghost_woman_dig_1.png",
+        "costumes/ghost_woman_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "ghost_woman_plant": {
+      "frames": [
+        "costumes/ghost_woman_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "ghost_woman_pick": {
+      "frames": [
+        "costumes/ghost_woman_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "ghost_woman_celebrate": {
+      "frames": [
+        "costumes/ghost_woman_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "ghost_woman_jab": {
+      "frames": [
+        "costumes/ghost_woman_walk_2.png",
+        "costumes/ghost_woman_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "demon_man_idle": {
+      "frames": [
+        "costumes/demon_man_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "demon_man_walk": {
+      "frames": [
+        "costumes/demon_man_walk_1.png",
+        "costumes/demon_man_walk_2.png",
+        "costumes/demon_man_walk_1.png",
+        "costumes/demon_man_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "demon_man_dig": {
+      "frames": [
+        "costumes/demon_man_dig_1.png",
+        "costumes/demon_man_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "demon_man_plant": {
+      "frames": [
+        "costumes/demon_man_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "demon_man_pick": {
+      "frames": [
+        "costumes/demon_man_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "demon_man_celebrate": {
+      "frames": [
+        "costumes/demon_man_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "demon_man_jab": {
+      "frames": [
+        "costumes/demon_man_walk_2.png",
+        "costumes/demon_man_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "demon_woman_idle": {
+      "frames": [
+        "costumes/demon_woman_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "demon_woman_walk": {
+      "frames": [
+        "costumes/demon_woman_walk_1.png",
+        "costumes/demon_woman_walk_2.png",
+        "costumes/demon_woman_walk_1.png",
+        "costumes/demon_woman_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "demon_woman_dig": {
+      "frames": [
+        "costumes/demon_woman_dig_1.png",
+        "costumes/demon_woman_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "demon_woman_plant": {
+      "frames": [
+        "costumes/demon_woman_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "demon_woman_pick": {
+      "frames": [
+        "costumes/demon_woman_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "demon_woman_celebrate": {
+      "frames": [
+        "costumes/demon_woman_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "demon_woman_jab": {
+      "frames": [
+        "costumes/demon_woman_walk_2.png",
+        "costumes/demon_woman_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "reaper_man_idle": {
+      "frames": [
+        "costumes/reaper_man_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "reaper_man_walk": {
+      "frames": [
+        "costumes/reaper_man_walk_1.png",
+        "costumes/reaper_man_walk_2.png",
+        "costumes/reaper_man_walk_1.png",
+        "costumes/reaper_man_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "reaper_man_dig": {
+      "frames": [
+        "costumes/reaper_man_dig_1.png",
+        "costumes/reaper_man_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "reaper_man_plant": {
+      "frames": [
+        "costumes/reaper_man_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "reaper_man_pick": {
+      "frames": [
+        "costumes/reaper_man_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "reaper_man_celebrate": {
+      "frames": [
+        "costumes/reaper_man_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "reaper_man_jab": {
+      "frames": [
+        "costumes/reaper_man_walk_2.png",
+        "costumes/reaper_man_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "reaper_woman_idle": {
+      "frames": [
+        "costumes/reaper_woman_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "reaper_woman_walk": {
+      "frames": [
+        "costumes/reaper_woman_walk_1.png",
+        "costumes/reaper_woman_walk_2.png",
+        "costumes/reaper_woman_walk_1.png",
+        "costumes/reaper_woman_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "reaper_woman_dig": {
+      "frames": [
+        "costumes/reaper_woman_dig_1.png",
+        "costumes/reaper_woman_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "reaper_woman_plant": {
+      "frames": [
+        "costumes/reaper_woman_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "reaper_woman_pick": {
+      "frames": [
+        "costumes/reaper_woman_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "reaper_woman_celebrate": {
+      "frames": [
+        "costumes/reaper_woman_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "reaper_woman_jab": {
+      "frames": [
+        "costumes/reaper_woman_walk_2.png",
+        "costumes/reaper_woman_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "gold_man_idle": {
+      "frames": [
+        "costumes/gold_man_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "gold_man_walk": {
+      "frames": [
+        "costumes/gold_man_walk_1.png",
+        "costumes/gold_man_walk_2.png",
+        "costumes/gold_man_walk_1.png",
+        "costumes/gold_man_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "gold_man_dig": {
+      "frames": [
+        "costumes/gold_man_dig_1.png",
+        "costumes/gold_man_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "gold_man_plant": {
+      "frames": [
+        "costumes/gold_man_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "gold_man_pick": {
+      "frames": [
+        "costumes/gold_man_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "gold_man_celebrate": {
+      "frames": [
+        "costumes/gold_man_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "gold_man_jab": {
+      "frames": [
+        "costumes/gold_man_walk_2.png",
+        "costumes/gold_man_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "gold_woman_idle": {
+      "frames": [
+        "costumes/gold_woman_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "gold_woman_walk": {
+      "frames": [
+        "costumes/gold_woman_walk_1.png",
+        "costumes/gold_woman_walk_2.png",
+        "costumes/gold_woman_walk_1.png",
+        "costumes/gold_woman_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "gold_woman_dig": {
+      "frames": [
+        "costumes/gold_woman_dig_1.png",
+        "costumes/gold_woman_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "gold_woman_plant": {
+      "frames": [
+        "costumes/gold_woman_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "gold_woman_pick": {
+      "frames": [
+        "costumes/gold_woman_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "gold_woman_celebrate": {
+      "frames": [
+        "costumes/gold_woman_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "gold_woman_jab": {
+      "frames": [
+        "costumes/gold_woman_walk_2.png",
+        "costumes/gold_woman_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "vampire_man_idle": {
+      "frames": [
+        "costumes/vampire_man_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "vampire_man_walk": {
+      "frames": [
+        "costumes/vampire_man_walk_1.png",
+        "costumes/vampire_man_walk_2.png",
+        "costumes/vampire_man_walk_1.png",
+        "costumes/vampire_man_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "vampire_man_dig": {
+      "frames": [
+        "costumes/vampire_man_dig_1.png",
+        "costumes/vampire_man_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "vampire_man_plant": {
+      "frames": [
+        "costumes/vampire_man_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "vampire_man_pick": {
+      "frames": [
+        "costumes/vampire_man_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "vampire_man_celebrate": {
+      "frames": [
+        "costumes/vampire_man_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "vampire_man_jab": {
+      "frames": [
+        "costumes/vampire_man_walk_2.png",
+        "costumes/vampire_man_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "vampire_woman_idle": {
+      "frames": [
+        "costumes/vampire_woman_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "vampire_woman_walk": {
+      "frames": [
+        "costumes/vampire_woman_walk_1.png",
+        "costumes/vampire_woman_walk_2.png",
+        "costumes/vampire_woman_walk_1.png",
+        "costumes/vampire_woman_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "vampire_woman_dig": {
+      "frames": [
+        "costumes/vampire_woman_dig_1.png",
+        "costumes/vampire_woman_dig_2.png"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "vampire_woman_plant": {
+      "frames": [
+        "costumes/vampire_woman_plant_1.png"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "vampire_woman_pick": {
+      "frames": [
+        "costumes/vampire_woman_plant_1.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "vampire_woman_celebrate": {
+      "frames": [
+        "costumes/vampire_woman_joy_2.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "vampire_woman_jab": {
+      "frames": [
+        "costumes/vampire_woman_walk_2.png",
+        "costumes/vampire_woman_jab_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "hound_sit": {
+      "frames": [
+        "pets/hound_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "hound_bark": {
+      "frames": [
+        "pets/hound_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "hound_bite": {
+      "frames": [
+        "pets/hound_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "hound_nap": {
+      "frames": [
+        "pets/hound_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "hound_run": {
+      "frames": [
+        "pets/hound_run_3.png",
+        "pets/hound_run_4.png",
+        "pets/hound_run_5.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "bulldog_sit": {
+      "frames": [
+        "pets/bulldog_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "bulldog_bark": {
+      "frames": [
+        "pets/bulldog_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "bulldog_bite": {
+      "frames": [
+        "pets/bulldog_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "bulldog_nap": {
+      "frames": [
+        "pets/bulldog_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "bulldog_run": {
+      "frames": [
+        "pets/bulldog_run_3.png",
+        "pets/bulldog_run_4.png",
+        "pets/bulldog_run_5.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "calico_sit": {
+      "frames": [
+        "pets/calico_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "calico_bark": {
+      "frames": [
+        "pets/calico_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "calico_bite": {
+      "frames": [
+        "pets/calico_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "calico_nap": {
+      "frames": [
+        "pets/calico_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "calico_run": {
+      "frames": [
+        "pets/calico_run_2.png",
+        "pets/calico_run_3.png",
+        "pets/calico_run_4.png",
+        "pets/calico_run_3.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "gray_cat_sit": {
+      "frames": [
+        "pets/gray_cat_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "gray_cat_bark": {
+      "frames": [
+        "pets/gray_cat_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "gray_cat_bite": {
+      "frames": [
+        "pets/gray_cat_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "gray_cat_nap": {
+      "frames": [
+        "pets/gray_cat_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "gray_cat_run": {
+      "frames": [
+        "pets/gray_cat_run_2.png",
+        "pets/gray_cat_run_3.png",
+        "pets/gray_cat_run_4.png",
+        "pets/gray_cat_run_3.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "black_cat_sit": {
+      "frames": [
+        "pets/black_cat_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "black_cat_bark": {
+      "frames": [
+        "pets/black_cat_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "black_cat_bite": {
+      "frames": [
+        "pets/black_cat_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "black_cat_nap": {
+      "frames": [
+        "pets/black_cat_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "black_cat_run": {
+      "frames": [
+        "pets/black_cat_run_2.png",
+        "pets/black_cat_run_4.png",
+        "pets/black_cat_run_5.png",
+        "pets/black_cat_run_4.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "siamese_sit": {
+      "frames": [
+        "pets/siamese_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "siamese_bark": {
+      "frames": [
+        "pets/siamese_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "siamese_bite": {
+      "frames": [
+        "pets/siamese_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "siamese_nap": {
+      "frames": [
+        "pets/siamese_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "siamese_run": {
+      "frames": [
+        "pets/siamese_run_2.png",
+        "pets/siamese_run_3.png",
+        "pets/siamese_run_4.png",
+        "pets/siamese_run_3.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "zombie_cat_sit": {
+      "frames": [
+        "pets/zombie_cat_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "zombie_cat_bark": {
+      "frames": [
+        "pets/zombie_cat_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "zombie_cat_bite": {
+      "frames": [
+        "pets/zombie_cat_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "zombie_cat_nap": {
+      "frames": [
+        "pets/zombie_cat_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "zombie_cat_run": {
+      "frames": [
+        "pets/zombie_cat_run_2.png",
+        "pets/zombie_cat_run_3.png",
+        "pets/zombie_cat_run_4.png",
+        "pets/zombie_cat_run_3.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "shepherd_sit": {
+      "frames": [
+        "pets/shepherd_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "shepherd_bark": {
+      "frames": [
+        "pets/shepherd_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "shepherd_bite": {
+      "frames": [
+        "pets/shepherd_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "shepherd_nap": {
+      "frames": [
+        "pets/shepherd_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "shepherd_run": {
+      "frames": [
+        "pets/shepherd_run_2.png",
+        "pets/shepherd_run_3.png",
+        "pets/shepherd_run_4.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "corgi_sit": {
+      "frames": [
+        "pets/corgi_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "corgi_bark": {
+      "frames": [
+        "pets/corgi_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "corgi_bite": {
+      "frames": [
+        "pets/corgi_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "corgi_nap": {
+      "frames": [
+        "pets/corgi_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "corgi_run": {
+      "frames": [
+        "pets/corgi_run_2.png",
+        "pets/corgi_run_3.png",
+        "pets/corgi_run_4.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "dalmatian_sit": {
+      "frames": [
+        "pets/dalmatian_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "dalmatian_bark": {
+      "frames": [
+        "pets/dalmatian_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "dalmatian_bite": {
+      "frames": [
+        "pets/dalmatian_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "dalmatian_nap": {
+      "frames": [
+        "pets/dalmatian_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "dalmatian_run": {
+      "frames": [
+        "pets/dalmatian_run_2.png",
+        "pets/dalmatian_run_3.png",
+        "pets/dalmatian_run_4.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "zombie_dog_sit": {
+      "frames": [
+        "pets/zombie_dog_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "zombie_dog_bark": {
+      "frames": [
+        "pets/zombie_dog_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "zombie_dog_bite": {
+      "frames": [
+        "pets/zombie_dog_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "zombie_dog_nap": {
+      "frames": [
+        "pets/zombie_dog_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "zombie_dog_run": {
+      "frames": [
+        "pets/zombie_dog_run_2.png",
+        "pets/zombie_dog_run_3.png",
+        "pets/zombie_dog_run_4.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "ghost_dog_sit": {
+      "frames": [
+        "pets/ghost_dog_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "ghost_dog_bark": {
+      "frames": [
+        "pets/ghost_dog_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "ghost_dog_bite": {
+      "frames": [
+        "pets/ghost_dog_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "ghost_dog_nap": {
+      "frames": [
+        "pets/ghost_dog_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "ghost_dog_run": {
+      "frames": [
+        "pets/ghost_dog_run_2.png",
+        "pets/ghost_dog_run_3.png",
+        "pets/ghost_dog_run_4.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "husky_sit": {
+      "frames": [
+        "pets/husky_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "husky_bark": {
+      "frames": [
+        "pets/husky_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "husky_bite": {
+      "frames": [
+        "pets/husky_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "husky_nap": {
+      "frames": [
+        "pets/husky_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "husky_run": {
+      "frames": [
+        "pets/husky_run_2.png",
+        "pets/husky_run_3.png",
+        "pets/husky_run_4.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "ghost_cat_sit": {
+      "frames": [
+        "pets/ghost_cat_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "ghost_cat_bark": {
+      "frames": [
+        "pets/ghost_cat_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "ghost_cat_bite": {
+      "frames": [
+        "pets/ghost_cat_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "ghost_cat_nap": {
+      "frames": [
+        "pets/ghost_cat_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "ghost_cat_run": {
+      "frames": [
+        "pets/ghost_cat_run_2.png",
+        "pets/ghost_cat_run_3.png",
+        "pets/ghost_cat_run_4.png",
+        "pets/ghost_cat_run_3.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "jay_sit": {
+      "frames": [
+        "pets/jay_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "jay_bark": {
+      "frames": [
+        "pets/jay_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "jay_bite": {
+      "frames": [
+        "pets/jay_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "jay_nap": {
+      "frames": [
+        "pets/jay_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "jay_run": {
+      "frames": [
+        "pets/jay_run_2.png",
+        "pets/jay_run_3.png",
+        "pets/jay_run_4.png",
+        "pets/jay_run_3.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "drizzle_emerge": {
+      "frames": [
+        "zombies/drizzle_emerge_1.png",
+        "zombies/drizzle_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "drizzle_idle": {
+      "frames": [
+        "zombies/drizzle_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "drizzle_walk": {
+      "frames": [
+        "zombies/drizzle_walk_1.png",
+        "zombies/drizzle_walk_2.png",
+        "zombies/drizzle_walk_3.png",
+        "zombies/drizzle_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "drizzle_attack": {
+      "frames": [
+        "zombies/drizzle_attack_1.png",
+        "zombies/drizzle_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "pip_emerge": {
+      "frames": [
+        "zombies/pip_emerge_1.png",
+        "zombies/pip_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "pip_idle": {
+      "frames": [
+        "zombies/pip_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "pip_walk": {
+      "frames": [
+        "zombies/pip_walk_1.png",
+        "zombies/pip_walk_2.png",
+        "zombies/pip_walk_3.png",
+        "zombies/pip_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "pip_attack": {
+      "frames": [
+        "zombies/pip_attack_1.png",
+        "zombies/pip_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "mort_emerge": {
+      "frames": [
+        "zombies/mort_emerge_1.png",
+        "zombies/mort_emerge_2.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "mort_idle": {
+      "frames": [
+        "zombies/mort_idle.png"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "mort_walk": {
+      "frames": [
+        "zombies/mort_walk_1.png",
+        "zombies/mort_walk_2.png",
+        "zombies/mort_walk_3.png",
+        "zombies/mort_walk_4.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "mort_attack": {
+      "frames": [
+        "zombies/mort_attack_1.png",
+        "zombies/mort_attack_2.png"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "golden_dog_sit": {
+      "frames": [
+        "pets/golden_dog_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "golden_dog_bark": {
+      "frames": [
+        "pets/golden_dog_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "golden_dog_bite": {
+      "frames": [
+        "pets/golden_dog_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "golden_dog_nap": {
+      "frames": [
+        "pets/golden_dog_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "golden_dog_run": {
+      "frames": [
+        "pets/golden_dog_run_3.png",
+        "pets/golden_dog_run_4.png",
+        "pets/golden_dog_run_5.png"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "golden_cat_sit": {
+      "frames": [
+        "pets/golden_cat_sit.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "golden_cat_bark": {
+      "frames": [
+        "pets/golden_cat_bark.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "golden_cat_bite": {
+      "frames": [
+        "pets/golden_cat_bite.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "golden_cat_nap": {
+      "frames": [
+        "pets/golden_cat_nap.png"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "golden_cat_run": {
+      "frames": [
+        "pets/golden_cat_run_2.png",
+        "pets/golden_cat_run_3.png",
+        "pets/golden_cat_run_4.png",
+        "pets/golden_cat_run_3.png"
+      ],
+      "fps": 10,
+      "loop": true
+    }
+  },
+  "crop_stages": {
+    "strawberry": [
+      "crops/strawberry_seed_packet.png",
+      "crops/strawberry_sprout.png",
+      "crops/strawberry_mid.png",
+      "crops/strawberry_mature.png",
+      "crops/strawberry_harvested.png"
+    ],
+    "melon": [
+      "crops/melon_seed_packet.png",
+      "crops/melon_sprout.png",
+      "crops/melon_mid.png",
+      "crops/melon_mature.png",
+      "crops/melon_harvested.png"
+    ],
+    "grapes": [
+      "crops/grapes_seed_packet.png",
+      "crops/grapes_sprout.png",
+      "crops/grapes_mid.png",
+      "crops/grapes_mature.png",
+      "crops/grapes_harvested.png"
+    ],
+    "frost_cabbage": [
+      "crops/frost_cabbage_seed_packet.png",
+      "crops/frost_cabbage_sprout.png",
+      "crops/frost_cabbage_mid.png",
+      "crops/frost_cabbage_mature.png",
+      "crops/frost_cabbage_harvested.png"
+    ],
+    "carrot": [
+      "crops/carrot_seed_packet.png",
+      "crops/carrot_sprout.png",
+      "crops/carrot_mid.png",
+      "crops/carrot_mature.png",
+      "crops/carrot_harvested.png"
+    ],
+    "pumpkin": [
+      "crops/pumpkin_seed_packet.png",
+      "crops/pumpkin_sprout.png",
+      "crops/pumpkin_mid.png",
+      "crops/pumpkin_mature.png",
+      "crops/pumpkin_harvested.png"
+    ],
+    "corn": [
+      "crops/corn_seed_packet.png",
+      "crops/corn_sprout.png",
+      "crops/corn_mid.png",
+      "crops/corn_mature.png",
+      "crops/corn_harvested.png"
+    ],
+    "tomato": [
+      "crops/tomato_seed_packet.png",
+      "crops/tomato_sprout.png",
+      "crops/tomato_mid.png",
+      "crops/tomato_mature.png",
+      "crops/tomato_harvested.png"
+    ],
+    "potato": [
+      "crops/potato_seed_packet.png",
+      "crops/potato_sprout.png",
+      "crops/potato_mid.png",
+      "crops/potato_mature.png",
+      "crops/potato_harvested.png"
+    ],
+    "sunflower": [
+      "crops/sunflower_seed_packet.png",
+      "crops/sunflower_sprout.png",
+      "crops/sunflower_mid.png",
+      "crops/sunflower_mature.png",
+      "crops/sunflower_harvested.png"
+    ],
+    "chili": [
+      "crops/chili_seed_packet.png",
+      "crops/chili_sprout.png",
+      "crops/chili_mid.png",
+      "crops/chili_mature.png",
+      "crops/chili_harvested.png"
+    ],
+    "eggplant": [
+      "crops/eggplant_seed_packet.png",
+      "crops/eggplant_sprout.png",
+      "crops/eggplant_mid.png",
+      "crops/eggplant_mature.png",
+      "crops/eggplant_harvested.png"
+    ],
+    "garlic": [
+      "crops/garlic_seed_packet.png",
+      "crops/garlic_sprout.png",
+      "crops/garlic_mid.png",
+      "crops/garlic_mature.png",
+      "crops/garlic_harvested.png"
+    ],
+    "brain_berry": [
+      "crops/brain_berry_seed_packet.png",
+      "crops/brain_berry_sprout.png",
+      "crops/brain_berry_mid.png",
+      "crops/brain_berry_mature.png",
+      "crops/brain_berry_harvested.png"
+    ],
+    "beet": [
+      "crops/beet_seed_packet.png",
+      "crops/beet_sprout.png",
+      "crops/beet_mid.png",
+      "crops/beet_mature.png",
+      "crops/beet_harvested.png"
+    ],
+    "ghost_pepper": [
+      "crops/ghost_pepper_seed_packet.png",
+      "crops/ghost_pepper_sprout.png",
+      "crops/ghost_pepper_mid.png",
+      "crops/ghost_pepper_mature.png",
+      "crops/ghost_pepper_harvested.png"
+    ],
+    "artichoke": [
+      "crops/artichoke_seed_packet.png",
+      "crops/artichoke_sprout.png",
+      "crops/artichoke_mid.png",
+      "crops/artichoke_mature.png",
+      "crops/artichoke_harvested.png"
+    ],
+    "pineapple": [
+      "crops/pineapple_seed_packet.png",
+      "crops/pineapple_sprout.png",
+      "crops/pineapple_mid.png",
+      "crops/pineapple_mature.png",
+      "crops/pineapple_harvested.png"
+    ],
+    "dragon_fruit": [
+      "crops/dragon_fruit_seed_packet.png",
+      "crops/dragon_fruit_sprout.png",
+      "crops/dragon_fruit_mid.png",
+      "crops/dragon_fruit_mature.png",
+      "crops/dragon_fruit_harvested.png"
+    ]
+  },
+  "sprites": {
+    "buildings/barn.png": {
+      "width": 293,
+      "height": 258,
+      "category": "buildings"
+    },
+    "buildings/farmhouse.png": {
+      "width": 320,
+      "height": 284,
+      "category": "buildings"
+    },
+    "buildings/scarecrow.png": {
+      "width": 196,
+      "height": 271,
+      "category": "buildings"
+    },
+    "buildings/silo.png": {
+      "width": 203,
+      "height": 261,
+      "category": "buildings"
+    },
+    "buildings/order_board.png": {
+      "width": 360,
+      "height": 360,
+      "category": "buildings"
+    },
+    "buildings/well.png": {
+      "width": 191,
+      "height": 257,
+      "category": "buildings"
+    },
+    "crops/carrot_harvested.png": {
+      "width": 222,
+      "height": 238,
+      "category": "crops"
+    },
+    "crops/carrot_mature.png": {
+      "width": 250,
+      "height": 222,
+      "category": "crops"
+    },
+    "crops/carrot_mid.png": {
+      "width": 249,
+      "height": 199,
+      "category": "crops"
+    },
+    "crops/carrot_seed_packet.png": {
+      "width": 154,
+      "height": 181,
+      "category": "crops"
+    },
+    "crops/carrot_sprout.png": {
+      "width": 214,
+      "height": 162,
+      "category": "crops"
+    },
+    "crops/corn_harvested.png": {
+      "width": 185,
+      "height": 189,
+      "category": "crops"
+    },
+    "crops/corn_mature.png": {
+      "width": 188,
+      "height": 219,
+      "category": "crops"
+    },
+    "crops/corn_mid.png": {
+      "width": 201,
+      "height": 187,
+      "category": "crops"
+    },
+    "crops/corn_seed_packet.png": {
+      "width": 142,
+      "height": 181,
+      "category": "crops"
+    },
+    "crops/corn_sprout.png": {
+      "width": 202,
+      "height": 170,
+      "category": "crops"
+    },
+    "crops/potato_harvested.png": {
+      "width": 181,
+      "height": 183,
+      "category": "crops"
+    },
+    "crops/potato_mature.png": {
+      "width": 267,
+      "height": 185,
+      "category": "crops"
+    },
+    "crops/potato_mid.png": {
+      "width": 248,
+      "height": 137,
+      "category": "crops"
+    },
+    "crops/potato_seed_packet.png": {
+      "width": 154,
+      "height": 170,
+      "category": "crops"
+    },
+    "crops/potato_sprout.png": {
+      "width": 204,
+      "height": 137,
+      "category": "crops"
+    },
+    "crops/pumpkin_harvested.png": {
+      "width": 185,
+      "height": 186,
+      "category": "crops"
+    },
+    "crops/pumpkin_mature.png": {
+      "width": 271,
+      "height": 208,
+      "category": "crops"
+    },
+    "crops/pumpkin_mid.png": {
+      "width": 251,
+      "height": 174,
+      "category": "crops"
+    },
+    "crops/pumpkin_seed_packet.png": {
+      "width": 141,
+      "height": 181,
+      "category": "crops"
+    },
+    "crops/pumpkin_sprout.png": {
+      "width": 228,
+      "height": 161,
+      "category": "crops"
+    },
+    "crops/sunflower_harvested.png": {
+      "width": 178,
+      "height": 195,
+      "category": "crops"
+    },
+    "crops/sunflower_mature.png": {
+      "width": 132,
+      "height": 272,
+      "category": "crops"
+    },
+    "crops/sunflower_mid.png": {
+      "width": 148,
+      "height": 192,
+      "category": "crops"
+    },
+    "crops/sunflower_seed_packet.png": {
+      "width": 153,
+      "height": 181,
+      "category": "crops"
+    },
+    "crops/sunflower_sprout.png": {
+      "width": 155,
+      "height": 149,
+      "category": "crops"
+    },
+    "crops/tomato_harvested.png": {
+      "width": 190,
+      "height": 182,
+      "category": "crops"
+    },
+    "crops/tomato_mature.png": {
+      "width": 237,
+      "height": 200,
+      "category": "crops"
+    },
+    "crops/tomato_mid.png": {
+      "width": 198,
+      "height": 182,
+      "category": "crops"
+    },
+    "crops/tomato_seed_packet.png": {
+      "width": 151,
+      "height": 180,
+      "category": "crops"
+    },
+    "crops/tomato_sprout.png": {
+      "width": 197,
+      "height": 150,
+      "category": "crops"
+    },
+    "decorations/bush.png": {
+      "width": 169,
+      "height": 137,
+      "category": "decorations"
+    },
+    "decorations/dead_spooky_tree.png": {
+      "width": 212,
+      "height": 219,
+      "category": "decorations"
+    },
+    "decorations/fence_corner.png": {
+      "width": 227,
+      "height": 159,
+      "category": "decorations"
+    },
+    "decorations/fence_gate.png": {
+      "width": 211,
+      "height": 113,
+      "category": "decorations"
+    },
+    "decorations/fence_straight.png": {
+      "width": 193,
+      "height": 152,
+      "category": "decorations"
+    },
+    "decorations/flower_patches.png": {
+      "width": 196,
+      "height": 152,
+      "category": "decorations"
+    },
+    "decorations/hay_bale.png": {
+      "width": 188,
+      "height": 147,
+      "category": "decorations"
+    },
+    "decorations/oak_tree.png": {
+      "width": 196,
+      "height": 215,
+      "category": "decorations"
+    },
+    "decorations/rock.png": {
+      "width": 189,
+      "height": 137,
+      "category": "decorations"
+    },
+    "decorations/wooden_sign.png": {
+      "width": 130,
+      "height": 173,
+      "category": "decorations"
+    },
+    "effects/coin_pop.png": {
+      "width": 164,
+      "height": 139,
+      "category": "effects"
+    },
+    "effects/confetti.png": {
+      "width": 169,
+      "height": 142,
+      "category": "effects"
+    },
+    "effects/dirt_particles.png": {
+      "width": 162,
+      "height": 127,
+      "category": "effects"
+    },
+    "effects/harvest_sparkle.png": {
+      "width": 165,
+      "height": 141,
+      "category": "effects"
+    },
+    "effects/hit_stars.png": {
+      "width": 171,
+      "height": 149,
+      "category": "effects"
+    },
+    "effects/level_up_burst.png": {
+      "width": 205,
+      "height": 132,
+      "category": "effects"
+    },
+    "effects/moon_stars.png": {
+      "width": 180,
+      "height": 142,
+      "category": "effects"
+    },
+    "effects/rise_poof.png": {
+      "width": 182,
+      "height": 148,
+      "category": "effects"
+    },
+    "farmer/shopkeeper_portrait.png": {
+      "width": 282,
+      "height": 248,
+      "category": "farmer"
+    },
+    "menus/arrows.png": {
+      "width": 142,
+      "height": 67,
+      "category": "menus"
+    },
+    "menus/badge_xp_star.png": {
+      "width": 218,
+      "height": 190,
+      "category": "menus"
+    },
+    "menus/bar_energy.png": {
+      "width": 455,
+      "height": 98,
+      "category": "menus"
+    },
+    "menus/bar_progress.png": {
+      "width": 458,
+      "height": 78,
+      "category": "menus"
+    },
+    "menus/button_buy.png": {
+      "width": 259,
+      "height": 89,
+      "category": "menus"
+    },
+    "menus/button_claim.png": {
+      "width": 259,
+      "height": 90,
+      "category": "menus"
+    },
+    "menus/button_locked.png": {
+      "width": 303,
+      "height": 104,
+      "category": "menus"
+    },
+    "menus/button_play_normal.png": {
+      "width": 315,
+      "height": 119,
+      "category": "menus"
+    },
+    "menus/button_play_pressed.png": {
+      "width": 303,
+      "height": 102,
+      "category": "menus"
+    },
+    "menus/button_upgrade.png": {
+      "width": 266,
+      "height": 103,
+      "category": "menus"
+    },
+    "menus/close_check.png": {
+      "width": 163,
+      "height": 74,
+      "category": "menus"
+    },
+    "menus/counter_brain.png": {
+      "width": 409,
+      "height": 117,
+      "category": "menus"
+    },
+    "menus/counter_brain_token.png": {
+      "width": 181,
+      "height": 155,
+      "category": "menus"
+    },
+    "menus/counter_coin.png": {
+      "width": 409,
+      "height": 126,
+      "category": "menus"
+    },
+    "menus/counter_gold_coin.png": {
+      "width": 162,
+      "height": 161,
+      "category": "menus"
+    },
+    "menus/effect_levelup_starburst.png": {
+      "width": 274,
+      "height": 189,
+      "category": "menus"
+    },
+    "menus/effect_success_burst.png": {
+      "width": 221,
+      "height": 195,
+      "category": "menus"
+    },
+    "menus/gift_daily_reward.png": {
+      "width": 362,
+      "height": 176,
+      "category": "menus"
+    },
+    "menus/heart_hp.png": {
+      "width": 182,
+      "height": 160,
+      "category": "menus"
+    },
+    "menus/icon_home.png": {
+      "width": 90,
+      "height": 93,
+      "category": "menus"
+    },
+    "menus/icon_music.png": {
+      "width": 90,
+      "height": 92,
+      "category": "menus"
+    },
+    "menus/icon_pause.png": {
+      "width": 89,
+      "height": 93,
+      "category": "menus"
+    },
+    "menus/icon_settings.png": {
+      "width": 89,
+      "height": 93,
+      "category": "menus"
+    },
+    "menus/icon_sound.png": {
+      "width": 91,
+      "height": 92,
+      "category": "menus"
+    },
+    "menus/lock_icons.png": {
+      "width": 246,
+      "height": 152,
+      "category": "menus"
+    },
+    "menus/panel_goals.png": {
+      "width": 754,
+      "height": 283,
+      "category": "menus"
+    },
+    "menus/panel_levelup.png": {
+      "width": 371,
+      "height": 233,
+      "category": "menus"
+    },
+    "menus/panel_shop.png": {
+      "width": 760,
+      "height": 485,
+      "category": "menus"
+    },
+    "menus/thought_bubble.png": {
+      "width": 232,
+      "height": 195,
+      "category": "menus"
+    },
+    "menus/timer_clock.png": {
+      "width": 179,
+      "height": 220,
+      "category": "menus"
+    },
+    "terrain/dirt_path.png": {
+      "width": 273,
+      "height": 152,
+      "category": "terrain"
+    },
+    "terrain/dirt_plot_empty.png": {
+      "width": 283,
+      "height": 147,
+      "category": "terrain"
+    },
+    "terrain/dirt_plot_harvest_ready.png": {
+      "width": 283,
+      "height": 181,
+      "category": "terrain"
+    },
+    "terrain/dirt_plot_sprouting.png": {
+      "width": 283,
+      "height": 147,
+      "category": "terrain"
+    },
+    "terrain/grass_tile.png": {
+      "width": 271,
+      "height": 152,
+      "category": "terrain"
+    },
+    "terrain/grave_plot_fresh.png": {
+      "width": 460,
+      "height": 367,
+      "category": "terrain"
+    },
+    "terrain/grave_plot_spooky.png": {
+      "width": 247,
+      "height": 188,
+      "category": "terrain"
+    },
+    "terrain/pond_tile.png": {
+      "width": 274,
+      "height": 144,
+      "category": "terrain"
+    },
+    "ui/arrow.png": {
+      "width": 84,
+      "height": 75,
+      "category": "ui"
+    },
+    "ui/brain_icon.png": {
+      "width": 123,
+      "height": 106,
+      "category": "ui"
+    },
+    "ui/button_disabled.png": {
+      "width": 136,
+      "height": 59,
+      "category": "ui"
+    },
+    "ui/button_hover.png": {
+      "width": 148,
+      "height": 66,
+      "category": "ui"
+    },
+    "ui/button_idle.png": {
+      "width": 135,
+      "height": 59,
+      "category": "ui"
+    },
+    "ui/check.png": {
+      "width": 88,
+      "height": 76,
+      "category": "ui"
+    },
+    "ui/clock.png": {
+      "width": 109,
+      "height": 130,
+      "category": "ui"
+    },
+    "ui/close.png": {
+      "width": 75,
+      "height": 76,
+      "category": "ui"
+    },
+    "ui/gift_box.png": {
+      "width": 119,
+      "height": 124,
+      "category": "ui"
+    },
+    "ui/gold_coin.png": {
+      "width": 114,
+      "height": 115,
+      "category": "ui"
+    },
+    "ui/heart.png": {
+      "width": 114,
+      "height": 103,
+      "category": "ui"
+    },
+    "ui/lock.png": {
+      "width": 92,
+      "height": 121,
+      "category": "ui"
+    },
+    "ui/parchment_panel.png": {
+      "width": 187,
+      "height": 131,
+      "category": "ui"
+    },
+    "ui/thought_bubble.png": {
+      "width": 132,
+      "height": 119,
+      "category": "ui"
+    },
+    "ui/xp_star.png": {
+      "width": 126,
+      "height": 120,
+      "category": "ui"
+    },
+    "zombies/brutus_attack_1.png": {
+      "width": 351,
+      "height": 385,
+      "category": "zombies"
+    },
+    "zombies/brutus_attack_2.png": {
+      "width": 381,
+      "height": 305,
+      "category": "zombies"
+    },
+    "zombies/brutus_emerge_1.png": {
+      "width": 378,
+      "height": 170,
+      "category": "zombies"
+    },
+    "zombies/brutus_emerge_2.png": {
+      "width": 390,
+      "height": 419,
+      "category": "zombies"
+    },
+    "zombies/brutus_grave.png": {
+      "width": 221,
+      "height": 122,
+      "category": "zombies"
+    },
+    "zombies/brutus_idle.png": {
+      "width": 357,
+      "height": 320,
+      "category": "zombies"
+    },
+    "zombies/brutus_walk_1.png": {
+      "width": 312,
+      "height": 359,
+      "category": "zombies"
+    },
+    "zombies/brutus_walk_2.png": {
+      "width": 319,
+      "height": 358,
+      "category": "zombies"
+    },
+    "zombies/brutus_walk_3.png": {
+      "width": 321,
+      "height": 358,
+      "category": "zombies"
+    },
+    "zombies/brutus_walk_4.png": {
+      "width": 318,
+      "height": 356,
+      "category": "zombies"
+    },
+    "zombies/portrait_brutus.png": {
+      "width": 170,
+      "height": 179,
+      "category": "zombies"
+    },
+    "zombies/portrait_shambo.png": {
+      "width": 171,
+      "height": 183,
+      "category": "zombies"
+    },
+    "zombies/shambo_attack_1.png": {
+      "width": 278,
+      "height": 307,
+      "category": "zombies"
+    },
+    "zombies/shambo_attack_2.png": {
+      "width": 351,
+      "height": 290,
+      "category": "zombies"
+    },
+    "zombies/shambo_emerge_1.png": {
+      "width": 273,
+      "height": 135,
+      "category": "zombies"
+    },
+    "zombies/shambo_emerge_2.png": {
+      "width": 269,
+      "height": 313,
+      "category": "zombies"
+    },
+    "zombies/shambo_grave.png": {
+      "width": 204,
+      "height": 131,
+      "category": "zombies"
+    },
+    "zombies/shambo_idle.png": {
+      "width": 198,
+      "height": 320,
+      "category": "zombies"
+    },
+    "zombies/shambo_walk_1.png": {
+      "width": 204,
+      "height": 309,
+      "category": "zombies"
+    },
+    "zombies/shambo_walk_2.png": {
+      "width": 202,
+      "height": 316,
+      "category": "zombies"
+    },
+    "zombies/shambo_walk_3.png": {
+      "width": 199,
+      "height": 313,
+      "category": "zombies"
+    },
+    "zombies/shambo_walk_4.png": {
+      "width": 204,
+      "height": 315,
+      "category": "zombies"
+    },
+    "farmer/man_idle.png": {
+      "width": 225,
+      "height": 321,
+      "category": "farmer"
+    },
+    "farmer/man_jab_1.png": {
+      "width": 308,
+      "height": 308,
+      "category": "farmer"
+    },
+    "farmer/man_jab_2.png": {
+      "width": 349,
+      "height": 297,
+      "category": "farmer"
+    },
+    "farmer/man_walk_1.png": {
+      "width": 282,
+      "height": 317,
+      "category": "farmer"
+    },
+    "farmer/man_walk_2.png": {
+      "width": 279,
+      "height": 325,
+      "category": "farmer"
+    },
+    "farmer/man_walk_3.png": {
+      "width": 282,
+      "height": 317,
+      "category": "farmer"
+    },
+    "farmer/man_walk_4.png": {
+      "width": 281,
+      "height": 323,
+      "category": "farmer"
+    },
+    "farmer/woman_idle.png": {
+      "width": 234,
+      "height": 322,
+      "category": "farmer"
+    },
+    "farmer/woman_jab_1.png": {
+      "width": 320,
+      "height": 308,
+      "category": "farmer"
+    },
+    "farmer/woman_jab_2.png": {
+      "width": 349,
+      "height": 298,
+      "category": "farmer"
+    },
+    "farmer/woman_walk_1.png": {
+      "width": 283,
+      "height": 318,
+      "category": "farmer"
+    },
+    "farmer/woman_walk_2.png": {
+      "width": 279,
+      "height": 327,
+      "category": "farmer"
+    },
+    "farmer/woman_walk_3.png": {
+      "width": 282,
+      "height": 318,
+      "category": "farmer"
+    },
+    "farmer/woman_walk_4.png": {
+      "width": 281,
+      "height": 325,
+      "category": "farmer"
+    },
+    "zombies/farmhand_idle.png": {
+      "width": 147,
+      "height": 200,
+      "category": "zombies"
+    },
+    "zombies/farmhand_attack_1.png": {
+      "width": 179,
+      "height": 193,
+      "category": "zombies"
+    },
+    "zombies/farmhand_attack_2.png": {
+      "width": 216,
+      "height": 188,
+      "category": "zombies"
+    },
+    "zombies/farmhand_walk_1.png": {
+      "width": 183,
+      "height": 198,
+      "category": "zombies"
+    },
+    "zombies/farmhand_walk_2.png": {
+      "width": 186,
+      "height": 198,
+      "category": "zombies"
+    },
+    "zombies/farmhand_walk_3.png": {
+      "width": 184,
+      "height": 199,
+      "category": "zombies"
+    },
+    "zombies/farmhand_walk_4.png": {
+      "width": 184,
+      "height": 198,
+      "category": "zombies"
+    },
+    "zombies/farmhand_grave.png": {
+      "width": 209,
+      "height": 151,
+      "category": "zombies"
+    },
+    "zombies/farmhand_emerge_1.png": {
+      "width": 211,
+      "height": 124,
+      "category": "zombies"
+    },
+    "zombies/farmhand_emerge_2.png": {
+      "width": 220,
+      "height": 178,
+      "category": "zombies"
+    },
+    "zombies/portrait_farmhand.png": {
+      "width": 171,
+      "height": 183,
+      "category": "zombies"
+    },
+    "hats/flowers.png": {
+      "width": 417,
+      "height": 272,
+      "category": "hats"
+    },
+    "hats/hearts_front.png": {
+      "width": 352,
+      "height": 352,
+      "category": "hats"
+    },
+    "hats/farm_cap.png": {
+      "width": 224,
+      "height": 120,
+      "category": "hats"
+    },
+    "hats/chef.png": {
+      "width": 408,
+      "height": 319,
+      "category": "hats"
+    },
+    "hats/cowboy_front.png": {
+      "width": 470,
+      "height": 296,
+      "category": "hats"
+    },
+    "hats/witch_front.png": {
+      "width": 464,
+      "height": 323,
+      "category": "hats"
+    },
+    "hats/bunny_front.png": {
+      "width": 361,
+      "height": 383,
+      "category": "hats"
+    },
+    "hats/cozy.png": {
+      "width": 313,
+      "height": 322,
+      "category": "hats"
+    },
+    "hats/chef_front.png": {
+      "width": 408,
+      "height": 319,
+      "category": "hats"
+    },
+    "hats/flowers_front.png": {
+      "width": 417,
+      "height": 272,
+      "category": "hats"
+    },
+    "hats/cowboy.png": {
+      "width": 470,
+      "height": 296,
+      "category": "hats"
+    },
+    "hats/bunny.png": {
+      "width": 361,
+      "height": 383,
+      "category": "hats"
+    },
+    "hats/none.png": {
+      "width": 125,
+      "height": 130,
+      "category": "hats"
+    },
+    "hats/sunny_front.png": {
+      "width": 462,
+      "height": 274,
+      "category": "hats"
+    },
+    "hats/hearts.png": {
+      "width": 352,
+      "height": 352,
+      "category": "hats"
+    },
+    "hats/sunny.png": {
+      "width": 462,
+      "height": 274,
+      "category": "hats"
+    },
+    "hats/witch.png": {
+      "width": 464,
+      "height": 323,
+      "category": "hats"
+    },
+    "hats/long_johns.png": {
+      "width": 178,
+      "height": 315,
+      "category": "hats"
+    },
+    "hats/cozy_front.png": {
+      "width": 313,
+      "height": 322,
+      "category": "hats"
+    },
+    "decorations/campfire.png": {
+      "width": 299,
+      "height": 348,
+      "category": "decorations"
+    },
+    "decorations/lamp_post.png": {
+      "width": 271,
+      "height": 524,
+      "category": "decorations"
+    },
+    "decorations/fountain.png": {
+      "width": 436,
+      "height": 462,
+      "category": "decorations"
+    },
+    "decorations/fence_corner_side.png": {
+      "width": 456,
+      "height": 374,
+      "category": "decorations"
+    },
+    "decorations/fence_corner_back.png": {
+      "width": 448,
+      "height": 280,
+      "category": "decorations"
+    },
+    "decorations/topiary.png": {
+      "width": 247,
+      "height": 410,
+      "category": "decorations"
+    },
+    "decorations/lit_tree.png": {
+      "width": 327,
+      "height": 538,
+      "category": "decorations"
+    },
+    "decorations/heart_balloons.png": {
+      "width": 279,
+      "height": 423,
+      "category": "decorations"
+    },
+    "decorations/fence_gate_side.png": {
+      "width": 391,
+      "height": 375,
+      "category": "decorations"
+    },
+    "decorations/golden_shambo.png": {
+      "width": 225,
+      "height": 544,
+      "category": "decorations"
+    },
+    "decorations/painted_eggs.png": {
+      "width": 309,
+      "height": 211,
+      "category": "decorations"
+    },
+    "decorations/jack_o_lantern.png": {
+      "width": 256,
+      "height": 267,
+      "category": "decorations"
+    },
+    "buildings/barn_grand.png": {
+      "width": 586,
+      "height": 590,
+      "category": "buildings"
+    },
+    "buildings/barn_monster.png": {
+      "width": 586,
+      "height": 531,
+      "category": "buildings"
+    },
+    "buildings/barn_big.png": {
+      "width": 586,
+      "height": 590,
+      "category": "buildings"
+    },
+    "farmer/man_dig_1.png": {
+      "width": 335,
+      "height": 369,
+      "category": "farmer"
+    },
+    "farmer/man_dig_2.png": {
+      "width": 364,
+      "height": 360,
+      "category": "farmer"
+    },
+    "farmer/man_plant_1.png": {
+      "width": 300,
+      "height": 320,
+      "category": "farmer"
+    },
+    "farmer/man_plant_2.png": {
+      "width": 335,
+      "height": 330,
+      "category": "farmer"
+    },
+    "farmer/man_joy_1.png": {
+      "width": 325,
+      "height": 396,
+      "category": "farmer"
+    },
+    "farmer/man_joy_2.png": {
+      "width": 310,
+      "height": 384,
+      "category": "farmer"
+    },
+    "farmer/woman_dig_1.png": {
+      "width": 315,
+      "height": 379,
+      "category": "farmer"
+    },
+    "farmer/woman_dig_2.png": {
+      "width": 364,
+      "height": 379,
+      "category": "farmer"
+    },
+    "farmer/woman_plant_1.png": {
+      "width": 325,
+      "height": 330,
+      "category": "farmer"
+    },
+    "farmer/woman_plant_2.png": {
+      "width": 325,
+      "height": 327,
+      "category": "farmer"
+    },
+    "farmer/woman_joy_1.png": {
+      "width": 325,
+      "height": 404,
+      "category": "farmer"
+    },
+    "farmer/woman_joy_2.png": {
+      "width": 305,
+      "height": 411,
+      "category": "farmer"
+    },
+    "zombies/farmhand_seed.png": {
+      "width": 326,
+      "height": 400,
+      "category": "zombies"
+    },
+    "zombies/sprig_idle.png": {
+      "width": 186,
+      "height": 320,
+      "category": "zombies"
+    },
+    "zombies/sprig_walk_1.png": {
+      "width": 210,
+      "height": 318,
+      "category": "zombies"
+    },
+    "zombies/sprig_walk_2.png": {
+      "width": 194,
+      "height": 322,
+      "category": "zombies"
+    },
+    "zombies/sprig_walk_3.png": {
+      "width": 205,
+      "height": 319,
+      "category": "zombies"
+    },
+    "zombies/sprig_walk_4.png": {
+      "width": 196,
+      "height": 320,
+      "category": "zombies"
+    },
+    "zombies/sprig_attack_1.png": {
+      "width": 259,
+      "height": 318,
+      "category": "zombies"
+    },
+    "zombies/sprig_attack_2.png": {
+      "width": 290,
+      "height": 303,
+      "category": "zombies"
+    },
+    "zombies/sprig_emerge_1.png": {
+      "width": 232,
+      "height": 160,
+      "category": "zombies"
+    },
+    "zombies/sprig_emerge_2.png": {
+      "width": 252,
+      "height": 275,
+      "category": "zombies"
+    },
+    "zombies/sprig_grave.png": {
+      "width": 172,
+      "height": 69,
+      "category": "zombies"
+    },
+    "zombies/portrait_sprig.png": {
+      "width": 178,
+      "height": 190,
+      "category": "zombies"
+    },
+    "crops/brain_berry_seed_packet.png": {
+      "width": 161,
+      "height": 190,
+      "category": "crops"
+    },
+    "crops/brain_berry_sprout.png": {
+      "width": 207,
+      "height": 193,
+      "category": "crops"
+    },
+    "crops/brain_berry_mid.png": {
+      "width": 215,
+      "height": 296,
+      "category": "crops"
+    },
+    "crops/brain_berry_mature.png": {
+      "width": 220,
+      "height": 296,
+      "category": "crops"
+    },
+    "crops/brain_berry_harvested.png": {
+      "width": 210,
+      "height": 216,
+      "category": "crops"
+    },
+    "terrain/dirt_plot_dry.png": {
+      "width": 283,
+      "height": 147,
+      "category": "terrain"
+    },
+    "terrain/dirt_plot_wet.png": {
+      "width": 283,
+      "height": 147,
+      "category": "terrain"
+    },
+    "terrain/dirt_plot_grains.png": {
+      "width": 283,
+      "height": 147,
+      "category": "terrain"
+    },
+    "farmer/guard_idle.png": {
+      "width": 238,
+      "height": 338,
+      "category": "farmer"
+    },
+    "farmer/guard_walk_1.png": {
+      "width": 297,
+      "height": 327,
+      "category": "farmer"
+    },
+    "farmer/guard_walk_2.png": {
+      "width": 298,
+      "height": 332,
+      "category": "farmer"
+    },
+    "farmer/guard_walk_3.png": {
+      "width": 299,
+      "height": 325,
+      "category": "farmer"
+    },
+    "farmer/guard_walk_4.png": {
+      "width": 299,
+      "height": 331,
+      "category": "farmer"
+    },
+    "farmer/guard_jab_1.png": {
+      "width": 304,
+      "height": 322,
+      "category": "farmer"
+    },
+    "farmer/guard_jab_2.png": {
+      "width": 380,
+      "height": 315,
+      "category": "farmer"
+    },
+    "crops/beet_seed_packet.png": {
+      "width": 159,
+      "height": 190,
+      "category": "crops"
+    },
+    "crops/beet_sprout.png": {
+      "width": 218,
+      "height": 176,
+      "category": "crops"
+    },
+    "crops/beet_mid.png": {
+      "width": 228,
+      "height": 249,
+      "category": "crops"
+    },
+    "crops/beet_mature.png": {
+      "width": 223,
+      "height": 296,
+      "category": "crops"
+    },
+    "crops/beet_harvested.png": {
+      "width": 148,
+      "height": 216,
+      "category": "crops"
+    },
+    "crops/ghost_pepper_seed_packet.png": {
+      "width": 160,
+      "height": 190,
+      "category": "crops"
+    },
+    "crops/ghost_pepper_sprout.png": {
+      "width": 209,
+      "height": 199,
+      "category": "crops"
+    },
+    "crops/ghost_pepper_mid.png": {
+      "width": 253,
+      "height": 283,
+      "category": "crops"
+    },
+    "crops/ghost_pepper_mature.png": {
+      "width": 252,
+      "height": 296,
+      "category": "crops"
+    },
+    "crops/ghost_pepper_harvested.png": {
+      "width": 216,
+      "height": 209,
+      "category": "crops"
+    },
+    "farmer/thrower_idle.png": {
+      "width": 178,
+      "height": 338,
+      "category": "farmer"
+    },
+    "farmer/thrower_walk_1.png": {
+      "width": 170,
+      "height": 337,
+      "category": "farmer"
+    },
+    "farmer/thrower_walk_2.png": {
+      "width": 163,
+      "height": 339,
+      "category": "farmer"
+    },
+    "farmer/thrower_walk_3.png": {
+      "width": 177,
+      "height": 337,
+      "category": "farmer"
+    },
+    "farmer/thrower_walk_4.png": {
+      "width": 171,
+      "height": 337,
+      "category": "farmer"
+    },
+    "farmer/thrower_jab_1.png": {
+      "width": 286,
+      "height": 328,
+      "category": "farmer"
+    },
+    "farmer/thrower_jab_2.png": {
+      "width": 254,
+      "height": 321,
+      "category": "farmer"
+    },
+    "farmer/plum_idle.png": {
+      "width": 207,
+      "height": 323,
+      "category": "farmer"
+    },
+    "farmer/plum_walk_1.png": {
+      "width": 216,
+      "height": 318,
+      "category": "farmer"
+    },
+    "farmer/plum_walk_2.png": {
+      "width": 212,
+      "height": 325,
+      "category": "farmer"
+    },
+    "farmer/plum_walk_3.png": {
+      "width": 221,
+      "height": 315,
+      "category": "farmer"
+    },
+    "farmer/plum_walk_4.png": {
+      "width": 213,
+      "height": 322,
+      "category": "farmer"
+    },
+    "farmer/plum_jab_1.png": {
+      "width": 226,
+      "height": 341,
+      "category": "farmer"
+    },
+    "farmer/plum_jab_2.png": {
+      "width": 302,
+      "height": 308,
+      "category": "farmer"
+    },
+    "farmer/bristle_idle.png": {
+      "width": 246,
+      "height": 336,
+      "category": "farmer"
+    },
+    "farmer/bristle_walk_1.png": {
+      "width": 296,
+      "height": 333,
+      "category": "farmer"
+    },
+    "farmer/bristle_walk_2.png": {
+      "width": 295,
+      "height": 336,
+      "category": "farmer"
+    },
+    "farmer/bristle_walk_3.png": {
+      "width": 296,
+      "height": 333,
+      "category": "farmer"
+    },
+    "farmer/bristle_walk_4.png": {
+      "width": 295,
+      "height": 335,
+      "category": "farmer"
+    },
+    "farmer/bristle_jab_1.png": {
+      "width": 340,
+      "height": 323,
+      "category": "farmer"
+    },
+    "farmer/bristle_jab_2.png": {
+      "width": 363,
+      "height": 322,
+      "category": "farmer"
+    },
+    "farmer/brack_idle.png": {
+      "width": 220,
+      "height": 332,
+      "category": "farmer"
+    },
+    "farmer/brack_walk_1.png": {
+      "width": 272,
+      "height": 329,
+      "category": "farmer"
+    },
+    "farmer/brack_walk_2.png": {
+      "width": 263,
+      "height": 331,
+      "category": "farmer"
+    },
+    "farmer/brack_walk_4.png": {
+      "width": 268,
+      "height": 330,
+      "category": "farmer"
+    },
+    "farmer/brack_jab_1.png": {
+      "width": 300,
+      "height": 333,
+      "category": "farmer"
+    },
+    "farmer/brack_jab_2.png": {
+      "width": 367,
+      "height": 317,
+      "category": "farmer"
+    },
+    "zombies/portrait_mort.png": {
+      "width": 171,
+      "height": 181,
+      "category": "zombies"
+    },
+    "zombies/mort_attack_1.png": {
+      "width": 300,
+      "height": 326,
+      "category": "zombies"
+    },
+    "zombies/mort_attack_2.png": {
+      "width": 365,
+      "height": 303,
+      "category": "zombies"
+    },
+    "zombies/mort_emerge_1.png": {
+      "width": 300,
+      "height": 147,
+      "category": "zombies"
+    },
+    "zombies/mort_emerge_2.png": {
+      "width": 302,
+      "height": 271,
+      "category": "zombies"
+    },
+    "zombies/mort_grave.png": {
+      "width": 203,
+      "height": 96,
+      "category": "zombies"
+    },
+    "zombies/mort_idle.png": {
+      "width": 223,
+      "height": 320,
+      "category": "zombies"
+    },
+    "zombies/mort_walk_1.png": {
+      "width": 230,
+      "height": 315,
+      "category": "zombies"
+    },
+    "zombies/mort_walk_2.png": {
+      "width": 225,
+      "height": 314,
+      "category": "zombies"
+    },
+    "zombies/mort_walk_3.png": {
+      "width": 232,
+      "height": 317,
+      "category": "zombies"
+    },
+    "zombies/mort_walk_4.png": {
+      "width": 225,
+      "height": 309,
+      "category": "zombies"
+    },
+    "crops/artichoke_seed_packet.png": {
+      "width": 162,
+      "height": 190,
+      "category": "crops"
+    },
+    "crops/artichoke_sprout.png": {
+      "width": 220,
+      "height": 172,
+      "category": "crops"
+    },
+    "crops/artichoke_mid.png": {
+      "width": 218,
+      "height": 255,
+      "category": "crops"
+    },
+    "crops/artichoke_mature.png": {
+      "width": 258,
+      "height": 296,
+      "category": "crops"
+    },
+    "crops/artichoke_harvested.png": {
+      "width": 216,
+      "height": 201,
+      "category": "crops"
+    },
+    "crops/pineapple_seed_packet.png": {
+      "width": 159,
+      "height": 190,
+      "category": "crops"
+    },
+    "crops/pineapple_sprout.png": {
+      "width": 221,
+      "height": 180,
+      "category": "crops"
+    },
+    "crops/pineapple_mid.png": {
+      "width": 266,
+      "height": 266,
+      "category": "crops"
+    },
+    "crops/pineapple_mature.png": {
+      "width": 278,
+      "height": 296,
+      "category": "crops"
+    },
+    "crops/pineapple_harvested.png": {
+      "width": 114,
+      "height": 216,
+      "category": "crops"
+    },
+    "crops/dragon_fruit_seed_packet.png": {
+      "width": 161,
+      "height": 190,
+      "category": "crops"
+    },
+    "crops/dragon_fruit_sprout.png": {
+      "width": 207,
+      "height": 188,
+      "category": "crops"
+    },
+    "crops/dragon_fruit_mid.png": {
+      "width": 200,
+      "height": 244,
+      "category": "crops"
+    },
+    "crops/dragon_fruit_mature.png": {
+      "width": 229,
+      "height": 296,
+      "category": "crops"
+    },
+    "crops/dragon_fruit_harvested.png": {
+      "width": 198,
+      "height": 216,
+      "category": "crops"
+    },
+    "graves/carrot.png": {
+      "width": 284,
+      "height": 224,
+      "category": "graves"
+    },
+    "graves/sunflower.png": {
+      "width": 284,
+      "height": 221,
+      "category": "graves"
+    },
+    "graves/corn.png": {
+      "width": 284,
+      "height": 221,
+      "category": "graves"
+    },
+    "graves/strawberry.png": {
+      "width": 284,
+      "height": 222,
+      "category": "graves"
+    },
+    "graves/melon.png": {
+      "width": 284,
+      "height": 219,
+      "category": "graves"
+    },
+    "graves/frost_cabbage.png": {
+      "width": 284,
+      "height": 205,
+      "category": "graves"
+    },
+    "graves/potato.png": {
+      "width": 284,
+      "height": 205,
+      "category": "graves"
+    },
+    "graves/pumpkin.png": {
+      "width": 286,
+      "height": 206,
+      "category": "graves"
+    },
+    "graves/chili.png": {
+      "width": 284,
+      "height": 207,
+      "category": "graves"
+    },
+    "graves/garlic.png": {
+      "width": 284,
+      "height": 208,
+      "category": "graves"
+    },
+    "graves/tomato.png": {
+      "width": 286,
+      "height": 215,
+      "category": "graves"
+    },
+    "graves/grapes.png": {
+      "width": 284,
+      "height": 208,
+      "category": "graves"
+    },
+    "graves/eggplant.png": {
+      "width": 284,
+      "height": 214,
+      "category": "graves"
+    },
+    "graves/brain_berry.png": {
+      "width": 284,
+      "height": 209,
+      "category": "graves"
+    },
+    "graves/beet.png": {
+      "width": 284,
+      "height": 208,
+      "category": "graves"
+    },
+    "graves/dragon_fruit.png": {
+      "width": 284,
+      "height": 211,
+      "category": "graves"
+    },
+    "graves/artichoke.png": {
+      "width": 284,
+      "height": 271,
+      "category": "graves"
+    },
+    "graves/pineapple.png": {
+      "width": 284,
+      "height": 269,
+      "category": "graves"
+    },
+    "graves/ghost_pepper.png": {
+      "width": 284,
+      "height": 273,
+      "category": "graves"
+    }
+  },
+  "feet": {
+    "zombies/shambo_emerge_1.png": [
+      136.0,
+      134
+    ],
+    "zombies/shambo_emerge_2.png": [
+      134.0,
+      312
+    ],
+    "zombies/shambo_idle.png": [
+      85.5,
+      319
+    ],
+    "zombies/shambo_walk_1.png": [
+      88.0,
+      308
+    ],
+    "zombies/shambo_walk_2.png": [
+      81.5,
+      315
+    ],
+    "zombies/shambo_walk_3.png": [
+      85.5,
+      312
+    ],
+    "zombies/shambo_walk_4.png": [
+      83.5,
+      314
+    ],
+    "zombies/shambo_attack_1.png": [
+      158.5,
+      306
+    ],
+    "zombies/shambo_attack_2.png": [
+      100.0,
+      289
+    ],
+    "zombies/brutus_emerge_1.png": [
+      197.0,
+      169
+    ],
+    "zombies/brutus_emerge_2.png": [
+      173.0,
+      418
+    ],
+    "zombies/brutus_idle.png": [
+      139,
+      319
+    ],
+    "zombies/brutus_walk_1.png": [
+      131.5,
+      358
+    ],
+    "zombies/brutus_walk_2.png": [
+      128.0,
+      357
+    ],
+    "zombies/brutus_walk_3.png": [
+      128.5,
+      357
+    ],
+    "zombies/brutus_walk_4.png": [
+      128.0,
+      355
+    ],
+    "zombies/brutus_attack_1.png": [
+      195.0,
+      384
+    ],
+    "zombies/brutus_attack_2.png": [
+      98,
+      295
+    ],
+    "farmer/man_idle.png": [
+      90.0,
+      318
+    ],
+    "farmer/man_jab_1.png": [
+      133.5,
+      304
+    ],
+    "farmer/man_jab_2.png": [
+      102.5,
+      295
+    ],
+    "farmer/man_walk_1.png": [
+      102.0,
+      317
+    ],
+    "farmer/man_walk_2.png": [
+      99.5,
+      321
+    ],
+    "farmer/man_walk_3.png": [
+      102.5,
+      317
+    ],
+    "farmer/man_walk_4.png": [
+      103.5,
+      319
+    ],
+    "farmer/woman_idle.png": [
+      100.0,
+      319
+    ],
+    "farmer/woman_jab_1.png": [
+      146.5,
+      305
+    ],
+    "farmer/woman_jab_2.png": [
+      102.5,
+      296
+    ],
+    "farmer/woman_walk_1.png": [
+      103.0,
+      318
+    ],
+    "farmer/woman_walk_2.png": [
+      100.0,
+      323
+    ],
+    "farmer/woman_walk_3.png": [
+      103.0,
+      318
+    ],
+    "farmer/woman_walk_4.png": [
+      103.5,
+      321
+    ],
+    "zombies/farmhand_idle.png": [
+      61.0,
+      198
+    ],
+    "zombies/farmhand_attack_1.png": [
+      61,
+      191
+    ],
+    "zombies/farmhand_attack_2.png": [
+      56,
+      186
+    ],
+    "zombies/farmhand_walk_1.png": [
+      63.5,
+      197
+    ],
+    "zombies/farmhand_walk_2.png": [
+      64.0,
+      197
+    ],
+    "zombies/farmhand_walk_3.png": [
+      59.0,
+      198
+    ],
+    "zombies/farmhand_walk_4.png": [
+      67.0,
+      196
+    ],
+    "zombies/farmhand_grave.png": [
+      104,
+      139
+    ],
+    "zombies/farmhand_emerge_1.png": [
+      105,
+      112
+    ],
+    "zombies/farmhand_emerge_2.png": [
+      110,
+      166
+    ],
+    "farmer/man_dig_1.png": [
+      98,
+      331
+    ],
+    "farmer/man_dig_2.png": [
+      138,
+      341
+    ],
+    "farmer/man_plant_1.png": [
+      103,
+      284
+    ],
+    "farmer/man_plant_2.png": [
+      108,
+      288
+    ],
+    "farmer/man_joy_1.png": [
+      197,
+      376
+    ],
+    "farmer/man_joy_2.png": [
+      187,
+      386
+    ],
+    "farmer/woman_dig_1.png": [
+      103,
+      359
+    ],
+    "farmer/woman_dig_2.png": [
+      118,
+      358
+    ],
+    "farmer/woman_plant_1.png": [
+      108,
+      292
+    ],
+    "farmer/woman_plant_2.png": [
+      108,
+      296
+    ],
+    "farmer/woman_joy_1.png": [
+      143,
+      389
+    ],
+    "farmer/woman_joy_2.png": [
+      143,
+      407
+    ],
+    "zombies/sprig_idle.png": [
+      85.5,
+      319
+    ],
+    "zombies/sprig_walk_1.png": [
+      90.0,
+      317
+    ],
+    "zombies/sprig_walk_2.png": [
+      74.0,
+      321
+    ],
+    "zombies/sprig_walk_3.png": [
+      88.5,
+      318
+    ],
+    "zombies/sprig_walk_4.png": [
+      77.5,
+      319
+    ],
+    "zombies/sprig_attack_1.png": [
+      181.0,
+      317
+    ],
+    "zombies/sprig_attack_2.png": [
+      76.5,
+      302
+    ],
+    "zombies/sprig_emerge_1.png": [
+      115.5,
+      159
+    ],
+    "zombies/sprig_emerge_2.png": [
+      137.0,
+      274
+    ],
+    "farmer/guard_idle.png": [
+      97,
+      335
+    ],
+    "farmer/guard_walk_1.png": [
+      110,
+      324
+    ],
+    "farmer/guard_walk_2.png": [
+      110,
+      329
+    ],
+    "farmer/guard_walk_3.png": [
+      110,
+      322
+    ],
+    "farmer/guard_walk_4.png": [
+      104,
+      328
+    ],
+    "farmer/guard_jab_1.png": [
+      100,
+      319
+    ],
+    "farmer/guard_jab_2.png": [
+      100,
+      312
+    ],
+    "farmer/thrower_idle.png": [
+      69,
+      335
+    ],
+    "farmer/thrower_walk_1.png": [
+      79,
+      334
+    ],
+    "farmer/thrower_walk_2.png": [
+      64,
+      336
+    ],
+    "farmer/thrower_walk_3.png": [
+      83,
+      334
+    ],
+    "farmer/thrower_walk_4.png": [
+      80,
+      334
+    ],
+    "farmer/thrower_jab_1.png": [
+      151,
+      325
+    ],
+    "farmer/thrower_jab_2.png": [
+      97,
+      318
+    ],
+    "farmer/plum_idle.png": [
+      104,
+      320
+    ],
+    "farmer/plum_walk_1.png": [
+      108,
+      315
+    ],
+    "farmer/plum_walk_2.png": [
+      101,
+      322
+    ],
+    "farmer/plum_walk_3.png": [
+      112,
+      312
+    ],
+    "farmer/plum_walk_4.png": [
+      100,
+      319
+    ],
+    "farmer/plum_jab_1.png": [
+      128,
+      338
+    ],
+    "farmer/plum_jab_2.png": [
+      99,
+      305
+    ],
+    "farmer/bristle_idle.png": [
+      104,
+      333
+    ],
+    "farmer/bristle_walk_1.png": [
+      117,
+      330
+    ],
+    "farmer/bristle_walk_2.png": [
+      116,
+      333
+    ],
+    "farmer/bristle_walk_3.png": [
+      117,
+      330
+    ],
+    "farmer/bristle_walk_4.png": [
+      107,
+      332
+    ],
+    "farmer/bristle_jab_1.png": [
+      238,
+      320
+    ],
+    "farmer/bristle_jab_2.png": [
+      97,
+      319
+    ],
+    "farmer/brack_idle.png": [
+      98,
+      329
+    ],
+    "farmer/brack_walk_1.png": [
+      91,
+      326
+    ],
+    "farmer/brack_walk_2.png": [
+      78,
+      328
+    ],
+    "farmer/brack_walk_4.png": [
+      97,
+      327
+    ],
+    "farmer/brack_jab_1.png": [
+      197,
+      330
+    ],
+    "farmer/brack_jab_2.png": [
+      93,
+      314
+    ],
+    "pets/dog_sit.png": [
+      115,
+      240
+    ],
+    "pets/dog_bark.png": [
+      122,
+      219
+    ],
+    "pets/dog_bite.png": [
+      145,
+      232
+    ],
+    "pets/dog_nap.png": [
+      131,
+      135
+    ],
+    "pets/dog_run_3.png": [
+      154,
+      205
+    ],
+    "pets/dog_run_4.png": [
+      152,
+      216
+    ],
+    "pets/dog_run_5.png": [
+      154,
+      215
+    ],
+    "pets/tabby_sit.png": [
+      99,
+      276
+    ],
+    "pets/tabby_bark.png": [
+      136,
+      270
+    ],
+    "pets/tabby_bite.png": [
+      171,
+      231
+    ],
+    "pets/tabby_nap.png": [
+      126,
+      134
+    ],
+    "pets/tabby_run_2.png": [
+      139,
+      251
+    ],
+    "pets/tabby_run_3.png": [
+      135,
+      257
+    ],
+    "pets/tabby_run_4.png": [
+      137,
+      254
+    ],
+    "costumes/zombie_man_idle.png": [
+      91.9,
+      308
+    ],
+    "costumes/zombie_man_walk_1.png": [
+      102.8,
+      304
+    ],
+    "costumes/zombie_man_walk_2.png": [
+      100.7,
+      309
+    ],
+    "costumes/zombie_woman_idle.png": [
+      98.8,
+      308
+    ],
+    "costumes/zombie_woman_walk_1.png": [
+      103.8,
+      304
+    ],
+    "costumes/zombie_woman_walk_2.png": [
+      100.4,
+      311
+    ],
+    "costumes/zombie_man_walk_4.png": [
+      105.0,
+      309
+    ],
+    "costumes/zombie_man_jab_2.png": [
+      104.0,
+      282
+    ],
+    "costumes/zombie_man_plant_1.png": [
+      103.0,
+      276
+    ],
+    "costumes/zombie_woman_walk_4.png": [
+      106.0,
+      310
+    ],
+    "costumes/zombie_woman_jab_2.png": [
+      103.7,
+      282
+    ],
+    "costumes/zombie_woman_plant_1.png": [
+      107.0,
+      287
+    ],
+    "costumes/zombie_man_dig_1.png": [
+      99.2,
+      335
+    ],
+    "costumes/zombie_man_dig_2.png": [
+      138.8,
+      327
+    ],
+    "costumes/zombie_man_joy_2.png": [
+      188.9,
+      356
+    ],
+    "costumes/zombie_woman_dig_1.png": [
+      105.5,
+      355
+    ],
+    "costumes/zombie_woman_dig_2.png": [
+      119.9,
+      341
+    ],
+    "costumes/zombie_woman_joy_2.png": [
+      144.3,
+      387
+    ],
+    "costumes/ghost_man_idle.png": [
+      91.9,
+      306
+    ],
+    "costumes/ghost_man_walk_1.png": [
+      102.8,
+      303
+    ],
+    "costumes/ghost_man_walk_2.png": [
+      100.7,
+      310
+    ],
+    "costumes/ghost_woman_idle.png": [
+      111.2,
+      305
+    ],
+    "costumes/ghost_woman_walk_1.png": [
+      111.5,
+      303
+    ],
+    "costumes/ghost_woman_walk_2.png": [
+      112.7,
+      311
+    ],
+    "costumes/ghost_man_walk_4.png": [
+      105.0,
+      308
+    ],
+    "costumes/ghost_man_jab_2.png": [
+      102.5,
+      282
+    ],
+    "costumes/ghost_man_plant_1.png": [
+      103.0,
+      275
+    ],
+    "costumes/ghost_woman_walk_4.png": [
+      112.2,
+      309
+    ],
+    "costumes/ghost_woman_jab_2.png": [
+      103.7,
+      283
+    ],
+    "costumes/ghost_woman_plant_1.png": [
+      107.0,
+      285
+    ],
+    "costumes/ghost_man_dig_1.png": [
+      99.2,
+      336
+    ],
+    "costumes/ghost_man_dig_2.png": [
+      138.8,
+      329
+    ],
+    "costumes/ghost_man_joy_2.png": [
+      188.9,
+      358
+    ],
+    "costumes/ghost_woman_dig_1.png": [
+      104.0,
+      355
+    ],
+    "costumes/ghost_woman_dig_2.png": [
+      119.9,
+      341
+    ],
+    "costumes/ghost_woman_joy_2.png": [
+      142.8,
+      389
+    ],
+    "costumes/demon_man_idle.png": [
+      104.3,
+      313
+    ],
+    "costumes/demon_man_walk_1.png": [
+      122.8,
+      309
+    ],
+    "costumes/demon_man_walk_2.png": [
+      114.5,
+      317
+    ],
+    "costumes/demon_woman_idle.png": [
+      103.5,
+      309
+    ],
+    "costumes/demon_woman_walk_1.png": [
+      125.4,
+      307
+    ],
+    "costumes/demon_woman_walk_2.png": [
+      115.8,
+      314
+    ],
+    "costumes/demon_man_walk_4.png": [
+      111.2,
+      314
+    ],
+    "costumes/demon_man_jab_2.png": [
+      124.1,
+      292
+    ],
+    "costumes/demon_man_plant_1.png": [
+      115.3,
+      277
+    ],
+    "costumes/demon_woman_walk_4.png": [
+      112.2,
+      311
+    ],
+    "costumes/demon_woman_jab_2.png": [
+      117.5,
+      286
+    ],
+    "costumes/demon_woman_plant_1.png": [
+      108.6,
+      287
+    ],
+    "costumes/demon_man_dig_1.png": [
+      105.3,
+      345
+    ],
+    "costumes/demon_man_dig_2.png": [
+      140.3,
+      338
+    ],
+    "costumes/demon_man_joy_2.png": [
+      188.9,
+      358
+    ],
+    "costumes/demon_woman_dig_1.png": [
+      120.9,
+      358
+    ],
+    "costumes/demon_woman_dig_2.png": [
+      144.6,
+      344
+    ],
+    "costumes/demon_woman_joy_2.png": [
+      142.8,
+      389
+    ],
+    "costumes/reaper_man_idle.png": [
+      91.9,
+      309
+    ],
+    "costumes/reaper_man_walk_1.png": [
+      105.9,
+      306
+    ],
+    "costumes/reaper_man_walk_2.png": [
+      102.2,
+      313
+    ],
+    "costumes/reaper_woman_idle.png": [
+      89.6,
+      309
+    ],
+    "costumes/reaper_woman_walk_1.png": [
+      105.3,
+      305
+    ],
+    "costumes/reaper_woman_walk_2.png": [
+      103.5,
+      313
+    ],
+    "costumes/reaper_man_walk_4.png": [
+      108.1,
+      311
+    ],
+    "costumes/reaper_man_jab_2.png": [
+      102.5,
+      287
+    ],
+    "costumes/reaper_man_plant_1.png": [
+      103.0,
+      277
+    ],
+    "costumes/reaper_woman_walk_4.png": [
+      107.5,
+      313
+    ],
+    "costumes/reaper_woman_jab_2.png": [
+      103.7,
+      288
+    ],
+    "costumes/reaper_woman_plant_1.png": [
+      107.0,
+      285
+    ],
+    "costumes/reaper_man_dig_1.png": [
+      100.7,
+      337
+    ],
+    "costumes/reaper_man_dig_2.png": [
+      140.3,
+      333
+    ],
+    "costumes/reaper_man_joy_2.png": [
+      192.0,
+      359
+    ],
+    "costumes/reaper_woman_dig_1.png": [
+      105.5,
+      356
+    ],
+    "costumes/reaper_woman_dig_2.png": [
+      119.9,
+      342
+    ],
+    "costumes/reaper_woman_joy_2.png": [
+      147.4,
+      388
+    ],
+    "costumes/gold_man_idle.png": [
+      91.9,
+      314
+    ],
+    "costumes/gold_man_walk_1.png": [
+      102.8,
+      313
+    ],
+    "costumes/gold_man_walk_2.png": [
+      100.7,
+      319
+    ],
+    "costumes/gold_woman_idle.png": [
+      98.8,
+      316
+    ],
+    "costumes/gold_woman_walk_1.png": [
+      103.8,
+      311
+    ],
+    "costumes/gold_woman_walk_2.png": [
+      100.4,
+      319
+    ],
+    "costumes/gold_man_walk_4.png": [
+      105.0,
+      316
+    ],
+    "costumes/gold_man_jab_2.png": [
+      104.0,
+      291
+    ],
+    "costumes/gold_man_plant_1.png": [
+      103.0,
+      279
+    ],
+    "costumes/gold_woman_walk_4.png": [
+      104.5,
+      317
+    ],
+    "costumes/gold_woman_jab_2.png": [
+      103.7,
+      294
+    ],
+    "costumes/gold_woman_plant_1.png": [
+      107.0,
+      289
+    ],
+    "costumes/gold_man_dig_1.png": [
+      99.2,
+      339
+    ],
+    "costumes/gold_man_dig_2.png": [
+      138.8,
+      338
+    ],
+    "costumes/gold_man_joy_2.png": [
+      188.9,
+      356
+    ],
+    "costumes/gold_woman_dig_1.png": [
+      105.5,
+      363
+    ],
+    "costumes/gold_woman_dig_2.png": [
+      119.9,
+      349
+    ],
+    "costumes/gold_woman_joy_2.png": [
+      144.3,
+      387
+    ],
+    "costumes/vampire_man_idle.png": [
+      101.2,
+      305
+    ],
+    "costumes/vampire_man_walk_1.png": [
+      118.2,
+      303
+    ],
+    "costumes/vampire_man_walk_2.png": [
+      100.7,
+      310
+    ],
+    "costumes/vampire_woman_idle.png": [
+      101.9,
+      306
+    ],
+    "costumes/vampire_woman_walk_1.png": [
+      117.6,
+      303
+    ],
+    "costumes/vampire_woman_walk_2.png": [
+      103.5,
+      309
+    ],
+    "costumes/vampire_man_walk_4.png": [
+      109.7,
+      309
+    ],
+    "costumes/vampire_man_jab_2.png": [
+      127.2,
+      282
+    ],
+    "costumes/vampire_man_plant_1.png": [
+      123.0,
+      276
+    ],
+    "costumes/vampire_woman_walk_4.png": [
+      107.5,
+      309
+    ],
+    "costumes/vampire_woman_jab_2.png": [
+      128.3,
+      283
+    ],
+    "costumes/vampire_woman_plant_1.png": [
+      116.3,
+      287
+    ],
+    "costumes/vampire_man_dig_1.png": [
+      106.9,
+      336
+    ],
+    "costumes/vampire_man_dig_2.png": [
+      146.5,
+      327
+    ],
+    "costumes/vampire_man_joy_2.png": [
+      188.9,
+      358
+    ],
+    "costumes/vampire_woman_dig_1.png": [
+      128.6,
+      355
+    ],
+    "costumes/vampire_woman_dig_2.png": [
+      136.9,
+      341
+    ],
+    "costumes/vampire_woman_joy_2.png": [
+      142.8,
+      389
+    ],
+    "pets/hound_sit.png": [
+      113,
+      232
+    ],
+    "pets/hound_bark.png": [
+      119,
+      213
+    ],
+    "pets/hound_bite.png": [
+      145,
+      230
+    ],
+    "pets/hound_nap.png": [
+      139,
+      136
+    ],
+    "pets/hound_run_3.png": [
+      154,
+      202
+    ],
+    "pets/hound_run_4.png": [
+      149,
+      212
+    ],
+    "pets/hound_run_5.png": [
+      154,
+      213
+    ],
+    "pets/bulldog_sit.png": [
+      100,
+      236
+    ],
+    "pets/bulldog_bark.png": [
+      117,
+      212
+    ],
+    "pets/bulldog_bite.png": [
+      140,
+      221
+    ],
+    "pets/bulldog_nap.png": [
+      127,
+      137
+    ],
+    "pets/bulldog_run_3.png": [
+      150,
+      193
+    ],
+    "pets/bulldog_run_4.png": [
+      123,
+      202
+    ],
+    "pets/bulldog_run_5.png": [
+      123,
+      206
+    ],
+    "pets/gray_cat_sit.png": [
+      118,
+      301
+    ],
+    "pets/gray_cat_bark.png": [
+      156,
+      308
+    ],
+    "pets/gray_cat_bite.png": [
+      210,
+      269
+    ],
+    "pets/gray_cat_nap.png": [
+      141,
+      181
+    ],
+    "pets/gray_cat_run_2.png": [
+      164,
+      304
+    ],
+    "pets/gray_cat_run_3.png": [
+      164,
+      307
+    ],
+    "pets/gray_cat_run_4.png": [
+      164,
+      306
+    ],
+    "pets/calico_sit.png": [
+      108,
+      300
+    ],
+    "pets/calico_bark.png": [
+      158,
+      302
+    ],
+    "pets/calico_bite.png": [
+      199,
+      251
+    ],
+    "pets/calico_nap.png": [
+      141,
+      159
+    ],
+    "pets/calico_run_2.png": [
+      153,
+      275
+    ],
+    "pets/calico_run_3.png": [
+      151,
+      283
+    ],
+    "pets/calico_run_4.png": [
+      151,
+      279
+    ],
+    "pets/black_cat_sit.png": [
+      107,
+      299
+    ],
+    "pets/black_cat_bark.png": [
+      149,
+      299
+    ],
+    "pets/black_cat_bite.png": [
+      203,
+      253
+    ],
+    "pets/black_cat_nap.png": [
+      138,
+      145
+    ],
+    "pets/black_cat_run_2.png": [
+      162,
+      284
+    ],
+    "pets/black_cat_run_4.png": [
+      155,
+      287
+    ],
+    "pets/siamese_sit.png": [
+      105,
+      309
+    ],
+    "pets/siamese_bark.png": [
+      151,
+      299
+    ],
+    "pets/siamese_bite.png": [
+      205,
+      262
+    ],
+    "pets/siamese_nap.png": [
+      138,
+      145
+    ],
+    "pets/siamese_run_2.png": [
+      161,
+      283
+    ],
+    "pets/siamese_run_3.png": [
+      162,
+      288
+    ],
+    "pets/siamese_run_4.png": [
+      156,
+      282
+    ],
+    "pets/zombie_cat_sit.png": [
+      112,
+      307
+    ],
+    "pets/zombie_cat_bark.png": [
+      150,
+      294
+    ],
+    "pets/zombie_cat_bite.png": [
+      188,
+      252
+    ],
+    "pets/zombie_cat_nap.png": [
+      146,
+      145
+    ],
+    "pets/zombie_cat_run_2.png": [
+      163,
+      277
+    ],
+    "pets/zombie_cat_run_3.png": [
+      157,
+      273
+    ],
+    "pets/zombie_cat_run_4.png": [
+      156,
+      282
+    ],
+    "pets/ghost_cat_sit.png": [
+      109,
+      301
+    ],
+    "pets/ghost_cat_bark.png": [
+      213,
+      314
+    ],
+    "pets/ghost_cat_bite.png": [
+      271,
+      273
+    ],
+    "pets/ghost_cat_nap.png": [
+      145,
+      162
+    ],
+    "pets/ghost_cat_run_2.png": [
+      196,
+      315
+    ],
+    "pets/ghost_cat_run_3.png": [
+      198,
+      319
+    ],
+    "pets/ghost_cat_run_4.png": [
+      196,
+      319
+    ],
+    "pets/black_cat_run_5.png": [
+      151,
+      289
+    ],
+    "pets/shepherd_sit.png": [
+      138,
+      348
+    ],
+    "pets/shepherd_bark.png": [
+      167,
+      298
+    ],
+    "pets/shepherd_bite.png": [
+      217,
+      298
+    ],
+    "pets/shepherd_nap.png": [
+      167,
+      181
+    ],
+    "pets/shepherd_run_2.png": [
+      245,
+      257
+    ],
+    "pets/shepherd_run_3.png": [
+      211,
+      275
+    ],
+    "pets/shepherd_run_4.png": [
+      202,
+      295
+    ],
+    "pets/corgi_sit.png": [
+      124,
+      322
+    ],
+    "pets/corgi_bark.png": [
+      165,
+      311
+    ],
+    "pets/corgi_bite.png": [
+      189,
+      302
+    ],
+    "pets/corgi_nap.png": [
+      172,
+      218
+    ],
+    "pets/corgi_run_2.png": [
+      209,
+      268
+    ],
+    "pets/corgi_run_3.png": [
+      192,
+      271
+    ],
+    "pets/corgi_run_4.png": [
+      178,
+      296
+    ],
+    "pets/dalmatian_sit.png": [
+      133,
+      304
+    ],
+    "pets/dalmatian_bark.png": [
+      150,
+      277
+    ],
+    "pets/dalmatian_bite.png": [
+      191,
+      268
+    ],
+    "pets/dalmatian_nap.png": [
+      166,
+      189
+    ],
+    "pets/dalmatian_run_2.png": [
+      210,
+      237
+    ],
+    "pets/dalmatian_run_3.png": [
+      197,
+      242
+    ],
+    "pets/dalmatian_run_4.png": [
+      187,
+      233
+    ],
+    "pets/zombie_dog_sit.png": [
+      146,
+      305
+    ],
+    "pets/zombie_dog_bark.png": [
+      156,
+      280
+    ],
+    "pets/zombie_dog_bite.png": [
+      191,
+      285
+    ],
+    "pets/zombie_dog_nap.png": [
+      164,
+      178
+    ],
+    "pets/zombie_dog_run_2.png": [
+      208,
+      250
+    ],
+    "pets/zombie_dog_run_3.png": [
+      202,
+      269
+    ],
+    "pets/zombie_dog_run_4.png": [
+      192,
+      284
+    ],
+    "pets/ghost_dog_sit.png": [
+      165,
+      314
+    ],
+    "pets/ghost_dog_bark.png": [
+      176,
+      289
+    ],
+    "pets/ghost_dog_bite.png": [
+      223,
+      266
+    ],
+    "pets/ghost_dog_nap.png": [
+      196,
+      236
+    ],
+    "pets/ghost_dog_run_2.png": [
+      227,
+      253
+    ],
+    "pets/ghost_dog_run_3.png": [
+      204,
+      272
+    ],
+    "pets/ghost_dog_run_4.png": [
+      207,
+      260
+    ],
+    "pets/husky_sit.png": [
+      135,
+      323
+    ],
+    "pets/husky_bark.png": [
+      158,
+      292
+    ],
+    "pets/husky_bite.png": [
+      203,
+      280
+    ],
+    "pets/husky_nap.png": [
+      166,
+      179
+    ],
+    "pets/husky_run_2.png": [
+      230,
+      271
+    ],
+    "pets/husky_run_3.png": [
+      204,
+      293
+    ],
+    "pets/husky_run_4.png": [
+      187,
+      311
+    ],
+    "pets/jay_sit.png": [
+      113,
+      283
+    ],
+    "pets/jay_bark.png": [
+      140,
+      241
+    ],
+    "pets/jay_bite.png": [
+      196,
+      236
+    ],
+    "pets/jay_nap.png": [
+      143,
+      176
+    ],
+    "pets/jay_run_2.png": [
+      206,
+      182
+    ],
+    "pets/jay_run_3.png": [
+      192,
+      193
+    ],
+    "pets/jay_run_4.png": [
+      175,
+      228
+    ],
+    "zombies/drizzle_idle.png": [
+      78.5,
+      319
+    ],
+    "zombies/drizzle_walk_1.png": [
+      98.0,
+      319
+    ],
+    "zombies/drizzle_walk_2.png": [
+      64.5,
+      319
+    ],
+    "zombies/drizzle_walk_3.png": [
+      82.0,
+      316
+    ],
+    "zombies/drizzle_walk_4.png": [
+      73.0,
+      313
+    ],
+    "zombies/drizzle_attack_1.png": [
+      170.0,
+      312
+    ],
+    "zombies/drizzle_attack_2.png": [
+      81.5,
+      306
+    ],
+    "zombies/drizzle_emerge_1.png": [
+      141.0,
+      170
+    ],
+    "zombies/drizzle_emerge_2.png": [
+      140.0,
+      237
+    ],
+    "zombies/pip_idle.png": [
+      89.5,
+      319
+    ],
+    "zombies/pip_walk_1.png": [
+      104.5,
+      316
+    ],
+    "zombies/pip_walk_2.png": [
+      65.0,
+      317
+    ],
+    "zombies/pip_walk_3.png": [
+      105.0,
+      316
+    ],
+    "zombies/pip_walk_4.png": [
+      86.5,
+      316
+    ],
+    "zombies/pip_attack_1.png": [
+      158.0,
+      314
+    ],
+    "zombies/pip_attack_2.png": [
+      92.5,
+      312
+    ],
+    "zombies/pip_emerge_1.png": [
+      152.5,
+      205
+    ],
+    "zombies/pip_emerge_2.png": [
+      143.5,
+      276
+    ],
+    "zombies/mort_emerge_1.png": [
+      149.0,
+      146
+    ],
+    "zombies/mort_emerge_2.png": [
+      146.5,
+      270
+    ],
+    "zombies/mort_idle.png": [
+      92.0,
+      319
+    ],
+    "zombies/mort_walk_1.png": [
+      103.0,
+      314
+    ],
+    "zombies/mort_walk_2.png": [
+      83.5,
+      313
+    ],
+    "zombies/mort_walk_3.png": [
+      104.0,
+      316
+    ],
+    "zombies/mort_walk_4.png": [
+      77.5,
+      308
+    ],
+    "zombies/mort_attack_1.png": [
+      149.0,
+      325
+    ],
+    "zombies/mort_attack_2.png": [
+      83.5,
+      302
+    ],
+    "pets/golden_dog_sit.png": [
+      115,
+      240
+    ],
+    "pets/golden_dog_bark.png": [
+      122,
+      219
+    ],
+    "pets/golden_dog_bite.png": [
+      145,
+      232
+    ],
+    "pets/golden_dog_nap.png": [
+      131,
+      135
+    ],
+    "pets/golden_dog_run_3.png": [
+      154,
+      205
+    ],
+    "pets/golden_dog_run_4.png": [
+      152,
+      216
+    ],
+    "pets/golden_dog_run_5.png": [
+      154,
+      215
+    ],
+    "pets/golden_cat_sit.png": [
+      99,
+      276
+    ],
+    "pets/golden_cat_bark.png": [
+      136,
+      270
+    ],
+    "pets/golden_cat_bite.png": [
+      171,
+      231
+    ],
+    "pets/golden_cat_nap.png": [
+      126,
+      134
+    ],
+    "pets/golden_cat_run_2.png": [
+      139,
+      251
+    ],
+    "pets/golden_cat_run_3.png": [
+      135,
+      257
+    ],
+    "pets/golden_cat_run_4.png": [
+      137,
+      254
+    ]
+  }
+}

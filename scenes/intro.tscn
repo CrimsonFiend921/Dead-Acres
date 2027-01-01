@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/intro.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/intro/backdrop.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/intro/logo.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/intro/button_play.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/intro/button_store.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/intro/button_invasion.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/intro/button_settings.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/intro/button_high_score.png" id="8"]
+
+[node name="Intro" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 1080.0
+offset_bottom = 2400.0
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+
+[node name="Logo" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 10.0
+offset_right = 940.0
+offset_bottom = 553.0
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Buttons" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Store" type="TextureButton" parent="Buttons"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -498.9
+offset_top = -392.5
+offset_right = -293.6
+offset_bottom = -197.0
+texture_normal = ExtResource("5")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Invasion" type="TextureButton" parent="Buttons"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 293.6
+offset_top = -392.5
+offset_right = 498.9
+offset_bottom = -196.2
+texture_normal = ExtResource("6")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Play" type="TextureButton" parent="Buttons"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -286.0
+offset_top = -480.0
+offset_right = 292.1
+offset_bottom = -158.2
+texture_normal = ExtResource("4")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Settings" type="TextureButton" parent="Buttons"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -185.6
+offset_top = -153.6
+offset_right = -104.2
+offset_bottom = -74.5
+texture_normal = ExtResource("7")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="HighScore" type="TextureButton" parent="Buttons"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -83.7
+offset_top = -156.0
+offset_right = 184.8
+offset_bottom = -71.0
+texture_normal = ExtResource("8")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Version" type="Label" parent="Buttons"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300
+offset_top = -60
+offset_right = 300
+offset_bottom = -12
+theme_override_colors/font_color = Color(0.29, 0.34, 0.12, 1)
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Fade" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.231, 0.141, 0.09, 0)
