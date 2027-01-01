@@ -64,7 +64,7 @@ func _initialize() -> void:
 	farm._saver.save_now(); var saved: Dictionary = SaveFile.read()
 	ok(saved["statues"].size() == 2, "saved: %s" % [saved["statues"]])
 	var gifts: Array[StringName] = []
-	var fresh: Dictionary = load("res://scripts/new_farm.gd").save_of(farm, gifts)
+	var fresh: Dictionary = load("res://scripts/prestige.gd").save_of(farm, gifts)
 	ok(fresh["statues"].size() == 2 and fresh["owned"]["statue_shambo"] == 1, "a new farm gets them back")
 	await start(saved); await wait(0.5)
 	ok(not farm._ask_panel.visible and farm.inventory.brains == 110, "no second prize")

@@ -1,7 +1,7 @@
 class_name FarmRules
 extends RefCounted
-## A harder rule that the player can choose when a new farm begins, see NewFarm. It lasts as
-## long as that farm, and brings a second gift from the moon.
+## A harder rule that the player can choose when a new farm begins, see Prestige. It lasts as
+## long as that farm, and every moon brings two gifts then.
 
 ## `growth` is for how long crops take, `seeds` for what they cost, and `guards` for how
 ## tough and strong the neighbors' people are.

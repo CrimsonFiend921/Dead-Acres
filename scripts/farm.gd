@@ -110,6 +110,7 @@ const WAITING_SECONDS := 1.0
 const INTRO_SCENE := "res://scenes/intro.tscn"
 const CORNER_BUTTON_SIZE := 100.0
 const SEASON_DIAL_SIZE := 200.0
+const BADGE_SIZE := 116.0
 ## Where "+2 XP" starts, above the middle of a plot.
 const FLOAT_HEIGHT := 130.0
 ## Where the farmer stands to work a cell, from its center.
@@ -220,6 +221,8 @@ var _moon_panel := MoonPanel.new()
 var _rule_panel := RulePanel.new()
 var _collection_panel := CollectionPanel.new()
 var _plant_panel := PlantPanel.new()
+## The player just began again, and hasn't been congratulated yet.
+var has_prestiged := false
 ## The rule the player wants on the new farm.
 var _next_rule: StringName = &""
 var _soil_panel := SoilPanel.new()
@@ -263,6 +266,7 @@ var _order_panel := OrderPanel.new()
 var _sky := FarmSky.new()
 ## The clock at the top, and the window it opens.
 var _season_dial := SeasonDial.new(SEASON_DIAL_SIZE)
+var _badge := PrestigeBadge.new(BADGE_SIZE)
 var _season_panel := SeasonPanel.new()
 var _pencil: BaseButton
 ## The season the player last saw, or empty on a new farm.
@@ -389,7 +393,7 @@ func _ready() -> void:
 	_raid.lines_changed.connect(_saver.save_soon)
 	_raid.teams_pressed.connect(_keeper.show_teams)
 	_zombies.errands_pressed.connect(_keeper.show_errands)
-	_moon_panel.chosen.connect(_confirm_new_farm)
+	_moon_panel.chosen.connect(_confirm_prestige)
 	_rule_panel.chosen.connect(_choose_gifts)
 	_errands_panel.send_pressed.connect(_keeper.send_errand)
 	_errands_panel.send_all_pressed.connect(_keeper.send_all_errands)
@@ -414,7 +418,7 @@ func _ready() -> void:
 	_settings_panel.started_over.connect(_start_over)
 	_settings_panel.farmer_chosen.connect(_choose_farmer)
 	_settings_panel.code_entered.connect(_use_code)
-	_settings_panel.new_farm_wanted.connect(_tell_about_new_farm)
+	_settings_panel.prestige_wanted.connect(_tell_about_prestige)
 	_farmer_panel.chosen.connect(_choose_farmer)
 	_farmer_panel.closed.connect(_offer_present)
 	_homecoming_panel.closed.connect(_offer_present)
@@ -461,6 +465,11 @@ func _ready() -> void:
 	_pencil = _icons.pencil
 	_hud.add_child(_pencil)
 	_hud.move_child(_pencil, _icons.get_index())
+	_badge.name = "PrestigeBadge"
+	_badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_badge.mouse_filter = Control.MOUSE_FILTER_STOP
+	_badge.tapped.connect(_tell_about_prestige)
+	_corner.add_child(_badge)
 	_season_dial.name = "Season"
 	_season_dial.season_tapped.connect(func(_season: StringName) -> void:
 		_guide.mark_seen(&"season_clock")
@@ -661,7 +670,7 @@ func _toggle_menu(menu: StringName) -> void:
 			&"photo":
 				_start_photo()
 			&"settings":
-				_settings_panel.is_last_level = experience.level == Experience.MAX_LEVEL or NewFarm.moons(records) > 0
+				_settings_panel.has_prestige = experience.level >= Unlocks.level_of(Prestige.ID) or records.count(Prestige.COUNT) > 0
 				_settings_panel.open()
 			&"home":
 				_go_home()
@@ -688,7 +697,7 @@ func _start_photo() -> void:
 	mode = Mode.PHOTO
 	get_tree().set_group(PlotSign.GROUP, "modulate", Color.TRANSPARENT)
 	_hud.hide()
-	_photo_mode = PhotoMode.new(experience.level)
+	_photo_mode = PhotoMode.new(experience.level, records.count(Prestige.COUNT))
 	_photo_mode.closed.connect(func() -> void:
 		_photo_mode.queue_free()
 		_photo_mode = null
@@ -920,8 +929,8 @@ func _follow_daylight() -> void:
 		_guide.suggest(&"golden")
 	if EndlessInvasion.is_open(records):
 		_guide.suggest(&"endless")
-	if experience.level == Experience.MAX_LEVEL:
-		_guide.suggest(&"new_farm")
+	if experience.level >= Unlocks.level_of(Prestige.ID):
+		_guide.suggest(Prestige.ID)
 	if experience.level >= Unlocks.level_of(CropCare.ZOMB_GRO):
 		_guide.suggest(CropCare.ZOMB_GRO)
 	if experience.level >= Unlocks.level_of(Knacks.BOOTS):
@@ -1003,6 +1012,7 @@ func _plan_reminders() -> Array[Dictionary]:
 
 
 func _show_level() -> void:
+	_badge.show_count(records.count(Prestige.COUNT))
 	_level.show_value(experience.title(), experience.progress())
 	_apply_perks()
 
@@ -1030,7 +1040,7 @@ func _apply_perks() -> void:
 	army.level = experience.level
 	Rewards.level = experience.level
 	Zombie.training_limit = Zombie.MOST_TRAINING + int(Perks.total(Perks.CHEST, experience.level))
-	Zombie.farm_strength = Perks.total(Perks.STRENGTH, experience.level) + NewFarm.gift_bonus(NewFarm.STRENGTH, records)
+	Zombie.farm_strength = Perks.total(Perks.STRENGTH, experience.level) + Prestige.gift_bonus(Prestige.STRENGTH, records)
 	if barn:
 		barn.extra_room = roundi(Perks.total(Perks.ROOM, experience.level))
 		barn.land_room = Land.room(farm_size)
@@ -1522,46 +1532,66 @@ func _place_trophy(metal: StringName) -> void:
 		_hint.text = "This trophy stands on your farm already."
 
 
-## What a new farm would be like, and from the last level on the way to it.
-func _tell_about_new_farm() -> void:
-	var moons := NewFarm.moons(records)
-	var text := "" if moons == 0 else "Harvest moons so far: %d\nThey give you %s.\n" % [records.count(NewFarm.MOONS), NewFarm.text(moons)]
+## What prestige brings at this level and later, and the way to it once it is open.
+func _tell_about_prestige() -> void:
+	var moons := Prestige.moons(records)
+	var lines: Array[String] = []
 	if not FarmRules.now.is_empty():
-		text = "Rule on this farm: %s.\n" % FarmRules.ALL[FarmRules.now]["text"] + text
-	if moons < NewFarm.MOST_MOONS:
-		text += "The next moon makes it %s, for good.\n" % NewFarm.text(moons + 1)
-	if experience.level < Experience.MAX_LEVEL:
-		_ask_panel.tell("New farm", NewFarm.PICTURE,
-			text + "At level %d you can begin again under a harvest moon. You are at level %d." % [Experience.MAX_LEVEL, experience.level])
+		lines.append("Rule on this farm: %s." % FarmRules.ALL[FarmRules.now]["text"])
+	if moons > 0:
+		lines.append("Harvest moons so far: %d" % records.count(Prestige.MOONS))
+		lines.append("They give you %s." % Prestige.text(moons))
+	var better := Prestige.better_from(experience.level)
+	if Prestige.reward(experience.level).is_empty():
+		lines.append("You can prestige again at level %d. You are at level %d." % [better, experience.level])
+		_ask_panel.tell("Prestige", Prestige.PICTURE, "\n".join(lines))
 		return
-	_ask_panel.ask("New farm", NewFarm.PICTURE,
-		text + "You begin again at level 1, with an empty farm. Your trophies, clothes, records and crop mastery stay, and your best zombie comes along. You also choose a gift from the moon.",
-		"Begin a new farm", func() -> void:
+	lines.append("Prestige now for %s." % Prestige.reward_text(experience.level))
+	var later := mini(Prestige.MOST_MOONS, moons + Prestige.reward(experience.level)["moons"])
+	if later > moons:
+		lines.append("With them you have %s, for good." % Prestige.text(later))
+	if better > 0:
+		lines.append("From level %d on, you get %s." % [better, Prestige.reward_text(better)])
+	lines.append("You begin again at level 1, with an empty farm. You keep your brains, clothes, pets, trophies, prizes, zombie collection and records, and your best zombie comes along.")
+	_ask_panel.ask("Prestige", Prestige.PICTURE, "\n".join(lines), "Prestige", func() -> void:
 			# The first question is still closing.
 			await get_tree().create_timer(0.2).timeout
-			if NewFarm.gifts_left(records).is_empty():
-				_confirm_new_farm([])
+			if Prestige.gifts_left(records).is_empty():
+				_confirm_prestige([])
 			else:
 				_rule_panel.popup())
+
+
+## Welcomes the player to the new farm, with the title and the monument.
+func _celebrate_prestige() -> void:
+	if not has_prestiged or _is_busy() or _ask_panel.visible:
+		return
+	has_prestiged = false
+	var count := records.count(Prestige.COUNT)
+	_ask_panel.tell("Prestige %d!" % count, Structure.texture(Structure.MONUMENT, Prestige.monument_look),
+		"Your title is %s.\nYour moon monument waits under Building, in Decor. Place it for free! It gains a piece every time you prestige." % Prestige.title(count))
+	_ask_panel.enlarge_picture()
+	Sound.play("win")
+	_throw_confetti()
 
 
 func _choose_gifts(rule: StringName) -> void:
 	_next_rule = rule
 	_rule_panel.dismiss()
 	await get_tree().create_timer(0.2).timeout
-	_moon_panel.open(records, 1 if rule.is_empty() else 2)
+	_moon_panel.open(records, Prestige.gifts_for(experience.level, rule))
 
 
 ## `gifts` are what the player wants from the moon, or none if there is nothing left to choose.
-func _confirm_new_farm(gifts: Array[StringName]) -> void:
+func _confirm_prestige(gifts: Array[StringName]) -> void:
 	_moon_panel.dismiss()
 	await get_tree().create_timer(0.2).timeout
-	_ask_panel.ask("Are you sure?", NewFarm.PICTURE, "Your buildings, land, gold, brains and the other zombies stay behind. This can't be undone.",
-		"Yes, leave this farm", _begin_new_farm.bind(gifts), true, HudStyle.STOP)
+	_ask_panel.ask("Are you sure?", Prestige.PICTURE, "Your land, gold, crops, the other zombies and everything you bought with gold stay behind. This can't be undone.",
+		"Yes, prestige", _begin_again.bind(gifts), true, HudStyle.STOP)
 
 
-func _begin_new_farm(gifts: Array[StringName]) -> void:
-	var data := NewFarm.save_of(self, gifts, _next_rule)
+func _begin_again(gifts: Array[StringName]) -> void:
+	var data := Prestige.save_of(self, gifts, _next_rule)
 	_is_erased = true
 	SaveFile.write(data)
 	get_tree().reload_current_scene()
@@ -1631,6 +1661,7 @@ func _process(delta: float) -> void:
 		_announce_raid()
 		if _is_welcomed and not _is_busy() and not _ask_panel.visible:
 			_keeper.greet_errands()
+		_celebrate_prestige()
 		_celebrate_trophies()
 		_unveil_statue()
 	_follow_boosters()
@@ -1707,11 +1738,13 @@ func _move_in(kind: StringName) -> void:
 	_saver.save_soon()
 
 
-## The houses of the pets look as their training says.
+## The houses of the pets look as their training says, and the monument as the prestiges do.
 func dress_houses() -> void:
 	for structure: Structure in structures.values():
 		if Pets.HOUSES.has(structure.id):
 			structure.level = pets.house_look(Pets.HOUSES[structure.id])
+		elif structure.id == Structure.MONUMENT:
+			structure.level = Prestige.monument_look
 
 
 ## In front of the door of the animal's house, or Vector2.INF without one.
@@ -2374,7 +2407,7 @@ func _work(cell: Vector2i, by_player := true, seed_id := _seeds.selected) -> boo
 			plot.grow_seconds *= Neighbors.WELL_TIME[structures[well].level]
 		plot.grow_seconds *= 1.0 - Perks.total(Perks.GROWTH, experience.level)
 		plot.grow_seconds *= FarmRules.effect("growth")
-		plot.grow_seconds *= 1.0 - NewFarm.gift_bonus(NewFarm.GROWTH, records)
+		plot.grow_seconds *= 1.0 - Prestige.gift_bonus(Prestige.GROWTH, records)
 		plot.grow_seconds *= Mastery.time(seed_id, records)
 		if boosters.is_on(Boosters.GROWTH):
 			plot.grow_seconds *= Boosters.GROW_TIME
@@ -2530,7 +2563,7 @@ func _match_neighbors(cell: Vector2i) -> void:
 
 ## The part of a crop's price the player gets on top when harvesting here.
 func _harvest_bonus(cell: Vector2i) -> float:
-	var bonus := Perks.total(Perks.GOLD, experience.level) + Mastery.bonus(plots[cell].crop_id, records) + NewFarm.gold_bonus(records) + mixed_harvest.bonus()
+	var bonus := Perks.total(Perks.GOLD, experience.level) + Mastery.bonus(plots[cell].crop_id, records) + Prestige.gold_bonus(records) + mixed_harvest.bonus()
 	if plots[cell].is_matched:
 		bonus += Neighbors.MATCH_BONUS
 	if Neighbors.find_helper(structures, cell, &"scarecrow") != Ground.NO_CELL:

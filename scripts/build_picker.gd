@@ -22,7 +22,7 @@ const TABS: Dictionary[String, Array] = {
 	"Decor": [&"farmhouse", &"scarecrow", &"hay_bale", &"sign", &"rock",
 		&"lamp_post", &"fountain", &"golden_shambo",
 		&"heart_balloons", &"painted_eggs", &"campfire", &"jack_o_lantern", &"lit_tree",
-		Trophies.BRONZE, Trophies.SILVER, Trophies.GOLD,
+		Structure.MONUMENT, Trophies.BRONZE, Trophies.SILVER, Trophies.GOLD,
 		&"prize_pumpkin", &"lucky_coin", &"frog_pond", &"moon_lamp", &"victory_flag", &"parcel_pile",
 		&"statue_shambo", &"statue_drizzle", &"statue_pip", &"statue_mort", &"statue_brutus", &"statue_farmhand", &"statue_sprig"],
 }
@@ -102,6 +102,8 @@ static func _picture_of(id: StringName) -> Texture2D:
 			return FIELD_PICTURE
 		BARN:
 			return Barn.texture()
+		Structure.MONUMENT:
+			return Structure.texture(id, Prestige.monument_look)
 	return Structure.texture(id)
 
 

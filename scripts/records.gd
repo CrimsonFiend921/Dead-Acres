@@ -13,6 +13,7 @@ const TITLES: Dictionary[StringName, String] = {
 	&"orders_filled": "Orders filled",
 	&"dishes_cooked": "Dishes cooked",
 	&"golden_crops": "Golden crops",
+	&"prestiges": "Prestiges",
 	&"harvest_moons": "Harvest moons",
 	&"legend_stars": "Legend stars",
 }
@@ -94,6 +95,9 @@ func restore(data: Dictionary) -> void:
 	for id: String in saved:
 		if TITLES.has(id) or StringName(id) in FOR_GOALS:
 			_counts[StringName(id)] = maxi(0, int(saved[id]))
+	# Every new farm brought one moon before they were counted on their own.
+	if count(&"prestiges") == 0 and count(&"harvest_moons") > 0:
+		_counts[&"prestiges"] = count(&"harvest_moons")
 	# Older saves come from when there was only the first farm.
 	var wins: Dictionary = data.get("wins_at", {Rival.FIRST: count(&"invasions_won")})
 	for id: String in wins:

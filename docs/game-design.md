@@ -626,7 +626,7 @@ owns always work, and farms from before 0.57.0 keep all that they had reached.
 | 44, 58 | Better kitchen, best kitchen |
 | 46 | Beet |
 | 60 | Zombie errands |
-| 50 | Captain Brack's swamp |
+| 50 | Captain Brack's swamp, prestige |
 | 46, 62 | Better greenhouse, best greenhouse |
 | 48, 66 | Better sentry, best sentry |
 | 62 | Pineapple |
@@ -805,19 +805,43 @@ A button behind the planks hides everything but the farm. The picture goes to th
 phone's gallery, in Pictures/Dead Acres, and can be shared from there (Android 10 or
 later, `scripts/photo_mode.gd`, `scripts/photos.gd`, `addons/reminders`).
 
-### New farm
+### Prestige
 
-At level 100 the player can begin again (`scripts/new_farm.gd`). Trophies, clothes,
-records, goals and crop mastery stay, and the best zombie comes along. Every time gives a
-harvest moon: 20% more gold for every harvest and levels that take 20% less XP, up to
-three moons. Every moon, also a later one, also brings one gift of the player's choice
-(`scripts/moon_panel.gd`), each of them up to three times: 15% more gold for every
-harvest, crops that grow 8% faster, or zombies who are 10% tougher and stronger. The
-first moon wins a gold trophy.
+From level 50 on the player can prestige: begin again at level 1 (`scripts/prestige.gd`, in
+Settings). It brings harvest moons and brains, more for those who wait:
+
+| From level | Harvest moons | Brains |
+| ---------- | ------------- | ------ |
+| 50 | 1 | 10 |
+| 75 | 2 | 30 |
+| 100 | 3 | 75 |
+
+A moon gives 20% more gold for every harvest and levels that take 20% less XP, up to three
+moons. Every moon, also a later one, brings one gift of the player's choice
+(`scripts/moon_panel.gd`), each of them up to three times: 15% more gold for every harvest,
+crops that grow 8% faster, or zombies who are 10% tougher and stronger. By estimate, three
+prestiges at level 50 take as long as one at level 100, and all nine gifts come about a month
+sooner at level 100. The brains make up for the level rewards of the shorter farms.
+
+- Stays: brains, clothes, costumes, pets with their training and a free house, trophies, event
+  prizes, statues, the zombie collection, records, goals, crop mastery, and whatever was paid for
+  with brains. The best zombie comes along.
+- Stays behind: land, gold, seeds, crops, buildings, decorations and upgrades bought with gold,
+  and the other zombies. The neighbors have to be beaten again.
+
+What shows it:
+
+- A badge under the level, with the number on it: bronze from 1, silver from 3, gold from 5 and a
+  blood moon from 10. A tap on it tells about the next prestige.
+- A title, in High Score and on farm photos: Grave Farmer (1), Night Sower (2), Crypt Keeper (3),
+  Moon Reaper (5), Lord of the Crypt (7), Blood Moon Legend (10).
+- The moon monument, a free decoration that gains a piece with each of the first ten prestiges.
+
+The first prestige wins a gold trophy.
 
 A new farm can also have one rule that makes it harder, as long as that farm lasts
 (`scripts/farm_rules.gd`): crops take 25% longer, seeds cost twice as much, or the neighbors'
-guards are 30% tougher and stronger. The moon then brings two gifts instead of one.
+guards are 30% tougher and stronger. Every moon then brings two gifts instead of one.
 
 ### Legend stars
 

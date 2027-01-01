@@ -158,7 +158,8 @@ func load_save() -> void:
 	farm.crops_planted = int(data.get("crops_planted", 0))
 	farm.records.restore(data)
 	farm.inventory.restore(data)
-	Experience.part = NewFarm.level_part(farm.records)
+	Prestige.monument_look = Prestige.look_of(farm.records.count(Prestige.COUNT))
+	Experience.part = Prestige.level_part(farm.records)
 	farm.experience.stars = farm.records.count(&"legend_stars")
 	farm.experience.restore(data)
 	FarmRules.restore(data)
@@ -228,11 +229,15 @@ func load_save() -> void:
 		if farm.inventory.amount(Pets.HOUSES[house]) > 0 and farm.inventory.amount(house) == 0 and not farm._has(house):
 			farm.inventory.add(house)
 			farm._guide.suggest(&"pet_houses")
+	# The monument is a gift too, also for farms from before there was one.
+	if farm.records.count(Prestige.COUNT) > 0 and farm.inventory.amount(Structure.MONUMENT) == 0 and not farm._has(Structure.MONUMENT):
+		farm.inventory.add(Structure.MONUMENT)
+	farm.has_prestiged = data.get("has_prestiged", false)
 	farm.dress_houses()
 	_give_crop_hats()
 	if Pets.KINDS.any(func(kind: StringName) -> bool: return farm.inventory.amount(kind) > 0):
 		farm._guide.suggest(&"pet_training")
-	farm._hint.text = "Welcome back to your farm!" if farm.barn or NewFarm.moons(farm.records) == 0 else "A new farm under a harvest moon! Place your barn first."
+	farm._hint.text = "Welcome back to your farm!" if farm.barn or Prestige.moons(farm.records) == 0 else "A new farm under a harvest moon! Place your barn first."
 
 
 func _restore_plot(plot: Plot, saved: Dictionary) -> void:
