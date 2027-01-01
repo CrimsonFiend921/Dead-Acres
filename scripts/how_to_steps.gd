@@ -37,7 +37,7 @@ const ALL: Dictionary[String, Array] = {
 		"Harvest something. It is stored in your barn.",
 		"Tap the barn on your farm.",
 		"Tap Sell 1 or Sell all beside a crop, or the large button to sell everything.",
-		"Crops outside of their season sell for 20% more, and the crop of the day for twice as much.",
+		"Crops with a green +20% tag sell for more this season, and the crop of the day for twice as much.",
 		"When you have enough gold, buy a bigger barn in the same window.",
 	],
 	"Shop and Store": [
@@ -162,7 +162,8 @@ const ALL: Dictionary[String, Array] = {
 		"Tap the round clock at the top left.",
 		"Tap a quarter of the clock to see what that season does.",
 		"Look for the round sign on your seeds. It shows the season of each crop.",
-		"Plant a crop in its season to grow it 25% faster, or sell it in another one for 20% more.",
+		"Plant a crop in its own season to grow it 25% faster.",
+		"Sell it in the season across the clock for 20% more. Then it has a green tag.",
 		"A greenhouse grows seasonal crops all year.",
 	],
 	"Errands": [

@@ -203,13 +203,18 @@ original. Nothing from the original game is reused.
   for the tour, battles and open menus. Holidays keep their real dates.
 - **Crops in and out of season:** every other crop also has the season it grows in for real
   (`Seasons.OF_CROP`; brain berries are made up and fill the winter). Planted in its season
-  it needs 25% less time, and in the other three it sells for 20% more. Nothing is ever
-  slower or cheaper than its usual numbers. A round sign on the seed cards shows the season,
-  with a stopwatch or a coin for the bonus there is now.
-  Checked against the economy by calculation: selling right away brings about 15% more gold
-  on average, and keeping everything for the best season about 5% on top of that, limited by
-  the room in the barn. Orders (1.5 times the price), the daily order and dishes still pay
-  more, and all rewards go by the usual prices.
+  it needs 25% less time. In the season farthest from its own, across the clock, it sells for
+  20% more (summer crops in winter, spring crops in autumn, and the other way round). In the
+  two seasons between there is no bonus. Nothing is ever slower or cheaper than its usual
+  numbers. A round sign on the seed cards shows the season, with a stopwatch while it grows
+  faster or a green +20% tag while it sells for more.
+  Checked against the economy by calculation, with the best crop for one plot at every
+  level, and a visit every ten minutes to once a day: selling right away brings about 7% more
+  profit on average over the year (6 to 12%, and up to 24% with every crop and a few visits a
+  day), down from about 20% when three seasons paid more. Keeping everything for the
+  peak season still brings 25 to 30%, limited by the room in the barn, so waiting is now worth
+  it. Orders (1.5 times the price), the daily order and dishes still pay more, and all rewards
+  go by the usual prices.
 - **Grass of each season:** `grass_day_winter.webp` and `grass_night_winter.webp` in
   `assets/backdrops/` replace the usual grass in winter as soon as both are there, and the
   same goes for the other seasons (`scripts/ground.gd`).

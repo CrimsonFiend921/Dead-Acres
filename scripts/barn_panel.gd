@@ -62,7 +62,7 @@ func refresh(barn: Barn, gold: int, kept: Dictionary[StringName, int], level: in
 		row["amount"].text = "x%d" % amount
 		row["each"].text = ("%d today!" if id == Prices.special else "%d each") % Prices.of_crop(id)
 		if Seasons.is_scarce(id) and id != Prices.special:
-			row["each"].text = "%d each, +%d%%" % [Prices.of_crop(id), roundi(100.0 * Prices.in_season(id) / Prices.CROPS[id]) - 100]
+			row["each"].text = "%d each, %s" % [Prices.of_crop(id), Seasons.SCARCE_SIGN]
 		row["about"].modulate.a = 1.0 if amount > 0 else 0.4
 		row["one"].disabled = amount == 0
 		row["all"].disabled = amount == 0
