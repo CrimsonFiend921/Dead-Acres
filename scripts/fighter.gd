@@ -80,15 +80,16 @@ var _hurt: Tween
 var _size := 1.0
 
 
-func _init(character: String, stats: Dictionary, larger := 1.0) -> void:
+## `crop` is the one that changed a zombie, or empty.
+func _init(character: String, stats: Dictionary, larger := 1.0, crop := &"") -> void:
 	health = stats["health"]
 	most_health = health
 	damage = stats["damage"]
 	speed = stats["speed"]
 	pause = stats["pause"]
 	reach = stats["reach"]
-	_size = Stature.in_battle(character) * larger
-	_sprite.sprite_frames = Sprites.character(character)
+	_size = Stature.in_battle(character, crop) * larger
+	_sprite.sprite_frames = Sprites.character(character, crop)
 	_sprite.centered = false
 	_sprite.offset = -Sprites.FEET
 	_sprite.scale = Vector2.ONE * _size
@@ -110,13 +111,12 @@ static func from_zombie(of: Zombie, at_night: bool) -> Fighter:
 		stats[id] = of.stat(id)
 	if of.type == &"mort" and at_night:
 		stats["damage"] *= 1.5
-	var fighter := Fighter.new(of.type, stats)
+	var fighter := Fighter.new(of.type, stats, 1.0, of.mutation)
 	fighter.zombie = of
 	if not of.meal.is_empty():
 		fighter.armor *= ZombieTypes.MEALS[of.meal].get("armor", 1.0)
 		fighter.is_focused = ZombieTypes.MEALS[of.meal].has("focus")
 	fighter.is_focused = fighter.is_focused or of.type == &"shambo"
-	fighter._sprite.self_modulate = of.tint()
 	FarmZombie.dress(fighter._sprite, of)
 	return fighter
 

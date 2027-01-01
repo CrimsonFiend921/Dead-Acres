@@ -137,7 +137,7 @@ func _show_pose(pose: String, who: StringName, crop: StringName) -> void:
 	if pose == HAND:
 		_art = Sprites.texture(HAND % crop)
 	elif not pose.is_empty():
-		_art = ZombieTypes.picture(who, pose)
+		_art = ZombieTypes.picture(who, pose) if crop.is_empty() or pose == "grave" else Sprites.mixed(who, crop, pose)
 	queue_redraw()
 
 
@@ -146,8 +146,7 @@ func _draw() -> void:
 	if _pose.is_empty():
 		return
 	var is_hand := _pose == HAND
-	var drawn := _art.get_size() * (HAND_SCALE if is_hand else Stature.on_farm(_shown))
+	var drawn := _art.get_size() * (HAND_SCALE if is_hand else Stature.on_farm(_shown, &"" if _pose == "grave" else _crop))
 	var base := ZOMBIE_BASE + (HAND_BELOW * HAND_SCALE if is_hand else 0.0)
 	var left := -ZOMBIE_LEFT if flipped else ZOMBIE_LEFT
-	var tint: Color = Color.WHITE if is_hand or _crop.is_empty() else ZombieTypes.MUTATIONS[_crop]["tint"]
-	draw_texture_rect(_art, Rect2(Vector2(left - drawn.x / 2.0, base - drawn.y), drawn), false, tint)
+	draw_texture_rect(_art, Rect2(Vector2(left - drawn.x / 2.0, base - drawn.y), drawn), false)

@@ -124,7 +124,7 @@ func _show_trainees() -> void:
 			_choices.erase(id)
 		_trained = _now.zombies.duplicate()
 		for index in _trained.size():
-			var card := PictureCard.new(_trained[index].title(), ZombieTypes.portrait.bind(_trained[index].type))
+			var card := PictureCard.new(_trained[index].title(), _trained[index].portrait)
 			card.mouse_filter = MOUSE_FILTER_PASS
 			make_choice(StringName(TRAIN + str(index)), card)
 			_cards_page().add_child(card)

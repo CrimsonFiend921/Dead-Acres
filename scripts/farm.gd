@@ -1497,6 +1497,24 @@ func _celebrate_trophies() -> void:
 	_saver.save_soon()
 
 
+## Hands over the statue of a zombie once the player has found all its changes.
+func _unveil_statue() -> void:
+	var type := army.next_honor()
+	if type.is_empty() or _is_busy() or _ask_panel.visible or _walkers.values().any(func(walker: FarmZombie) -> bool: return walker.is_rising):
+		return
+	army.honored.append(type)
+	var statue := StringName(Army.STATUE % type)
+	inventory.add(statue)
+	inventory.add_brains(Army.STATUE_BRAINS)
+	_ask_panel.ask("Collection complete!", Structure.texture(statue), "Congratulations! You found all %d kinds of %s. You won %d brains!\nIts marble statue now waits under Building, in Decor. Place it for free!" % [
+		ZombieTypes.MUTATIONS.size(), ZombieTypes.title(type), Army.STATUE_BRAINS], "Place it now", _builder.start_placing.bind(statue))
+	_ask_panel.enlarge_picture()
+	Sound.play("win")
+	_throw_confetti()
+	_show_inventory()
+	_saver.save_soon()
+
+
 func _place_trophy(metal: StringName) -> void:
 	if inventory.amount(metal) > 0:
 		_builder.start_placing(metal)
@@ -1614,6 +1632,7 @@ func _process(delta: float) -> void:
 		if _is_welcomed and not _is_busy() and not _ask_panel.visible:
 			_keeper.greet_errands()
 		_celebrate_trophies()
+		_unveil_statue()
 	_follow_boosters()
 	_deaf_for -= delta
 	if holds_seed and (mode != Mode.WORK or _invasion):

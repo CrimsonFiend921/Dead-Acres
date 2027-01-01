@@ -127,7 +127,7 @@ func open(zombie: Zombie, barn: Barn, brains: int) -> void:
 func refresh(barn: Barn, brains: int) -> void:
 	_barn = barn
 	set_title(_zombie.title())
-	_portrait.texture = ZombieTypes.portrait(_zombie.type)
+	_portrait.texture = _zombie.portrait()
 	_stats.text = "Health %d     Damage %d     Speed %d" % [
 		roundi(_zombie.stat("health")), roundi(_zombie.stat("damage")), roundi(_zombie.stat("speed") * 10)]
 	_stats.add_theme_font_size_override("font_size", HudStyle.fitting_size(_stats.text, 34, BESIDE))
