@@ -11,6 +11,8 @@ const TAB_WIDTH := 206.0
 const COLUMNS := 3
 const GAP := 14
 const SPACE := 18
+## The name over the pieces of a set.
+const SET_NAME_HEIGHT := 60.0
 const ROW_HEIGHT := PictureCard.CARD_SIZE.y + GAP
 ## The most a page takes on a phone held upright: two rows and the top of the next one,
 ## to show that there is more.
@@ -28,6 +30,7 @@ var _buttons: Dictionary[String, Button] = {}
 var _pages: Dictionary[String, Control] = {}
 var _choices: Dictionary[StringName, PictureCard] = {}
 var _choice := ButtonGroup.new()
+var _set_names: Dictionary[StringName, Label] = {}
 
 
 func _init() -> void:
@@ -71,8 +74,19 @@ static func width_of(cards: int) -> float:
 
 
 static func height_of(rows: Node, columns: int) -> float:
-	var shown := rows.get_children().filter(func(card: Control) -> bool: return card.visible).size()
-	return maxi(1, ceili(float(shown) / columns)) * ROW_HEIGHT - GAP
+	var height := 0.0
+	var in_row := 0
+	for child: Control in rows.get_children():
+		if not child.visible:
+			continue
+		if child is Label:
+			height += SET_NAME_HEIGHT + GAP
+			in_row = 0
+			continue
+		if in_row == 0:
+			height += ROW_HEIGHT
+		in_row = (in_row + 1) % columns
+	return maxf(height, ROW_HEIGHT) - GAP
 
 
 ## Lays everything out for this much room.
@@ -93,6 +107,8 @@ func fit(room: Vector2, is_wide: bool) -> void:
 		var rows := page.get_child(0) as HFlowContainer if page is ScrollContainer else null
 		if rows:
 			rows.custom_minimum_size.x = width
+			for set_name: Label in _set_names.values():
+				set_name.custom_minimum_size.x = width
 		page.custom_minimum_size.y = 0.0
 		needed = maxf(needed, height_of(rows, columns) if rows else page.get_combined_minimum_size().y)
 	for page: Control in _pages.values():
@@ -116,6 +132,31 @@ func add_tab(tab: String, cards: Array[PictureCard]) -> void:
 		card.mouse_filter = MOUSE_FILTER_PASS
 		rows.add_child(card)
 	add_page(tab, make_scroll(rows))
+
+
+## Adds the tab with the sets of decorations. `ids` are the pieces on the cards, and each
+## set starts with its name.
+func add_sets(cards: Array[PictureCard], ids: Array) -> void:
+	add_tab(DecorSets.TAB, cards)
+	for i in ids.size():
+		var of_set := DecorSets.set_of(ids[i])
+		if _set_names.has(of_set):
+			continue
+		var set_name := HudStyle.label(DecorSets.title(of_set), 40)
+		set_name.custom_minimum_size = Vector2(WIDTH, SET_NAME_HEIGHT)
+		set_name.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		set_name.add_theme_color_override("font_color", HudStyle.CARD)
+		HudStyle.outline(set_name, 10)
+		_set_names[of_set] = set_name
+		var rows := cards[i].get_parent()
+		rows.add_child(set_name)
+		rows.move_child(set_name, cards[i].get_index())
+
+
+## The name of a set is a secret until its level, see Secret.
+func show_set_names(level: int) -> void:
+	for of_set in _set_names:
+		_set_names[of_set].visible = not Secret.is_hidden(of_set, level)
 
 
 ## Adds a tab with anything in it. The first one starts out open.

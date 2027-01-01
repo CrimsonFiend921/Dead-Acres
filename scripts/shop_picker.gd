@@ -47,14 +47,18 @@ func setup(crops: Dictionary[StringName, String]) -> void:
 		packs = PACKS[(PACKS.find(packs) + 1) % _most_packs]
 		packs_changed.emit())
 	add_tab(SEEDS, seeds)
-	for tab in BuildPicker.TABS:
+	var things := BuildPicker.tabs()
+	for tab: String in things:
 		var cards: Array[PictureCard] = []
 		if tab == FARM_TAB:
 			cards.append(_make_card(CropCare.ZOMB_GRO, CropCare.ZOMB_GRO_TITLE, CropCare.BAG))
-		for id: StringName in BuildPicker.TABS[tab]:
+		for id: StringName in things[tab]:
 			if Prices.STRUCTURES.has(id) and Holidays.sells(id):
 				cards.append(_make_card(id, Structure.title(id), Structure.texture.bind(id)))
-		add_tab(tab, cards)
+		if tab == DecorSets.TAB:
+			add_sets(cards, things[tab])
+		else:
+			add_tab(tab, cards)
 
 
 ## How many packs of `id` one press buys.
@@ -65,8 +69,9 @@ func packs_of(id: StringName) -> int:
 ## Opens the tab that sells `id`, and chooses it.
 func show_item(id: StringName) -> void:
 	show_tab(FARM_TAB if Prices.SUPPLIES.has(id) else SEEDS)
-	for tab in BuildPicker.TABS:
-		if id in BuildPicker.TABS[tab]:
+	var things := BuildPicker.tabs()
+	for tab: String in things:
+		if id in things[tab]:
 			show_tab(tab)
 	if _cards.has(id) and Seasons.sells(id) and not _cards[id].disabled:
 		choose(id)
@@ -96,6 +101,7 @@ func refresh(inventory: Inventory, level: int, farm_size: int) -> void:
 		var count := Prices.pack_size(id) * bought
 		card.set_price(Prices.in_store(id) * bought, "" if count == 1 else ("%d for" if bought == 1 else "x%d") % count)
 		card.set_pale(not inventory.can_buy(id, bought))
+	show_set_names(level)
 	_packs.text = "Packs: %d" % packs
 	show_choice()
 

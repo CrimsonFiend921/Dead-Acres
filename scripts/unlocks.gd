@@ -96,6 +96,12 @@ const LEVELS: Dictionary[StringName, int] = {
 	&"farmhand_3": 58,
 	&"farmhand_4": 78,
 	&"farmhand_5": 100,
+	&"set_harvest": 8,
+	&"set_graveyard": 14,
+	&"set_picnic": 24,
+	&"set_witch": 34,
+	&"set_carnival": 56,
+	&"set_royal": 74,
 }
 
 
@@ -105,6 +111,7 @@ const SINCE: Array[StringName] = [&"cat_house", &"sprig", &"artichoke", &"pineap
 	&"land_12", &"land_14", &"land_16", &"land_18", &"land_20", &"land_22",
 	&"land_24", &"land_26", &"land_28", &"land_30", &"land_32",
 	&"farmhand_2", &"farmhand_3", &"farmhand_4", &"farmhand_5",
+	&"set_harvest", &"set_graveyard", &"set_picnic", &"set_witch", &"set_carnival", &"set_royal",
 	&"well_2", &"well_3", &"kitchen_2", &"kitchen_3", &"greenhouse_2", &"greenhouse_3", &"sentry_fence_2", &"sentry_fence_3"]
 
 ## Until version 0.56 there was something new at every level up to 20. Whoever got it
@@ -112,7 +119,10 @@ const SINCE: Array[StringName] = [&"cat_house", &"sprig", &"artichoke", &"pineap
 static var early_level := 0
 
 
+## A piece of a set opens with its set.
 static func level_of(id: StringName) -> int:
+	if not DecorSets.set_of(id).is_empty():
+		id = DecorSets.set_of(id)
 	var level: int = LEVELS.get(id, 1)
 	return 1 if early_level > 0 and _early_level_of(id) <= early_level else level
 
@@ -143,4 +153,4 @@ static func listed_at(level: int) -> Array[StringName]:
 
 
 static func _is_there(id: StringName) -> bool:
-	return Seasons.sells(id) and (not Pets.HOUSES.has(id) or Pets.is_ready(Pets.HOUSES[id]))
+	return DecorSets.is_ready(id) and Seasons.sells(id) and (not Pets.HOUSES.has(id) or Pets.is_ready(Pets.HOUSES[id]))

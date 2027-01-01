@@ -49,8 +49,13 @@ var rival := Rival.FIRST
 var barn_level := 0
 
 
+var _light := LampGlow.by_the_clock()
 var _picture: Texture2D
 var _picture_path := ""
+
+
+func _init() -> void:
+	add_child(_light)
 
 
 func _draw() -> void:
@@ -60,13 +65,20 @@ func _draw() -> void:
 		var shown := size / maxf(size.x / picture.get_width(), size.y / picture.get_height())
 		var part := Rect2((picture.get_size() - shown) / 2.0, shown)
 		draw_texture_rect_region(picture, Rect2(Vector2.ZERO, size), part)
+		var lit := [[picture, Rect2(-part.position * size.x / shown.x, picture.get_size() * size.x / shown.x)]]
 		if rival == Raid.HOME:
 			var barn := Barn.texture(barn_level)
 			var spot := HOME_BARN_WIDE if size.x > size.y else HOME_BARN
 			var zoom := size.x / shown.x
 			_stand(barn, (Vector2(spot.x, spot.y) * picture.get_size() - part.position) * zoom,
 				spot.z * picture.get_width() * zoom / barn.get_width() / Sprites.SHARP)
+			var wide := spot.z * picture.get_width() * zoom
+			var tall := wide * barn.get_height() / barn.get_width()
+			var foot := (Vector2(spot.x, spot.y) * picture.get_size() - part.position) * zoom
+			lit.append([barn, Rect2(foot - Vector2(wide / 2.0, tall), Vector2(wide, tall))])
+		_light.put(lit)
 		return
+	_light.put([])
 	var look := LOOKS[rival]
 	var sky: Array = look["sky"]
 	var ground := size.y * HORIZON

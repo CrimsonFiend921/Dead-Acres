@@ -64,26 +64,49 @@ const CATALOG: Dictionary[StringName, Dictionary] = {
 	&"victory_flag": {"title": "Victory flag", "art": "decorations/victory_flag.png", "scale": Vector2(0.55, 0.55), "base": 40.0},
 	&"garden_gnome": {"title": "Garden gnome", "art": "decorations/garden_gnome.png", "scale": Vector2(0.3, 0.3), "base": 46.0},
 	&"parcel_pile": {"title": "Parcel pile", "art": "decorations/parcel_pile.png", "scale": Vector2(0.5, 0.5), "base": 48.0},
+	# The sets, see DecorSets.
+	&"milk_cans": {"title": "Milk cans", "art": "decorations/sets/milk_cans.png", "scale": Vector2(0.5, 0.5), "base": 36.0},
+	&"turnip_pile": {"title": "Turnip pile", "art": "decorations/sets/turnip_pile.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
+	&"corn_bundle": {"title": "Corn bundle", "art": "decorations/sets/corn_bundle.png", "scale": Vector2(0.5, 0.5), "base": 34.0},
+	&"pie_stand": {"title": "Pie stand", "art": "decorations/sets/pie_stand.png", "scale": Vector2(0.5, 0.5), "base": 54.0},
+	&"weather_vane": {"title": "Weather vane", "art": "decorations/sets/weather_vane.png", "scale": Vector2(0.5, 0.5), "base": 30.0},
+	&"old_tractor": {"title": "Old tractor", "art": "decorations/sets/old_tractor.png", "scale": Vector2(0.5, 0.5), "base": 56.0},
+	&"skull_candles": {"title": "Skull candles", "art": "decorations/sets/skull_candles.png", "scale": Vector2(0.5, 0.5), "base": 42.0},
+	&"old_tombstone": {"title": "Old tombstone", "art": "decorations/sets/old_tombstone.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
+	&"raven_perch": {"title": "Raven perch", "art": "decorations/sets/raven_perch.png", "scale": Vector2(0.5, 0.5), "base": 28.0},
+	&"bone_bench": {"title": "Bone bench", "art": "decorations/sets/bone_bench.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
+	&"coffin_flowers": {"title": "Coffin flowers", "art": "decorations/sets/coffin_flowers.png", "scale": Vector2(0.5, 0.5), "base": 56.0},
+	&"tiny_crypt": {"title": "Tiny crypt", "art": "decorations/sets/tiny_crypt.png", "scale": Vector2(0.5, 0.5), "base": 64.0},
+	&"lawn_chair": {"title": "Lawn chair", "art": "decorations/sets/lawn_chair.png", "scale": Vector2(0.5, 0.5), "base": 46.0},
+	&"cool_box": {"title": "Cool box", "art": "decorations/sets/cool_box.png", "scale": Vector2(0.5, 0.5), "base": 48.0},
+	&"sun_umbrella": {"title": "Sun umbrella", "art": "decorations/sets/sun_umbrella.png", "scale": Vector2(0.5, 0.5), "base": 30.0},
+	&"smoky_grill": {"title": "Smoky grill", "art": "decorations/sets/smoky_grill.png", "scale": Vector2(0.5, 0.5), "base": 36.0},
+	&"picnic_table": {"title": "Picnic table", "art": "decorations/sets/picnic_table.png", "scale": Vector2(0.5, 0.5), "base": 60.0},
+	&"slime_pool": {"title": "Slime pool", "art": "decorations/sets/slime_pool.png", "scale": Vector2(0.5, 0.5), "base": 58.0},
+	&"toadstools": {"title": "Toadstools", "art": "decorations/sets/toadstools.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
+	&"broom_rack": {"title": "Broom rack", "art": "decorations/sets/broom_rack.png", "scale": Vector2(0.5, 0.5), "base": 46.0},
+	&"potion_shelf": {"title": "Potion shelf", "art": "decorations/sets/potion_shelf.png", "scale": Vector2(0.5, 0.5), "base": 46.0},
+	&"crystal_ball": {"title": "Crystal ball", "art": "decorations/sets/crystal_ball.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
+	&"big_cauldron": {"title": "Big cauldron", "art": "decorations/sets/big_cauldron.png", "scale": Vector2(0.5, 0.5), "base": 44.0},
+	&"crooked_hut": {"title": "Crooked hut", "art": "decorations/sets/crooked_hut.png", "scale": Vector2(0.5, 0.5), "base": 58.0},
+	&"popcorn_cart": {"title": "Popcorn cart", "art": "decorations/sets/popcorn_cart.png", "scale": Vector2(0.5, 0.5), "base": 48.0},
+	&"duck_game": {"title": "Duck game", "art": "decorations/sets/duck_game.png", "scale": Vector2(0.5, 0.5), "base": 50.0},
+	&"strong_bell": {"title": "Strong bell", "art": "decorations/sets/strong_bell.png", "scale": Vector2(0.5, 0.5), "base": 48.0},
+	&"jack_in_a_box": {"title": "Jack in a box", "art": "decorations/sets/jack_in_a_box.png", "scale": Vector2(0.5, 0.5), "base": 46.0},
+	&"ticket_booth": {"title": "Ticket booth", "art": "decorations/sets/ticket_booth.png", "scale": Vector2(0.5, 0.5), "base": 58.0},
+	&"ferris_wheel": {"title": "Ferris wheel", "art": "decorations/sets/ferris_wheel.png", "scale": Vector2(0.5, 0.5), "base": 54.0},
+	&"royal_banner": {"title": "Royal banner", "art": "decorations/sets/royal_banner.png", "scale": Vector2(0.5, 0.5), "base": 32.0},
+	&"golden_urn": {"title": "Golden urn", "art": "decorations/sets/golden_urn.png", "scale": Vector2(0.5, 0.5), "base": 42.0},
+	&"knights_armor": {"title": "Knight's armor", "art": "decorations/sets/knights_armor.png", "scale": Vector2(0.5, 0.5), "base": 24.0},
+	&"jewel_chest": {"title": "Jewel chest", "art": "decorations/sets/jewel_chest.png", "scale": Vector2(0.5, 0.5), "base": 52.0},
+	&"bone_throne": {"title": "Bone throne", "art": "decorations/sets/bone_throne.png", "scale": Vector2(0.5, 0.5), "base": 48.0},
+	&"kings_tomb": {"title": "King's tomb", "art": "decorations/sets/kings_tomb.png", "scale": Vector2(0.5, 0.5), "base": 66.0},
 }
 
 ## Buildings are this much larger than in the CATALOG, to go with the farmer.
 const BUILDINGS: Array[StringName] = [&"farmhouse", &"silo", &"well", &"shop", &"kitchen", &"greenhouse", &"grave", &"order_board",
 	&"zombie_hotel", &"wheelbarrow", &"windmill"]
 const BUILDING_SIZE := 1.14
-## What shines in the dark: the middle of the light, from the center of the
-## footprint, how far it reaches, and its color if it isn't LIGHT_COLOR.
-const LIGHTS: Dictionary[StringName, Array] = {
-	&"lamp_post": [Vector2(44, -128), 420.0],
-	&"moon_lamp": [Vector2(44, -73), 420.0],
-	&"moon_monument": [Vector2(0, -120), 440.0],
-	&"campfire": [Vector2(0, -20), 380.0],
-	&"jack_o_lantern": [Vector2(0, -14), 280.0],
-	&"sentry_fence": [Vector2(0, -60), 560.0],
-	&"kitchen": [Vector2(-44, -22), 180.0],
-	&"shop": [Vector2(-108, -28), 300.0, Color(0.55, 1.0, 0.35, 0.6)],
-	&"greenhouse": [Vector2(0, -60), 460.0],
-	&"zombie_hotel": [Vector2(-60, -250), 760.0],
-}
 ## The two halves of a gate between its posts, as parts of the picture's width.
 const GATE_LEAVES := [0.17, 0.5, 0.83]
 ## How narrow an open half looks.
@@ -98,8 +121,6 @@ const HOTEL_REST := 0.5
 ## Stands on the farm for free after the first prestige, and gains a piece every time, up to this many.
 const MONUMENT := &"moon_monument"
 const MONUMENT_PIECES := 10
-
-const LIGHT_COLOR := Color(1.0, 0.8, 0.42, 0.6)
 
 ## Won, never bought.
 const WON: Array[StringName] = [&"trophy_bronze", &"trophy_silver", &"trophy_gold",
@@ -161,13 +182,13 @@ var cells: Rect2i
 var flipped: bool:
 	set(value):
 		flipped = value
-		_place_light()
 		queue_redraw()
 
 var _opened := 0.0
 var _swing: Tween
 var _bounce: Tween
-var _light: Sprite2D
+## Only for what has a lamp on it.
+var _light: LampGlow
 
 
 func _init(structure_id: StringName, covered: Rect2i, is_flipped: bool) -> void:
@@ -183,7 +204,9 @@ static func about(structure_id: StringName) -> String:
 		return JOBS[structure_id]
 	if USES.has(structure_id):
 		return USES[structure_id]
-	return ONLY_LIGHT if LIGHTS.has(structure_id) else ONLY_PRETTY
+	var only := ONLY_LIGHT if LampGlow.has(texture(structure_id)) else ONLY_PRETTY
+	var of_set := DecorSets.set_of(structure_id)
+	return only if of_set.is_empty() else "From the %s set. %s" % [DecorSets.title(of_set), only]
 
 
 static func title(structure_id: StringName) -> String:
@@ -223,27 +246,9 @@ static func sprite_rect(structure_id: StringName, is_flipped: bool, at_level := 
 	return Rect2(corner, size * Vector2(-1 if is_flipped else 1, 1))
 
 
-## Lights up what shines, from 0 by day to 1 at night.
+## Lights its lamps, from 0 by day to 1 at night. Mort waits in a grave with his.
 func glow(darkness: float) -> void:
-	if not LIGHTS.has(id):
-		return
-	if _light == null:
-		_light = Sprite2D.new()
-		_light.texture = Plot.puff()
-		_place_light()
-		_light.scale = Vector2.ONE * LIGHTS[id][1] / _light.texture.get_width()
-		var added := CanvasItemMaterial.new()
-		added.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		_light.material = added
-		add_child(_light)
-	var color: Color = LIGHTS[id][2] if LIGHTS[id].size() > 2 else LIGHT_COLOR
-	_light.modulate = Color(color, color.a * darkness)
-	_light.visible = darkness > 0.0
-
-
-func _place_light() -> void:
-	if _light:
-		_light.position = LIGHTS[id][0] * grown(id) * Vector2(-1 if flipped else 1, 1)
+	if id == &"grave" or LampGlow.has(texture(id, level)): _light = LampGlow.of(self, _light, darkness)
 
 
 ## A squash, as an answer to a tap.
@@ -305,3 +310,5 @@ func _draw() -> void:
 	var rect := sprite_rect(id, flipped, level)
 	draw_texture_rect(art, rect, false)
 	SnowCover.lay(self, art, rect)
+	if _light:
+		_light.put([[art, rect]])

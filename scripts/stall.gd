@@ -125,7 +125,12 @@ var menu: StringName = &"shop":
 var title := make_title()
 
 
+## The lantern shines at night.
+var _light := LampGlow.by_the_clock()
+
+
 func _init() -> void:
+	add_child(_light)
 	mouse_filter = MOUSE_FILTER_STOP
 	add_child(title)
 
@@ -243,6 +248,8 @@ func _draw() -> void:
 		if is_wide:
 			x += left if x < size.x / 2.0 else -left
 		draw_texture_rect(art, Rect2(Vector2(x - room.x / 2.0, y), room), false)
+		if thing.has("hangs"):
+			_light.put([[art, Rect2(Vector2(x - room.x / 2.0, y), room)]])
 
 
 ## The lower end keeps its place. A short menu cuts off the top, a tall one stretches it.

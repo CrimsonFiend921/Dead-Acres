@@ -32,6 +32,9 @@ static func text(id: StringName) -> String:
 	if STRONG_CROPS.has(id):
 		return _lines("New seeds: %s" % Farm.CROPS[id], "Plant some beside a grave: the later a crop, the stronger the zombies it can make.",
 			"Tap your shop to buy them, for %s gold a pack." % HudStyle.number(Prices.in_store(id)))
+	if DecorSets.ALL.has(id):
+		return _lines("New decorations: %s" % DecorSets.title(id), "%d pieces that belong together. Collect them all." % DecorSets.ALL[id]["pieces"].size(),
+			"Buy them in your shop, under %s, from %s gold." % [DecorSets.TAB, HudStyle.number(DecorSets.cheapest(id))])
 	if Land.is_land(id):
 		var size := int(String(id).trim_prefix("land_"))
 		return _lines("New: More land", "Your farm can grow to %s." % Land.title(size), _under_upgrade("Land", Land.price(size)))
@@ -74,7 +77,7 @@ static func leads_to(id: StringName) -> StringName:
 		return Upgrades._building(id)
 	if id == &"barn_3":
 		return BuildPicker.BARN
-	return BuildPicker.SHOP if is_building(id) else &""
+	return BuildPicker.SHOP if is_building(id) or DecorSets.ALL.has(id) else &""
 
 
 static func _under_upgrade(tab: String, price: int) -> String:
@@ -82,8 +85,9 @@ static func _under_upgrade(tab: String, price: int) -> String:
 
 
 static func _tab_of(id: StringName) -> String:
-	for tab in BuildPicker.TABS:
-		if id in BuildPicker.TABS[tab]:
+	var things := BuildPicker.tabs()
+	for tab: String in things:
+		if id in things[tab]:
 			return tab
 	return ""
 

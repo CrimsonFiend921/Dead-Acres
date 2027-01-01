@@ -23,6 +23,7 @@ func _initialize() -> void:
 			"structures": [{"id": "shop", "col": 3, "row": 0, "flipped": false}]})
 		secrets.clear()
 		for id: StringName in Unlocks.LEVELS:
+			if not DecorSets.is_ready(id): continue
 			var name: String = names.name_of(id)
 			if Unlocks.level_of(id) > level and name not in COMMON and name not in secrets: secrets.append(name)
 		ok(secrets.size() > 10, "%d secrets at level %d" % [secrets.size(), level])

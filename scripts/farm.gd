@@ -923,6 +923,8 @@ func _follow_daylight() -> void:
 		_ground.darkness = Daylight.darkness()
 	for structure: Structure in structures.values():
 		structure.glow(Daylight.darkness())
+	if barn:
+		barn.glow(Daylight.darkness())
 	if Daylight.is_night() and experience.level >= 2:
 		_guide.suggest(&"night")
 	if plots.values().any(func(plot: Plot) -> bool: return plot.shines()):
