@@ -59,6 +59,7 @@ func _initialize() -> void:
 	farm._stop(); await wait(0.2)
 	farm._toggle_menu(&"building"); farm._building.show_tab("Decor"); await wait(0.4); await shot("mx_building")
 	ok(farm._building._cards[&"statue_shambo"].visible and not farm._building._cards[&"statue_pip"].visible, "Building offers the won ones, and keeps quiet about the rest")
+	ok(farm._building._cards[&"statue_shambo"].get_index() < farm._building._cards[&"hay_bale"].get_index(), "and shows them before what is for sale")
 	farm._menu.close()
 	# Saved, and kept on a new farm.
 	farm._saver.save_now(); var saved: Dictionary = SaveFile.read()

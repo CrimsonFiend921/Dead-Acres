@@ -7,12 +7,6 @@ larger with the same proportions. Then remove its line here.
 Clothes drawn as full farmer pictures, one set for each outfit, would look
 better than coloring. Draw them over the farmers in long johns, in the same 7 poses.
 
-Drawn by code, so there is no file yet:
-
-| Where | Size to make | Shows |
-| --- | --- | --- |
-| Mutated zombies, `scripts/farm_zombie.gd` | Like `../sprites/zombies/*.png` | Now each zombie is tinted and wears a hat of its crop |
-
 The woman's `joy_1` is not used, because her fork changes hands.
 
 Some of the neighbors' guards are the man and the woman in Closet clothes,

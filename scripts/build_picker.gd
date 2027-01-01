@@ -87,6 +87,7 @@ func refresh(inventory: Inventory, level: int, has_room: bool, has_barn: bool, h
 			card.set_price(Prices.in_store(id))
 			card.set_enabled(true)
 	show_set_names(level)
+	_bring_owned_forward()
 	_cards[FIELD].visible = farm_size > Land.FIRST_ROOM
 	if has_barn:
 		_cards[BARN].set_note("Built")
@@ -94,6 +95,18 @@ func refresh(inventory: Inventory, level: int, has_room: bool, has_barn: bool, h
 	if has_shop:
 		_cards[SHOP].set_note("Built")
 		_cards[SHOP].set_enabled(false)
+
+
+## What waits to be placed comes first, so that a prize isn't at the end of a long page.
+func _bring_owned_forward() -> void:
+	for tab in TABS:
+		var ids: Array = TABS[tab]
+		var waiting := ids.filter(func(id: StringName) -> bool: return id not in FREE and _inventory.amount(id) > 0)
+		var free := ids.filter(func(id: StringName) -> bool: return id in FREE)
+		var others := ids.filter(func(id: StringName) -> bool: return id not in free and id not in waiting)
+		var order := free + waiting + others
+		for i in order.size():
+			_cards[order[i]].get_parent().move_child(_cards[order[i]], i)
 
 
 func _make_card(id: StringName) -> PictureCard:

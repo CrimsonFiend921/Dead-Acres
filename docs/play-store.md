@@ -2,7 +2,7 @@
 
 Rules checked on December 31, 2026:
 [Android version](https://support.google.com/googleplay/android-developer/answer/11926878) (36, which the bundle has),
-[size](https://support.google.com/googleplay/android-developer/answer/9859372) (500 MB, the bundle has about 212),
+[size](https://support.google.com/googleplay/android-developer/answer/9859372) (500 MB, the bundle has about 280),
 [testing](https://support.google.com/googleplay/android-developer/answer/14151465),
 [pictures](https://support.google.com/googleplay/android-developer/answer/9866151),
 [signing](https://support.google.com/googleplay/android-developer/answer/9842756),
@@ -122,12 +122,14 @@ Fill in the questionnaire again whenever an update changes one of these answers.
 > BUILD YOUR OWN FARM
 > Every plot, fence, tree and building stands where you put it. Add a kitchen, a
 > greenhouse, a windmill or a fountain with a skull in it. Buy land to push back the wild
-> forest, and watch your farm change with spring, summer, autumn and snow.
+> forest, collect decoration sets from a harvest corner to a creaky carnival, and watch
+> your farm change with spring, summer, autumn and snow.
 >
 > GROW ZOMBIES
 > Raise seven kinds, each with a job of its own: they plow, plant, water, feed and harvest
-> for you. Bury one beside a crop and see how it changes. Name them, train them and give
-> them hats.
+> for you. Bury one beside a crop, and it may climb out looking like that crop. There are 133
+> of these mixes to find, and a marble statue for every kind you complete. Name them, train
+> them and give them hats.
 >
 > INVADE THE NEIGHBORS
 > Choose who goes first, combine zombies into teams, wake the ones who dream of brains and
@@ -135,7 +137,8 @@ Fill in the questionnaire again whenever an update changes one of these answers.
 >
 > ALWAYS SOMETHING TO DO
 > A new event every week with a prize you can only win, three challenges a day, orders from
-> the neighbors, holidays, seasons, trophies, and 100 levels to reach.
+> the neighbors, holidays, seasons, trophies, and 100 levels to reach. From level 50 on you
+> can prestige: begin again, with a badge and bonuses that stay for good.
 >
 > MADE FOR SHORT VISITS
 > Crops never wither, zombies are never lost, and your farm waits for you. Play upright or
@@ -159,12 +162,14 @@ Fill in the questionnaire again whenever an update changes one of these answers.
 > CONSTRUYE TU GRANJA
 > Cada parcela, valla, árbol y edificio está donde tú lo pones. Añade una cocina, un
 > invernadero, un molino o una fuente con una calavera. Compra terreno para hacer retroceder
-> el bosque y mira cómo cambia tu granja en primavera, verano, otoño y con nieve.
+> el bosque, colecciona conjuntos de adornos, desde un rincón de la cosecha hasta una feria
+> chirriante, y mira cómo cambia tu granja en primavera, verano, otoño y con nieve.
 >
 > CRÍA ZOMBIS
 > Hay siete tipos, cada uno con su propio trabajo: aran, plantan, riegan, abonan y cosechan
-> por ti. Entierra uno junto a un cultivo y mira cómo cambia. Ponles nombre, entrénalos y
-> dales sombreros.
+> por ti. Entierra uno junto a un cultivo y quizá salga con el aspecto de ese cultivo. Hay
+> 133 mezclas por descubrir, y una estatua de mármol por cada tipo que completes. Ponles
+> nombre, entrénalos y dales sombreros.
 >
 > INVADE A LOS VECINOS
 > Elige quién va primero, forma equipos, despierta a los que sueñan con cerebros y usa sus
@@ -172,7 +177,8 @@ Fill in the questionnaire again whenever an update changes one of these answers.
 >
 > SIEMPRE HAY ALGO QUE HACER
 > Un evento nuevo cada semana con un premio que solo se puede ganar, tres retos al día,
-> pedidos, fiestas, estaciones, trofeos y 100 niveles.
+> pedidos, fiestas, estaciones, trofeos y 100 niveles. Desde el nivel 50 puedes ganar
+> prestigio: empiezas de nuevo, con una insignia y ventajas que se quedan para siempre.
 >
 > PARA PARTIDAS CORTAS
 > Los cultivos nunca se marchitan, los zombis nunca se pierden y tu granja te espera. Juega
@@ -185,7 +191,7 @@ Fill in the questionnaire again whenever an update changes one of these answers.
 | --- | --- | --- |
 | `icon.png` | 512 x 512 | The app icon |
 | `feature_graphic.png` | 1024 x 500 | Jon's banner: the logo over the farm at sunset |
-| `screenshot-1` to `8` | 1080 x 1920 | For phones: the farm, an invasion, the seven zombies, autumn, night, the Closet, winter, teams |
+| `screenshot-1` to `8` | 1080 x 1920 | For phones: the farm, an invasion, the seven zombies, a zombie's collection, autumn, night, winter, decorations in the shop |
 | `tablet/tablet-1` to `6` | 1920 x 1080 | For 7 and 10 inch tablets |
 
 Take new screenshots when the game looks different.
