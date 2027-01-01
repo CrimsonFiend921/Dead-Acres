@@ -110,7 +110,7 @@ const WAITING_SECONDS := 1.0
 const INTRO_SCENE := "res://scenes/intro.tscn"
 const CORNER_BUTTON_SIZE := 100.0
 const SEASON_DIAL_SIZE := 200.0
-const BADGE_SIZE := 104.0
+const BADGE_SIZE := 116.0
 ## Where "+2 XP" starts, above the middle of a plot.
 const FLOAT_HEIGHT := 130.0
 ## Where the farmer stands to work a cell, from its center.
