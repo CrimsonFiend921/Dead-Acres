@@ -101,6 +101,16 @@ static func set_saves_battery(enabled: bool) -> void:
 	_file.save(PATH)
 
 
+## Whether the game offered to sign in with Google Play Games once.
+static func offered_sign_in() -> bool:
+	return _load().get_value("play", "offered_sign_in", false)
+
+
+static func set_offered_sign_in() -> void:
+	_load().set_value("play", "offered_sign_in", true)
+	_file.save(PATH)
+
+
 static func apply_screen() -> void:
 	DisplayServer.screen_set_keep_on(keeps_screen_on())
 

@@ -366,7 +366,7 @@ original. Nothing from the original game is reused.
   possible (`scripts/walk_throughs.gd`): seeds, placing buildings, orders, zombie jobs, feeding, changing a zombie
   with a crop, goals, land, kitchen and greenhouse. "Not now" skips one, and How to play sums them all up.
 - **Settings:** volume for sounds and music, vibration, tutorials, keeping the
-  screen on, larger text, a place for the Google Play ID (there is no sign-in yet), and starting
+  screen on, larger text, signing in with Google Play Games (`addons/play_games`, offered once after the first steps, and never needed to play), and starting
   a new farm, which takes three taps. Turning tutorials on again never
   brings back what was missed. It is in the plank menu and on the intro screen.
 - **Promo codes:** a field in Settings. Each code works once per farm and can give gold

@@ -107,6 +107,14 @@ jobs:
           sed -i -E "s|^gradle_build/export_format=.*|gradle_build/export_format=1|; s|^gradle_build/target_sdk=.*|gradle_build/target_sdk=\"${TARGET_SDK}\"|" export_presets.cfg
           grep -E '^(gradle_build/(export_format|target_sdk)|version/code)' export_presets.cfg
 
+      - name: Check the Play Games project
+        # Without it nobody could sign in. Pull requests only test the build.
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          grep -qE '^project_id="[0-9]*[1-9][0-9]*"' project.godot \
+            || { echo "::error::Put the Project ID from Play Console into project.godot, see addons/play_games/README.md."; exit 1; }
+
       - name: Startup gate
         run: bash scripts/smoke_test.sh
 
@@ -166,9 +174,14 @@ jobs:
           # The reminders from addons/reminders: permission, receiver, code and icon.
           grep -q "android.permission.POST_NOTIFICATIONS" manifest.xml
           grep -q "com.crimsonfiend.deadacres.reminders.Reminder" manifest.xml
+          # Google Play Games sign-in, from addons/play_games.
+          grep -q "com.google.android.gms.games.APP_ID" manifest.xml
+          grep -q "com.crimsonfiend.playgames.Starter" manifest.xml
+          unzip -l "${BUNDLE}" | grep "play_games.gd"
           unzip -l "${BUNDLE}" | grep "dead_acres_reminder"
           unzip -q -o "${BUNDLE}" 'base/dex/*' -d "${RUNNER_TEMP}/bundle"
           grep -l "com/crimsonfiend/deadacres/reminders/Reminder" "${RUNNER_TEMP}"/bundle/base/dex/*.dex
+          grep -l "com/crimsonfiend/playgames/SignIn" "${RUNNER_TEMP}"/bundle/base/dex/*.dex
           if grep -q 'debuggable="true"' manifest.xml; then exit 1; fi
           if unzip -l "${BUNDLE}" | grep test_codes; then
             echo "::error::The test codes must not be in this bundle."

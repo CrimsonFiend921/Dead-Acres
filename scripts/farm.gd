@@ -1527,6 +1527,16 @@ func _unveil_statue() -> void:
 	_saver.save_soon()
 
 
+## Once, when the first steps are done and nothing else is going on. After that it waits in Settings.
+func _offer_sign_in() -> void:
+	if GameSettings.offered_sign_in() or not PlayGames.is_available() or not PlayGames.is_known or PlayGames.is_busy or PlayGames.is_signed_in:
+		return
+	if not _is_welcomed or _is_busy() or _ask_panel.visible or _guide.visible or not _guide.is_done:
+		return
+	GameSettings.set_offered_sign_in()
+	_ask_panel.ask("Google Play Games", null, "Do you want to play with your Google Play Games profile? You can also sign in later, in Settings.", "Sign in", PlayGames.sign_in)
+
+
 func _place_trophy(metal: StringName) -> void:
 	if inventory.amount(metal) > 0:
 		_builder.start_placing(metal)
@@ -1666,6 +1676,7 @@ func _process(delta: float) -> void:
 		_celebrate_prestige()
 		_celebrate_trophies()
 		_unveil_statue()
+		_offer_sign_in()
 	_follow_boosters()
 	_deaf_for -= delta
 	if holds_seed and (mode != Mode.WORK or _invasion):
