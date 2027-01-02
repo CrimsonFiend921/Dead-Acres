@@ -13,7 +13,7 @@ config_version=5
 config/name="Dead Acres"
 config/description="Dead Acres: a cheerful zombie farming game for Android. Plow, plant, harvest crops and zombies, then invade the neighbors."
 run/main_scene="res://scenes/studio.tscn"
-config/version="1.0.28"
+config/version="1.0.29"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/app_icon/icon.png"
 
@@ -21,6 +21,7 @@ config/icon="res://assets/app_icon/icon.png"
 
 Sound="*res://scripts/sound.gd"
 Pace="*res://scripts/pace.gd"
+PlayGames="*res://addons/play_games/play_games.gd"
 
 [display]
 
@@ -32,11 +33,15 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/reminders/plugin.cfg")
+enabled=PackedStringArray("res://addons/play_games/plugin.cfg", "res://addons/reminders/plugin.cfg")
 
 [gui]
 
 theme/custom_font="res://assets/fonts/game_font.tres"
+
+[play_games]
+
+project_id="443813027820"
 
 [rendering]
 

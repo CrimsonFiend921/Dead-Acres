@@ -214,6 +214,19 @@ jobs:
           echo "aapt=${AAPT}" >> "$GITHUB_OUTPUT"
           echo "Using aapt: ${AAPT}"
 
+      - name: Check that Google Play Games sign-in is in the APK
+        shell: bash
+        run: |
+          "${{ steps.aapt.outputs.aapt }}" dump xmltree "${EXPORT_PATH}" AndroidManifest.xml > manifest.txt
+          grep -q "com.google.android.gms.games.APP_ID" manifest.txt
+          grep -q "com.google.android.gms.games.SUPPRESS_GAME_PROFILE_CREATION" manifest.txt
+          grep -q "com.crimsonfiend.deadacres.playgames" manifest.txt
+          "${{ steps.aapt.outputs.aapt }}" dump permissions "${EXPORT_PATH}"
+          unzip -l "${EXPORT_PATH}" | grep "play_games.gd"
+          unzip -q -o "${EXPORT_PATH}" '*.dex' -d "${RUNNER_TEMP}/apk"
+          grep -l "com/crimsonfiend/playgames/Starter" "${RUNNER_TEMP}"/apk/*.dex
+          grep -l "com/google/android/gms/games/PlayGamesSdk" "${RUNNER_TEMP}"/apk/*.dex
+
       - name: Startup gate (smoke test)
         # Don't override PATH here: `${{ env.PATH }}` interpolates as
         # the empty string at workflow scope, which clobbers the

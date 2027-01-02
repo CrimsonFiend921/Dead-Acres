@@ -51,6 +51,14 @@ To keep saves working: never rename the save `user://farm.json` or an id that is
 buildings, zombies, clothes), give everything new in the save a default, and raise
 `SaveFile.VERSION` only together with code that reads the older one.
 
+## Signing in with Google Play Games
+
+The code is in `addons/play_games`, made to be copied into other games. Its README has the setup
+in Play Console. The number of the project there is `play_games/project_id` in `project.godot`;
+while it is `"0"`, the game offers no sign-in and `play-store.yml` refuses to build. Signing in works
+only in builds from Google Play, because the other ones have another key. Achievements, leaderboards
+and saves online don't exist yet, and would change the forms again.
+
 ## If the upload key is lost or leaked
 
 The game is safe: Google holds the key that players' phones check, and this one only proves
@@ -68,10 +76,22 @@ For the game as it is now. Google may word its questions differently.
 | Ads | No |
 | Sign-in details | Everything is open without signing in |
 | Target audience | 13 to 15, 16 to 17, 18 and over, see below |
-| Data safety | Collects nothing and shares nothing |
+| Data safety | Yes, it collects data, through Google's sign-in library. See below |
 | Advertising ID | Not used |
 | Government, financial, health, news | No to all |
 | Category | Simulation |
+
+**Data safety:** this is our reading of
+[what Google says its Play Games library collects](https://developer.android.com/games/pgs/data-collection).
+Collects or shares data: yes. Encrypted in transit: yes. Accounts: the game doesn't let players
+create one, but they can sign in with one made elsewhere (Google Play Games). Deletion: yes, at
+https://play.google.com/games/profile. Nothing is shared, and nothing is processed only for a moment.
+
+| Data type | Required or optional | Purpose |
+| --- | --- | --- |
+| Personal info > User IDs | Optional | App functionality, account management |
+| App activity > App interactions | Required | Analytics |
+| App info and performance > Diagnostics | Required | Analytics |
 
 **Target audience:** 13 and over, as the owner chose. The realistic demon, which was the reason,
 is no longer in the studio's clip.

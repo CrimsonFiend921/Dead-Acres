@@ -38,6 +38,8 @@ var _how_to := HowToPanel.new()
 var _privacy := PrivacyPanel.new()
 var _code := LineEdit.new()
 var _code_answer := HudStyle.label("", 28)
+var _account := HudStyle.paragraph("", 28, 720.0)
+var _sign_in := HudStyle.button("Sign in", Vector2(280, 84), 34)
 var _taps := 0
 
 
@@ -180,17 +182,36 @@ func _enter_code() -> void:
 		code_entered.emit(code)
 
 
-## The place for the player's Google Play ID. There is no sign-in yet.
+## Signing in with Google Play Games. Only phones with a build from Google Play can.
 func _make_google_play() -> Control:
 	var card := PanelContainer.new()
 	var style := HudStyle.box(HudStyle.PANEL, HudStyle.BORDER, 4)
 	style.set_content_margin_all(16)
 	card.add_theme_stylebox_override("panel", style)
 	var words := VBoxContainer.new()
-	words.add_child(HudStyle.label("Google Play ID", 38))
-	words.add_child(HudStyle.label("Not signed in. Sign-in comes in a later version.", 28))
+	words.add_theme_constant_override("separation", 10)
+	words.add_child(HudStyle.label("Google Play Games", 38))
+	words.add_child(_account)
+	_sign_in.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_sign_in.pressed.connect(PlayGames.sign_in)
+	words.add_child(_sign_in)
 	card.add_child(words)
+	PlayGames.changed.connect(_show_account)
+	PlayGames.answered.connect(func(is_signed_in: bool) -> void:
+		if not is_signed_in:
+			_account.text = "That didn't work. Check your internet connection and try again.")
 	return card
+
+
+func _show_account() -> void:
+	_sign_in.visible = PlayGames.is_available() and not PlayGames.is_signed_in
+	_sign_in.disabled = PlayGames.is_busy
+	if not PlayGames.is_available():
+		_account.text = "Sign-in works in the version from Google Play."
+	elif PlayGames.is_signed_in:
+		_account.text = "You are signed in." if PlayGames.player_name.is_empty() else "Signed in as %s" % PlayGames.player_name
+	else:
+		_account.text = "You are not signed in. Your farm is saved on this phone either way."
 
 
 ## One of two in a row. A long name takes two lines.
@@ -227,6 +248,7 @@ func _set_volume(percent: int, bus: String) -> void:
 
 
 func _show() -> void:
+	_show_account()
 	for bus in _sliders:
 		_sliders[bus].percent = GameSettings.volume(bus)
 	show_switch(_vibration, "Vibration", GameSettings.vibrates())
